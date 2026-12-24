@@ -1,29 +1,145 @@
-from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
-from api.routes import router
-import pathlib
+"""French Pronunciation Coach. Start it with: uv run app.py"""
+
+import io
+import logging
+import os
+import re
+import threading
+import wave
+from contextlib import asynccontextmanager
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
 import uvicorn
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import Response
+from fastapi.staticfiles import StaticFiles
 
-app = FastAPI(title="French Pronunciation Tutor API")
+import phonetics
 
-# Include your API router
-app.include_router(router)
+SAMPLE_RATE = 16_000
+MAX_TEXT = 200  # characters
+MAX_SECONDS = 30
+STATIC = Path(__file__).parent / "static"
 
-
-
-app.mount("/static", StaticFiles(directory="frontend"), name="frontend")
-
-@app.get("/")
-def index():
-    return FileResponse(path=pathlib.Path("frontend/index.html"))
+log = logging.getLogger("uvicorn.error")
 
 
-# Entry point
+class Coach:
+    """Holds the models and loads them in the background, so the page opens at once."""
+
+    def __init__(self):
+        self.state = "loading"  # then "ready" or "error"
+        self.message = "Loading the speech models. The first start downloads about 450 MB."
+        self.recogniser = None
+        self.voice = None
+
+    def load(self):
+        try:
+            from models import Recogniser, Voice  # slow to import
+
+            self.recogniser = Recogniser()
+            self.voice = Voice()
+            self.state, self.message = "ready", ""
+            log.info("Speech models are ready.")
+        except Exception as error:
+            log.exception("Could not load the speech models")
+            self.state = "error"
+            self.message = (
+                "The speech models could not be loaded. Check your internet connection "
+                f"and restart the app. ({type(error).__name__})"
+            )
+
+
+coach = Coach()
+
+
+@asynccontextmanager
+async def lifespan(_):
+    threading.Thread(target=coach.load, daemon=True).start()
+    yield
+
+
+app = FastAPI(title="French Pronunciation Coach", lifespan=lifespan)
+
+
+def clean_text(text: str) -> str:
+    text = " ".join(text.replace("’", "'").split())
+    if not re.search(r"[^\W\d_]", text):
+        raise HTTPException(400, "Type a French word or phrase first.")
+    if re.search(r"\d", text):
+        raise HTTPException(400, "Please write numbers as words, for example “vingt”.")
+    if len(text) > MAX_TEXT:
+        raise HTTPException(400, f"Please keep it under {MAX_TEXT} characters.")
+    return text
+
+
+def require_models():
+    if coach.state != "ready":
+        raise HTTPException(503, coach.message)
+
+
+def read_wav(data: bytes) -> np.ndarray:
+    """Read the 16 kHz mono WAV made by the browser as floats between -1 and 1."""
+    try:
+        with wave.open(io.BytesIO(data)) as wav:
+            if (wav.getframerate(), wav.getnchannels(), wav.getsampwidth()) != (SAMPLE_RATE, 1, 2):
+                raise HTTPException(400, "The recording must be a 16 kHz mono 16-bit WAV.")
+            pcm = wav.readframes(wav.getnframes())
+    except (wave.Error, EOFError):
+        raise HTTPException(400, "The recording could not be read.") from None
+    return np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768
+
+
+@lru_cache(maxsize=64)
+def speak(text: str) -> bytes:
+    return coach.voice.speak(text)
+
+
+@app.get("/api/status")
+def status():
+    return {"state": coach.state, "message": coach.message}
+
+
+@app.get("/api/speak")
+def get_speech(text: str):
+    text = clean_text(text)
+    require_models()
+    return Response(speak(text), media_type="audio/wav")
+
+
+@app.post("/api/check")
+async def check(text: str, request: Request):
+    """Compare a recording (WAV request body) with the expected text."""
+    text = clean_text(text)
+    require_models()
+    data = bytearray()
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_SECONDS * SAMPLE_RATE * 2 + 1024:
+            raise HTTPException(413, f"Please keep recordings under {MAX_SECONDS} seconds.")
+    audio = read_wav(bytes(data))
+    return await run_in_threadpool(assess, text, audio)
+
+
+def assess(text: str, audio: np.ndarray) -> dict:
+    if len(audio) < SAMPLE_RATE * 0.2:
+        raise HTTPException(422, "That was too short. Record again and speak after pressing the button.")
+    if np.abs(audio).max() < 0.01:
+        raise HTTPException(422, "I could not hear anything. Check your microphone and try again.")
+    heard = coach.recogniser.transcribe(audio)
+    if not phonetics.split_phones(heard):
+        raise HTTPException(422, "I could not make out any speech. Try again, a little louder.")
+    return phonetics.compare(phonetics.text_to_words(text), heard)
+
+
+app.mount("/", StaticFiles(directory=STATIC, html=True))
+
+
 if __name__ == "__main__":
-    uvicorn.run(
-        "app:app",
-        host="0.0.0.0",   # accessible on local network
-        port=8000,
-        reload=True       # auto-reload on code changes
-    )
+    # Local only by default. Docker sets HOST=0.0.0.0 inside the container.
+    host, port = os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "8000"))
+    print(f"\n  Open http://localhost:{port} in your browser. Press Ctrl+C to stop.\n", flush=True)
+    uvicorn.run(app, host=host, port=port)

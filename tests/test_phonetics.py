@@ -1,0 +1,64 @@
+import pytest
+
+from phonetics import align, compare, split_phones, text_to_words
+
+
+def check(text, heard):
+    return compare(text_to_words(text), heard)
+
+
+def test_split_phones_keeps_nasals_together():
+    assert split_phones("bɔ̃ˈʒuː ʁ") == ["b", "ɔ̃", "ʒ", "u", "ʁ"]
+
+
+def test_text_to_words():
+    assert text_to_words("Un café, s'il vous plaît !") == [
+        {"text": "Un", "phones": ["œ̃"]},
+        {"text": "café,", "phones": ["k", "a", "f", "e"]},
+        {"text": "s'il", "phones": ["s", "i", "l"]},
+        {"text": "vous", "phones": ["v", "u"]},
+        {"text": "plaît", "phones": ["p", "l", "ɛ"]},
+    ]
+
+
+@pytest.mark.parametrize("text", ["bonjour", "Les amis sont arrivés", "huit grenouilles"])
+def test_perfect_attempt(text):
+    heard = " ".join("".join(w["phones"]) for w in text_to_words(text))
+    result = check(text, heard)
+    assert result["score"] == 100 and result["tips"] == []
+
+
+def test_wrong_vowel_is_marked_and_explained():
+    result = check("tu", "tu")  # said "tout"
+    assert result["score"] == 50
+    assert result["words"][0]["phones"][1] == {"phone": "y", "heard": "u", "status": "wrong"}
+    assert "whistle" in result["tips"][0]["advice"]
+
+
+def test_denasalised_vowel():
+    phones = check("bon", "bɔn")["words"][0]["phones"]
+    assert [p["status"] for p in phones] == ["good", "wrong"]
+
+
+def test_missing_and_extra_sounds():
+    assert check("bonjour", "bɔ̃ʒu")["words"][0]["phones"][-1]["status"] == "missing"
+    assert check("bonjour", "bɔ̃ʒuʁa")["score"] < 100
+
+
+def test_close_sound_costs_half():
+    assert check("été", "ete")["score"] == 100
+    assert check("été", "etɛ")["score"] == 83
+
+
+def test_silent_e_is_optional():
+    assert check("petit", "pti")["score"] == 100
+
+
+def test_mistakes_line_up():
+    assert align(list("lyn"), list("lun")) == [("l", "l"), ("y", "u"), ("n", "n")]
+    # "un" said as "une", without the liaison before it
+    assert align(["z", "œ̃"], ["y", "n"]) == [("z", None), ("œ̃", "y"), (None, "n")]
+
+
+def test_unrelated_speech_scores_low():
+    assert check("bonjour", "meʁsi")["score"] < 30

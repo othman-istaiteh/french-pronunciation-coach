@@ -1,0 +1,10 @@
+services:
+  coach:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - models:/models # keeps the downloaded speech models between runs
+
+volumes:
+  models:

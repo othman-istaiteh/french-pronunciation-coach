@@ -1,0 +1,38 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run pytest
+      - name: Run the real speech models
+        run: uv run pytest -m models -s
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach
+      - name: Wait for the models, then ask for speech
+        run: |
+          timeout 600 sh -c 'until curl -s localhost:8000/api/status | grep -q ready; do sleep 5; done'
+          curl -sf "localhost:8000/api/speak?text=Bonjour" -o bonjour.wav
+          file bonjour.wav | grep WAVE
+      - if: failure()
+        run: docker compose logs

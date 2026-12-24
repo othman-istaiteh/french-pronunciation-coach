@@ -1,0 +1,77 @@
+import io
+import wave
+
+import numpy as np
+import pytest
+from fastapi.testclient import TestClient
+
+import app as server
+
+
+class FakeRecogniser:
+    def transcribe(self, audio):
+        return "bɔ̃ʒuʁ"
+
+
+class FakeVoice:
+    def speak(self, text):
+        return tone(0.5)
+
+
+@pytest.fixture
+def client(monkeypatch):
+    def load():
+        server.coach.recogniser, server.coach.voice = FakeRecogniser(), FakeVoice()
+
+    monkeypatch.setattr(server.coach, "load", load)
+    monkeypatch.setattr(server.coach, "state", "ready")
+    with TestClient(server.app) as client:
+        yield client
+
+
+def tone(seconds=1.0, volume=0.3):
+    t = np.arange(int(seconds * server.SAMPLE_RATE)) / server.SAMPLE_RATE
+    samples = (volume * np.sin(2 * np.pi * 220 * t) * 32767).astype("<i2")
+    out = io.BytesIO()
+    with wave.open(out, "wb") as wav:
+        wav.setframerate(server.SAMPLE_RATE)
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.writeframes(samples.tobytes())
+    return out.getvalue()
+
+
+def post(client, text="bonjour", body=None):
+    return client.post("/api/check", params={"text": text}, content=tone() if body is None else body)
+
+
+def test_page_is_served(client):
+    assert "French Pronunciation Coach" in client.get("/").text
+
+
+def test_check(client):
+    assert post(client).json()["score"] == 100
+
+
+def test_speak(client):
+    response = client.get("/api/speak", params={"text": "bonjour"})
+    assert response.headers["content-type"] == "audio/wav"
+    assert response.content == tone(0.5)
+
+
+@pytest.mark.parametrize("text", ["", "?!", "20 ans", "a" * 201])
+def test_bad_text(client, text):
+    assert post(client, text).status_code == 400
+
+
+@pytest.mark.parametrize(
+    "body, status",
+    [(b"", 400), (b"not audio", 400), (tone(0.1), 422), (tone(volume=0), 422), (tone(31), 413)],
+)
+def test_bad_audio(client, body, status):
+    assert post(client, body=body).status_code == status
+
+
+def test_not_ready(client, monkeypatch):
+    monkeypatch.setattr(server.coach, "state", "loading")
+    assert post(client).status_code == 503
