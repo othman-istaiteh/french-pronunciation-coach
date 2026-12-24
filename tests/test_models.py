@@ -149,8 +149,10 @@ def test_lesson_phrases(models, lesson):
     sounds = lesson.get("sounds", {})
     for phrase in lesson["say"]:
         right = unicodedata.normalize("NFD", "".join("".join(s) for s in voice.voice.phonemize(for_voice(phrase))))
-        for sound in ["", *(sound for sound in sounds if sound in right)]:
-            ipa = right.replace(sound, sounds[sound]["said"]) if sound else right
+        # espeak writes the gn of "signature" as nj
+        sound_by_sound = right.replace("nj", "ɲ") if "ɲ" in sounds else right
+        for sound in ["", *(sound for sound in sounds if sound in sound_by_sound)]:
+            ipa = sound_by_sound.replace(sound, sounds[sound]["said"]) if sound else right
             result = assess(phrase, recogniser.transcribe(say(voice, f"[[{ipa}]]", LISTEN)))
             phones = [p for word in result["words"] for p in word["phones"]]
             marked = {p["phone"] for p in phones if p["phone"] in sounds and p["status"] != "good"}

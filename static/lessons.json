@@ -130,7 +130,7 @@
     "mouths": [["beau", "round"], ["porte", "open, round"]],
     "pairs": [["le pot", "le pou"], ["la folle", "la foule"]],
     "note": "The app checks the whole phrase here, because it does not hear the difference between the two “o” sounds well.",
-    "say": ["à gauche", "les roses", "L'eau est bonne", "La porte est fermée"],
+    "say": ["à gauche", "L'eau est bonne", "La porte est fermée", "Les roses sont belles"],
     "remember": [
       "“eau” and “ô” are closed, and “au” usually is: beau, drôle, chaud. But Paul and restaurant are open.",
       "“o” is closed when it is the last sound you hear, and before a “z” sound: vélo, mot, gros, rose.",
@@ -184,7 +184,7 @@
       "Stop before you reach an “n”. Your tongue must not touch the top of your mouth."
     ],
     "mouths": [["blanc", "open"], ["blond", "round"]],
-    "pairs": [["il est blanc", "il est blond"], ["le temps", "le ton"], ["sans sel", "son sel"]],
+    "pairs": [["il est blanc", "il est blond"], ["sans toi", "son toit"], ["sans sel", "son sel"]],
     "real": [["sang", "son"], ["banc", "bon"]],
     "sounds": {"ɑ̃": {"said": "ɔ̃", "fix": "Open your mouth more, with your lips relaxed."}},
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
@@ -206,7 +206,7 @@
       "Keep your lips round until the end, and do not finish with an “n”."
     ],
     "mouths": [["bon", "round"], ["banc", "open"]],
-    "pairs": [["le son", "le sang"], ["c'est long", "c'est lent"], ["le ton", "le temps"]],
+    "pairs": [["le son", "le sang"], ["c'est long", "c'est lent"], ["son café", "sans café"]],
     "real": [["ton", "temps"], ["son", "sans"]],
     "sounds": {"ɔ̃": {"said": "ɑ̃", "fix": "Make your lips smaller and rounder."}},
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
@@ -228,14 +228,14 @@
       "Do not finish with an “n”."
     ],
     "mouths": [["vin", "spread"], ["vent", "open"]],
-    "pairs": [["le bain", "le banc"], ["la teinte", "la tente"], ["éteindre", "étendre"]],
+    "pairs": [["le bain", "le banc"], ["cinq mètres", "cent mètres"], ["éteindre", "étendre"]],
     "real": [["vin", "vent"], ["teinte", "tente"]],
     "sounds": {
       "ɛ̃": {"said": "ɑ̃", "fix": "Spread your lips and close your mouth a little."},
       "œ̃": {"said": "ɑ̃", "fix": "Close your mouth a little."}
     },
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
-    "say": ["le train", "demain matin", "un bon vin", "Je prends du café le matin"],
+    "say": ["le train", "un jardin", "demain matin", "Je prends du café le matin"],
     "remember": [
       "It has many spellings: vin, simple, pain, faim, plein, sympa.",
       "“ien” usually has this sound too: bien, chien, viens, vient. So do lycéen and examen. But client, patient and science have “an”.",
@@ -341,7 +341,7 @@
       "For “j”, do the same and add your voice, like the “s” in “measure”.",
       "Do not start with a “t” or a “d”. The air flows from the beginning."
     ],
-    "pairs": [["Jean", "chant"], ["la cage", "la cache"], ["j'ai", "chez"]],
+    "pairs": [["Jean", "chant"], ["la cage", "la cache"], ["la marge", "la marche"]],
     "real": [["Jean", "chant"]],
     "sounds": {
       "ʒ": {"said": "ʃ", "fix": "Start your voice before the sound. You should feel your throat buzz."},
@@ -557,7 +557,7 @@
       "Slide quickly into “i” by spreading your lips.",
       "Keep your tongue still. If it moves back, “lui” turns into “Louis”."
     ],
-    "pairs": [["lui", "Louis"], ["la muette", "la mouette"], ["la buée", "la bouée"]],
+    "pairs": [["la cuisine", "la cousine"], ["la muette", "la mouette"], ["la buée", "la bouée"]],
     "real": [["lui", "Louis"]],
     "sounds": {"y": {"said": "u", "fix": "Start from the “u” of “tu”, with your tongue at the front."}},
     "say": ["la nuit", "la pluie", "Il fait nuit", "Je suis en Suisse"],
@@ -578,7 +578,7 @@
     "pairs": [["la bille", "la bile"], ["la paille", "la pâte"], ["la maille", "la malle"]],
     "real": [["fille", "fil"], ["vieille", "ville"]],
     "sounds": {"j": {"said": "", "fix": "Make a clear “y” here, as in “yes”."}},
-    "say": ["un crayon", "la vieille ville", "Hier il a payé", "la fête du travail"],
+    "say": ["une bouteille", "la vieille ville", "Hier il a payé", "la fête du travail"],
     "remember": [
       "“ill” is usually this sound: fille, famille, billet.",
       "A few common words keep the “l”: ville, village, mille, million, tranquille.",
@@ -593,7 +593,7 @@
       "Alone, “les” has no “s” sound, but “les amis” is said “lé-zami”.",
       "The sound belongs to the next word. There is no pause before it."
     ],
-    "pairs": [["ils ont", "ils sont"], ["deux heures", "deux sœurs"], ["nous avons", "nous savons"]],
+    "pairs": [["ils ont", "ils sont"], ["ils aiment", "ils s'aiment"], ["nous avons", "nous savons"]],
     "sounds": {
       "z": {"said": "", "fix": "Link the two words with a “z”."},
       "n": {"said": "", "fix": "Link the two words with the “n”."}
@@ -653,7 +653,7 @@
       "Each vowel keeps its own sound and its own beat."
     ],
     "note": "The app cannot hear a small pause between words, so listen for it in your own recording.",
-    "say": ["Tu as un vélo", "à Orléans", "un café au lait", "J'ai eu une idée"],
+    "say": ["Tu as un vélo", "à Orléans", "Il va au théâtre", "J'ai eu une idée"],
     "remember": [
       "The French name is “enchaînement vocalique”.",
       "The same happens inside a word: théâtre.",
