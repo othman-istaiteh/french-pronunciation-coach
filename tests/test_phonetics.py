@@ -125,6 +125,8 @@ def test_the_most_frequent_mistake_comes_first():
         ("quatre-vingt-onze", "katʁvɛ̃nɔ̃z"),
         ("À l'est", "alɛ"),
         ("Il est au parking", "ilɛtopaʁkin"),
+        ("Je suis en Suisse", "ʃɥizɑ̃sɥis"),
+        ("Je sais pas", "ʃɛpa"),
         ("À bientôt", "abjɛ̃tɔ"),
         ("La vie est belle", "lavilɛbɛl"),
         ("La pluie est froide", "laplɥidɛfʁwad"),

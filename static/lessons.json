@@ -26,7 +26,7 @@
     "title": "“é”, as in café",
     "hard_for": ["Arabic", "English"],
     "learn": [
-      "Smile a little and keep your lips tense.",
+      "Smile a little and keep your lips firm.",
       "The mouth is almost closed, but a little more open than for “ee” in “see”.",
       "Hold it steady. In English, “ay” slides at the end. The French “é” does not."
     ],
@@ -70,9 +70,9 @@
     "say": ["ma mère", "la boulangère", "Elle aime la neige", "Mon père est belge"],
     "remember": [
       "It is written “è” or “ê”: mère, tête.",
-      "“ai” and “ei” often sound the same: aime, neige. But “j'ai” is usually said with “é”.",
-      "So does “e” before two consonants, most of the time: belle, merci, cette. But not in dessus and dessous (relaxed “e”), in vent and temps (said through the nose, see “an”), or in “femme”, said “fam”.",
-      "“e” before a final consonant that you hear, and “-et” at the end of a word, sound like this too: avec, mer, billet. Before a group such as “cr”, “gr”, “tr” or “pl”, “e” is usually relaxed: secret, degré, retrouver, replacer. But elle and terre have “è”.",
+      "“ai” and “ei” often sound the same: aime, neige. But “j'ai” is usually said with “é”, and in faisait and nous faisons “ai” is the relaxed “e” of le.",
+      "So does “e” before two consonants, most of the time: belle, merci, cette. But not in dessus, dessous and ressembler (relaxed “e”), in vent and temps (said through the nose, see “an”), or in “femme”, said “fam”. évidemment also has an “a” there.",
+      "“e” before a final consonant that you hear, and “-et” at the end of a word, sound like this too: avec, mer, billet. “Silent letters” says which ones you hear. Before a group such as “cr”, “gr”, “tr” or “pl”, “e” is usually relaxed: secret, degré, retrouver, replacer. But elle and terre have “è”.",
       "“est” (is) is said “è”. “et” (and) is said “é”."
     ],
     "note": "The app can miss “é” said instead of “è”, so compare your recording with Listen as well."
@@ -126,8 +126,8 @@
     "say": ["J'ai peur", "ma sœur", "Il pleut beaucoup", "des fleurs bleues"],
     "remember": [
       "It is written “eu” or “œu”: deux, sœur.",
-      "At the end of a word it is closed: deux, peu, bleu.",
-      "Before a final r, f, v or l it is usually open: fleur, neuf, seul.",
+      "At the end of a word it is closed, with a smaller opening of the mouth: deux, peu, bleu.",
+      "Before a final r, f, v or l, and in jeune, it is usually open: fleur, neuf, seul.",
       "Before a “z” sound it is closed: vendeuse, heureuse."
     ]
   },
@@ -145,7 +145,7 @@
     "note": "The app checks the whole phrase here, because it does not hear the difference between the two “o” sounds well. It can also miss “ou” said instead of “o”, and the slide at the end of an English “oh”, so compare your recording with Listen as well.",
     "say": ["à gauche", "L'eau est bonne", "La porte est fermée", "Les roses sont belles"],
     "remember": [
-      "“eau” and “ô” are closed, and “au” usually is: beau, drôle, chaud. But Paul and restaurant are open.",
+      "“eau” and “ô” are closed, with a small opening of the mouth, and “au” usually is: beau, drôle, chaud. But Paul and restaurant are open.",
       "“o” is closed when it is the last sound you hear, and before a “z” sound: vélo, mot, gros, rose.",
       "Before another final consonant that you can hear, it is usually open: porte, école, pomme."
     ]
@@ -174,7 +174,7 @@
     "learn": [
       "Open your mouth wide and leave your tongue low.",
       "Keep the lips relaxed, neither round nor spread.",
-      "Say every “a” clearly, even in long words. It never fades into “uh”."
+      "Say every “a” clearly, even in long words. It never fades into “uh”. Only août is different: its “a” is silent."
     ],
     "mouths": [["chat", "open"]],
     "pairs": [["la balle", "la belle"], ["la salle", "la selle"], ["la mare", "la mère"]],
@@ -204,9 +204,9 @@
     "note": "The app can miss “on” said instead of “an”, and a small “n” at the end, so compare your recording with Listen as well.",
     "say": ["les enfants", "une orange", "Maman chante", "La chambre est blanche"],
     "remember": [
-      "It is written “an”, “am”, “en” or “em”: blanc, chambre, vent, temps. But “-ien” is different: bien. The “-ent” of ils parlent is silent.",
+      "It is written “an”, “am”, “en” or “em”: blanc, chambre, vent, temps. But at the end of a word, “-ien”, “-yen” and “-éen” have the vowel of “vin”: bien, moyen, européen. The “-ent” of ils parlent is silent.",
       "The “n” or “m” is not said.",
-      "Before a vowel, or when doubled, it is normally not nasal: ananas, année."
+      "Before a vowel, or when doubled, it is normally not nasal: ananas, année. But emmener and ennuyer start with “an”."
     ]
   },
   {
@@ -226,7 +226,7 @@
     "say": ["la maison", "une chanson", "un bon garçon", "Il chante une chanson"],
     "remember": [
       "It is written “on”, or “om” before p and b: bon, nombre. Also in nom and prénom.",
-      "“-tion” is very common. It ends with this sound, and its “t” is said “s”: attention, natation. But in question the “t” stays “t”.",
+      "“-tion” is very common. It ends with this sound, and its “t” is said “s”: attention, natation. But in question and nous étions the “t” stays “t”.",
       "Before a vowel, or when doubled, it is not nasal: téléphone, bonne, pomme.",
       "“Monsieur” is an exception. It is said “meu-sieu”."
     ],
@@ -252,7 +252,7 @@
     "say": ["le train", "un jardin", "demain matin", "Je prends du café le matin"],
     "remember": [
       "It has many spellings: vin, simple, pain, faim, plein, sympa.",
-      "“ien” usually has this sound too: bien, chien, viens, vient. So do lycéen and examen. But client, patient and science have “an”. Before a vowel, or when doubled, “in” and “im” are not nasal: cuisine, immeuble.",
+      "“ien” usually has this sound too: bien, chien, viens, vient. So do “-yen” and “-éen”, as in moyen and lycéen, and examen. But client, patient, science and expérience have “an”. Before a vowel, or when doubled, “in” and “im” are not nasal: cuisine, immeuble.",
       "“un” was once a separate sound, with rounder lips. Many people in France now say it like “in”."
     ]
   },
@@ -303,7 +303,7 @@
       "an, am, en, em: blanc, chambre, enfant, temps.",
       "on, om: bon, nom.",
       "in, im, ain, aim, ein, ym, un: vin, simple, pain, faim, plein, sympa, lundi.",
-      "“-ien” at the end of a word is said with “in”: bien, chien. But client has “an”."
+      "“-ien”, “-yen” and “-éen” at the end of a word are said with “in”: bien, moyen, européen. But client has “an”."
     ],
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -321,11 +321,11 @@
     "real": [["petit", "petite"], ["ouvert", "ouverte"]],
     "say": ["trois petits chats", "l'homme est grand", "le petit chat", "Les enfants parlent"],
     "remember": [
-      "The final letters most often said are c, r, f and l, the consonants of “careful”: avec, jour, neuf, il. But not in blanc, parler, gentil or travail.",
+      "The final letters most often said are c, r, f and l, the consonants of “careful”: avec, jour, neuf, il. But not in blanc, banc, parler, gentil or travail.",
       "The plural “s” is silent: chat and chats sound the same. A few words change: you say the “f” in un œuf, but des œufs is “dé-zeu”. “tous” has an “s” sound when it stands alone: ils sont tous là. Before les, mes, ces or ceux it has none: tous les jours, tous les deux.",
       "The verb ending “-ent” is silent too: ils parlent sounds like il parle.",
       "“est” (is) is said “è”: the “s” and the “t” are silent. “et” (and) is said “é”.",
-      "You also say the last letter of cinq, sept, huit, bus, mars, sud and maïs, and of many words from English, such as foot. “fils” (son) is said “fiss”."
+      "You also say the last letter of cinq, sept, huit, bus, mars, sens, sud and maïs, and of many words from English, such as foot. “fils” (son) is said “fiss”."
     ],
     "note": "The app can miss the last letters of “petit” and “petits” said aloud, so compare your recording with Listen as well."
   },
@@ -336,7 +336,7 @@
     "learn": [
       "Put the tip of your tongue down, behind your bottom teeth, and leave it there.",
       "Raise the back of your tongue, as if to say “k”, but let the air pass.",
-      "Use your voice, so your throat buzzes. Make a light, soft rub at the back, weaker than gargling.",
+      "Use your voice, so your throat buzzes. Make a light, soft rub at the back, weaker than when you wash your throat with water.",
       "If you speak Arabic, use a light غ and not ر. If you speak Spanish, start from the “j” of “jota” and add your voice."
     ],
     "pairs": [["le riz", "le lit"], ["les rois", "les lois"], ["la mare", "la malle"], ["pour", "pou"]],
@@ -576,7 +576,7 @@
     "say": ["la nuit", "la pluie", "Il fait nuit", "Je suis en Suisse"],
     "remember": [
       "It is written “ui”: huit, cuisine, depuis.",
-      "After “q” and “g”, the “u” is usually silent: qui, guitare.",
+      "After “q”, and between “g” and “e” or “i”, the “u” is usually silent: qui, guitare. In juin, it slides into the vowel of “vin”.",
       "Inside a word, “u” before another vowel sound usually slides too: nuage, muette. But not in rue, where the “e” is silent."
     ],
     "note": "The app can miss “ou” said instead of “u” here, so compare your recording with Listen as well."
@@ -596,8 +596,8 @@
     "say": ["une bouteille", "la vieille ville", "Hier il a payé", "la fête du travail"],
     "remember": [
       "“ill” is usually this sound: fille, famille, billet.",
-      "Some common words keep the “l”: ville, village, mille, million, tranquille, and words that start with “ill”, such as illimité.",
-      "“ail” is “a” plus this sound: travail. “eil” is “è” plus this sound: soleil. “euil” and “ueil” are the “eu” of “fleur” plus this sound: fauteuil, accueil. After a vowel, “ill” is only this sound: paille, vieille. But un mail is said “mèl”, and pays is said “pé-i”."
+      "Some common words keep the “l”: ville, village, mille, million, milliard, tranquille, and words that start with “ill”, such as illimité.",
+      "“ail” is “a” plus this sound: travail. “eil” is “è” plus this sound: soleil. “euil”, “ueil” and “œil” are the “eu” of “fleur” plus this sound: fauteuil, accueil. After “a”, “e”, “eu” or “ou”, “ill” is only this sound: paille, vieille, feuille. In juillet and cuillère, it is “ui” plus this sound. But un mail is said “mèl”, and pays is said “pé-i”."
     ]
   },
   {
@@ -716,7 +716,7 @@
     "group": "Putting it together",
     "title": "Rhythm and questions, as in Tu viens ?",
     "learn": [
-      "Give every syllable, that is every beat, about the same length and force. English makes some long and squeezes the others.",
+      "Give every syllable, that is every beat, about the same length and force. English makes some long and makes the others short.",
       "Only the last syllable of a group is a little longer: “je NAGE”, but “je nage à la MER”.",
       "For a statement, your voice falls at the end. For a yes or no question, it rises."
     ],
@@ -774,7 +774,8 @@
     "remember": [
       "Say the “s” in maths: deux plus deux.",
       "In “plus de pain” meaning “more bread”, many people say the “s” to be clear. In “plus de” before a number there is none: plus de dix ans.",
-      "In everyday speech “ne” is often dropped, so the “s” may be the only difference. “Non plus” has no “s” sound."
+      "In everyday speech “ne” is often dropped, so the “s” may be the only difference. “Non plus” has no “s” sound.",
+      "After a verb, “plus que” usually has the “s”: il travaille plus que moi. In “de plus en plus”, the first “plus” has a “z”."
     ],
     "note": "The app often misses the “s” at the end of “plus”, so compare your recording with Listen.",
     "guess": false
@@ -801,7 +802,7 @@
     "title": "“c” and “g”, as in cent and gare",
     "learn": [
       "Before “e”, “i” or “y”, “c” is said “s” and “g” is said like the “j” of “je”: “cent”, “girafe”.",
-      "Before most other letters, “c” is said “k” and “g” is said as in “go”: “café”, “gare”. The “g” is silent in vingt and longtemps.",
+      "Before most other letters, “c” is said “k” and “g” is said as in “go”: “café”, “gare”. The “g” is silent in vingt, doigt and longtemps.",
       "“ç” is always “s”: “garçon”.",
       "“ge” before “a” or “o” is said like “j”, and the “e” is silent: “pigeon”, “nous mangeons”."
     ],
@@ -820,9 +821,9 @@
       "“ch” is different: chat, vache. And the “c” of second is said “g”."
     ],
     "extras": {
-      "e": "The “e” of “pigeon” is silent. It only shows that “g” is said “j”.",
-      "ɛ": "The “e” of “pigeon” is silent. It only shows that “g” is said “j”.",
-      "j": "The “e” of “pigeon” is silent. It only shows that “g” is said “j”."
+      "e": "Leave it out. In “pigeon” the “e” is silent, and only shows that “g” is said “j”.",
+      "ɛ": "Leave it out. In “pigeon” the “e” is silent, and only shows that “g” is said “j”.",
+      "j": "Leave it out. In “pigeon” the “e” is silent, and only shows that “g” is said “j”."
     }
   },
   {

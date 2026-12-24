@@ -113,6 +113,8 @@ _END = r"(?=\s*(?:[.,;:!?…]|$))"
 _READINGS = json.loads(Path(__file__).with_name("readings.json").read_text(encoding="utf-8"))
 _MISREAD = rf"\b(?<!e-)(?P<word>{'|'.join(sorted(_READINGS, key=len, reverse=True))})(?=s?\b)"
 _RESPELL = [
+    (r"\b(?P<word>je suis)\b", ["je suis", "chuis"]),
+    (r"\b(?P<word>je sais)\b", ["je sais", "chais"]),
     (r"\bj'en peux (?P<word>plus)\b", ["plus"]),
     (rf"\b(?:va|vas|aime|parle|peux|peut|reste) (?P<word>plus){_END}", ["plus", "plusse"]),  # without "ne"
     (rf"\b(?P<word>six)(?= (?:plus|moins) {_NUMBER}\b)", ["sisse"]),
