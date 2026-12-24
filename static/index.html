@@ -18,7 +18,7 @@
 
     <div id="free">
       <label for="text">What do you want to say?</label>
-      <p id="accents">Type the accents too: “café”, not “cafe”.</p>
+      <p id="accents">Type the accents too: “café”, not “cafe”. Write names as they sound in French: “Youssouf”, not “Yusuf”.</p>
       <input id="text" lang="fr" maxlength="200" value="Bonjour" autocomplete="off" spellcheck="false">
       <div id="examples" class="choices" lang="fr">
         <button type="button">Je voudrais un café</button>
@@ -59,6 +59,7 @@
         <span class="wrong">different</span> <span class="missing">not heard</span>
       </p>
       <p id="heard-line">I heard <span id="heard" class="ipa"></span><span id="extras"></span></p>
+      <p id="caution">The app can miss a mistake, so compare your recording with Listen as well.</p>
       <audio id="playback" controls aria-label="Your recording"></audio>
       <ul id="tips"></ul>
     </section>

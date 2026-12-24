@@ -50,7 +50,7 @@ button:disabled { opacity: .45; cursor: default; }
   padding: 4px 12px;
   font-size: .9rem;
   background: none;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 99px;
 }
 .choices button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
@@ -74,11 +74,12 @@ figure svg { width: 100%; max-width: 150px; }
 .lips { fill: light-dark(#c9605f, #d97a78); }
 .opening { fill: light-dark(#4a1c1f, #2b0f12); }
 #step .good, #step .close { border: 0; }
-.teaching #score, .teaching #legend, .teaching #heard-line, .teaching #tips { display: none; }
+.teaching #score, .teaching #legend, .teaching #heard-line, .teaching #tips, .teaching #caution { display: none; }
 #lesson-result { font-weight: 600; }
 #actions { display: flex; flex-wrap: wrap; gap: 12px; }
 #actions button {
-  flex: 1;
+  white-space: nowrap;
+  flex: 1 1 auto;
   padding: 14px;
   font-weight: 600;
   background: none;
@@ -91,10 +92,10 @@ figure svg { width: 100%; max-width: 150px; }
 #message { min-height: 1.5em; margin: 12px 0 0; color: var(--muted); }
 #message.error { color: var(--bad); }
 
-#result { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+#result { overflow-wrap: anywhere; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 #score { margin: 0 0 12px; font-size: 1.5rem; font-weight: 700; }
 #words { display: flex; flex-wrap: wrap; gap: 12px 24px; }
-.word { display: grid; }
+.word { display: grid; max-width: 100%; }
 /* Fonts that put the nasal sign on the right letter. Some system fonts do not. */
 .ipa, .phones, #extras { font-family: "DejaVu Sans", "Lucida Grande", "Segoe UI", sans-serif; }
 .ipa, .phones { font-size: 1.5rem; }
@@ -104,7 +105,8 @@ figure svg { width: 100%; max-width: 150px; }
 .close { color: var(--close); border-bottom: 2px dotted; }
 .wrong { color: var(--bad); border-bottom: 2px solid; }
 .missing { color: var(--bad); text-decoration: line-through; }
-#legend, #credit { font-size: .9rem; }
+#legend, #credit, #caution { font-size: .9rem; }
+#caution { color: var(--muted); }
 #credit, #credit a { color: var(--muted); }
 #legend span { margin-right: 12px; }
 audio { width: 100%; }

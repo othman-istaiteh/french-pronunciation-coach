@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from phonetics import align, assess, compare, for_voice, spellings, split_phones, text_to_words
+from phonetics import _READINGS, is_foreign, align, assess, compare, for_voice, spellings, split_phones, text_to_words
 
 STATIC = Path(__file__).parent.parent / "static"
 
@@ -39,7 +39,7 @@ def test_wrong_vowel_is_marked_and_explained():
     assert result["score"] == 50
     sound = result["words"][0]["phones"][1]
     assert (sound["heard"], sound["status"], sound["unsure"]) == ("u", "wrong", True)
-    assert result["tips"][0]["what"] == "In “tu” I heard “ou” as in “vous”. It should be “u” as in “tu”."
+    assert result["tips"][0]["what"] == "In “tu” I heard “ou” as in “vous”. It should be “u”."
     assert "whistle" in result["tips"][0]["advice"]
 
 
@@ -61,9 +61,25 @@ def test_wrong_vowel_is_marked_and_explained():
         ("C'est un taxi", "sɛtœtasi", "In “taxi”", "“k”"),
         ("la ville", "labil", "It should be “v”", "Your lips must not close"),
         ("je mange", "dʒəmɑ̃ʒ", "“d” before the “j”", "from the start"),
-        ("Ils prennent", "ilpʁɛ", "“n” at the end of “prennent”", "one person"),
+        ("Ils prennent", "ilpʁɛ", "“n” at the end of “prennent”", "Only the letters “-ent”"),
         ("Je ne sais pas", "ʒəsɛpa", "“ne”", "everyday speech"),
-        ("des fleurs", "deflur", "“eu” as in “fleur”", "Your lips are right"),
+        ("Ils prennent", "ilpʁɑ̃n", "In “prennent” I heard “an”", "Keep the air out of your nose"),
+        ("Vous avez faim", "vuavefɛ̃", "link between “Vous” and “avez”", "in one go"),
+        ("Ils ont faim", "ilɔ̃fɛ̃", "link between “Ils” and “ont”", "in one go"),
+        ("J'en veux un e-mail demain", "ʒɑ̃vøœ̃imɛlmɛ̃", "In “demain”", "teeth"),
+        ("Je crois qu'elles aiment", "ʒəkʁwakɛlɛm", "between “qu'elles” and “aiment”", "in one go"),
+        ("d'autres amis", "dotʁami", "between “d'autres” and “amis”", "in one go"),
+        ("Qu'est-ce que c'est ?", "kɛskəzsɛ", "in “Qu'est-ce que”", "leave it out"),
+        ("N'importe quoi", "ɛ̃pɔʁtkwa", "In “N'importe”", "hum"),
+        ("Ils prennent le train", "ilpʁɑ̃lətʁɛ̃", "“n” at the end of “prennent”", "clearly"),
+        ("le livre", "lulivʁ", "I heard “ou”", "Move your tongue forward"),
+        ("la plage", "laplaj", "In “plage”", "Say “sh”"),
+        ("une station de ski", "ynstasjɔ̃dəiski", "before “ski”", "no vowel before it"),
+        ("trop de bruit", "tʁodəbʁuji", "“ou” as in “vous”. It should be “u” as in “tu”", ""),
+        ("Le livre", "lelivʁ", "It should be “e”.", "uh"),
+        ("du ski", "dueski", "before “ski”", "no vowel before it"),
+        ("la base", "labas", "It should be “z”", "buzz"),
+        ("des fleurs", "deflur", "“eu” as in “fleur”", "Move your tongue forward"),
     ],
 )
 def test_the_tip_names_the_mistake(text, heard, what, advice):
@@ -95,6 +111,63 @@ def test_the_most_frequent_mistake_comes_first():
         ("Il a oublié de crier", "ilaublijedəkʁije"),
         ("Le huitième jour au Danemark", "ləɥitjɛmʒuʁodanmaʁk"),
         ("Il a vécu à Rouen", "ilavekyaʁuɑ̃"),
+        ("Il est absent", "ilɛtapsɑ̃"),
+        ("Il est vingt heures", "ilɛvɛ̃tœʁ"),
+        ("vingt hommes", "vɛ̃tɔm"),
+        ("J'crois pas", "ʒkʁwapa"),
+        ("J'trouve ça nul", "ʒtʁuvsanyl"),
+        ("Un p'tit café", "œ̃ptikafe"),
+        ("Assieds-toi", "asjetwa"),
+        ("la cheville", "laʃəvij"),
+        ("C'est laid", "sɛlɛ"),
+        ("un café amer", "œ̃kafeamɛʁ"),
+        ("Je ressens", "ʒəʁəsɑ̃"),
+        ("des chips", "deʃips"),
+        ("un cocktail", "œ̃kɔktɛl"),
+        ("Six plus six", "sisplyssis"),
+        ("Dix plus dix", "displysdis"),
+        ("Ben oui", "bɛ̃wi"),
+        ("Eh ben", "ebɛ̃"),
+        ("quat' heures", "katœʁ"),
+        ("quat' livres", "katlivʁ"),
+        ("l'aut' jour", "lotʒuʁ"),
+        ("Parce que je suis en retard", "paʁskəʒəsɥiɑ̃ʁətaʁ"),
+        ("Tout le monde est arrivé", "tulmɔ̃dɛaʁive"),
+        ("Le vingt et un août", "ləvɛ̃teœ̃ut"),
+        ("Le premier étage", "ləpʁəmjɛʁetaʒ"),
+        ("absent", "apsɑ̃"),
+        ("la chose", "laʃoz"),
+        ("une rose", "ynʁoz"),
+        ("C'est vrai", "sevʁɛ"),
+        ("J'sais pas", "ʃepa"),
+        ("Bruxelles", "bʁysɛl"),
+        ("Le respect", "ləʁɛspɛ"),
+        ("Un CDI", "œ̃sedei"),
+        ("Une BD", "ynbede"),
+        ("Ils sont dans leur chambre", "ilsɔ̃dɑ̃lœʁʃɑ̃bʁ"),
+        ("J'ai beaucoup aimé", "ʒebokuɛme"),
+        ("Les roses sont belles", "leʁosɔ̃bɛl"),
+        ("T'es où ?", "teu"),
+        ("J'en peux plus", "ʒɑ̃pøply"),
+        ("un jean", "œ̃dʒin"),
+        ("Où est le parking ?", "uɛləpaʁkiŋ"),
+        ("une grande dame", "ynɡʁɑ̃dam"),
+        ("tout de suite", "tutsɥit"),
+        ("fils", "fis"),
+        ("un porc-épic", "œ̃pɔʁkepik"),
+        ("un gros os", "œ̃ɡʁozɔs"),
+        ("mes petits-fils", "mepətifis"),
+        ("Je ne dirai rien de plus", "ʒənədiʁeʁjɛ̃dəplys"),
+        ("Il doit arriver", "ildwataʁive"),
+        ("Des amis anglais", "dezamizɑ̃ɡlɛ"),
+        ("Parce que je sais", "paʁskəʃsɛ"),
+        ("la semaine prochaine", "lasəmɛnpʁɔʃɛn"),
+        ("un dessert", "œ̃desɛʁ"),
+        ("Cinq minutes", "sɛ̃minyt"),
+        ("On habite chez nous à Paris", "ɔ̃nabitʃenuapaʁi"),
+        ("Ils sont beaux et grands", "ilsɔ̃boeɡʁɑ̃"),
+        ("Les autres ont faim", "lezotʁɔ̃fɛ̃"),
+        ("J'en veux deux aussi", "ʒɑ̃vødøosi"),
     ],
 )
 def test_everyday_speech_is_accepted(text, heard):
@@ -221,3 +294,41 @@ def test_every_real_word_has_two_recordings():
         name = "".join(letter for letter in letters if not unicodedata.combining(letter))
         wanted |= {f"{name}-1.mp3", f"{name}-2.mp3"}
     assert wanted == {file.name for file in (STATIC / "voices").glob("*.mp3")}
+
+
+def test_words_known_only_in_english_are_left_out_of_the_score():
+    result = assess("J'aime le woman", "ʒɛmləbɔ̃ʒuʁ")
+    assert result["unchecked"] == ["woman"] and result["score"] == 100
+    assert assess("J'aime le woman", "bɔ̃ʒuʁ")["score"] < 50
+
+
+@pytest.mark.parametrize(
+    "text, voice",
+    [
+        ("Envoie-moi un e-mail demain", "Envoie-moi un imèle demain"),
+        ("Il en fait trop", "Il en fait trop"),
+        ("C'est bon ici", "C'est bon ici"),
+        ("un bon ami", "un bonne ami"),
+        ("les jeunes enfants", "les jeunes enfants"),
+        ("Je crois qu'elles aiment ça", "Je crois qu'elles aiment ça"),
+    ],
+)
+def test_the_voice_gets_the_right_reading(text, voice):
+    assert for_voice(text) == voice
+
+
+def test_joined_and_split_words_keep_their_names():
+    names = [word["text"] for word in text_to_words("Qu'est-ce que c'est que celle-ci")]
+    assert names == ["Qu'est-ce que", "c'est", "que", "celle-ci"]
+
+
+def test_every_reading_changes_something():
+    """A spelling that espeak reads like the word itself, or still as English, would be useless."""
+    for word, spelling in _READINGS.items():
+        before, after = (["".join(w["phones"]) for w in text_to_words(word, s)] for s in (word, spelling))
+        assert before != after, word
+        assert not any(is_foreign(w) for w in text_to_words(word, spelling)), word
+
+
+def test_vingt_heures_needs_its_t():
+    assert assess("Il est vingt heures", "ilɛvɛ̃œʁ")["tips"][0]["what"].startswith("I did not hear the link")

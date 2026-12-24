@@ -226,7 +226,7 @@ def test_a_lesson(page, recogniser):
     recogniser.hears = "le livʁ"
     record(page, 0.5)
     expect(page.locator("#lesson-result")).to_contain_text(
-        "In “le” I heard “é” as in “été”. It should be “e” as in “le”. Keep the tongue"
+        "In “le” I heard “é” as in “été”. It should be “e”. Keep the tongue"
     )
     recogniser.hears = "livʁ"
     record(page, 0.5)
@@ -399,3 +399,38 @@ def test_real_people_say_the_words(page):
         page.get_by_role("button", name="Play").click()
     page.locator("#step .pair button").first.click()
     expect(page.locator("#step [role=status]")).to_contain_text("it was")
+
+
+def test_a_recording_that_is_too_long_says_so(page):
+    page.clock.install()
+    page.click("#record")
+    expect(page.locator("#record")).to_have_text("Stop")
+    page.wait_for_timeout(1000)
+    page.clock.fast_forward(30_000)
+    expect(page.locator("#message")).to_contain_text("stopped after 29 seconds")
+    expect(page.locator("#score")).to_be_visible()
+
+
+def test_a_question_about_the_microphone_that_nobody_answers(page):
+    page.evaluate("() => { MediaDevices.prototype.getUserMedia = () => new Promise(() => {}); }")
+    page.clock.install()
+    page.click("#record")
+    expect(page.locator("#message")).to_contain_text("Allow it if your browser asks")
+    page.clock.fast_forward(61_000)
+    expect(page.locator("#message")).to_contain_text("The microphone is blocked")
+    expect(page.locator("#record")).to_be_enabled()
+
+
+def test_a_long_result_fits_on_a_narrow_screen(page):
+    page.set_viewport_size({"width": 320, "height": 640})
+    page.fill("#text", "Je voudrais un café et un croissant " + "anticonstitutionnellement" * 3)
+    record(page)
+    assert page.evaluate("document.documentElement.scrollWidth") <= 320
+    assert page.locator("#record").bounding_box()["height"] < 60  # "Record" stays on one line
+
+
+def test_the_old_result_is_gone_for_screen_readers_too(page):
+    record(page)
+    expect(page.locator("#spoken")).not_to_be_empty()
+    page.fill("#text", "la rue")
+    expect(page.locator("#spoken")).to_be_empty()

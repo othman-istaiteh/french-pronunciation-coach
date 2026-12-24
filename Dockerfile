@@ -5,7 +5,7 @@ ENV UV_LINK_MODE=copy HOST=0.0.0.0 HF_HOME=/models
 COPY pyproject.toml uv.lock .python-version ./
 RUN uv sync --locked --no-dev --no-cache
 
-COPY *.py second_look.npz LICENSE ./
+COPY *.py second_look.npz readings.json LICENSE ./
 COPY static static
 
 EXPOSE 8000

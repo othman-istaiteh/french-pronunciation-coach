@@ -1,5 +1,7 @@
 import io
+import time
 import wave
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pytest
@@ -93,3 +95,26 @@ def test_quiet_speech_is_accepted(client):
 def test_not_ready(client, monkeypatch):
     monkeypatch.setattr(server.coach, "state", "loading")
     assert post(client).status_code == 503
+
+
+def test_one_request_at_a_time_uses_the_voice(client, monkeypatch):
+    """Many at once would fill the memory."""
+    running, most = 0, 0
+
+    def speak(text, slow):
+        nonlocal running, most
+        running += 1
+        most = max(most, running)
+        time.sleep(0.02)
+        running -= 1
+        return b"RIFF"
+
+    monkeypatch.setattr(server.coach.voice, "speak", speak, raising=False)
+    words = ["un", "deux", "trois", "quatre", "cinq", "six"]
+    with ThreadPoolExecutor(6) as pool:
+        answers = list(pool.map(lambda word: client.get("/api/speak", params={"text": f"numéro {word}"}), words))
+    assert [answer.status_code for answer in answers] == [200] * 6 and most == 1
+
+
+def test_no_pages_that_load_files_from_elsewhere(client):
+    assert client.get("/docs").status_code == client.get("/openapi.json").status_code == 404

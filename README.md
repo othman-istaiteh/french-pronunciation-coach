@@ -15,11 +15,17 @@ git clone https://github.com/othman-istaiteh/french-pronunciation-coach.git
 cd french-pronunciation-coach
 ```
 
+Then open a terminal in that folder, because the commands below are typed there:
+
+- **Windows:** right-click inside the folder and choose **Open in Terminal**.
+- **Mac:** right-click the folder and choose **Services**, then **New Terminal at Folder**.
+- **Linux:** right-click inside the folder and choose **Open in Terminal**.
+
 The first start downloads the packages and the speech models (about 450 MB). Let it finish, because an interrupted download starts again from the beginning. After that the app works offline.
 
 ### With uv (macOS, Windows, Linux)
 
-1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python and all the packages for you.
+1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python and all the packages for you. Then close the terminal and open it again, or it will not find `uv`.
 2. Start the app:
 
    ```bash
@@ -32,6 +38,8 @@ Intel Macs and Windows on ARM need Docker, because PyTorch does not support them
 
 ### With Docker
 
+Install [Docker Desktop](https://docs.docker.com/get-started/get-docker/) and start it first.
+
 ```bash
 docker compose up --build
 ```
@@ -41,6 +49,7 @@ Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Use
 ### If something goes wrong
 
 - **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, change the first `8000` in `compose.yaml`.
+- **Windows says that a DLL is missing or could not be loaded:** install the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) and try again.
 - **The models do not download:** some school and work networks block part of Hugging Face. Set `HF_HUB_DISABLE_XET=1` in the same way and try again.
 
 ## How it works
@@ -56,6 +65,7 @@ The score is a guide and not an exam. The recogniser makes mistakes too, especia
 | `app.py` | Web server |
 | `phonetics.py` | Text to sounds, scoring and tips |
 | `models.py` | Speech recognition and the French voice |
+| `readings.json` | Words that espeak-ng reads wrongly, and a spelling that it reads correctly |
 | `second_look.npz` | The small checks for the second look, made by `tools/train_second_look.py` |
 | `static/` | The web page, with the lessons in `lessons.json` and real voices in `voices/` |
 

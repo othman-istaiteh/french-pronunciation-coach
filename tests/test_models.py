@@ -177,6 +177,6 @@ def test_nothing_is_reported_to_the_makers_of_the_libraries(tmp_path):
     switches = ("ORT_DISABLE_TELEMETRY", "CI", "GITHUB_ACTIONS")  # set on some machines, but not on most
     env = {name: value for name, value in os.environ.items() if name not in switches}
     env |= {"HOME": str(tmp_path), "HF_HOME": HF_HOME}
-    code = "import models; models.Voice().speak('Bonjour')"
+    code = "import app, models; models.Voice().speak('Bonjour')"  # in the order in which the app loads them
     subprocess.run([sys.executable, "-c", code], env=env, cwd=Path(__file__).parents[1], check=True, timeout=120)
     assert not list(tmp_path.rglob("deviceid"))

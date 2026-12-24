@@ -67,10 +67,12 @@ async def lifespan(_):
     yield
 
 
-app = FastAPI(title="French Pronunciation Coach", lifespan=lifespan)
+# The automatic documentation pages would load files from other websites.
+app = FastAPI(title="French Pronunciation Coach", lifespan=lifespan, openapi_url=None)
 
 
 def clean_text(text: str) -> str:
+    text = unicodedata.normalize("NFC", text)  # some programs copy "é" as "e" and an accent
     text = " ".join(re.sub(r"[\[\]]", " ", text).replace("’", "'").split())  # [[...]] is phoneme code for the voice
     # The voice would read emoji aloud, and control characters break it.
     text = "".join(c for c in text if unicodedata.category(c) not in ("So", "Sk", "Cc", "Cf", "Cn", "Co", "Cs")).strip()
@@ -78,7 +80,7 @@ def clean_text(text: str) -> str:
         raise HTTPException(400, "Type a French word or phrase first.")
     if any(c.isalpha() and not unicodedata.name(c, "").startswith("LATIN") for c in text):
         raise HTTPException(400, "Please type French letters.")
-    if re.search(r"\d", text):
+    if re.search(r"\d|\b[IVX]{2,}e?\b", text):
         raise HTTPException(400, "Please write numbers as words, for example “vingt”.")
     if len(text) > MAX_TEXT:
         raise HTTPException(400, f"Please keep it under {MAX_TEXT} characters.")
@@ -104,9 +106,13 @@ def read_wav(data: bytes) -> np.ndarray:
     return np.frombuffer(pcm[: len(pcm) // 2 * 2], dtype="<i2").astype(np.float32) / 32768
 
 
+one_at_a_time = threading.Lock()  # the models need up to 500 MB for each request
+
+
 @lru_cache(maxsize=64)
 def speak(text: str, slow: bool) -> bytes:
-    return coach.voice.speak(phonetics.for_voice(text), slow)
+    with one_at_a_time:
+        return coach.voice.speak(phonetics.for_voice(text), slow)
 
 
 @app.get("/api/status")
@@ -136,15 +142,14 @@ async def check(text: str, request: Request):
     return await run_in_threadpool(assess, text, audio)
 
 
-one_at_a_time = threading.Lock()
-
-
 def assess(text: str, audio: np.ndarray) -> dict:
     if len(audio) < SAMPLE_RATE * 0.2:
         raise HTTPException(422, "That was too short. Record again and speak after pressing the button.")
     if np.abs(audio).max() < SILENCE:
         raise HTTPException(422, "The recording is silent. The microphone may be muted, or the wrong one.")
-    with one_at_a_time:  # each recording needs up to 500 MB
+    if all(map(phonetics.is_foreign, phonetics.text_to_words(text, phonetics.spellings(text)[0]))):
+        raise HTTPException(400, "I cannot check this, because I only know it as an English word. Try a French one.")
+    with one_at_a_time:
         heard = coach.recogniser.transcribe(audio)
     if not phonetics.split_phones(heard):
         raise HTTPException(422, "I could not make out any speech. Try again, a little louder.")

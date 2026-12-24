@@ -1,6 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const SAMPLE_RATE = 16000;
-const MAX_SECONDS = 20;
+const MAX_SECONDS = 29; // the server accepts 30
+const PATIENCE = 60000; // milliseconds to wait for an answer
 
 let ready = false;
 let status = ["", false]; // what the server says about the models: message, is it an error
@@ -14,8 +15,15 @@ let lessonPhrase = "";
 const voice = new Audio();
 
 function show(message, isError = false) {
+  if ($("message").textContent === message) return; // a screen reader would say it again
   $("message").textContent = message;
   $("message").classList.toggle("error", isError);
+  if (isError) $("message").scrollIntoView({ block: "nearest" });
+}
+
+function hideResult() {
+  $("result").hidden = true;
+  $("spoken").textContent = "";
 }
 
 function refresh() {
@@ -52,7 +60,7 @@ async function run(message, task) {
 async function api(path, options) {
   let response;
   try {
-    response = await fetch(path, options);
+    response = await fetch(path, { ...options, signal: AbortSignal.timeout(PATIENCE) });
   } catch {
     throw new Error("The app is not responding. Is it still running?");
   }
@@ -62,7 +70,9 @@ async function api(path, options) {
     setTimeout(waitUntilReady, 1500);
   }
   const body = await response.json().catch(() => ({}));
-  throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Please try again.");
+  const error = new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Please try again.");
+  error.unclear = response.status === 422; // the recording cannot be used
+  throw error;
 }
 
 const phrase = () => (lesson ? lessonPhrase : $("text").value);
@@ -90,35 +100,53 @@ $("listen-slowly").onclick = () => say(phrase(), true);
 
 $("record").onclick = () => {
   if (recorder) recorder.stop();
-  else run("Waiting for the microphone…", startRecording).then(() => {
+  else run("Waiting for the microphone. Allow it if your browser asks.", startRecording).then(() => {
     if (!recorder) return;
     $("message").setAttribute("aria-live", "off"); // a screen reader would talk into the microphone
     show(`Recording with ${microphone}. Say the phrase, then press Stop.`);
   });
 };
 
+$("record").onkeydown = (event) => { if (event.repeat) event.preventDefault(); }; // holding Enter is one press
+
+async function askForMicrophone() {
+  const question = navigator.mediaDevices.getUserMedia({ audio: true });
+  let timer;
+  const noAnswer = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      question.then((late) => late.getTracks().forEach((track) => track.stop()), () => {});
+      reject(new Error("no answer"));
+    }, PATIENCE);
+  });
+  return Promise.race([question, noAnswer]).finally(() => clearTimeout(timer));
+}
+
 async function startRecording() {
   if (!phrase().trim()) throw new Error("Type a French word or phrase first.");
-  if (/\d/.test(phrase())) throw new Error("Please write numbers as words, for example “vingt”.");
-  if (!navigator.mediaDevices) throw new Error("Open the app at http://localhost to use the microphone.");
+  if (!/\p{Script=Latin}/u.test(phrase())) throw new Error("Please type French letters.");
+  if (/\d|\b[IVX]{2,}e?\b/.test(phrase())) throw new Error("Please write numbers as words, for example “vingt”.");
+  if (!navigator.mediaDevices) throw new Error("The microphone only works on the computer that runs the app, at http://localhost.");
   quiet();
 
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream = await askForMicrophone();
   } catch (error) {
-    throw new Error(error.name === "NotFoundError"
-      ? "No microphone was found."
-      : "The microphone is blocked. Allow it in your browser and system settings, then try again.");
+    if (error.name === "NotFoundError") throw new Error("No microphone was found.");
+    if (error.name === "NotReadableError") throw new Error("The microphone does not start. Another program may be using it.");
+    throw new Error("The microphone is blocked. Allow it in your browser and system settings, then try again.");
   }
   quiet(); // the old recording may have been started while waiting
   microphone = stream.getAudioTracks()[0].label || "your microphone";
-  $("spoken").textContent = "";
-  $("result").hidden = true;
+  hideResult();
 
   const chunks = [];
   const current = new MediaRecorder(stream);
-  const timer = setTimeout(() => current.stop(), MAX_SECONDS * 1000);
+  let cut = false;
+  const timer = setTimeout(() => {
+    cut = true;
+    current.stop();
+  }, MAX_SECONDS * 1000);
   current.ondataavailable = (event) => chunks.push(event.data);
   current.onstop = () => {
     clearTimeout(timer);
@@ -129,8 +157,10 @@ async function startRecording() {
       try {
         await check(new Blob(chunks, { type: current.mimeType }));
       } catch (error) {
-        throw new Error(`${error.message} (Microphone used: ${microphone})`);
+        throw error.unclear ? new Error(`${error.message} (Microphone used: ${microphone})`) : error;
       }
+    }).then((worked) => {
+      if (worked && cut) show(`The recording stopped after ${MAX_SECONDS} seconds, so the end may be missing.`);
     });
   };
   current.start();
@@ -149,7 +179,7 @@ async function check(recording) {
   renderLesson(result);
   $("spoken").textContent = lesson?.sounds
     ? $("lesson-result").textContent
-    : [$("score"), ...$("tips").children].map((node) => node.textContent).join(". ");
+    : [$("score"), ...$("tips").children, ...($("lesson-result").hidden ? [] : [$("lesson-result")])].map((node) => node.textContent).join(". ");
   $("result").scrollIntoView({ block: "nearest" });
   URL.revokeObjectURL(playbackUrl);
   playbackUrl = URL.createObjectURL(body);
@@ -200,7 +230,7 @@ function element(tag, className, text) {
   return node;
 }
 
-const UNSURE_NOTE = " The app is less sure about this sound, so try once more before you change anything.";
+const UNSURE_NOTE = " The app is sometimes wrong about this sound, so compare your recording with Listen too.";
 
 function verdict({ score, words, extras, tips }) {
   // One wrong sound can change the meaning (dessus, dessous), whatever the score.
@@ -243,6 +273,11 @@ function render(result) {
       tip.unsure ? UNSURE_NOTE : "");
     return item;
   }));
+  if (!lesson && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too far from the phrase. Listen and try again."));
+  if (result.unchecked.length) {
+    const names = result.unchecked.map((word) => `“${word}”`).join(", ");
+    $("tips").append(element("li", "", `I did not check ${names}, because I only know it as an English word.`));
+  }
 
   $("result").hidden = false;
 }
@@ -253,7 +288,7 @@ function render(result) {
 function forgetResult() {
   quiet();
   if (ready) show("");
-  $("result").hidden = true;
+  hideResult();
 }
 
 $("playback").onplay = () => {

@@ -73,7 +73,7 @@ function openLesson(next) {
   lesson = next;
   $("free").hidden = lesson !== null;
   $("tutorial").hidden = lesson === null;
-  $("result").hidden = true;
+  hideResult();
   $("actions").hidden = false;
   $("next").hidden = $("credit").hidden = lesson === null;
   document.body.classList.toggle("teaching", Boolean(lesson && lesson.sounds));
@@ -109,7 +109,7 @@ function openStep(next) {
   round = 0;
   quiet();
   show(...status);
-  $("result").hidden = true;
+  hideResult();
   $("actions").hidden = steps[step] !== "Say";
   $("steps").replaceChildren(...steps.map((name, i) => {
     const node = button(name, () => {
@@ -207,7 +207,8 @@ const draw = {
   },
 
   Remember() {
-    $("step").replaceChildren(element("p", "", "Good to know:"), list(lesson.remember));
+    $("step").replaceChildren(element("p", "", "Good to know:"), list(lesson.remember),
+      element("p", "", "These rules cover most words, not all. To check a word, type it in Free practice and press Listen."));
   },
 };
 
@@ -220,13 +221,15 @@ function renderLesson({ score, words, extras }) {
     return;
   }
   const checked = words.flatMap((word) => word.phones).filter(({ phone }) => phone in lesson.sounds);
-  const missed = checked.find(({ status }) => status !== "good");
+  const mistakes = checked.filter(({ status }) => status !== "good");
+  const missed = mistakes.find(({ unsure }) => !unsure) || mistakes[0];
   const extra = extras.find(({ phone }) => phone in (lesson.extras || {}));
   // With a strong accent the whole phrase scores low, but the sound of the lesson may still be clear.
   let text = "That was too far from the phrase. Listen and try again.";
   if (missed && (score >= 45 || (score >= 25 && missed.heard))) {
-    const { said, fix } = lesson.sounds[missed.phone]; // the advice of the lesson is for its own mistake
-    text = `${missed.what} ${missed.special || (missed.heard && missed.heard !== said) ? missed.advice : fix}${missed.unsure ? UNSURE_NOTE : ""}`;
+    const { said, also, fix } = lesson.sounds[missed.phone];
+    const expected = !missed.heard || missed.heard === said || missed.heard === also; // the mistake this lesson is about
+    text = `${missed.what} ${missed.special || !expected || !fix ? missed.advice : fix}${missed.unsure ? UNSURE_NOTE : ""}`;
   } else if (!missed && extra && score >= 25) {
     text = `${extra.what} ${lesson.extras[extra.phone] || extra.advice}`;
   } else if (!missed && score >= 25 && !checked.some(({ heard }) => heard)) {
@@ -239,10 +242,12 @@ function renderLesson({ score, words, extras }) {
   $("lesson-result").textContent = text;
 }
 
-$("next").onclick = () => {
+$("next").onclick = (event) => {
+  if (event.detail > 1) return; // a double click would skip a step
   if (step < steps.length - 1) openStep(step + 1);
   else openLesson(following());
-  $("step").focus();
+  $("step").focus({ preventScroll: true });
+  $("lessons").scrollIntoView({ block: "nearest" }); // the name of the lesson stays in view
 };
 $("lessons").onchange = () => openLesson(lessons[$("lessons").value]);
 $("tongue").onchange = () => {
