@@ -281,7 +281,7 @@ def test_the_keyboard_can_stop_a_recording(page):
 
 def test_guess_needs_listening_first(page):
     page.click("#mode-tutorial")
-    page.get_by_role("button", name="Guess").click()
+    page.get_by_role("button", name="Guess", exact=True).click()
     guess = page.locator("#step .pair button").first
     expect(guess).to_be_disabled()
     page.get_by_role("button", name="Play").click()
@@ -304,3 +304,30 @@ def test_messages_go_away_but_a_model_error_stays(page, monkeypatch):
     page.click("#mode-tutorial")
     expect(page.locator("#step")).not_to_be_empty()
     expect(page.locator("#message")).to_contain_text("could not be loaded")
+
+
+def test_real_people_say_the_words(page):
+    page.click("#mode-tutorial")
+    page.select_option("#lessons", label="“an”, as in blanc")
+    page.get_by_role("button", name="Hear", exact=True).click()
+    word = page.get_by_role("button", name="sang", exact=True)
+    heard = set()
+    for _ in range(2):
+        with page.expect_response(lambda response: "/voices/" in response.url) as answer:
+            word.click()
+        assert answer.value.ok
+        heard.add(answer.value.url.rsplit("/", 1)[1])
+        expect(word).to_be_enabled()
+        expect(page.locator("#message")).to_be_empty()  # the browser can play it
+    assert heard == {"sang-1.mp3", "sang-2.mp3"}
+
+    page.get_by_role("button", name="Guess", exact=True).click()
+    for _ in range(3):  # the computer voice comes first
+        page.get_by_role("button", name="Play").click()
+        page.locator("#step .pair button").first.click()
+        page.get_by_role("button", name="Another one").click()
+    expect(page.locator("#step")).to_contain_text("A real person this time")
+    with page.expect_response(lambda response: "/voices/" in response.url):
+        page.get_by_role("button", name="Play").click()
+    page.locator("#step .pair button").first.click()
+    expect(page.locator("#step [role=status]")).to_contain_text("it was")

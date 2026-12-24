@@ -9,6 +9,7 @@ const LIPS = {
   open: { outer: [38, 27], inner: [26, 16] },
   "open, round": { outer: [31, 27], inner: [15, 14] },
 };
+const SPEAKERS = 2; // recordings of each word in "real"
 let steps = [];
 let step = 0;
 let round = 0; // in the Guess step
@@ -33,6 +34,14 @@ function lips(word, shape) {
   figure.innerHTML = `<svg viewBox="0 0 100 56" aria-hidden="true">${ellipse("lips", outer)}${ellipse("opening", inner)}</svg>`;
   figure.append(element("figcaption", "", `${word}: ${shape} lips`));
   return figure;
+}
+
+// A word said by a real person, someone else each time. "sœur" is in voices/soeur-1.mp3 and so on.
+const turns = {};
+function realVoice(word) {
+  const name = word.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace("œ", "oe");
+  turns[word] = ((turns[word] ?? Math.floor(Math.random() * SPEAKERS)) + 1) % SPEAKERS;
+  return play(`voices/${name}-${turns[word] + 1}.mp3`);
 }
 
 function openLesson(next) {
@@ -102,27 +111,32 @@ const draw = {
   },
 
   Hear() {
-    const rows = lesson.pairs.map((pair) => {
+    const rows = (pairs, play) => pairs.map((pair) => {
       const row = element("div", "pair");
       row.lang = "fr";
-      row.append(...pair.map((word) => button(word, () => say(word, true), "sound")));
+      row.append(...pair.map((word) => button(word, () => play(word), "sound")));
       return row;
     });
-    $("step").replaceChildren(element("p", "", "Press the two words in turn and listen for the difference."), ...rows);
+    $("step").replaceChildren(
+      element("p", "", "Press the two words in turn and listen for the difference."),
+      ...rows(lesson.pairs, (word) => say(word, true)),
+      ...(lesson.real ? [element("p", "", "Now real people. Press a word again to hear someone else."), ...rows(lesson.real, realVoice)] : []));
   },
 
   Guess() {
-    const pair = lesson.pairs[round];
+    const rounds = [...lesson.pairs, ...(lesson.real || [])];
+    const pair = rounds[round];
+    const real = round >= lesson.pairs.length;
     const answer = pair[Math.floor(Math.random() * pair.length)];
     const feedback = element("p");
     feedback.setAttribute("role", "status");
     const more = element("p", "more");
     const choices = pair.map((word) => button(word, () => {
-      choices.forEach((node) => { node.onclick = () => say(node.textContent, true); });
+      choices.forEach((node) => { node.onclick = () => (real ? realVoice(node.textContent) : say(node.textContent, true)); });
       feedback.className = word === answer ? "good" : "close";
       feedback.textContent = (word === answer ? "Yes, " : "Not quite, ")
         + `it was “${answer.replace(/\.$/, "")}”. Press the words to compare them.`;
-      if (round + 1 < lesson.pairs.length) {
+      if (round + 1 < rounds.length) {
         more.append(button("Another one", () => {
           quiet();
           round += 1;
@@ -134,7 +148,7 @@ const draw = {
     }));
     choices.forEach((node) => { node.disabled = true; }); // until the word was played
     const play = button("Play", async () => {
-      if (!await say(answer, false)) return;
+      if (!await (real ? realVoice(answer) : say(answer, false))) return;
       choices.forEach((node) => { node.className = "sound"; });
       refresh();
     }, "sound play");
@@ -142,7 +156,7 @@ const draw = {
     row.lang = "fr";
     row.append(...choices);
     $("step").replaceChildren(
-      element("p", "", "Press Play. Which one do you hear?"),
+      element("p", "", real ? "A real person this time. Which one do you hear?" : "Press Play. Which one do you hear?"),
       play, row, feedback, more);
   },
 

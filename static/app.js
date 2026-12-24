@@ -71,9 +71,10 @@ function quiet() {
 
 // --- Listening ---------------------------------------------------------------
 
-const say = (text, slow) => run("Preparing the voice…", async () => {
+const say = (text, slow) => play("/api/speak" + query(text) + "&slow=" + slow);
+const play = (path) => run("Preparing the voice…", async () => {
   quiet();
-  const blob = await (await api("/api/speak" + query(text) + "&slow=" + slow)).blob();
+  const blob = await (await api(path)).blob();
   URL.revokeObjectURL(voice.src);
   voice.src = URL.createObjectURL(blob);
   await voice.play();

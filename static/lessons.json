@@ -29,9 +29,10 @@
     ],
     "mouths": [["tu", "round"], ["si", "spread"]],
     "pairs": [["dans la rue", "dans la roue"], ["c'est sûr", "c'est sourd"], ["le dessus", "le dessous"]],
+    "real": [["dessus", "dessous"]],
     "sounds": {"y": {"said": "u", "fix": "Say “ee”, keep your tongue there, and only round your lips."}},
     "note": "The app can miss an English “oo” here, so compare your recording with Listen as well.",
-    "say": ["la rue", "une minute", "La lune est belle", "Il est sûr"],
+    "say": ["la rue", "la musique", "La lune est belle", "Il est sûr"],
     "remember": [
       "“u” alone is the “tu” sound: rue, lune, salut.",
       "“ou” is the other one: vous, rouge, jour.",
@@ -48,6 +49,7 @@
     ],
     "mouths": [["deux", "round"], ["des", "spread"]],
     "pairs": [["deux", "des"], ["il pleut", "il plaît"], ["la peur", "la paire"]],
+    "real": [["sœur", "serre"], ["peur", "paire"]],
     "sounds": {
       "ø": {"said": "e", "fix": "Say “des”, then round your lips."},
       "œ": {"said": "ɛ", "fix": "Say “è”, then round your lips."}
@@ -70,6 +72,7 @@
     ],
     "mouths": [["é", "spread"], ["è", "open"]],
     "pairs": [["les prés", "les prix"], ["un pré", "un prêt"], ["premier", "première"]],
+    "real": [["premier", "première"], ["pré", "prêt"]],
     "sounds": {
       "e": {
         "said": "i",
@@ -93,6 +96,7 @@
     ],
     "mouths": [["è", "open"], ["é", "spread"]],
     "pairs": [["le père", "le pire"], ["la mère", "la mire"], ["la belle", "la bille"]],
+    "real": [["père", "pire"]],
     "sounds": {"ɛ": {"said": "i", "fix": "Drop your jaw a little more, as in “bed”."}},
     "say": ["ma mère", "la boulangère", "Elle aime la neige", "Mon père est belge"],
     "remember": [
@@ -129,6 +133,7 @@
     ],
     "mouths": [["vie", "spread"]],
     "pairs": [["le lit", "le lait"], ["le nid", "le nez"], ["assis", "assez"]],
+    "real": [["assis", "assez"], ["nid", "nez"]],
     "sounds": {"i": {"said": "e", "fix": "Smile more and push your tongue up."}},
     "say": ["la vie", "midi", "Il habite ici", "Il a fini"],
     "remember": [
@@ -146,6 +151,7 @@
     ],
     "mouths": [["chat", "open"]],
     "pairs": [["la balle", "la belle"], ["la salle", "la selle"], ["la mare", "la mère"]],
+    "real": [["salle", "selle"]],
     "sounds": {"a": {"said": "ɛ", "fix": "Open your mouth wider."}},
     "say": ["madame", "la salade", "Ça va mal", "Il va à la gare"],
     "remember": [
@@ -164,6 +170,7 @@
     ],
     "mouths": [["blanc", "open"], ["blond", "round"]],
     "pairs": [["il est blanc", "il est blond"], ["le temps", "le ton"], ["sans sel", "son sel"]],
+    "real": [["sang", "son"], ["banc", "bon"]],
     "sounds": {"ɑ̃": {"said": "ɔ̃", "fix": "Open your mouth more, with your lips relaxed."}},
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
     "note": "The app can miss “on” said instead of “an”, so compare your recording with Listen as well.",
@@ -184,6 +191,7 @@
     ],
     "mouths": [["bon", "round"], ["banc", "open"]],
     "pairs": [["le son", "le sang"], ["c'est long", "c'est lent"], ["le ton", "le temps"]],
+    "real": [["ton", "temps"], ["son", "sans"]],
     "sounds": {"ɔ̃": {"said": "ɑ̃", "fix": "Make your lips smaller and rounder."}},
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
     "say": ["la maison", "une chanson", "un bon garçon", "Il chante une chanson"],
@@ -204,6 +212,7 @@
     ],
     "mouths": [["vin", "spread"], ["vent", "open"]],
     "pairs": [["le bain", "le banc"], ["la teinte", "la tente"], ["éteindre", "étendre"]],
+    "real": [["vin", "vent"], ["teinte", "tente"]],
     "sounds": {
       "ɛ̃": {"said": "ɑ̃", "fix": "Spread your lips and close your mouth a little."},
       "œ̃": {"said": "ɑ̃", "fix": "Close your mouth a little."}
@@ -225,6 +234,7 @@
       "This often tells a man from a woman, or one person from several."
     ],
     "pairs": [["Jean", "Jeanne"], ["certain", "certaine"], ["il vient", "ils viennent"]],
+    "real": [["bon", "bonne"], ["vient", "viennent"]],
     "sounds": {
       "ɑ̃": {"said": "an", "fix": "Stop before your tongue touches the top of your mouth."},
       "ɔ̃": {"said": "ɔn", "fix": "Stop before your tongue touches the top of your mouth."},
@@ -245,6 +255,7 @@
       "Make a light, soft rub in the throat. It is weaker than gargling."
     ],
     "pairs": [["le riz", "le lit"], ["les rois", "les lois"], ["la mare", "la malle"]],
+    "real": [["rire", "lire"], ["roi", "loi"]],
     "sounds": {"ʁ": {"said": "l", "fix": "Keep the tip of your tongue down and use the back."}},
     "note": "The app may accept an English “r” or a rolled one, so compare your recording with Listen as well.",
     "say": ["la mer", "au revoir", "se reposer", "Je préfère le noir"],
@@ -263,6 +274,7 @@
       "Do not start with a “t” or a “d”. The air flows from the beginning."
     ],
     "pairs": [["Jean", "chant"], ["la cage", "la cache"], ["j'ai", "chez"]],
+    "real": [["Jean", "chant"]],
     "sounds": {
       "ʒ": {"said": "ʃ", "fix": "Start your voice before the sound. You should feel your throat buzz."},
       "ʃ": {"said": "s", "fix": "Pull your tongue back and push your lips forward."}
@@ -287,6 +299,7 @@
       "For “d”, your throat buzzes before you let go."
     ],
     "pairs": [["dans", "temps"], ["des doigts", "des toits"], ["la douche", "la touche"]],
+    "real": [["vide", "vite"], ["monde", "monte"], ["dent", "tant"]],
     "sounds": {
       "d": {"said": "t", "fix": "Start your voice before the sound. You should feel your throat buzz."},
       "t": {"said": "d", "fix": "No voice here. Your throat should not buzz."}
@@ -307,6 +320,7 @@
       "For “v”, your throat buzzes. The lips never touch each other, or it becomes a “b”."
     ],
     "pairs": [["c'est vous", "c'est fou"], ["le verre", "le fer"], ["il vaut", "il faut"]],
+    "real": [["ville", "fille"], ["verre", "fer"]],
     "sounds": {
       "v": {
         "said": "f",
@@ -330,6 +344,7 @@
       "It changes the meaning: “poisson” is fish, “poison” is poison."
     ],
     "pairs": [["le poisson", "le poison"], ["ils sont", "ils ont"], ["le dessert", "le désert"]],
+    "real": [["poisson", "poison"], ["basse", "base"]],
     "sounds": {
       "s": {"said": "z", "fix": "No voice here. Your throat should not buzz."},
       "z": {"said": "s", "fix": "Start your voice before the sound. You should feel your throat buzz."}
@@ -350,6 +365,7 @@
       "For “b”, your throat buzzes before your lips open."
     ],
     "pairs": [["le pain", "le bain"], ["la poule", "la boule"], ["la pierre", "la bière"]],
+    "real": [["pas", "bas"]],
     "sounds": {
       "p": {"said": "b", "fix": "No voice here. Your throat should not buzz."},
       "b": {"said": "p", "fix": "Start your voice before the sound. You should feel your throat buzz."}
@@ -370,6 +386,7 @@
       "For “g”, your throat buzzes before you let go."
     ],
     "pairs": [["la classe", "la glace"], ["le camp", "le gant"], ["les coûts", "les goûts"]],
+    "real": [["classe", "glace"]],
     "sounds": {
       "k": {"said": "ɡ", "fix": "No voice here. Your throat should not buzz."},
       "ɡ": {"said": "k", "fix": "Start your voice before the sound. You should feel your throat buzz."}
@@ -390,6 +407,7 @@
       "Say it as one sound, not as “g” and then “n”."
     ],
     "pairs": [["l'agneau", "l'anneau"], ["les règnes", "les reines"], ["peigner", "peiner"]],
+    "real": [["règne", "reine"]],
     "sounds": {"ɲ": {"said": "n", "fix": "Use the middle of your tongue, as in “canyon”."}},
     "say": ["la montagne", "un agneau", "Il se baigne", "La campagne est verte"],
     "remember": [
@@ -406,6 +424,7 @@
       "For “n”, touch behind your top teeth and hum. At the end of a word, let each one ring clearly."
     ],
     "pairs": [["le lit", "le nid"], ["la motte", "la note"], ["le mien", "le lien"]],
+    "real": [["mort", "nord"], ["même", "mène"]],
     "say": ["madame", "la semaine", "Elle est belle", "une bonne pomme"],
     "remember": [
       "“ll”, “mm” and “nn” sound like one letter: elle, pomme, bonne.",
@@ -422,6 +441,7 @@
       "“h” is never said: l'hôtel, l'homme."
     ],
     "pairs": [["français", "française"], ["ouvert", "ouverte"], ["froid", "froide"]],
+    "real": [["petit", "petite"], ["ouvert", "ouverte"]],
     "say": ["un grand lit", "l'homme est grand", "trois petits chats", "Les enfants parlent"],
     "remember": [
       "The final letters most often said are c, r, f and l, the consonants of “careful”: avec, jour, neuf, il.",
@@ -438,6 +458,7 @@
       "It is all one syllable: “moi” is one beat."
     ],
     "pairs": [["le bois", "le bas"], ["le roi", "le rat"], ["le toit", "le tas"]],
+    "real": [["toit", "tas"], ["bois", "bas"]],
     "sounds": {"w": {"said": "v", "fix": "Start with tightly round lips, as for “ou”, then slide."}},
     "say": ["ce soir", "toi et moi", "tout droit", "La voiture est noire"],
     "remember": [
@@ -455,6 +476,7 @@
       "Keep your tongue still. If it moves back, “lui” turns into “Louis”."
     ],
     "pairs": [["lui", "Louis"], ["le fruit", "le froid"], ["suis", "soie"]],
+    "real": [["lui", "Louis"]],
     "sounds": {"y": {"said": "u", "fix": "Start from the “u” of “tu”, with your tongue at the front."}},
     "say": ["la nuit", "la pluie", "Il fait nuit", "Je suis en Suisse"],
     "remember": [
@@ -471,6 +493,7 @@
       "Do not say an “l”: “fille” is close to “fee-y”."
     ],
     "pairs": [["la famille", "la femme"], ["la paille", "la pâte"], ["le rayon", "le rond"]],
+    "real": [["fille", "fil"], ["vieille", "ville"]],
     "sounds": {"j": {"said": "", "fix": "Make a clear “y” here, as in “yes”."}},
     "say": ["un crayon", "la vieille ville", "la fête du travail", "Hier il a payé"],
     "remember": [
