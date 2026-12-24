@@ -1,0 +1,221 @@
+// The lessons. Each one goes through the same steps, one on screen at a time.
+// Lessons without "pairs" have nothing to compare, and those without "sounds" check the whole phrase.
+// It shares phrase(), say(), run() and element() with app.js.
+
+const LAST_KEY = "lesson"; // the title of the last lesson opened
+const LIPS = {
+  round: { outer: [27, 24], inner: [10, 8] },
+  spread: { outer: [46, 17], inner: [32, 5] },
+  open: { outer: [38, 27], inner: [26, 16] },
+  "open, round": { outer: [31, 27], inner: [15, 14] },
+};
+const SPEAKERS = 2; // recordings of each word in "real"
+let steps = [];
+let step = 0;
+let round = 0; // in the Guess step
+
+function button(text, onclick, className = "") {
+  const node = element("button", className, text);
+  node.type = "button";
+  node.onclick = onclick;
+  return node;
+}
+
+function list(items) {
+  const node = element("ul");
+  node.append(...items.map((text) => element("li", "", text)));
+  return node;
+}
+
+function lips(word, shape) {
+  const { outer, inner } = LIPS[shape];
+  const ellipse = (kind, [rx, ry]) => `<ellipse class="${kind}" cx="50" cy="28" rx="${rx}" ry="${ry}"/>`;
+  const figure = element("figure");
+  figure.innerHTML = `<svg viewBox="0 0 100 56" aria-hidden="true">${ellipse("lips", outer)}${ellipse("opening", inner)}</svg>`;
+  figure.append(element("figcaption", "", `${word}: ${shape} lips`));
+  return figure;
+}
+
+// A word said by a real person, someone else each time. "sœur" is in voices/soeur-1.mp3 and so on.
+const turns = {};
+function realVoice(word) {
+  const name = word.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace("œ", "oe");
+  turns[word] = ((turns[word] ?? Math.floor(Math.random() * SPEAKERS)) + 1) % SPEAKERS;
+  return play(`voices/${name}-${turns[word] + 1}.mp3`);
+}
+
+function openLesson(next) {
+  quiet();
+  show(...status);
+  lesson = next;
+  $("free").hidden = lesson !== null;
+  $("tutorial").hidden = lesson === null;
+  $("result").hidden = true;
+  $("actions").hidden = false;
+  $("next").hidden = lesson === null;
+  document.body.classList.toggle("teaching", Boolean(lesson && lesson.sounds));
+  $("mode-free").setAttribute("aria-pressed", lesson === null);
+  $("mode-tutorial").setAttribute("aria-pressed", lesson !== null);
+  if (!lesson) return;
+  lessonPhrase = lesson.say[0];
+  steps = lesson.pairs ? ["Learn", "Hear", "Guess", "Say", "Remember"] : ["Learn", "Say", "Remember"];
+  try {
+    localStorage.setItem(LAST_KEY, lesson.title);
+  } catch { /* no storage: the tutorial opens at the first lesson */ }
+  drawLessonList();
+  openStep(0);
+}
+
+function drawLessonList() {
+  const groups = [...new Set(lessons.map(({ group }) => group))];
+  $("lessons").replaceChildren(...groups.map((name) => {
+    const group = element("optgroup");
+    group.label = name;
+    group.append(...lessons.filter((item) => item.group === name).map((item) => {
+      const option = element("option", "", item.title);
+      option.value = lessons.indexOf(item);
+      option.selected = item === lesson;
+      return option;
+    }));
+    return group;
+  }));
+}
+
+function openStep(next) {
+  step = next;
+  round = 0;
+  quiet();
+  show(...status);
+  $("result").hidden = true;
+  $("actions").hidden = steps[step] !== "Say";
+  $("steps").replaceChildren(...steps.map((name, i) => {
+    const node = button(name, () => {
+      openStep(i);
+      $("steps").children[i].focus();
+    });
+    if (i === step) node.setAttribute("aria-current", "step");
+    return node;
+  }));
+  const following = lessons[lessons.indexOf(lesson) + 1];
+  $("next").hidden = step === steps.length - 1 && !following;
+  $("next").textContent = step < steps.length - 1 ? `Next: ${steps[step + 1]}` : `Next lesson: ${following?.title}`;
+  draw[steps[step]]();
+  refresh();
+}
+
+const draw = {
+  Learn() {
+    const mouths = element("div", "mouths");
+    mouths.append(...(lesson.mouths || []).map(([word, shape]) => lips(word, shape)));
+    $("step").replaceChildren(...(lesson.mouths ? [mouths] : []), list(lesson.learn));
+  },
+
+  Hear() {
+    const rows = (pairs, play) => pairs.map((pair) => {
+      const row = element("div", "pair");
+      row.lang = "fr";
+      row.append(...pair.map((word) => button(word, () => play(word), "sound")));
+      return row;
+    });
+    $("step").replaceChildren(
+      element("p", "", "Press the two words in turn and listen for the difference."),
+      ...rows(lesson.pairs, (word) => say(word, true)),
+      ...(lesson.real ? [element("p", "", "Now real people. Press a word again to hear someone else."), ...rows(lesson.real, realVoice)] : []));
+  },
+
+  Guess() {
+    const rounds = [...lesson.pairs, ...(lesson.real || [])];
+    const pair = rounds[round];
+    const real = round >= lesson.pairs.length;
+    const answer = pair[Math.floor(Math.random() * pair.length)];
+    const feedback = element("p");
+    feedback.setAttribute("role", "status");
+    const more = element("p", "more");
+    const choices = pair.map((word) => button(word, () => {
+      choices.forEach((node) => { node.onclick = () => (real ? realVoice(node.textContent) : say(node.textContent, true)); });
+      feedback.className = word === answer ? "good" : "close";
+      feedback.textContent = (word === answer ? "Yes, " : "Not quite, ")
+        + `it was “${answer.replace(/\.$/, "")}”. Press the words to compare them.`;
+      if (round + 1 < rounds.length) {
+        more.append(button("Another one", () => {
+          quiet();
+          round += 1;
+          draw.Guess();
+          refresh();
+          $("step").focus();
+        }));
+      }
+    }));
+    choices.forEach((node) => { node.disabled = true; }); // until the word was played
+    const play = button("Play", async () => {
+      if (!await (real ? realVoice(answer) : say(answer, false))) return;
+      choices.forEach((node) => { node.className = "sound"; });
+      refresh();
+    }, "sound play");
+    const row = element("div", "pair");
+    row.lang = "fr";
+    row.append(...choices);
+    $("step").replaceChildren(
+      element("p", "", real ? "A real person this time. Which one do you hear?" : "Press Play. Which one do you hear?"),
+      play, row, feedback, more);
+  },
+
+  Say() {
+    const phrases = element("div", "choices");
+    phrases.lang = "fr";
+    phrases.append(...lesson.say.map((text) => {
+      const node = button(text, () => {
+        lessonPhrase = text;
+        $("result").hidden = true;
+        for (const other of phrases.children) other.setAttribute("aria-pressed", other === node);
+      });
+      node.setAttribute("aria-pressed", text === lessonPhrase);
+      return node;
+    }));
+    const intro = "Pick a phrase, listen, then record yourself."
+      + (lesson.sounds ? " Only the sound of this lesson is checked." : "");
+    $("step").replaceChildren(element("p", "", intro), ...(lesson.note ? [element("p", "", lesson.note)] : []), phrases);
+  },
+
+  Remember() {
+    $("step").replaceChildren(element("p", "", "Good to know:"), list(lesson.remember));
+  },
+};
+
+function renderLesson({ score, words, extras }) {
+  $("lesson-result").hidden = !lesson?.sounds;
+  if (!lesson?.sounds) return;
+  const checked = words.flatMap((word) => word.phones
+    .filter(({ phone }) => phone in lesson.sounds)
+    .map((sound) => ({ ...sound, word: word.text })));
+  const missed = checked.find(({ status }) => status !== "good");
+  const extra = extras.find((phone) => phone in (lesson.extras || {}));
+  if (score < 45) {
+    $("lesson-result").textContent = "That was too far from the phrase. Listen and try again.";
+  } else if (!missed && extra) {
+    $("lesson-result").textContent = `I heard an extra /${extra}/. ${lesson.extras[extra]}`;
+  } else if (!checked.some(({ heard }) => heard)) {
+    $("lesson-result").textContent = "I did not hear the sound of this lesson. Try again, a little slower.";
+  } else if (!missed) {
+    $("lesson-result").textContent = "You got the sound of this lesson. Well done!";
+  } else {
+    const heard = missed.heard ? `I heard /${missed.heard}/ instead of /${missed.phone}/` : `I did not hear /${missed.phone}/`;
+    $("lesson-result").textContent = `${heard} in “${missed.word}”. ${lesson.sounds[missed.phone].fix}`;
+  }
+}
+
+$("next").onclick = () => {
+  if (step < steps.length - 1) openStep(step + 1);
+  else openLesson(lessons[lessons.indexOf(lesson) + 1]);
+  $("step").focus();
+};
+$("lessons").onchange = () => openLesson(lessons[$("lessons").value]);
+$("mode-free").onclick = () => { if (lesson) openLesson(null); };
+$("mode-tutorial").onclick = () => lesson || run("Opening the lessons…", async () => {
+  if (!lessons.length) lessons = await (await api("lessons.json")).json();
+  let last = "";
+  try {
+    last = localStorage.getItem(LAST_KEY);
+  } catch { /* same */ }
+  openLesson(lessons.find(({ title }) => title === last) || lessons[0]);
+});

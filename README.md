@@ -2,6 +2,8 @@
 
 Type a French phrase, listen to it, say it, and see which sounds to work on.
 
+The **Tutorial** tab has short lessons on sounds that learners often find hard. Most of them show how to make a sound, let you hear and guess the difference between two words, check you when you say it, and explain how it is written. There are 30, from single sounds to liaison and rhythm, in `static/lessons.json`.
+
 Everything runs on your own computer. Your recordings are never saved or sent anywhere.
 
 ## Run it
@@ -47,7 +49,7 @@ The score is a guide and not an exam. The recogniser makes mistakes too, especia
 | `phonetics.py` | Text to sounds, scoring and tips |
 | `models.py` | Speech recognition and the French voice |
 | `second_look.npz` | The small checks for the second look, made by `tools/train_second_look.py` |
-| `static/` | The web page |
+| `static/` | The web page, with the lessons in `lessons.json` and real voices in `voices/` |
 
 ## Tests
 
@@ -67,3 +69,7 @@ The phrases for the second command are in `tests/phrases.csv`, and typical mista
 ## License
 
 The code is under the [MIT License](LICENSE). The [speech recogniser](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) is for non-commercial use only (CC BY-NC 4.0). The app also uses [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) with a French voice trained on the [SIWIS dataset](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0). `second_look.npz` was made from [Common Voice recordings](https://huggingface.co/datasets/Cnam-LMSSC/common_voice_13_french_phoneme) (CC BY 4.0) and the [UPMC voices](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/upmc/medium) of Piper (CC BY-SA 4.0).
+
+Some words, phrases and explanations in the lessons are adapted from [Français interactif](https://www.laits.utexas.edu/fi/) by COERLL, University of Texas at Austin ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)).
+
+The real voices in `static/voices/` are from the [Multilingual Spoken Words Corpus](https://huggingface.co/datasets/MLCommons/ml_spoken_words) by MLCommons ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), made from Common Voice recordings. They were trimmed, evened out in volume and converted to MP3. `sources.tsv` lists the original clips.

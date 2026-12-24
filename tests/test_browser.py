@@ -6,6 +6,7 @@ BROWSER picks the browser: chromium (default), firefox or webkit, the engine of 
 import os
 import threading
 import time
+from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
 import pytest
@@ -168,3 +169,165 @@ def test_blocked_microphone(page):
     page.click("#record")
     expect(page.locator("#message.error")).to_contain_text("The microphone is blocked")
     expect(page.locator("#record")).to_be_enabled()
+
+
+def test_a_lesson(page, recogniser):
+    page.click("#mode-tutorial")
+    expect(page.locator("#lessons")).to_contain_text("as in le")
+    expect(page.locator("#step svg")).to_have_count(2)
+    expect(page.locator("#actions")).to_be_hidden()
+
+    page.click("#next")
+    with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
+        page.get_by_role("button", name="les livres").click()
+    assert answer.value.ok and answer.value.url.endswith("&slow=true")
+
+    # Guess every pair: the page says which one was really played.
+    page.click("#next")
+    for left in (2, 1, 0):
+        with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
+            page.get_by_role("button", name="Play").click()
+        played = parse_qs(urlsplit(answer.value.url).query)["text"][0]
+        guess = page.locator("#step .pair button").first
+        expect(guess).to_be_enabled()
+        right = guess.inner_text() == played
+        guess.click()
+        expect(page.locator("#step [role=status]")).to_contain_text(
+            f"{'Yes' if right else 'Not quite'}, it was “{played}”"
+        )
+        another = page.get_by_role("button", name="Another one")
+        expect(another).to_have_count(1 if left else 0)
+        if left:
+            another.click()
+
+    # Only the sound of the lesson counts.
+    page.click("#next")
+    recogniser.hears = "le livʁ"
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text("I heard /e/ instead of /ə/ in “le”. Keep the tongue")
+    recogniser.hears = "lə lifʁ"
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text("Well done")
+    expect(page.locator("#words .wrong, #words .close")).to_have_count(0)
+    expect(page.locator("#score")).to_be_hidden()
+
+    page.click("#next")
+    expect(page.locator("#step")).to_contain_text("je, te, le, de")
+    expect(page.locator("#next")).to_contain_text("Next lesson")
+
+    # Free practice is as it was.
+    page.click("#mode-free")
+    expect(page.locator("#next")).to_be_hidden()
+    expect(page.locator("#text")).to_have_value(PHRASE)
+    recogniser.hears = PERFECT
+    record(page, 0.5)
+    expect(page.locator("#score")).to_have_text("100% · Excellent")
+    expect(page.locator("#lesson-result")).to_be_hidden()
+
+
+def test_every_lesson_opens(page):
+    page.click("#mode-tutorial")
+    expect(page.locator("#step")).not_to_be_empty()  # the lessons are loaded
+    titles = page.locator("#lessons option").all_inner_texts()
+    assert len(titles) == len(set(titles)) >= 30
+    for title in titles:
+        assert page.locator("#lessons option:checked").inner_text() == title
+        while "Next:" in page.inner_text("#next"):
+            assert page.inner_text("#step").strip()
+            page.click("#next")
+        assert page.inner_text("#step").strip()
+        if title != titles[-1]:
+            page.click("#next")
+    expect(page.locator("#next")).to_be_hidden()
+
+    # The page opens where the learner stopped, even after a break.
+    page.reload()
+    page.click("#mode-tutorial")
+    expect(page.locator("#lessons option:checked")).to_have_text(titles[-1])
+
+
+def test_a_lesson_that_checks_the_whole_phrase(page, recogniser):
+    page.click("#mode-tutorial")
+    page.select_option("#lessons", label="Joining two vowels, as in tu as")
+    expect(page.locator("#steps button")).to_have_text(["Learn", "Say", "Remember"])
+    page.click("#next")
+    recogniser.hears = "tua"
+    record(page, 0.5)
+    expect(page.locator("#words .wrong")).to_have_text(["y"])
+    expect(page.locator("#score")).to_be_visible()
+    expect(page.locator("#lesson-result")).to_be_hidden()
+
+
+def test_a_lesson_hears_an_extra_sound(page, recogniser):
+    page.click("#mode-tutorial")
+    page.select_option("#lessons", label="“j” and “ch”, as in Jean and chant")
+    page.get_by_role("button", name="Say", exact=True).click()
+    page.get_by_role("button", name="un gros chat").click()
+    recogniser.hears = "œ̃ɡʁotʃa"
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text("I heard an extra /t/")
+
+
+def test_the_keyboard_can_stop_a_recording(page):
+    page.focus("#record")
+    page.keyboard.press("Space")
+    expect(page.locator("#record")).to_have_text("Stop")
+    expect(page.locator("#record")).to_be_focused()
+    time.sleep(0.5)
+    page.keyboard.press("Space")
+    expect(page.locator("#score")).to_have_text("100% · Excellent")
+    expect(page.locator("#spoken")).to_have_text("100% · Excellent")
+
+
+def test_guess_needs_listening_first(page):
+    page.click("#mode-tutorial")
+    page.get_by_role("button", name="Guess", exact=True).click()
+    guess = page.locator("#step .pair button").first
+    expect(guess).to_be_disabled()
+    page.get_by_role("button", name="Play").click()
+    expect(guess).to_be_enabled()
+
+
+def test_messages_go_away_but_a_model_error_stays(page, monkeypatch):
+    page.click("#mode-tutorial")
+    page.get_by_role("button", name="Say", exact=True).click()
+    page.route("**/api/speak*", lambda route: route.fulfill(status=500, json={"detail": "No voice"}))
+    page.click("#listen")
+    expect(page.locator("#message")).to_have_text("No voice")
+    page.click("#next")
+    expect(page.locator("#message")).to_be_empty()
+
+    monkeypatch.setattr(server.coach, "state", "error")
+    monkeypatch.setattr(server.coach, "message", "The speech models could not be loaded.")
+    page.reload()
+    expect(page.locator("#message")).to_contain_text("could not be loaded")
+    page.click("#mode-tutorial")
+    expect(page.locator("#step")).not_to_be_empty()
+    expect(page.locator("#message")).to_contain_text("could not be loaded")
+
+
+def test_real_people_say_the_words(page):
+    page.click("#mode-tutorial")
+    page.select_option("#lessons", label="“an”, as in blanc")
+    page.get_by_role("button", name="Hear", exact=True).click()
+    word = page.get_by_role("button", name="sang", exact=True)
+    heard = set()
+    for _ in range(2):
+        with page.expect_response(lambda response: "/voices/" in response.url) as answer:
+            word.click()
+        assert answer.value.ok
+        heard.add(answer.value.url.rsplit("/", 1)[1])
+        expect(word).to_be_enabled()
+        expect(page.locator("#message")).to_be_empty()  # the browser can play it
+    assert heard == {"sang-1.mp3", "sang-2.mp3"}
+
+    page.get_by_role("button", name="Guess", exact=True).click()
+    for _ in range(3):  # the computer voice comes first
+        page.get_by_role("button", name="Play").click()
+        page.locator("#step .pair button").first.click()
+        page.get_by_role("button", name="Another one").click()
+    expect(page.locator("#step")).to_contain_text("A real person this time")
+    with page.expect_response(lambda response: "/voices/" in response.url):
+        page.get_by_role("button", name="Play").click()
+    page.locator("#step .pair button").first.click()
+    expect(page.locator("#step [role=status]")).to_contain_text("it was")

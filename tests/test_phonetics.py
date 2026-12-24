@@ -1,6 +1,12 @@
+import json
+import unicodedata
+from pathlib import Path
+
 import pytest
 
 from phonetics import align, assess, compare, spellings, split_phones, text_to_words
+
+STATIC = Path(__file__).parent.parent / "static"
 
 
 def check(text, heard):
@@ -104,3 +110,22 @@ def test_sounds_the_recogniser_often_gets_wrong_are_flagged():
 )
 def test_both_ways_of_writing_gn_are_the_same_sound(text, heard):
     assert check(text, heard)["score"] == 100
+
+
+LESSONS = json.loads((STATIC / "lessons.json").read_text(encoding="utf-8"))
+
+
+def test_every_lesson_sound_is_in_its_phrases():
+    for lesson in LESSONS:
+        phones = {p for phrase in lesson["say"] for word in text_to_words(phrase) for p in word["phones"]}
+        assert set(lesson.get("sounds", {})) <= phones, lesson["title"]
+
+
+def test_every_real_word_has_two_recordings():
+    """The files are named the way realVoice() in tutorial.js looks for them."""
+    wanted = set()
+    for word in {word for lesson in LESSONS for pair in lesson.get("real", []) for word in pair}:
+        letters = unicodedata.normalize("NFD", word.lower().replace("œ", "oe"))
+        name = "".join(letter for letter in letters if not unicodedata.combining(letter))
+        wanted |= {f"{name}-1.mp3", f"{name}-2.mp3"}
+    assert wanted == {file.name for file in (STATIC / "voices").glob("*.mp3")}

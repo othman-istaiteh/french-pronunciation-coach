@@ -15,6 +15,7 @@ correctly and once with only that one sound changed:
 
 import csv
 import io
+import json
 import re
 import unicodedata
 import wave
@@ -30,6 +31,8 @@ pytestmark = pytest.mark.models
 
 PHRASES = Path(__file__).with_name("phrases.csv")
 ACCENTS = Path(__file__).with_name("accents.csv")
+LISTEN = 1.35  # the speed of the Listen button
+LESSONS = Path(__file__).parents[1] / "static" / "lessons.json"
 
 
 @pytest.fixture(scope="module")
@@ -51,14 +54,17 @@ def results(models):
     return rows
 
 
-def say(voice, text):
+def say(voice, text, length=1):
     out = io.BytesIO()
     with wave.open(out, "wb") as wav:
         # No random variation, so that every run hears the same thing.
-        steady = SynthesisConfig(noise_scale=0, noise_w_scale=0)
+        steady = SynthesisConfig(length_scale=length, noise_scale=0, noise_w_scale=0)
         voice.voice.synthesize_wav(text, wav, syn_config=steady)
-    out.seek(0)
-    with wave.open(out) as wav:
+    return to_16k(out.getvalue())
+
+
+def to_16k(data):
+    with wave.open(io.BytesIO(data)) as wav:
         rate = wav.getframerate()
         audio = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2") / 32768
     times = np.arange(int(len(audio) * 16_000 / rate)) / 16_000
@@ -125,3 +131,36 @@ def test_the_s_of_plus_is_heard(models, phrase):
     spoken = re.sub(r"(pl[ˈˌ]?y)", r"\1s", silent)
     extras = [assess(phrase, recogniser.transcribe(say(voice, f"[[{ipa}]]")))["extras"] for ipa in (silent, spoken)]
     assert extras == [[], ["s"]]
+
+
+def lessons():
+    found = json.loads(LESSONS.read_text(encoding="utf-8"))
+    return pytest.mark.parametrize("lesson", found, ids=[lesson["title"] for lesson in found])
+
+
+@lessons()
+def test_lesson_phrases(models, lesson):
+    """Said well, a phrase passes. With the mistake of the lesson, only that sound is marked."""
+    recogniser, voice = models
+    sounds = lesson.get("sounds", {})
+    for phrase in lesson["say"]:
+        right = unicodedata.normalize("NFD", "".join("".join(s) for s in voice.voice.phonemize(phrase)))
+        for sound in ["", *(sound for sound in sounds if sound in right)]:
+            ipa = right.replace(sound, sounds[sound]["said"]) if sound else right
+            result = assess(phrase, recogniser.transcribe(say(voice, f"[[{ipa}]]", LISTEN)))
+            phones = [p for word in result["words"] for p in word["phones"]]
+            marked = {p["phone"] for p in phones if p["phone"] in sounds and p["status"] != "good"}
+            assert marked == ({sound} if sound else set()), f"{phrase}: heard /{result['heard']}/"
+            assert sound or result["score"] >= 85, f"{phrase}: heard /{result['heard']}/"
+
+
+@lessons()
+def test_lesson_pairs(models, lesson):
+    """The two words to compare must sound different."""
+    recogniser, voice = models
+    for pair in lesson.get("pairs", []):
+        if pair[0].strip(".") == pair[1].strip(" ?"):
+            continue  # a statement and a question: only the melody differs
+        for word, other in (pair, pair[::-1]):
+            heard = recogniser.transcribe(say(voice, word, LISTEN))
+            assert assess(word, heard)["score"] > assess(other, heard)["score"], f"{word}: heard /{heard}/"
