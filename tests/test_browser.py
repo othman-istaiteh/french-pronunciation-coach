@@ -55,8 +55,8 @@ class FakeRecogniser:
 
 
 class FakeVoice:
-    def speak(self, text):
-        return tone(0.5)
+    def speak(self, text, slow):
+        return tone(1 if slow else 0.5)
 
 
 @pytest.fixture(scope="module")
@@ -165,9 +165,12 @@ def test_repeated_mistakes_are_remembered(page, recogniser):
 
 
 def test_listen(page):
-    page.click("#listen")
-    expect(page.locator("#listen")).to_be_enabled()
-    expect(page.locator("#message")).to_have_text("")
+    for button, slow in [("#listen", "false"), ("#listen-slowly", "true")]:
+        with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
+            page.click(button)
+        assert answer.value.ok and answer.value.url.endswith(f"&slow={slow}")
+        expect(page.locator(button)).to_be_enabled()
+        expect(page.locator("#message")).to_have_text("")
 
 
 def test_silent_microphone(page):

@@ -16,7 +16,7 @@ function show(message, isError = false) {
 
 function refresh() {
   const recording = recorder !== null;
-  $("listen").disabled = !ready || busy || recording;
+  $("listen").disabled = $("listen-slowly").disabled = !ready || busy || recording;
   $("record").disabled = !ready || busy;
   $("record").textContent = recording ? "Stop" : "Record";
   $("record").classList.toggle("recording", recording);
@@ -56,12 +56,14 @@ const query = () => "?text=" + encodeURIComponent($("text").value);
 
 // --- Listening ---------------------------------------------------------------
 
-$("listen").onclick = () => run("Preparing the voice…", async () => {
-  const blob = await (await api("/api/speak" + query())).blob();
+const listen = (slow) => run("Preparing the voice…", async () => {
+  const blob = await (await api("/api/speak" + query() + "&slow=" + slow)).blob();
   URL.revokeObjectURL(voice.src);
   voice.src = URL.createObjectURL(blob);
   await voice.play();
 });
+$("listen").onclick = () => listen(false);
+$("listen-slowly").onclick = () => listen(true);
 
 // --- Recording ---------------------------------------------------------------
 

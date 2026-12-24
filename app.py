@@ -95,8 +95,8 @@ def read_wav(data: bytes) -> np.ndarray:
 
 
 @lru_cache(maxsize=64)
-def speak(text: str) -> bytes:
-    return coach.voice.speak(phonetics.spellings(text)[0])
+def speak(text: str, slow: bool) -> bytes:
+    return coach.voice.speak(phonetics.spellings(text)[0], slow)
 
 
 @app.get("/api/status")
@@ -105,10 +105,10 @@ def status():
 
 
 @app.get("/api/speak")
-def get_speech(text: str):
+def get_speech(text: str, slow: bool = False):
     text = clean_text(text)
     require_models()
-    return Response(speak(text), media_type="audio/wav")
+    return Response(speak(text, slow), media_type="audio/wav")
 
 
 @app.post("/api/check")

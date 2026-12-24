@@ -14,8 +14,8 @@ class FakeRecogniser:
 
 
 class FakeVoice:
-    def speak(self, text):
-        return tone(0.5)
+    def speak(self, text, slow):
+        return tone(1 if slow else 0.5)
 
 
 @pytest.fixture
@@ -57,6 +57,8 @@ def test_speak(client):
     response = client.get("/api/speak", params={"text": "bonjour"})
     assert response.headers["content-type"] == "audio/wav"
     assert response.content == tone(0.5)
+    slowly = client.get("/api/speak", params={"text": "bonjour", "slow": True})
+    assert slowly.content == tone(1)
 
 
 @pytest.mark.parametrize("text", ["", "?!", "20 ans", "a" * 201])

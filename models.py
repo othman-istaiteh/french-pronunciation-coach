@@ -7,7 +7,7 @@ from pathlib import Path
 import numpy as np
 import torch
 from huggingface_hub import hf_hub_download
-from piper_tts import PiperVoice
+from piper_tts import PiperVoice, SynthesisConfig
 from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 
 
@@ -130,9 +130,10 @@ class Voice:
         model, config = download(self.REPO, self.REVISION, self.FILES)
         self.voice = PiperVoice.load(model, config_path=config)
 
-    def speak(self, text: str) -> bytes:
-        """Returns a WAV file."""
+    def speak(self, text: str, slow: bool = False) -> bytes:
+        """Returns a WAV file. The voice's own speed, 1, is too fast for learners."""
+        speed = SynthesisConfig(length_scale=1.8 if slow else 1.35)
         out = io.BytesIO()
         with wave.open(out, "wb") as wav:
-            self.voice.synthesize_wav(text, wav)
+            self.voice.synthesize_wav(text, wav, syn_config=speed)
         return out.getvalue()
