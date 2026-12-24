@@ -247,18 +247,25 @@ function renderTries(text, { score, words }) {
     .filter((sound) => sound.times > 0)
     .sort((a, b) => b.times - a.times);
 
+  // A perfect try comes first: do not bring up older mistakes.
+  if (sounds.every(({ status }) => status === "good")) {
+    $("tries-summary").textContent = "Every sound was right this time. Well done!";
+    return;
+  }
+
   const left = TRIES - tries.length;
   $("tries-summary").textContent = left > 0
     ? `Try ${tries.length} of ${TRIES}. Record the phrase ${left === 1 ? "once" : "twice"} more to see which marks repeat.`
-    : marked.length ? `Your last ${TRIES} tries:` : `No sound was marked in your last ${TRIES} tries.`;
+    : `Your last ${TRIES} tries:`;
 
-  const lines = tries.length === 1 ? [] : marked.map(({ word, phone, times, unsure }) => {
+  const lines = tries.length === 1 ? [] : marked.map(({ word, phone, times, unsure, status }) => {
     const item = element("li", times > 1 ? "repeated" : "");
     item.append(element("strong", "", `/${phone}/ in “${word}”`),
-      times > 1
+      status === "good" ? " was right this time."
+      : times > 1
         ? ` was marked in ${times} of ${tries.length} tries. Work on this one.`
         : " was marked once. It may be a slip or a mistake by the app.",
-      unsure ? " The app is less sure about this sound." : "");
+      unsure && status !== "good" ? " The app is less sure about this sound." : "");
     return item;
   });
   for (const [sound, mistake] of Object.entries(OFTEN_MISSED)) {
