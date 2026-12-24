@@ -41,7 +41,7 @@
         "also": "ɛ"
       }
     },
-    "say": ["la clé", "Vous avez mangé", "le premier janvier", "J'ai parlé à René"],
+    "say": ["la clé", "la télé", "le premier janvier", "Le café est fermé"],
     "remember": [
       "“é” almost always has this sound: été, télé.",
       "“-ez”, and “-er” in verbs and many longer words, sound like “é”: vous parlez, chez, parler, premier. But not in mer, hiver or super.",
@@ -163,7 +163,7 @@
     "pairs": [["le lit", "le lait"], ["le nid", "le nez"], ["assis", "assez"]],
     "real": [["assis", "assez"], ["nid", "nez"]],
     "sounds": {"i": {"said": "e", "fix": "Smile more and raise the middle of your tongue, not the tip."}},
-    "say": ["la vie", "C'est fini", "Il a fini", "Il habite ici"],
+    "say": ["la vie", "C'est petit", "La vie est belle", "un taxi"],
     "remember": [
       "It is written “i”, “î” or “y”: vie, île, stylo.",
       "“in” and “im” are usually nasal, as in vin, and have their own lesson. When a vowel comes after the “n” or “m”, the “i” is normal: fini, cuisine."
@@ -395,7 +395,7 @@
     ],
     "hard_for": ["English", "Spanish"],
     "note": "The app cannot hear a puff of air, so listen for it in your own recording.",
-    "extras": {"ʃ": "Do not let the “t” slide into “tch”."}
+    "extras": {"t": ""}
   },
   {
     "group": "Consonants",
@@ -421,7 +421,8 @@
       },
       "f": {"said": "v"}
     },
-    "say": ["la ville", "une voiture", "Il faut venir", "Deux verres de vin"],
+    "note": "The app can miss a “w” said instead of “v”, so compare your recording with Listen as well.",
+    "say": ["la vache", "Je vais bien", "Il faut venir", "Deux verres de vin"],
     "remember": [
       "“v” is always “v”.",
       "“f” and “ph” are both “f”: fille, photo.",
@@ -517,7 +518,7 @@
     ],
     "pairs": [["le lit", "le nid"], ["la motte", "la note"], ["le mien", "le lien"]],
     "real": [["mort", "nord"], ["même", "mène"]],
-    "say": ["la semaine", "C'est normal", "le lundi matin", "Elle mange une pomme"],
+    "say": ["le soleil", "C'est normal", "Il est malade", "Elle mange une pomme"],
     "remember": [
       "“ll”, “mm” and “nn” sound like one letter: elle, pomme, bonne.",
       "“ill” is often a different sound, as in fille.",
@@ -634,14 +635,14 @@
       "Some words block the link: “les haricots” with no “z”. With a “z”, “les héros” (heroes) would become “les zéros”."
     ],
     "pairs": [["les eaux", "les hauts"], ["l'auteur", "la hauteur"]],
-    "say": ["l'histoire", "un homme et une femme", "les hôtels sont grands", "J'aime les haricots"],
+    "say": ["l'histoire", "un homme et une femme", "les hôtels sont grands", "C'est trop haut"],
     "remember": [
       "Common words that block the link: haricot, héros, haut, huit, honte, hasard, Hollande. So do onze, oui and yaourt. In dix-huit and vingt-huit, “huit” still links.",
       "“héros” blocks the link, but “héroïne” does not: l'héroïne.",
       "Dictionaries mark these words, often with * or ' .",
       "“ch” and “ph” are different: chat, photo."
     ],
-    "note": "The app cannot hear an “h” that you say aloud, and it often misses a “z” that you added, as in “les zaricots”. Compare your recording with Listen as well."
+    "note": "The app cannot hear an “h” that you say aloud, and it can miss a link that does not belong before “haut”. Compare your recording with Listen as well."
   },
   {
     "group": "Putting it together",

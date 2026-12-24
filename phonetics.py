@@ -115,7 +115,7 @@ _MISREAD = rf"\b(?<!e-)(?P<word>{'|'.join(sorted(_READINGS, key=len, reverse=Tru
 _ALONE = r"(?= (?:à|aux?|en|dans|sur|sous|par|avec|chez|contre|et|ici|qui|pour(?! cent))\b)"
 _NO_NOUN = r"(?= (?:est|et|ou|à|en|a|avril|août|octobre)\b)"
 _RESPELL = [
-    (r"\b(?P<word>je suis)\b", ["je suis", "chuis"]),
+    (r"\b(?P<word>je suis)\b", ["je suis", "chuis", "suis"]),
     (r"\b(?P<word>je sais)\b", ["je sais", "chais"]),
     (r"\bj'en peux (?P<word>plus)\b", ["plus"]),
     (rf"\b(?:va|vas|aime|parle|peux|peut|reste) (?P<word>plus){_END}", ["plus", "plusse"]),  # without "ne"
@@ -124,6 +124,7 @@ _RESPELL = [
     (rf"\b(?P<word>huit)(?= (?:plus|moins) {_NUMBER}\b)", ["huite"]),
     (r"\b(?P<word>vingt)(?= (?:homme|heure|habit|histoire|hôtel|hectare|hiver|huître)s?\b)", ["vinte"]),
     (r"\b(?:un|le|mon|ton|son|ce|en|des|les|mes|tes|ses|nos|vos|petit|vieux) (?P<word>(?-i:jean))\b", ["djine"]),
+    (r"\b(?<!ils )(?<!elles )(?P<word>négligent)\b", ["négligeant"]),
     # six, dix and huit on their own keep their last sound
     (rf"\b(?P<word>six){_ALONE}", ["sisse"]),
     (rf"\b(?P<word>dix){_ALONE}", ["disse"]),
@@ -188,8 +189,8 @@ _RESPELL = [
     (r"\b(?P<word>j'suis)\b", ["j'suis", "chuis", "suis"]),
     # espeak spells out the "y" at the end of a phrase: vas-y, allez-y
     (r"\w[sz]-(?P<word>y)(?=\s*(?:[^\w\s]|$))", ["zi"]),
-    # no "t" from 81 to 99
-    (r"\bquatre-(?P<word>vingt)(?=-\w)", ["vin"]),
+    # no "t" from 81 to 99, but the recogniser often writes one
+    (r"\bquatre-(?P<word>vingt)(?=-\w)", ["vin", "vinte"]),
     # no liaison after a turned question: voulez-vous un café
     (rf"\w-(?P<word>vous)(?= {_VOWEL})", ["vou", "vous"]),
     (rf"\w-(?P<word>nous)(?= {_VOWEL})", ["nou", "nous"]),
@@ -404,7 +405,7 @@ def assess(text: str, heard_ipa: str) -> dict:
 UNSURE = {"y", "ø", "ɔ", "ɛ̃", "œ̃", "ɑ̃", "ʃ", "ɲ"}
 
 
-_UNHEARD = re.compile(r"\b(?:jobs?|week-ends?|foot(?:ball)?)\b", re.IGNORECASE)
+_UNHEARD = re.compile(r"\b(?:jobs?|week-ends?|foot(?:ball)?|managers?|brunchs?|reims)\b", re.IGNORECASE)
 
 
 def is_foreign(word: dict) -> bool:
@@ -432,6 +433,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             near = {expected[i][1] for i in (here - 1, here) if 0 <= i < len(expected)}
             if (
                 any(is_foreign(words[word]) for word in near)
+                or (got == "e" and any("-t-" in words[word]["text"] for word in near))  # où va-t-on
                 or _adds_own_link(words, expected, here, got)
                 or _fills_a_gap(words, expected, here, got)
             ):
@@ -446,8 +448,12 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         skipped = want == "ə" or (want == "i" and _swallows_its_y(words, word))
         following = expected[len(marks) + 1][0] if len(marks) + 1 < len(expected) else None
         # The recogniser writes "eu une" with a single "u", and "roses sont" with a single "s".
-        merged = want in (following, _BUZZ.get(following)) or (
-            marks and marks[-1]["heard"] and want == marks[-1]["phone"]
+        if following == "ə" and len(marks) + 2 < len(expected):
+            following = expected[len(marks) + 2][0]  # c'soir: a single "s"
+        merged = (
+            (want, following) == ("a", "ɑ̃")
+            or want in (following, _BUZZ.get(following))
+            or (marks and marks[-1]["heard"] and want == marks[-1]["phone"])
         )
         if not got and (merged or skipped or _link(words, word, i) == "optional"):
             status = "good"
@@ -462,6 +468,15 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             and words[word]["text"].lower() != "cent"
         ):
             status = "good"  # c'est | une amie: the recogniser fills the gap, as in _fills_a_gap()
+        if (want, got) == ("z", "t") and _link(words, word, i) == "optional":
+            status = "good"  # pris | une: another way to fill the gap
+        if (
+            want == "ə"
+            and i == len(words[word]["phones"]) - 1
+            and word + 1 < len(words)
+            and is_foreign(words[word + 1])
+        ):
+            status = "good"  # ce week-end
         if (want, got) == ("w", "ɥ") and _letters(words[word]["text"]) == "oui":
             status = "good"
         if (want, got) == ("n", "ɲ") and _letters(words[word]["text"]).replace("’", "'") == "n'y":
@@ -572,6 +587,8 @@ def _link(words: list[dict], word: int, i: int) -> str | None:
     before = _letters(words[word - 1]["text"]) if word else ""
     if text in ("nous", "vous") and before in _PREPOSITIONS:
         return "optional"  # chez nous aussi
+    if text == "chez" and following not in ("eux", "elle", "elles", "un", "une"):
+        return "optional"  # chez Anna
     before_verb = text in ("nous", "vous", "ils", "elles")
     verb = following in _VERBS or following.endswith("ent")  # les jeunes aiment
     if following in _NO_LINK_NEEDED or (verb and not before_verb):
@@ -597,7 +614,7 @@ def _adds_own_link(words: list[dict], expected: list[tuple], here: int, heard: s
         ["ne"],
     ):
         return False  # never after a singular noun, as in "le chat aime", but after a verb, as in "je le dis à"
-    ending = {"z": ("s", "x", "z"), "t": ("t", "d")}.get(heard)
+    ending = {"z": ("s", "x", "z"), "t": ("t", "d", "s")}.get(heard)
     linked = re.match(_LINKED, following) or following in (_NO_LINK_NEEDED | {"un", "une", "en"}) - {"et", "ou"}
     linked = linked or f"{text} {following}" in ("tout ou", "deux ou", "trois ou", "tôt ou", "nuit et")
     return bool(ending and text.endswith(ending) and text != "et" and linked)
@@ -667,7 +684,22 @@ def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
             return True  # no French word ends in "ɔ", so the recogniser is wrong here
         if phones[i + 1 : i + 2] in (["l"], ["m"], ["n"]) and {phones[i], heard} == {"o", "ɔ"}:
             return True  # the recogniser writes "ɔ" for a correct "contrôle" or "fantôme"
-        if text in ("les", "des", "ces", "mes", "tes", "ses", "est", "c'est", "t'es", "es", "sais", "j'sais", "eh"):
+        if text in (
+            "les",
+            "des",
+            "dès",
+            "ces",
+            "mes",
+            "tes",
+            "ses",
+            "est",
+            "c'est",
+            "t'es",
+            "es",
+            "sais",
+            "j'sais",
+            "eh",
+        ):
             return {phones[i], heard} == {"e", "ɛ"}
         if text.endswith("ai") and i == len(phones) - 1:
             return {phones[i], heard} == {"e", "ɛ"}  # je serai, le quai
