@@ -31,7 +31,7 @@ def test_perfect_attempt(text):
 def test_wrong_vowel_is_marked_and_explained():
     result = check("tu", "tu")  # said "tout"
     assert result["score"] == 50
-    assert result["words"][0]["phones"][1] == {"phone": "y", "heard": "u", "status": "wrong"}
+    assert result["words"][0]["phones"][1] == {"phone": "y", "heard": "u", "status": "wrong", "unsure": True}
     assert "whistle" in result["tips"][0]["advice"]
 
 
@@ -92,3 +92,8 @@ def test_the_voice_uses_the_usual_reading():
 
 def test_unrelated_speech_scores_low():
     assert check("bonjour", "meʁsi")["score"] < 30
+
+
+def test_sounds_the_recogniser_often_gets_wrong_are_flagged():
+    phones = compare(text_to_words("tu"), "ty")["words"][0]["phones"]
+    assert [p["unsure"] for p in phones] == [False, True]

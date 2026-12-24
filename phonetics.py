@@ -184,6 +184,11 @@ def assess(text: str, heard_ipa: str) -> dict:
     return max(results, key=lambda result: result["score"])
 
 
+# Sounds the recogniser marks wrongly more often than others: 7 to 17% of the time on
+# 124 recordings of French volunteers, against 4% for all sounds together.
+UNSURE = {"v", "z", "o", "y", "œ", "ɛ̃", "œ̃"}
+
+
 def compare(words: list[dict], heard_ipa: str) -> dict:
     """Score an attempt, mark every expected sound, and explain the main mistakes."""
     expected = [phone for word in words for phone in word["phones"]]
@@ -203,6 +208,9 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             marks.append({"phone": want, "heard": None, "status": "good" if want == "ə" else "missing"})
         else:
             marks.append({"phone": want, "heard": got, "status": _status(want, got)})
+
+    for mark in marks:
+        mark["unsure"] = mark["phone"] in UNSURE
 
     points = sum({"good": 1, "close": 0.5}.get(m["status"], 0) for m in marks)
     remaining = iter(marks)
