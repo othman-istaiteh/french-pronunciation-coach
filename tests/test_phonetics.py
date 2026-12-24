@@ -1,4 +1,5 @@
 import json
+import time
 import unicodedata
 from pathlib import Path
 
@@ -112,6 +113,20 @@ def test_the_most_frequent_mistake_comes_first():
         ("Le huitième jour au Danemark", "ləɥitjɛmʒuʁodanmaʁk"),
         ("Il a vécu à Rouen", "ilavekyaʁuɑ̃"),
         ("Il est absent", "ilɛtapsɑ̃"),
+        ("Les jeunes aiment la musique", "leʒœnɛmlamyzik"),
+        ("Je suis avec vous aujourd'hui", "ʒəsɥizavɛkvuoʒuʁdɥi"),
+        ("Il vient avec nous après", "ilvjɛ̃avɛknuapʁɛ"),
+        ("des jeans", "dedʒin"),
+        ("des suspects", "desyspɛ"),
+        ("les aspects", "lezaspɛ"),
+        ("un whisky", "œ̃wiski"),
+        ("deux whiskys", "døwiski"),
+        ("mon hobby", "mɔ̃obi"),
+        ("En plus il pleut", "ɑ̃plysilplø"),
+        ("vingt-cinq minutes", "vɛ̃tsɛ̃minyt"),
+        ("le gros os", "ləɡʁozɔs"),
+        ("quatre os", "katʁo"),
+        ("Deux plus deux font quatre, n'oublie pas", "døplysdøfɔ̃katʁnublipa"),
         ("Il est vingt heures", "ilɛvɛ̃tœʁ"),
         ("vingt hommes", "vɛ̃tɔm"),
         ("J'crois pas", "ʒkʁwapa"),
@@ -171,7 +186,33 @@ def test_the_most_frequent_mistake_comes_first():
     ],
 )
 def test_everyday_speech_is_accepted(text, heard):
-    assert assess(text, heard)["score"] == 100
+    result = assess(text, heard)
+    assert result["score"] == 100 and not result["unchecked"]
+
+
+@pytest.mark.parametrize(
+    "text, heard, word",
+    [
+        ("La plage est jolie", "laplaɛʒɔli", "plage"),
+        ("Il habite avec elle", "ilabiavɛkɛl", "habite"),
+        ("Mon cousin est grand", "mɔ̃kuzɛɡʁɑ̃", "cousin"),
+        ("J'ai parlé à René", "ʒepaʁlaʁəne", "parlé"),
+        ("avec qui", "avɛi", "qui"),
+        ("Je sais", "ʃəsɛ", "Je"),
+        ("une bouteille", "ynbutej", "bouteille"),
+        ("Il fait soleil", "ilfɛsole", "soleil"),
+    ],
+)
+def test_a_missing_or_wrong_sound_is_never_praised(text, heard, word):
+    result = assess(text, heard)
+    assert result["score"] < 95 and f"“{word}”" in result["tips"][0]["what"]
+
+
+def test_a_long_sentence_is_quick():
+    text = "Est-ce que tu as vu notre voisin avec les fils de votre cousin, et est-ce que tu as plus de cinq pommes ?"
+    start = time.perf_counter()
+    assess(text, "ɛskətyavynɔtʁəvwazɛ̃avɛklefis")
+    assert time.perf_counter() - start < 5
 
 
 def test_the_voice_does_not_link_everything():
@@ -332,3 +373,29 @@ def test_every_reading_changes_something():
 
 def test_vingt_heures_needs_its_t():
     assert assess("Il est vingt heures", "ilɛvɛ̃œʁ")["tips"][0]["what"].startswith("I did not hear the link")
+
+
+@pytest.mark.parametrize(
+    "text, sounds",
+    [
+        ("Vas-y", "vazi"),
+        ("Voulez-vous un café", "vulevuœ̃kafe"),
+        ("En fait c'est bon", "ɑ̃fɛtsɛbɔ̃"),
+        ("Il n'en fait pas partie", "ilnɑ̃fɛpapaʁti"),
+        ("du porc", "dypɔʁ"),
+        ("New York", "nujɔʁk"),
+        ("les week-ends", "lewikɛnd"),
+        ("avant-hier", "avɑ̃tjɛʁ"),
+        ("dans l'est", "dɑ̃lɛst"),
+        ("les Champs-Élysées", "leʃɑ̃zelize"),
+        ("la chose", "laʃoz"),
+        ("de plus en plus", "dəplyzɑ̃plys"),
+        ("un jean", "œ̃dʒin"),
+        ("Jean est là", "ʒɑ̃ɛla"),
+        ("Ben est là", "bɛnɛla"),
+        ("L'est de la France", "lɛstdəlafʁɑ̃s"),
+    ],
+)
+def test_the_first_reading(text, sounds):
+    """What the voice is asked to say."""
+    assert "".join(p for w in text_to_words(text, spellings(text)[0]) for p in w["phones"]) == sounds
