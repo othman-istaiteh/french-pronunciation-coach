@@ -33,7 +33,7 @@ MICROPHONE = (
     gain.gain.value = volume;
     tone.connect(gain).connect(output);
     tone.start();
-    await context.resume();
+    context.resume();
     return output.stream;
   };
 }"""
@@ -110,7 +110,10 @@ def page(browser, address, recogniser):
 
 def record(page, seconds=1.0):
     page.click("#record")
-    expect(page.locator("#record")).to_have_text("Stop")
+    page.wait_for_function(
+        "document.querySelector('#record').textContent === 'Stop' || document.querySelector('.error')"
+    )
+    assert page.inner_text("#record") == "Stop", page.inner_text("#message")
     page.wait_for_timeout(seconds * 1000)
     page.click("#record")
     expect(page.locator("#record")).to_have_text("Record")
