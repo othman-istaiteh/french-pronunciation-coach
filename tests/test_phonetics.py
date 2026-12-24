@@ -45,6 +45,12 @@ def test_missing_and_extra_sounds():
     assert check("bonjour", "bɔ̃ʒuʁa")["score"] < 100
 
 
+def test_extra_sounds_are_reported_but_held_ones_are_free():
+    assert check("bonjour", "bɔ̃nʒuʁ")["extras"] == ["n"]
+    held = check("café", "kaafe")
+    assert held["extras"] == [] and held["score"] == 100
+
+
 def test_close_sound_costs_half():
     assert check("été", "ete")["score"] == 100
     assert check("été", "etɛ")["score"] == 83

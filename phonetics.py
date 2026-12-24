@@ -150,10 +150,16 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
     expected = [phone for word in words for phone in word["phones"]]
     heard = split_phones(heard_ipa)
 
-    marks, extras = [], 0
+    marks, extras = [], []
+    position = 0  # in the heard sounds
     for want, got in align(expected, heard):
+        if got is not None:
+            position += 1
         if want is None:
-            extras += got != "ə"
+            # A sound heard twice in a row was only held longer.
+            held = got in heard[max(0, position - 2):position - 1] + heard[position:position + 1]
+            if got != "ə" and not held:
+                extras.append(got)
         elif got is None:
             marks.append({"phone": want, "heard": None, "status": "good" if want == "ə" else "missing"})
         else:
@@ -162,8 +168,9 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
     points = sum({"good": 1, "close": 0.5}.get(m["status"], 0) for m in marks)
     remaining = iter(marks)
     return {
-        "score": round(100 * points / max(1, len(marks) + extras)),
+        "score": round(100 * points / max(1, len(marks) + len(extras))),
         "heard": "".join(heard),
+        "extras": extras,
         "words": [
             {"text": w["text"], "phones": [next(remaining) for _ in w["phones"]]} for w in words
         ],

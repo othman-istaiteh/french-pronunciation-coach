@@ -183,6 +183,9 @@ function render(result) {
   }));
 
   $("heard").textContent = `/${result.heard}/`;
+  $("extras").textContent = result.extras.length
+    ? `, with extra sounds: ${result.extras.map((phone) => `/${phone}/`).join(", ")}`
+    : "";
 
   $("tips").replaceChildren(...result.tips.map((tip) => {
     const item = element("li");
