@@ -77,12 +77,12 @@ def clean_text(text: str) -> str:
     text = " ".join(re.sub(r"[\[\]]", " ", text).split())  # [[...]] is phoneme code for the voice
     # The voice would read emoji aloud, and control characters break it.
     text = "".join(c for c in text if unicodedata.category(c) not in ("So", "Sk", "Cc", "Cf", "Cn", "Co", "Cs")).strip()
+    if re.search(r"\d|\b[IVX]{2,}e?\b", text):
+        raise HTTPException(400, "Please write numbers as words, for example “vingt”.")
     if not re.search(r"[^\W\d_]", text):
         raise HTTPException(400, "Type a French word or phrase first.")
     if any(c.isalpha() and not unicodedata.name(c, "").startswith("LATIN") for c in text):
         raise HTTPException(400, "Please type French letters.")
-    if re.search(r"\d|\b[IVX]{2,}e?\b", text):
-        raise HTTPException(400, "Please write numbers as words, for example “vingt”.")
     if len(text) > MAX_TEXT:
         raise HTTPException(400, f"Please keep it under {MAX_TEXT} characters.")
     if len(re.findall(r"[^\w\s]", text)) > MAX_MARKS:

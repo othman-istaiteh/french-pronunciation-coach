@@ -434,3 +434,39 @@ def test_the_old_result_is_gone_for_screen_readers_too(page):
     expect(page.locator("#spoken")).not_to_be_empty()
     page.fill("#text", "la rue")
     expect(page.locator("#spoken")).to_be_empty()
+
+
+def test_a_double_click_on_next_only_moves_one_step(page):
+    page.set_viewport_size({"width": 375, "height": 700})
+    page.click("#mode-tutorial")
+    expect(page.locator("#steps button").first).to_be_visible()
+    for step in ("Hear", "Guess", "Say"):
+        page.locator("#next").dblclick()
+        expect(page.locator("#steps [aria-current]")).to_have_text(step)
+        page.wait_for_timeout(700)
+        assert page.inner_text("#record") == "Record"
+        page.mouse.click(2, 2)
+
+
+def test_holding_enter_on_listen_asks_for_the_voice_once(page):
+    asked = []
+    page.on("request", lambda request: "/api/speak" in request.url and asked.append(request.url))
+    page.focus("#listen")
+    for _ in range(10):
+        page.keyboard.down("Enter")
+        page.wait_for_timeout(40)
+    page.keyboard.up("Enter")
+    page.wait_for_timeout(300)
+    assert len(asked) == 1
+
+
+def test_the_microphone_opens_in_silence(page):
+    page.evaluate(
+        """() => {
+          window.said = [];
+          new MutationObserver(() => said.push(document.querySelector('#message').textContent))
+            .observe(document.querySelector('#message'), { childList: true });
+        }"""
+    )
+    record(page)
+    assert not any("Waiting" in text for text in page.evaluate("said"))

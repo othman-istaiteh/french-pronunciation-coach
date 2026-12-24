@@ -62,7 +62,7 @@ select + label { display: block; margin-top: 14px; }
 #steps { display: flex; flex-wrap: wrap; gap: 4px clamp(8px, 2.5vw, 20px); margin: 20px 0 16px; }
 #steps button { padding: 4px 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); }
 #steps button[aria-current] { border-color: var(--accent); color: var(--text); font-weight: 600; }
-#step { margin-bottom: 20px; }
+#step { margin-bottom: 20px; overflow-wrap: anywhere; }
 #step:focus { outline: none; }
 #step li { margin-bottom: 8px; }
 .mouths, .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }

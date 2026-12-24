@@ -53,7 +53,7 @@ async function run(message, task) {
   } finally {
     busy = false;
     refresh();
-    if (document.activeElement === document.body && focused.isConnected) focused.focus();
+    if (document.activeElement === document.body && focused.isConnected) focused.focus({ preventScroll: true });
   }
 }
 
@@ -78,6 +78,21 @@ async function api(path, options) {
 const phrase = () => (lesson ? lessonPhrase : $("text").value);
 const query = (text) => "?text=" + encodeURIComponent(text);
 
+// Holding Enter is one press.
+document.addEventListener("keydown", (event) => {
+  if (event.repeat && event.key === "Enter" && event.target.closest("button")) event.preventDefault();
+});
+
+// The second click of a double click must not press something that moved under it.
+let firstClicked = null;
+document.addEventListener("click", (event) => {
+  if (event.detail < 2) firstClicked = event.target;
+  else if (event.target !== firstClicked) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}, true);
+
 function quiet() {
   voice.pause();
   $("playback").pause();
@@ -100,17 +115,17 @@ $("listen-slowly").onclick = () => say(phrase(), true);
 
 $("record").onclick = () => {
   if (recorder) recorder.stop();
-  else run("Waiting for the microphone. Allow it if your browser asks.", startRecording).then(() => {
+  else run("", startRecording).then(() => {
     if (!recorder) return;
     $("message").setAttribute("aria-live", "off"); // a screen reader would talk into the microphone
     show(`Recording with ${microphone}. Say the phrase, then press Stop.`);
   });
 };
 
-$("record").onkeydown = (event) => { if (event.repeat) event.preventDefault(); }; // holding Enter is one press
-
 async function askForMicrophone() {
   const question = navigator.mediaDevices.getUserMedia({ audio: true });
+  // Only when the browser really asks: a screen reader would talk into an open microphone.
+  const hint = setTimeout(() => show("Waiting for the microphone. Allow it if your browser asks."), 500);
   let timer;
   const noAnswer = new Promise((_, reject) => {
     timer = setTimeout(() => {
@@ -118,13 +133,16 @@ async function askForMicrophone() {
       reject(new Error("no answer"));
     }, PATIENCE);
   });
-  return Promise.race([question, noAnswer]).finally(() => clearTimeout(timer));
+  return Promise.race([question, noAnswer]).finally(() => {
+    clearTimeout(hint);
+    clearTimeout(timer);
+  });
 }
 
 async function startRecording() {
   if (!phrase().trim()) throw new Error("Type a French word or phrase first.");
-  if (!/\p{Script=Latin}/u.test(phrase())) throw new Error("Please type French letters.");
   if (/\d|\b[IVX]{2,}e?\b/.test(phrase())) throw new Error("Please write numbers as words, for example “vingt”.");
+  if (!/\p{Script=Latin}/u.test(phrase())) throw new Error("Please type French letters.");
   if (!navigator.mediaDevices) throw new Error("The microphone only works on the computer that runs the app, at http://localhost.");
   quiet();
 
