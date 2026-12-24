@@ -63,7 +63,7 @@ def test_speak(client):
     assert slowly.content == tone(1)
 
 
-@pytest.mark.parametrize("text", ["", "?!", "😀", "20 ans", "a" * 201, "é." * 100])
+@pytest.mark.parametrize("text", ["", "?!", "😀", "20 ans", "a" * 201, "é." * 100, "əß.", "scotch"])
 def test_bad_text(client, text):
     assert post(client, text).status_code == 400
 

@@ -152,8 +152,11 @@ def assess(text: str, audio: np.ndarray) -> dict:
         raise HTTPException(422, "That was too short. Record again and speak after pressing the button.")
     if np.abs(audio).max() < SILENCE:
         raise HTTPException(422, "The recording is silent. The microphone may be muted, or the wrong one.")
-    if all(map(phonetics.is_foreign, phonetics.text_to_words(text, phonetics.spellings(text)[0]))):
-        raise HTTPException(400, "I cannot check this, because I only know it as an English word. Try a French one.")
+    words = phonetics.text_to_words(text, phonetics.spellings(text)[0])
+    if not any(word["phones"] for word in words):
+        raise HTTPException(400, "Type a French word or phrase first.")
+    if all(map(phonetics.is_foreign, words)):
+        raise HTTPException(400, "I cannot check this, because I do not know its French sounds. Try another phrase.")
     with one_at_a_time:
         heard = coach.recogniser.transcribe(audio)
     if not phonetics.split_phones(heard):

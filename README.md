@@ -21,7 +21,7 @@ Then open a terminal in that folder, because the commands below are typed there:
 - **Mac:** right-click the folder and choose **Services**, then **New Terminal at Folder**.
 - **Linux:** right-click inside the folder and choose **Open in Terminal**.
 
-The first start downloads the packages and the speech models (about 450 MB). Let it finish, because an interrupted download starts again from the beginning. After that the app works offline.
+The first start downloads the packages (up to 400 MB) and the speech models (about 450 MB). Let it finish, because an interrupted download starts again from the beginning. After that the app works offline.
 
 ### With uv (macOS, Windows, Linux)
 
@@ -54,7 +54,7 @@ Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Use
 
 ### Remove it
 
-Delete this folder. The speech models stay in `~/.cache/huggingface`, which other programs may use too, so delete that folder only if you do not need it for anything else. With Docker, run `docker compose down -v --rmi local` before you delete the folder.
+Delete this folder. uv keeps a copy of the packages, which `uv cache clean` removes, but do not run it if you use uv for other projects. The speech models stay in `~/.cache/huggingface`, which other programs may use too, so delete that folder only if you do not need it for anything else. With Docker, run `docker compose down -v --rmi local` before you delete the folder.
 
 ## How it works
 

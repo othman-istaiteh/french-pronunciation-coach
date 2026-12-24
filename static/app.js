@@ -294,7 +294,7 @@ function render(result) {
   if (!lesson && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too far from the phrase. Listen and try again."));
   if (result.unchecked.length) {
     const names = result.unchecked.map((word) => `“${word}”`).join(", ");
-    $("tips").append(element("li", "", `I did not check ${names}, because I only know it as an English word.`));
+    $("tips").append(element("li", "", `I did not check ${names}, because I cannot judge its sounds.`));
   }
 
   $("result").hidden = false;
