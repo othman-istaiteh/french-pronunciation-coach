@@ -236,7 +236,7 @@ function renderLesson({ score, words, extras, tips, too_long: tooLong }) {
     text = `${extra.what} ${lesson.extras[extra.phone] || extra.advice}`;
   } else if (!missed && score >= 25 && !checked.some(({ heard }) => heard)) {
     text = "I did not hear the sound of this lesson. Say the phrase again, a little slower.";
-  } else if (!missed && score >= 45) {
+  } else if (!missed && score >= 60) {
     text = lesson.praise || "Well done, you got the sound of this lesson! The rest of the phrase was not checked.";
   } else if (!missed && score >= 25) {
     text = "You got the sound of this lesson, but the rest was hard to recognise. Listen and try again.";
