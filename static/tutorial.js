@@ -7,6 +7,7 @@ const LIPS = {
   round: { outer: [27, 24], inner: [10, 8] },
   spread: { outer: [46, 17], inner: [32, 5] },
   open: { outer: [38, 27], inner: [26, 16] },
+  "open, round": { outer: [31, 27], inner: [15, 14] },
 };
 let steps = [];
 let step = 0;
@@ -35,6 +36,8 @@ function lips(word, shape) {
 }
 
 function openLesson(next) {
+  quiet();
+  show(...status);
   lesson = next;
   $("free").hidden = lesson !== null;
   $("tutorial").hidden = lesson === null;
@@ -72,11 +75,15 @@ function drawLessonList() {
 function openStep(next) {
   step = next;
   round = 0;
-  voice.pause();
+  quiet();
+  show(...status);
   $("result").hidden = true;
   $("actions").hidden = steps[step] !== "Say";
   $("steps").replaceChildren(...steps.map((name, i) => {
-    const node = button(name, () => openStep(i));
+    const node = button(name, () => {
+      openStep(i);
+      $("steps").children[i].focus();
+    });
     if (i === step) node.setAttribute("aria-current", "step");
     return node;
   }));
@@ -109,22 +116,34 @@ const draw = {
     const answer = pair[Math.floor(Math.random() * pair.length)];
     const feedback = element("p");
     feedback.setAttribute("role", "status");
-    const more = element("p");
+    const more = element("p", "more");
     const choices = pair.map((word) => button(word, () => {
       choices.forEach((node) => { node.onclick = () => say(node.textContent, true); });
       feedback.className = word === answer ? "good" : "close";
       feedback.textContent = (word === answer ? "Yes, " : "Not quite, ")
-        + `it was “${answer}”. Press the words to compare them.`;
+        + `it was “${answer.replace(/\.$/, "")}”. Press the words to compare them.`;
       if (round + 1 < lesson.pairs.length) {
-        more.append(button("Another one", () => { round += 1; draw.Guess(); refresh(); }));
+        more.append(button("Another one", () => {
+          quiet();
+          round += 1;
+          draw.Guess();
+          refresh();
+          $("step").focus();
+        }));
       }
-    }, "sound"));
+    }));
+    choices.forEach((node) => { node.disabled = true; }); // until the word was played
+    const play = button("Play", async () => {
+      if (!await say(answer, false)) return;
+      choices.forEach((node) => { node.className = "sound"; });
+      refresh();
+    }, "sound play");
     const row = element("div", "pair");
     row.lang = "fr";
     row.append(...choices);
     $("step").replaceChildren(
       element("p", "", "Press Play. Which one do you hear?"),
-      button("Play", () => say(answer, false), "sound play"), row, feedback, more);
+      play, row, feedback, more);
   },
 
   Say() {
@@ -134,7 +153,7 @@ const draw = {
       const node = button(text, () => {
         lessonPhrase = text;
         $("result").hidden = true;
-        draw.Say();
+        for (const other of phrases.children) other.setAttribute("aria-pressed", other === node);
       });
       node.setAttribute("aria-pressed", text === lessonPhrase);
       return node;
@@ -149,14 +168,20 @@ const draw = {
   },
 };
 
-function renderLesson({ score, words }) {
+function renderLesson({ score, words, extras }) {
   $("lesson-result").hidden = !lesson?.sounds;
   if (!lesson?.sounds) return;
-  const missed = words.flatMap((word) => word.phones
-    .filter(({ phone, status }) => phone in lesson.sounds && status !== "good")
-    .map((sound) => ({ ...sound, word: word.text })))[0];
+  const checked = words.flatMap((word) => word.phones
+    .filter(({ phone }) => phone in lesson.sounds)
+    .map((sound) => ({ ...sound, word: word.text })));
+  const missed = checked.find(({ status }) => status !== "good");
+  const extra = extras.find((phone) => phone in (lesson.extras || {}));
   if (score < 45) {
     $("lesson-result").textContent = "That was too far from the phrase. Listen and try again.";
+  } else if (!missed && extra) {
+    $("lesson-result").textContent = `I heard an extra /${extra}/. ${lesson.extras[extra]}`;
+  } else if (!checked.some(({ heard }) => heard)) {
+    $("lesson-result").textContent = "I did not hear the sound of this lesson. Try again, a little slower.";
   } else if (!missed) {
     $("lesson-result").textContent = "You got the sound of this lesson. Well done!";
   } else {
@@ -171,8 +196,8 @@ $("next").onclick = () => {
   $("step").focus();
 };
 $("lessons").onchange = () => openLesson(lessons[$("lessons").value]);
-$("mode-free").onclick = () => openLesson(null);
-$("mode-tutorial").onclick = () => run("Opening the lessons…", async () => {
+$("mode-free").onclick = () => { if (lesson) openLesson(null); };
+$("mode-tutorial").onclick = () => lesson || run("Opening the lessons…", async () => {
   if (!lessons.length) lessons = await (await api("lessons.json")).json();
   let last = "";
   try {

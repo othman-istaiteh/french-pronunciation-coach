@@ -256,3 +256,51 @@ def test_a_lesson_that_checks_the_whole_phrase(page, recogniser):
     expect(page.locator("#words .wrong")).to_have_text(["y"])
     expect(page.locator("#score")).to_be_visible()
     expect(page.locator("#lesson-result")).to_be_hidden()
+
+
+def test_a_lesson_hears_an_extra_sound(page, recogniser):
+    page.click("#mode-tutorial")
+    page.select_option("#lessons", label="“j” and “ch”, as in Jean and chant")
+    page.get_by_role("button", name="Say", exact=True).click()
+    page.get_by_role("button", name="un gros chat").click()
+    recogniser.hears = "œ̃ɡʁotʃa"
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text("I heard an extra /t/")
+
+
+def test_the_keyboard_can_stop_a_recording(page):
+    page.focus("#record")
+    page.keyboard.press("Space")
+    expect(page.locator("#record")).to_have_text("Stop")
+    expect(page.locator("#record")).to_be_focused()
+    time.sleep(0.5)
+    page.keyboard.press("Space")
+    expect(page.locator("#score")).to_have_text("100% · Excellent")
+    expect(page.locator("#spoken")).to_have_text("100% · Excellent")
+
+
+def test_guess_needs_listening_first(page):
+    page.click("#mode-tutorial")
+    page.get_by_role("button", name="Guess").click()
+    guess = page.locator("#step .pair button").first
+    expect(guess).to_be_disabled()
+    page.get_by_role("button", name="Play").click()
+    expect(guess).to_be_enabled()
+
+
+def test_messages_go_away_but_a_model_error_stays(page, monkeypatch):
+    page.click("#mode-tutorial")
+    page.get_by_role("button", name="Say", exact=True).click()
+    page.route("**/api/speak*", lambda route: route.fulfill(status=500, json={"detail": "No voice"}))
+    page.click("#listen")
+    expect(page.locator("#message")).to_have_text("No voice")
+    page.click("#next")
+    expect(page.locator("#message")).to_be_empty()
+
+    monkeypatch.setattr(server.coach, "state", "error")
+    monkeypatch.setattr(server.coach, "message", "The speech models could not be loaded.")
+    page.reload()
+    expect(page.locator("#message")).to_contain_text("could not be loaded")
+    page.click("#mode-tutorial")
+    expect(page.locator("#step")).not_to_be_empty()
+    expect(page.locator("#message")).to_contain_text("could not be loaded")

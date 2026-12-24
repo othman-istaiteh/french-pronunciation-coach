@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import pytest
 
 from phonetics import align, assess, compare, spellings, split_phones, text_to_words
@@ -104,3 +107,10 @@ def test_sounds_the_recogniser_often_gets_wrong_are_flagged():
 )
 def test_both_ways_of_writing_gn_are_the_same_sound(text, heard):
     assert check(text, heard)["score"] == 100
+
+
+def test_every_lesson_sound_is_in_its_phrases():
+    lessons = Path(__file__).parent.parent / "static" / "lessons.json"
+    for lesson in json.loads(lessons.read_text(encoding="utf-8")):
+        phones = {p for phrase in lesson["say"] for word in text_to_words(phrase) for p in word["phones"]}
+        assert set(lesson.get("sounds", {})) <= phones, lesson["title"]

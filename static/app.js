@@ -3,6 +3,7 @@ const SAMPLE_RATE = 16000;
 const MAX_SECONDS = 20;
 
 let ready = false;
+let status = ["", false]; // what the server says about the models: message, is it an error
 let busy = false;
 let recorder = null;
 let microphone = "";
@@ -24,23 +25,27 @@ function refresh() {
   $("record").textContent = recording ? "Stop" : "Record";
   $("record").classList.toggle("recording", recording);
   $("text").disabled = busy || recording;
-  for (const button of document.querySelectorAll("#modes button, #lessons, #steps button, #next, .choices button")) button.disabled = busy || recording;
+  for (const button of document.querySelectorAll("#modes button, #lessons, #steps button, #next, .choices button, #step .more button")) button.disabled = busy || recording;
   for (const button of document.querySelectorAll("#step .sound")) button.disabled = !ready || busy || recording;
 }
 
-// Run one task at a time and show anything that goes wrong.
+// Run one task at a time and show anything that goes wrong. The answer is whether it worked.
 async function run(message, task) {
+  const focused = document.activeElement; // disabling a button takes the focus away from it
   busy = true;
   show(message);
   refresh();
   try {
     await task();
-    show("");
+    show(...status);
+    return true;
   } catch (error) {
     show(error.message, true);
+    return false;
   } finally {
     busy = false;
     refresh();
+    if (document.activeElement === document.body && focused.isConnected) focused.focus();
   }
 }
 
@@ -59,9 +64,15 @@ async function api(path, options) {
 const phrase = () => (lesson ? lessonPhrase : $("text").value);
 const query = (text) => "?text=" + encodeURIComponent(text);
 
+function quiet() {
+  voice.pause();
+  $("playback").pause();
+}
+
 // --- Listening ---------------------------------------------------------------
 
 const say = (text, slow) => run("Preparing the voice…", async () => {
+  quiet();
   const blob = await (await api("/api/speak" + query(text) + "&slow=" + slow)).blob();
   URL.revokeObjectURL(voice.src);
   voice.src = URL.createObjectURL(blob);
@@ -82,8 +93,7 @@ $("record").onclick = () => {
 async function startRecording() {
   if (!phrase().trim()) throw new Error("Type a French word or phrase first.");
   if (!navigator.mediaDevices) throw new Error("Open the app at http://localhost to use the microphone.");
-  voice.pause();
-  $("playback").pause();
+  quiet();
 
   let stream;
   try {
@@ -94,6 +104,7 @@ async function startRecording() {
       : "The microphone is blocked. Allow it in your browser and system settings, then try again.");
   }
   microphone = stream.getAudioTracks()[0].label || "your microphone";
+  $("spoken").textContent = "";
   $("result").hidden = true;
 
   const chunks = [];
@@ -126,6 +137,8 @@ async function check(recording) {
   const result = await response.json();
   render(result);
   renderLesson(result);
+  $("spoken").textContent = $(lesson?.sounds ? "lesson-result" : "score").textContent;
+  $("result").scrollIntoView({ block: "nearest" });
   URL.revokeObjectURL(playbackUrl);
   playbackUrl = URL.createObjectURL(body);
   $("playback").src = playbackUrl;
@@ -229,7 +242,8 @@ for (const button of $("examples").children) {
 async function waitUntilReady() {
   try {
     const { state, message } = await (await api("/api/status")).json();
-    show(message, state === "error");
+    status = [message, state === "error"];
+    show(...status);
     ready = state === "ready";
     refresh();
     if (state !== "loading") return;

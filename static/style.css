@@ -100,8 +100,10 @@ figure svg { width: 100%; max-width: 150px; }
 .close { color: var(--close); border-bottom: 2px dotted; }
 .wrong { color: var(--bad); border-bottom: 2px solid; }
 .missing { color: var(--bad); text-decoration: line-through; }
-#legend { font-size: .9rem; }
+#legend, #credit { font-size: .9rem; }
+#credit, #credit a { color: var(--muted); }
 #legend span { margin-right: 12px; }
 audio { width: 100%; }
 #tips { padding: 0; list-style: none; }
 #tips li { padding: 12px 0; border-top: 1px solid var(--line); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
