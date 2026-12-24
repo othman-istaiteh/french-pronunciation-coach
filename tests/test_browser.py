@@ -25,8 +25,7 @@ PITCH = 440
 MICROPHONE = (
     """(volume) => {
   MediaDevices.prototype.getUserMedia = async () => {
-    try {
-    const context = new AudioContext();
+    const context = window.fakeMicrophone = new AudioContext(); // kept, or the browser may drop it
     const tone = context.createOscillator();
     const gain = context.createGain();
     const output = context.createMediaStreamDestination();
@@ -34,9 +33,9 @@ MICROPHONE = (
     gain.gain.value = volume;
     tone.connect(gain).connect(output);
     tone.start();
-    context.resume();
+    await context.resume();
+    while (context.currentTime < 0.2) await new Promise((done) => setTimeout(done, 20));
     return output.stream;
-    } catch (error) { console.error(error.name, error.message); throw error; }
   };
 }"""
     % PITCH
@@ -102,7 +101,6 @@ def page(browser, address, recogniser):
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("console", lambda message: print("console:", message.text))
     page.goto(address)
     page.evaluate(MICROPHONE, 0.3)
     page.fill("#text", PHRASE)
