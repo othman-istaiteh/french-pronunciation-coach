@@ -6,6 +6,7 @@ BROWSER picks the browser: chromium (default), firefox or webkit, the engine of 
 import os
 import threading
 import time
+from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
 import pytest
@@ -172,27 +173,53 @@ def test_blocked_microphone(page):
 
 def test_a_lesson(page, recogniser):
     page.click("#mode-tutorial")
-    page.get_by_role("button", name="d and t, v and f").click()
-    page.get_by_role("button", name="ville", exact=True).click()
-    expect(page.locator("#listen")).to_be_enabled()
-    phrase = page.get_by_role("button", name="Deux verres de vin")
-    phrase.click()
+    expect(page.locator("#lessons")).to_contain_text("as in le")
+    expect(page.locator("#step svg")).to_have_count(2)
+    expect(page.locator("#actions")).to_be_hidden()
 
-    recogniser.hears = "døvɛʁtəvɛ̃"
+    page.click("#next")
+    with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
+        page.get_by_role("button", name="les livres").click()
+    assert answer.value.ok and answer.value.url.endswith("&slow=true")
+
+    # Guess every pair: the page says which one was really played.
+    page.click("#next")
+    for left in (2, 1, 0):
+        with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
+            page.get_by_role("button", name="Play").click()
+        played = parse_qs(urlsplit(answer.value.url).query)["text"][0]
+        guess = page.locator("#step .pair button").first
+        expect(guess).to_be_enabled()
+        right = guess.inner_text() == played
+        guess.click()
+        expect(page.locator("#step [role=status]")).to_contain_text(
+            f"{'Yes' if right else 'Not quite'}, it was “{played}”"
+        )
+        another = page.get_by_role("button", name="Another one")
+        expect(another).to_have_count(1 if left else 0)
+        if left:
+            another.click()
+
+    # Only the sound of the lesson counts.
+    page.click("#next")
+    recogniser.hears = "le livʁ"
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_have_text("Try /d/ in “de” again. I heard /t/.")
-    expect(phrase).to_have_text("Deux verres de vin")
-
-    recogniser.hears = "døvɛʁdəvɛ̃"
+    expect(page.locator("#lesson-result")).to_contain_text("In “le” I heard /e/ instead of /ə/")
+    recogniser.hears = "lə lifʁ"
     record(page, 0.5)
     expect(page.locator("#lesson-result")).to_contain_text("Well done")
-    expect(phrase).to_have_text("Deux verres de vin ✓")
+    expect(page.locator("#words .wrong, #words .close")).to_have_count(0)
+    expect(page.locator("#score")).to_be_hidden()
 
-    # Free practice is as it was, and the tick is still there later.
+    page.click("#next")
+    expect(page.locator("#step")).to_contain_text("je, te, le, de")
+    expect(page.locator("#next")).to_be_hidden()
+
+    # Free practice is as it was.
     page.click("#mode-free")
+    expect(page.locator("#next")).to_be_hidden()
     expect(page.locator("#text")).to_have_value(PHRASE)
-    expect(page.locator("#result")).to_be_hidden()
-    page.reload()
-    page.click("#mode-tutorial")
-    page.get_by_role("button", name="d and t, v and f").click()
-    expect(phrase).to_have_text("Deux verres de vin ✓")
+    recogniser.hears = PERFECT
+    record(page, 0.5)
+    expect(page.locator("#score")).to_have_text("100% · Excellent")
+    expect(page.locator("#lesson-result")).to_be_hidden()

@@ -2,7 +2,7 @@
 
 Type a French phrase, listen to it, say it, and see which sounds to work on.
 
-The **Tutorial** tab has short lessons on sounds that learners often find hard. Each has a tip, words to compare, and three phrases to say. To add a lesson, edit `static/lessons.json`.
+The **Tutorial** tab has short lessons on sounds that learners often find hard. Each one shows how to make the sound, lets you hear and guess the difference between two words, checks that sound when you say it, and explains how it is written. The lessons are in `static/lessons.json`.
 
 Everything runs on your own computer. Your recordings are never saved or sent anywhere.
 
@@ -49,7 +49,7 @@ The score is a guide and not an exam. The recogniser makes mistakes too, especia
 | `phonetics.py` | Text to sounds, scoring and tips |
 | `models.py` | Speech recognition and the French voice |
 | `second_look.npz` | The small checks for the second look, made by `tools/train_second_look.py` |
-| `static/` | The web page |
+| `static/` | The web page, with the lessons in `lessons.json` |
 
 ## Tests
 

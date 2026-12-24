@@ -28,13 +28,10 @@
     </div>
 
     <div id="tutorial" hidden>
-      <div id="lessons" class="choices"></div>
-      <h2 id="lesson-title"></h2>
-      <p id="lesson-tip"></p>
-      <h3>Hear the difference</h3>
-      <div id="lesson-words" lang="fr"></div>
-      <h3>Say a phrase</h3>
-      <div id="lesson-phrases" class="choices" lang="fr"></div>
+      <label for="lessons">Lesson</label>
+      <select id="lessons"></select>
+      <div id="steps" role="group" aria-label="Steps"></div>
+      <div id="step" tabindex="-1"></div>
     </div>
 
     <div id="actions">
@@ -52,11 +49,13 @@
         <span class="good">good</span> <span class="close">close</span>
         <span class="wrong">different</span> <span class="missing">not heard</span>
       </p>
-      <p>I heard <span id="heard" class="ipa"></span><span id="extras"></span></p>
+      <p id="heard-line">I heard <span id="heard" class="ipa"></span><span id="extras"></span></p>
       <audio id="playback" controls aria-label="Your recording"></audio>
       <ul id="tips"></ul>
     </section>
+    <button type="button" id="next" hidden>Next</button>
   </main>
   <script src="app.js"></script>
+  <script src="tutorial.js"></script>
 </body>
 </html>

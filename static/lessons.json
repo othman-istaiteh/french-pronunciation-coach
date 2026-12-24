@@ -1,16 +1,23 @@
 [
   {
-    "title": "The relaxed “e”",
-    "tip": "In je, le, de and ce, the “e” is short and lazy. Round your lips a little and relax your tongue. If you smile, it turns into the “é” of les.",
+    "group": "Vowels",
+    "title": "The relaxed “e”, as in le",
+    "learn": [
+      "Say “les” and hold the vowel. Your lips are spread, almost smiling.",
+      "Keep your tongue where it is and round your lips a little. You are now saying “le”.",
+      "Make it short and light. This one sound tells people whether you mean one book, “le livre”, or several, “les livres”."
+    ],
+    "mouths": [["le", "round"], ["les", "spread"]],
+    "pairs": [["le livre", "les livres"], ["je finis", "j'ai fini"], ["ce chat", "ces chats"]],
     "mistakes": { "ə": "e" },
-    "words": [["le livre", "les livres"], ["je finis", "j'ai fini"], ["de", "des"]],
-    "phrases": ["Le livre de Paul", "Le café de Marie", "Je te vois demain"]
-  },
-  {
-    "title": "d and t, v and f",
-    "tip": "Your mouth does the same for d and t, and for v and f. Only the voice changes. Put a hand on your throat: it should already buzz when d or v starts.",
-    "mistakes": { "d": "t", "v": "f" },
-    "words": [["dans", "temps"], ["des doigts", "des toits"], ["ville", "fil"]],
-    "phrases": ["La vie est douce", "Deux verres de vin", "Vous avez deux enfants"]
+    "fix": "Keep your tongue where it is and round your lips a little.",
+    "say": ["le livre", "ce matin", "Le livre de Paul", "Je te vois demain"],
+    "remember": [
+      "A short word that ends in “e” has the relaxed sound: je, te, le, de, ce, ne, que.",
+      "A short word that ends in “es” has the “é” sound: les, des, ces, mes. Many people say it a little more open, like “è”.",
+      "“é” with an accent is never relaxed: café.",
+      "At the end of a longer word, “e” is usually silent: livre, rue, porte.",
+      "In fast speech the relaxed “e” often disappears: “je te vois” can sound like “j'te vois”."
+    ]
   }
 ]

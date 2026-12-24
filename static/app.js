@@ -24,8 +24,8 @@ function refresh() {
   $("record").textContent = recording ? "Stop" : "Record";
   $("record").classList.toggle("recording", recording);
   $("text").disabled = busy || recording;
-  for (const button of document.querySelectorAll("#modes button, .choices button")) button.disabled = busy || recording;
-  for (const button of document.querySelectorAll("#lesson-words button")) button.disabled = !ready || busy || recording;
+  for (const button of document.querySelectorAll("#modes button, #lessons, #steps button, #next, .choices button")) button.disabled = busy || recording;
+  for (const button of document.querySelectorAll("#step .sound")) button.disabled = !ready || busy || recording;
 }
 
 // Run one task at a time and show anything that goes wrong.
@@ -191,8 +191,9 @@ function render(result) {
     const box = element("div", "word");
     const phones = element("span", "phones");
     for (const { phone, heard, status } of word.phones) {
-      const span = element("span", status, phone);
-      span.title = heard ? `heard ${heard}` : "not heard";
+      const checked = !lesson || phone in lesson.mistakes;
+      const span = element("span", checked ? status : "", phone);
+      if (checked) span.title = heard ? `heard ${heard}` : "not heard";
       phones.append(span);
     }
     box.append(element("span", "", word.text), phones);
@@ -214,78 +215,6 @@ function render(result) {
 
   $("result").hidden = false;
 }
-
-// --- Tutorial ----------------------------------------------------------------
-
-const DONE_KEY = "lessons";
-
-function donePhrases() {
-  try {
-    return JSON.parse(localStorage.getItem(DONE_KEY)) || [];
-  } catch {
-    return [];
-  }
-}
-
-function choice(text, onclick, pressed) {
-  const button = element("button", "", text);
-  button.type = "button";
-  button.onclick = onclick;
-  if (pressed !== undefined) button.setAttribute("aria-pressed", pressed);
-  return button;
-}
-
-function openLesson(next, chosen = next && next.phrases[0]) {
-  lesson = next;
-  lessonPhrase = chosen || "";
-  $("free").hidden = lesson !== null;
-  $("tutorial").hidden = lesson === null;
-  $("mode-free").setAttribute("aria-pressed", lesson === null);
-  $("mode-tutorial").setAttribute("aria-pressed", lesson !== null);
-  $("result").hidden = true;
-  if (lesson) drawLesson();
-}
-
-function drawLesson() {
-  const done = donePhrases();
-  $("lessons").replaceChildren(...lessons.map((item) => choice(item.title, () => openLesson(item), item === lesson)));
-  $("lesson-title").textContent = lesson.title;
-  $("lesson-tip").textContent = lesson.tip;
-  $("lesson-words").replaceChildren(...lesson.words.map((pair) => {
-    const row = element("div");
-    row.append(...pair.map((word) => choice(word, () => say(word, true))));
-    return row;
-  }));
-  $("lesson-phrases").replaceChildren(...lesson.phrases.map((text) =>
-    choice(done.includes(text) ? `${text} ✓` : text, () => openLesson(lesson, text), text === lessonPhrase)));
-  refresh();
-}
-
-// In a lesson, only its own sounds decide whether a phrase is done.
-function renderLesson({ score, words }) {
-  $("lesson-result").hidden = lesson === null;
-  if (!lesson) return;
-  const sounds = words.flatMap((word) => word.phones.map((p) => ({ ...p, word: word.text })));
-  const missed = sounds.find(({ phone, status }) => phone in lesson.mistakes && status !== "good");
-  if (score < 45) {
-    $("lesson-result").textContent = "That was too far from the phrase. Press Listen and try again.";
-  } else if (missed) {
-    $("lesson-result").textContent = `Try /${missed.phone}/ in “${missed.word}” again. `
-      + (missed.heard ? `I heard /${missed.heard}/.` : "I did not hear it.");
-  } else {
-    $("lesson-result").textContent = "You got the sound of this lesson. Well done!";
-    try {
-      localStorage.setItem(DONE_KEY, JSON.stringify([...new Set([...donePhrases(), lessonPhrase])]));
-    } catch { /* no storage: the tick is not kept */ }
-    drawLesson();
-  }
-}
-
-$("mode-free").onclick = () => openLesson(null);
-$("mode-tutorial").onclick = () => run("Opening the lessons…", async () => {
-  if (!lessons.length) lessons = await (await api("lessons.json")).json();
-  openLesson(lessons[0]);
-});
 
 // --- Start-up ----------------------------------------------------------------
 

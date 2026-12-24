@@ -59,8 +59,11 @@ def say(voice, text):
         # No random variation, so that every run hears the same thing.
         steady = SynthesisConfig(noise_scale=0, noise_w_scale=0)
         voice.voice.synthesize_wav(text, wav, syn_config=steady)
-    out.seek(0)
-    with wave.open(out) as wav:
+    return to_16k(out.getvalue())
+
+
+def to_16k(data):
+    with wave.open(io.BytesIO(data)) as wav:
         rate = wav.getframerate()
         audio = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2") / 32768
     times = np.arange(int(len(audio) * 16_000 / rate)) / 16_000
@@ -132,7 +135,7 @@ def test_the_s_of_plus_is_heard(models, phrase):
 def test_lessons_catch_their_own_mistakes(models):
     recogniser, voice = models
     for lesson in json.loads(LESSONS.read_text(encoding="utf-8")):
-        for phrase in lesson["phrases"]:
+        for phrase in lesson["say"]:
             right = "".join("".join(s) for s in voice.voice.phonemize(phrase))
             used = {sound: said_as for sound, said_as in lesson["mistakes"].items() if sound in right}
             assert used, phrase
@@ -141,3 +144,14 @@ def test_lessons_catch_their_own_mistakes(models):
                 phones = [p for word in assess(phrase, heard)["words"] for p in word["phones"]]
                 marked = {p["phone"] for p in phones if p["phone"] in lesson["mistakes"] and p["status"] != "good"}
                 assert marked == ({sound} if sound else set()), f"{phrase}: heard /{heard}/"
+
+
+def test_lesson_pairs_can_be_told_apart(models):
+    """The words to compare must sound different, at both speeds."""
+    recogniser, voice = models
+    for lesson in json.loads(LESSONS.read_text(encoding="utf-8")):
+        for pair in lesson["pairs"]:
+            for slow in (False, True):
+                heard = [recogniser.transcribe(to_16k(voice.speak(word, slow))) for word in pair]
+                for word, other, sounds in zip(pair, pair[::-1], heard):
+                    assert assess(word, sounds)["score"] > assess(other, sounds)["score"], f"{word}: heard /{sounds}/"
