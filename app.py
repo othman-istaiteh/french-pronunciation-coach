@@ -19,6 +19,7 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
+from starlette.requests import ClientDisconnect
 
 import phonetics
 
@@ -135,10 +136,13 @@ async def check(text: str, request: Request):
     text = clean_text(text)
     require_models()
     data = bytearray()
-    async for chunk in request.stream():
-        data += chunk
-        if len(data) > MAX_SECONDS * SAMPLE_RATE * 2 + 1024:
-            raise HTTPException(413, f"Please keep recordings under {MAX_SECONDS} seconds.")
+    try:
+        async for chunk in request.stream():
+            data += chunk
+            if len(data) > MAX_SECONDS * SAMPLE_RATE * 2 + 1024:
+                raise HTTPException(413, f"Please keep recordings under {MAX_SECONDS} seconds.")
+    except ClientDisconnect:
+        raise HTTPException(400, "The recording did not arrive completely.") from None
     audio = read_wav(bytes(data))
     return await run_in_threadpool(assess, text, audio)
 

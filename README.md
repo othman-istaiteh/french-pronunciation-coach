@@ -8,7 +8,7 @@ Everything runs on your own computer. Your recordings and the phrases you type a
 
 ## Run it
 
-You need about 3 GB of free disk space, and on a Mac, macOS 14 or newer. Get the code with [Git](https://git-scm.com/downloads), or press **Code**, then **Download ZIP** on GitHub and open that folder:
+You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14 or newer. Get the code with [Git](https://git-scm.com/downloads), or press **Code**, then **Download ZIP** on GitHub and open that folder:
 
 ```bash
 git clone https://github.com/othman-istaiteh/french-pronunciation-coach.git
@@ -34,7 +34,7 @@ The first start downloads the packages and the speech models (about 450 MB). Let
 
 3. Open <http://localhost:8000> and allow the microphone.
 
-Intel Macs and Windows on ARM need Docker, because PyTorch does not support them directly.
+Intel Macs and Windows on ARM need Docker, because some of the packages are not available for them.
 
 ### With Docker
 
@@ -48,9 +48,13 @@ Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Use
 
 ### If something goes wrong
 
-- **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, change the first `8000` in `compose.yaml`.
+- **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, change the first `8000` in `compose.yaml`, and open that port in the browser, whatever the app prints.
 - **Windows says that a DLL is missing or could not be loaded:** install the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) and try again.
 - **The models do not download:** some school and work networks block part of Hugging Face. Set `HF_HUB_DISABLE_XET=1` in the same way and try again.
+
+### Remove it
+
+Delete this folder. The speech models stay in `~/.cache/huggingface`, which other programs may use too, so delete that folder only if you do not need it for anything else. With Docker, run `docker compose down -v --rmi local` before you delete the folder.
 
 ## How it works
 
