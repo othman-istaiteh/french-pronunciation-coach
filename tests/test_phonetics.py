@@ -296,6 +296,15 @@ def test_mistakes_line_up():
         ("quatre livres", ["katʁ livʁ", "kat livʁ"], ["ka livʁ"]),
         ("vingt-quatre livres", ["vɛ̃tkatʁ livʁ", "vɛ̃tkat livʁ"], ["vɛ̃kat livʁ"]),
         ("cent ans", ["sɑ̃t ɑ̃", "sɑ̃ ɑ̃"], ["sɑ̃ dɑ̃"]),
+        ("C'est une amie", ["sɛt yn ami", "sɛ yn ami", "sɛl yn ami"], ["sɛ yn amu"]),
+        ("les amis", ["lez ami"], ["lel ami"]),
+        ("deux ou trois", ["døz u tʁwa", "dø u tʁwa"], []),
+        ("nuit et jour", ["nɥit e ʒuʁ", "nɥi e ʒuʁ"], []),
+        ("un chat et un chien", ["œ̃ ʃa e œ̃ ʃjɛ̃"], ["œ̃ ʃat e œ̃ ʃjɛ̃"]),
+        ("Il suit une ligne", ["il sɥit yn liɲ", "il sɥi yn liɲ"], []),
+        ("le contrôle", ["lə kɔ̃tʁol", "lə kɔ̃tʁɔl"], []),
+        ("la côte", ["la kot"], ["la kɔt"]),
+        ("un plat succulent", ["œ̃ pla sykylɑ̃"], ["œ̃ pla sykyl"]),
     ],
 )
 def test_words_with_several_pronunciations(text, right, wrong):

@@ -456,6 +456,14 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             continue
         if _BUZZ.get(got) == want and position < len(heard) and heard[position] in _BUZZ:
             status = "good"  # absent: "apsent", tout de suite: "toutsuite"
+        if (
+            got in ("l", "ʁ", "v", "d")
+            and _link(words, word, i) == "optional"
+            and words[word]["text"].lower() != "cent"
+        ):
+            status = "good"  # c'est | une amie: the recogniser fills the gap, as in _fills_a_gap()
+        if (want, got) == ("w", "ɥ") and _letters(words[word]["text"]) == "oui":
+            status = "good"
         if (want, got) == ("n", "ɲ") and _letters(words[word]["text"]).replace("’", "'") == "n'y":
             status = "good"  # il n'y a: "il nya"
         if (want, got, following) == ("s", "z", "m"):
@@ -590,7 +598,8 @@ def _adds_own_link(words: list[dict], expected: list[tuple], here: int, heard: s
     ):
         return False  # never after a singular noun, as in "le chat aime", but after a verb, as in "je le dis à"
     ending = {"z": ("s", "x", "z"), "t": ("t", "d")}.get(heard)
-    linked = re.match(_LINKED, following) or following in _NO_LINK_NEEDED - {"et", "ou"}
+    linked = re.match(_LINKED, following) or following in (_NO_LINK_NEEDED | {"un", "une", "en"}) - {"et", "ou"}
+    linked = linked or f"{text} {following}" in ("tout ou", "deux ou", "trois ou", "tôt ou", "nuit et")
     return bool(ending and text.endswith(ending) and text != "et" and linked)
 
 
@@ -656,6 +665,8 @@ def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
             return True  # the recogniser mixes them up here
         if i == len(phones) - 1 and (phones[i], heard) == ("o", "ɔ"):
             return True  # no French word ends in "ɔ", so the recogniser is wrong here
+        if phones[i + 1 : i + 2] in (["l"], ["m"], ["n"]) and {phones[i], heard} == {"o", "ɔ"}:
+            return True  # the recogniser writes "ɔ" for a correct "contrôle" or "fantôme"
         if text in ("les", "des", "ces", "mes", "tes", "ses", "est", "c'est", "t'es", "es", "sais", "j'sais", "eh"):
             return {phones[i], heard} == {"e", "ɛ"}
         if text.endswith("ai") and i == len(phones) - 1:

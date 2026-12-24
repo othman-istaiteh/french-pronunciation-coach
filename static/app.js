@@ -300,6 +300,9 @@ function render(result) {
     return item;
   }));
   if (!lesson?.sounds && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too far from the phrase. Listen and try again."));
+  const short = result.words.flatMap((word) => word.phones).length <= 8;
+  $("caution").textContent = "The app can miss a mistake, so compare your recording with Listen as well."
+    + (short && result.tips.length ? " It can also be wrong about a correct sound, above all in a phrase as short as this one." : "");
   if (result.unchecked.length) {
     const names = result.unchecked.map((word) => `“${word}”`).join(", ");
     $("tips").append(element("li", "", `I did not check ${names}, because I cannot judge its sounds.`));
