@@ -17,10 +17,14 @@ def download(repo: str, revision: str, files: list[str]) -> list[str]:
 
 
 class Recogniser:
-    """Speech to IPA."""
+    """Speech to IPA.
 
-    REPO = "Cnam-LMSSC/wav2vec2-french-phonemizer"
-    REVISION = "12cd9dbad43d19ccebfe89041a7aad2df7133230"
+    Version 1 of this model garbles every phrase with "aujourd'hui". Version 2 is
+    about as good otherwise, but its licence is non-commercial (CC BY-NC 4.0).
+    """
+
+    REPO = "Cnam-LMSSC/wav2vec2-french-phonemizer-v2"
+    REVISION = "3f8280323ae80391119991e4937b4503dc3f056d"
     FILES = [
         "config.json", "model.safetensors", "preprocessor_config.json", "vocab.json",
         "tokenizer_config.json", "special_tokens_map.json", "added_tokens.json",
