@@ -16,13 +16,17 @@ correctly and once with only that one sound changed:
 import csv
 import io
 import json
+import os
 import re
+import subprocess
+import sys
 import unicodedata
 import wave
 from pathlib import Path
 
 import numpy as np
 import pytest
+from huggingface_hub.constants import HF_HOME
 from piper_tts import SynthesisConfig
 
 from phonetics import assess, spellings
@@ -164,3 +168,13 @@ def test_lesson_pairs(models, lesson):
         for word, other in (pair, pair[::-1]):
             heard = recogniser.transcribe(say(voice, word, LISTEN))
             assert assess(word, heard)["score"] > assess(other, heard)["score"], f"{word}: heard /{heard}/"
+
+
+def test_nothing_is_reported_to_the_makers_of_the_libraries(tmp_path):
+    """ONNX Runtime writes a device ID to the home folder when it reports to Microsoft."""
+    switches = ("ORT_DISABLE_TELEMETRY", "CI", "GITHUB_ACTIONS")  # set on some machines, but not on most
+    env = {name: value for name, value in os.environ.items() if name not in switches}
+    env |= {"HOME": str(tmp_path), "HF_HOME": HF_HOME}
+    code = "import models; models.Voice().speak('Bonjour')"
+    subprocess.run([sys.executable, "-c", code], env=env, cwd=Path(__file__).parents[1], check=True, timeout=120)
+    assert not list(tmp_path.rglob("deviceid"))

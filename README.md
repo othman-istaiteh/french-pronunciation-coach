@@ -4,7 +4,7 @@ Type a French phrase, listen to it, say it, and see which sounds to work on.
 
 The **Tutorial** tab has short lessons on sounds that learners often find hard. Most of them show how to make a sound, let you hear and guess the difference between two words, check you when you say it, and explain how it is written. There are 39, from single sounds to liaison, rhythm and reading, in `static/lessons.json`. Choose your first language to start with the sounds that are often hard for its speakers.
 
-Everything runs on your own computer. Your recordings are never saved or sent anywhere.
+Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. The page only remembers your last lesson and your first language, in your browser.
 
 ## Run it
 
@@ -68,7 +68,7 @@ The phrases for the second command are in `tests/phrases.csv`, and typical mista
 
 ## License
 
-The code is under the [MIT License](LICENSE). The [speech recogniser](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) is for non-commercial use only (CC BY-NC 4.0). The app also uses [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) with a French voice trained on the [SIWIS dataset](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0). `second_look.npz` was made from [Common Voice recordings](https://huggingface.co/datasets/Cnam-LMSSC/common_voice_13_french_phoneme) (CC BY 4.0) and the [UPMC voices](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/upmc/medium) of Piper (CC BY-SA 4.0).
+The code is under the [MIT License](LICENSE). The lessons, the recordings and `second_look.npz` keep the terms of their sources, listed below, and `second_look.npz` should be treated as non-commercial. The [speech recogniser](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) is for non-commercial use only (CC BY-NC 4.0). The app also uses [Piper](https://github.com/OHF-Voice/piper1-gpl) and [espeak-ng](https://github.com/espeak-ng/espeak-ng) (both GPL-3.0, which would also apply to a packaged version of the app) with a French voice trained on the [SIWIS dataset](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0). That voice started from one trained on the [Hi-Fi TTS dataset](https://www.openslr.org/109/) by NVIDIA (CC BY 4.0). `second_look.npz` was made from [Common Voice recordings](https://huggingface.co/datasets/Cnam-LMSSC/common_voice_13_french_phoneme) prepared by Cnam-LMSSC (CC BY 4.0) and the [UPMC voices](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/upmc/medium) of Piper (CC BY-SA 4.0).
 
 Some words, phrases and explanations in the lessons are adapted from [Français interactif](https://www.laits.utexas.edu/fi/) by COERLL, University of Texas at Austin ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)).
 

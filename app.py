@@ -108,7 +108,8 @@ def status():
 def get_speech(text: str, slow: bool = False):
     text = clean_text(text)
     require_models()
-    return Response(speak(text, slow), media_type="audio/wav")
+    # no-store and access_log=False: what people type should not stay behind in a cache or a log.
+    return Response(speak(text, slow), media_type="audio/wav", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/check")
@@ -143,4 +144,4 @@ if __name__ == "__main__":
     # Local only by default. Docker sets HOST=0.0.0.0 inside the container.
     host, port = os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "8000"))
     print(f"\n  Open http://localhost:{port} in your browser. Press Ctrl+C to stop.\n", flush=True)
-    uvicorn.run(app, host=host, port=port)
+    uvicorn.run(app, host=host, port=port, access_log=False)

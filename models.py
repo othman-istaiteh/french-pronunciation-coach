@@ -1,8 +1,13 @@
 """The two speech models. Both are downloaded from Hugging Face on first use."""
 
 import io
+import os
 import wave
 from pathlib import Path
+
+# Both libraries report their use to their makers unless this is set before they start.
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
 import numpy as np
 import torch
@@ -26,9 +31,10 @@ class Recogniser:
     """Speech to IPA.
 
     Version 1 of this model garbles every phrase with "aujourd'hui". Version 2 is
-    about as good otherwise, but its licence is non-commercial (CC BY-NC 4.0).
-    hugofara/wavlm-base-plus-phonemizer-fr-it allows commercial use, but it did worse
-    on real French speakers and stops writing partway through longer recordings.
+    about as good otherwise. Its licence is non-commercial (CC BY-NC 4.0), and so is
+    the model that both versions were made from.
+    hugofara/wavlm-base-plus-phonemizer-fr-it has a freer licence, but it did worse on
+    real French speakers and stops writing partway through longer recordings.
     """
 
     REPO = "Cnam-LMSSC/wav2vec2-french-phonemizer-v2"
