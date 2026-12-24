@@ -227,6 +227,7 @@ def test_a_lesson(page, recogniser):
 
 def test_every_lesson_opens(page):
     page.click("#mode-tutorial")
+    expect(page.locator("#step")).not_to_be_empty()  # the lessons are loaded
     titles = page.locator("#lessons option").all_inner_texts()
     assert len(titles) == len(set(titles)) >= 30
     for title in titles:
