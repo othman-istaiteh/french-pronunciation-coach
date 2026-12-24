@@ -15,9 +15,9 @@ let lessonPhrase = "";
 const voice = new Audio();
 
 function show(message, isError = false) {
+  $("message").classList.toggle("error", isError);
   if ($("message").textContent === message) return; // a screen reader would say it again
   $("message").textContent = message;
-  $("message").classList.toggle("error", isError);
   if (isError) $("message").scrollIntoView({ block: "nearest" });
 }
 
@@ -57,14 +57,20 @@ async function run(message, task) {
   }
 }
 
-async function api(path, options) {
+async function api(path, read, options) {
   let response;
   try {
     response = await fetch(path, { ...options, signal: AbortSignal.timeout(PATIENCE) });
   } catch {
     throw new Error("The app is not responding. Is it still running?");
   }
-  if (response.ok) return response;
+  if (response.ok) {
+    try {
+      return await response[read]();
+    } catch {
+      throw new Error("The answer did not arrive completely. Please try again.");
+    }
+  }
   if (response.status === 503 && ready) { // the app was restarted
     ready = false;
     setTimeout(waitUntilReady, 1500);
@@ -103,10 +109,10 @@ function quiet() {
 const say = (text, slow) => play("/api/speak" + query(text) + "&slow=" + slow);
 const play = (path) => run("Preparing the voice…", async () => {
   quiet();
-  const blob = await (await api(path)).blob();
+  const blob = await api(path, "blob");
   URL.revokeObjectURL(voice.src);
   voice.src = URL.createObjectURL(blob);
-  await voice.play();
+  await voice.play().catch(() => { throw new Error("The voice did not play. Please try again."); });
 });
 $("listen").onclick = () => say(phrase(), false);
 $("listen-slowly").onclick = () => say(phrase(), true);
@@ -122,6 +128,8 @@ $("record").onclick = () => {
   });
 };
 
+const NO_ANSWER = "The microphone was not allowed in time. Press Record again, and allow it when your browser asks.";
+
 async function askForMicrophone() {
   const question = navigator.mediaDevices.getUserMedia({ audio: true });
   // Only when the browser really asks: a screen reader would talk into an open microphone.
@@ -130,7 +138,7 @@ async function askForMicrophone() {
   const noAnswer = new Promise((_, reject) => {
     timer = setTimeout(() => {
       question.then((late) => late.getTracks().forEach((track) => track.stop()), () => {});
-      reject(new Error("no answer"));
+      reject(new Error(NO_ANSWER));
     }, PATIENCE);
   });
   return Promise.race([question, noAnswer]).finally(() => {
@@ -152,6 +160,7 @@ async function startRecording() {
   } catch (error) {
     if (error.name === "NotFoundError") throw new Error("No microphone was found.");
     if (error.name === "NotReadableError") throw new Error("The microphone does not start. Another program may be using it.");
+    if (error.message === NO_ANSWER) throw error;
     throw new Error("The microphone is blocked. Allow it in your browser and system settings, then try again.");
   }
   quiet(); // the old recording may have been started while waiting
@@ -187,12 +196,11 @@ async function startRecording() {
 
 async function check(recording) {
   const body = await toWav(recording);
-  const response = await api("/api/check" + query(phrase()), {
+  const result = await api("/api/check" + query(phrase()), "json", {
     method: "POST",
     headers: { "Content-Type": "audio/wav" },
     body,
   });
-  const result = await response.json();
   render(result);
   renderLesson(result);
   $("spoken").textContent = lesson?.sounds
@@ -291,7 +299,7 @@ function render(result) {
       tip.unsure ? UNSURE_NOTE : "");
     return item;
   }));
-  if (!lesson && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too far from the phrase. Listen and try again."));
+  if (!lesson?.sounds && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too far from the phrase. Listen and try again."));
   if (result.unchecked.length) {
     const names = result.unchecked.map((word) => `“${word}”`).join(", ");
     $("tips").append(element("li", "", `I did not check ${names}, because I cannot judge its sounds.`));
@@ -323,7 +331,7 @@ for (const button of $("examples").children) {
 
 async function waitUntilReady() {
   try {
-    const { state, message } = await (await api("/api/status")).json();
+    const { state, message } = await api("/api/status", "json");
     const waited = status[0] !== "" && state === "ready";
     status = [message, state === "error"];
     show(...(waited ? ["Ready.", false] : status));

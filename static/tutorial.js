@@ -262,7 +262,7 @@ $("tongue").onchange = () => {
 $("mode-free").onclick = () => { if (lesson) openLesson(null); };
 $("mode-tutorial").onclick = () => lesson || run("Opening the lessons…", async () => {
   if (!lessons.length) {
-    lessons = await (await api("lessons.json")).json();
+    lessons = await api("lessons.json", "json");
     $("tongue").value = recall(TONGUE_KEY) || "";
     if ($("tongue").selectedIndex < 0) $("tongue").value = ""; // a language that is no longer offered
   }

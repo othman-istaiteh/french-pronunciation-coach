@@ -418,7 +418,7 @@ def test_a_question_about_the_microphone_that_nobody_answers(page):
     page.click("#record")
     expect(page.locator("#message")).to_contain_text("Allow it if your browser asks")
     page.clock.fast_forward(61_000)
-    expect(page.locator("#message")).to_contain_text("The microphone is blocked")
+    expect(page.locator("#message")).to_contain_text("not allowed in time")
     expect(page.locator("#record")).to_be_enabled()
 
 
@@ -472,3 +472,17 @@ def test_the_microphone_hint_waits_for_a_second(page):
     assert page.inner_text("#message") == ""
     page.clock.run_for(200)
     expect(page.locator("#message")).to_contain_text("Allow it if your browser asks")
+
+
+@pytest.mark.parametrize("answer", ["<html>", "", '{"score": 9'])
+def test_a_broken_answer_gets_a_clear_message(page, answer):
+    page.route("**/api/check*", lambda route: route.fulfill(status=200, body=answer))
+    record(page)
+    expect(page.locator("#message.error")).to_contain_text("did not arrive completely")
+    expect(page.locator("#record")).to_be_enabled()
+
+
+def test_a_voice_that_cannot_be_played_says_so(page):
+    page.route("**/api/speak*", lambda route: route.fulfill(status=200, body="nothing"))
+    page.click("#listen")
+    expect(page.locator("#message.error")).to_contain_text("The voice did not play")

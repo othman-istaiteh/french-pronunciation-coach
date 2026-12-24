@@ -113,3 +113,7 @@ audio { width: 100%; }
 #tips { padding: 0; list-style: none; }
 #tips li { padding: 12px 0; border-top: 1px solid var(--line); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (forced-colors: active) { /* Windows high contrast draws transparent lines too */
+  #modes button[aria-pressed="false"], #steps button:not([aria-current]) { border-bottom-color: Canvas; }
+}
