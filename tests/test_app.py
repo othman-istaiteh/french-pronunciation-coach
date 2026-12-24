@@ -61,7 +61,7 @@ def test_speak(client):
     assert slowly.content == tone(1)
 
 
-@pytest.mark.parametrize("text", ["", "?!", "20 ans", "a" * 201])
+@pytest.mark.parametrize("text", ["", "?!", "😀", "20 ans", "a" * 201, "é." * 100])
 def test_bad_text(client, text):
     assert post(client, text).status_code == 400
 
@@ -72,6 +72,18 @@ def test_bad_text(client, text):
 )
 def test_bad_audio(client, body, status):
     assert post(client, body=body).status_code == status
+
+
+def test_damaged_audio(client):
+    assert post(client, body=tone()[:-1]).status_code == 200
+    broken = bytearray(tone())
+    broken[16:20] = b"\xff" * 4
+    assert post(client, body=bytes(broken)).status_code == 400
+
+
+@pytest.mark.parametrize("text", ["bonjour 😀", "bon\u200bjour", "bon\0jour", "[[bonjour]]", "bonjour\n!"])
+def test_only_the_words_count(client, text):
+    assert post(client, text).json()["score"] == 100
 
 
 def test_quiet_speech_is_accepted(client):

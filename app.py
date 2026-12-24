@@ -5,6 +5,7 @@ import logging
 import os
 import re
 import threading
+import unicodedata
 import wave
 from contextlib import asynccontextmanager
 from functools import lru_cache
@@ -21,6 +22,7 @@ import phonetics
 
 SAMPLE_RATE = 16_000
 MAX_TEXT = 200  # characters
+MAX_MARKS = 25  # espeak-ng crashes on texts with many dots, and takes the whole app with it
 MAX_SECONDS = 30
 SILENCE = 0.0005  # the recogniser copes with very quiet speech, so only reject a dead microphone
 STATIC = Path(__file__).parent / "static"
@@ -67,13 +69,17 @@ app = FastAPI(title="French Pronunciation Coach", lifespan=lifespan)
 
 
 def clean_text(text: str) -> str:
-    text = " ".join(text.replace("’", "'").split())
+    text = " ".join(re.sub(r"[\[\]]", " ", text).replace("’", "'").split())  # [[...]] is phoneme code for the voice
+    # The voice would read emoji aloud, and control characters break it.
+    text = "".join(c for c in text if unicodedata.category(c) not in ("So", "Sk", "Cc", "Cf", "Cn", "Co", "Cs")).strip()
     if not re.search(r"[^\W\d_]", text):
         raise HTTPException(400, "Type a French word or phrase first.")
     if re.search(r"\d", text):
         raise HTTPException(400, "Please write numbers as words, for example “vingt”.")
     if len(text) > MAX_TEXT:
         raise HTTPException(400, f"Please keep it under {MAX_TEXT} characters.")
+    if len(re.findall(r"[^\w\s]", text)) > MAX_MARKS:
+        raise HTTPException(400, "Please use fewer punctuation marks.")
     return text
 
 
@@ -89,9 +95,9 @@ def read_wav(data: bytes) -> np.ndarray:
             if (wav.getframerate(), wav.getnchannels(), wav.getsampwidth()) != (SAMPLE_RATE, 1, 2):
                 raise HTTPException(400, "The recording must be a 16 kHz mono 16-bit WAV.")
             pcm = wav.readframes(wav.getnframes())
-    except (wave.Error, EOFError):
+    except (wave.Error, EOFError, RuntimeError):
         raise HTTPException(400, "The recording could not be read.") from None
-    return np.frombuffer(pcm, dtype="<i2").astype(np.float32) / 32768
+    return np.frombuffer(pcm[: len(pcm) // 2 * 2], dtype="<i2").astype(np.float32) / 32768
 
 
 @lru_cache(maxsize=64)
@@ -126,12 +132,16 @@ async def check(text: str, request: Request):
     return await run_in_threadpool(assess, text, audio)
 
 
+one_at_a_time = threading.Lock()
+
+
 def assess(text: str, audio: np.ndarray) -> dict:
     if len(audio) < SAMPLE_RATE * 0.2:
         raise HTTPException(422, "That was too short. Record again and speak after pressing the button.")
     if np.abs(audio).max() < SILENCE:
         raise HTTPException(422, "The recording is silent. The microphone may be muted, or the wrong one.")
-    heard = coach.recogniser.transcribe(audio)
+    with one_at_a_time:  # each recording needs up to 500 MB
+        heard = coach.recogniser.transcribe(audio)
     if not phonetics.split_phones(heard):
         raise HTTPException(422, "I could not make out any speech. Try again, a little louder.")
     return phonetics.assess(text, heard)
