@@ -37,7 +37,7 @@ input {
   font-size: 1.25rem;
   color: inherit;
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 8px;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -56,7 +56,7 @@ button:disabled { opacity: .45; cursor: default; }
 #modes { display: flex; gap: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
 #modes button { padding: 8px 0; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); }
 #modes button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); font-weight: 600; }
-select { width: 100%; padding: 10px; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+select { width: 100%; padding: 10px; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--muted); border-radius: 8px; }
 select + label { display: block; margin-top: 14px; }
 #steps { display: flex; flex-wrap: wrap; gap: 4px clamp(8px, 2.5vw, 20px); margin: 20px 0 16px; }
 #steps button { padding: 4px 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); }

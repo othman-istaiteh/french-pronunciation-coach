@@ -146,6 +146,18 @@ def test_a_mistake_gets_one_tip(page, recogniser):
     expect(page.locator("#result")).to_be_hidden()
 
 
+def test_a_screen_reader_gets_the_whole_result(page, recogniser):
+    recogniser.heard = "ty a vy la ʁu"
+    page.fill("#text", "Tu as vu la rue")
+    record(page)
+    expect(page.locator("#words")).to_contain_text("(heard u)")
+    expect(page.locator("#spoken")).to_contain_text(page.locator("#score").inner_text())
+    expect(page.locator("#spoken")).to_contain_text(page.locator("#tips li").inner_text())
+    expect(page.locator("#words [lang=fr]")).to_have_count(5)
+    page.click("#mode-tutorial")
+    expect(page.get_by_role("group", name="The relaxed “e”, as in le, Learn")).to_be_visible()
+
+
 def test_listen(page):
     for button, slow in [("#listen", "false"), ("#listen-slowly", "true")]:
         with page.expect_response(lambda response: "/api/speak" in response.url) as answer:

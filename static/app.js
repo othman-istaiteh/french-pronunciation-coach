@@ -87,7 +87,9 @@ $("listen-slowly").onclick = () => say(phrase(), true);
 $("record").onclick = () => {
   if (recorder) recorder.stop();
   else run("Waiting for the microphone…", startRecording).then(() => {
-    if (recorder) show(`Recording with ${microphone}. Say the phrase, then press Stop.`);
+    if (!recorder) return;
+    $("message").setAttribute("aria-live", "off"); // a screen reader would talk into the microphone
+    show(`Recording with ${microphone}. Say the phrase, then press Stop.`);
   });
 };
 
@@ -116,6 +118,7 @@ async function startRecording() {
     clearTimeout(timer);
     stream.getTracks().forEach((track) => track.stop());
     recorder = null;
+    $("message").removeAttribute("aria-live");
     run("Checking your pronunciation…", async () => {
       try {
         await check(new Blob(chunks, { type: current.mimeType }));
@@ -138,7 +141,9 @@ async function check(recording) {
   const result = await response.json();
   render(result);
   renderLesson(result);
-  $("spoken").textContent = $(lesson?.sounds ? "lesson-result" : "score").textContent;
+  $("spoken").textContent = lesson?.sounds
+    ? $("lesson-result").textContent
+    : [$("score"), ...$("tips").children].map((node) => node.textContent).join(". ");
   $("result").scrollIntoView({ block: "nearest" });
   URL.revokeObjectURL(playbackUrl);
   playbackUrl = URL.createObjectURL(body);
@@ -209,8 +214,11 @@ function render(result) {
       const span = element("span", checked ? status : "", phone);
       if (checked) span.title = heard ? `heard ${heard}` : "not heard";
       phones.append(span);
+      if (checked && status !== "good") phones.append(element("span", "visually-hidden", ` (${span.title}) `));
     }
-    box.append(element("span", "", word.text), phones);
+    const text = element("span", "", word.text);
+    text.lang = "fr";
+    box.append(text, phones);
     return box;
   }));
 
@@ -250,8 +258,9 @@ for (const button of $("examples").children) {
 async function waitUntilReady() {
   try {
     const { state, message } = await (await api("/api/status")).json();
+    const waited = status[0] !== "" && state === "ready";
     status = [message, state === "error"];
-    show(...status);
+    show(...(waited ? ["Ready.", false] : status));
     ready = state === "ready";
     refresh();
     if (state !== "loading") return;

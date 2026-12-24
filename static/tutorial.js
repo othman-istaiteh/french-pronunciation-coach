@@ -119,6 +119,7 @@ function openStep(next) {
     return node;
   }));
   drawNext();
+  $("step").setAttribute("aria-label", `${lesson.title}, ${steps[step]}`);
   draw[steps[step]]();
   refresh();
 }
@@ -160,8 +161,9 @@ const draw = {
     const choices = pair.map((word) => button(word, () => {
       choices.forEach((node) => { node.onclick = () => (real ? realVoice(node.textContent) : say(node.textContent, true)); });
       feedback.className = word === answer ? "good" : "close";
-      feedback.textContent = (word === answer ? "Yes, " : "Not quite, ")
-        + `it was “${answer.replace(/\.$/, "")}”. Press the words to compare them.`;
+      const said = element("span", "", answer.replace(/\.$/, ""));
+      said.lang = "fr";
+      feedback.replaceChildren(word === answer ? "Yes, it was “" : "Not quite, it was “", said, "”. Press the words to compare them.");
       if (round + 1 < rounds.length) {
         more.append(button("Another one", () => {
           quiet();
