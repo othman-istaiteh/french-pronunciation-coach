@@ -147,7 +147,7 @@ def test_a_mistake_gets_one_tip(page, recogniser):
 
 
 def test_a_screen_reader_gets_the_whole_result(page, recogniser):
-    recogniser.heard = "ty a vy la ʁu"
+    recogniser.hears = "ty a vy la ʁu"
     page.fill("#text", "Tu as vu la rue")
     record(page)
     expect(page.locator("#words")).to_contain_text("(heard u)")
