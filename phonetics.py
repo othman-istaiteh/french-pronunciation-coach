@@ -78,6 +78,7 @@ TIPS = {
     "s": ("s in “sac”", "A clean hiss, with no buzz in the throat."),
     "z": ("z in “zéro”", "Like “z” in “zoo”. You should feel a buzz in your throat."),
     "m": ("m in “main”", "Close your lips and hum."),
+    "ŋ": ("ng in “parking”", "End with “ng”, as in English “parking”."),
     "n": ("n in “nous”", "Touch the back of your top teeth and hum."),
 }
 
@@ -119,6 +120,15 @@ _RESPELL = [
     (rf"\b(?P<word>huit)(?= (?:plus|moins) {_NUMBER}\b)", ["huite"]),
     (r"\b(?P<word>vingt)(?= (?:homme|heure|habit|histoire|hôtel|hectare|hiver|huître)s?\b)", ["vinte"]),
     (r"\b(?:un|le|mon|ton|son|ce|en|des|les|mes|tes|ses|nos|vos|petit|vieux) (?P<word>(?-i:jean))\b", ["djine"]),
+    # Here the recogniser has habits of its own, so what it writes for correct speech is accepted too.
+    (r"\b(?:\w+-)*(?P<word>dix)(?=-huit)", ["dix", "disse"]),
+    (r"\bquatre-(?P<word>vingt)(?=-huit\b)", ["vin", "vinte"]),
+    (r"\bquatre-(?P<word>vingt-onze)\b", ["vin-onze", "vinte-onze", "vin-nonze"]),
+    (r"\b(?:dans|à|de|vers|pour) (?P<word>l'est)\b", ["leste", "l'est"]),
+    (r"\b(?P<word>jobs?)\b", ["djobe"]),
+    (r"\b(?P<word>week-ends?)\b", ["week-end"]),
+    (rf"\b(?P<word>six){_END}", ["six", "si"]),
+    (rf"\b(?P<word>dix){_END}", ["dix", "di"]),
     (r"\b(?P<word>cheville)\b", ["cheviille"]),
     (r"\b(?:un|le|ce|du|au) (?P<word>héros)\b", ["héro"]),
     (r"\b(?P<word>bruxelles)\b", ["Bruxelles", "brusselle"]),
@@ -157,10 +167,10 @@ _RESPELL = [
     (r"\b(?P<word>e-?mail)(?=s?\b)", ["imèle"]),
     (r"\b(?P<word>new)(?=[ -]york\b)", ["nou"]),
     (r"\bnew[ -](?P<word>york)\b", ["yorque"]),
-    (r"\b(?P<word>week-ends)\b", ["week-end"]),
+    (r"\bse (?P<word>fier)\b", ["fié"]),
     (r"\b(?P<word>porc)(?=s?\b(?!-))", ["por"]),
     (r"\b(?P<word>j'sais)\b", ["j'sais", "chais"]),
-    (r"\b(?P<word>j'suis)\b", ["j'suis", "chuis"]),
+    (r"\b(?P<word>j'suis)\b", ["j'suis", "chuis", "suis"]),
     # espeak spells out the "y" at the end of a phrase: vas-y, allez-y
     (r"\w[sz]-(?P<word>y)(?=\s*(?:[^\w\s]|$))", ["zi"]),
     # no "t" from 81 to 99
@@ -178,7 +188,6 @@ _RESPELL = [
     (r"\b(?P<word>moyen)(?= âge\b)", ["moyenne", "moyen"]),
     (r"(?:^|[,;:.!?] |\b(?:est|mais|et|car|que) )en (?P<word>fait)\b", ["faite", "fait"]),
     (r"\b(?<!il )(?<!elle )(?<!on )(?<!qui )(?<!ça )(?<!')en (?P<word>fait)\b", ["fait", "faite"]),
-    (r"\b(?:dans|à|de|vers|pour) (?P<word>l'est)\b", ["leste"]),
     (r"\bchamps-(?P<word>élysées)\b", ["zélysées", "élysées"]),
     (rf"\b(?P<word>mais)(?= {_LINKED})", ["mais", "maize"]),
     (r"\b(?P<word>avant-hier)\b", ["avan-tière", "avant-hier"]),
@@ -286,7 +295,11 @@ def text_to_words(text: str, spelling: str | None = None) -> list[dict]:
     pairs = zip(words, groups)
     if len(words) != len(groups) or "-" in text:
         pairs = _match(words, groups)
-    return [{"text": word, "phones": phones} for word, phones in pairs]
+    result = [{"text": word, "phones": phones} for word, phones in pairs]
+    for word in result:
+        if word["phones"][-1:] == ["ɲ"] and re.search("ings?$", _letters(word["text"])):
+            word["phones"] = [*word["phones"][:-1], "ŋ"]  # parking
+    return result
 
 
 def _same(phone: str) -> str:
@@ -367,9 +380,12 @@ def assess(text: str, heard_ipa: str) -> dict:
 UNSURE = {"y", "ø", "ɔ", "ɛ̃", "œ̃", "ɑ̃", "ʃ", "ɲ"}
 
 
+_UNHEARD = re.compile(r"\b(?:jobs?|week-ends?|foot(?:ball)?)\b", re.IGNORECASE)
+
+
 def is_foreign(word: dict) -> bool:
-    """espeak read this word as English, so its sounds cannot be judged."""
-    return any(phone not in TIPS for phone in word["phones"])
+    """espeak read this word as English, or the recogniser cannot write it, so its sounds cannot be judged."""
+    return bool(_UNHEARD.search(word["text"])) or any(phone not in TIPS for phone in word["phones"])
 
 
 def compare(words: list[dict], heard_ipa: str) -> dict:
@@ -386,10 +402,15 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         if want is None:
             # A sound heard twice in a row was only held longer.
             neighbours = heard[max(0, position - 2) : position - 1] + heard[position : position + 1]
-            held = any(got == other or {got, other} in GLIDES for other in neighbours)  # crier: /kʁie/ or /kʁije/
+            # crier: /kʁie/ or /kʁije/, neuf ans: /nœfvɑ̃/
+            held = any(got == other or {got, other} in GLIDES or (got, other) == ("f", "v") for other in neighbours)
             here = len(marks)
             near = {expected[i][1] for i in (here - 1, here) if 0 <= i < len(expected)}
-            if any(is_foreign(words[word]) for word in near) or _adds_own_link(words, expected, here, got):
+            if (
+                any(is_foreign(words[word]) for word in near)
+                or _adds_own_link(words, expected, here, got)
+                or _fills_a_gap(words, expected, here, got)
+            ):
                 continue
             followed_by_vowel = position < len(heard) and _is_vowel(heard[position])
             if held or (got == "ə" and not (followed_by_vowel and _breaks_elision(words, expected, here))):
@@ -411,6 +432,8 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             continue
         if _BUZZ.get(got) == want and position < len(heard) and heard[position] in _BUZZ:
             status = "good"  # absent: "apsent", tout de suite: "toutsuite"
+        if want == "ŋ" and got == "n":
+            status = "good"  # the recogniser hardly knows this sound
         if status == "close" and _both_are_french(_letters(words[word]["text"]), words[word]["phones"], i, got):
             status = "good"
         said_e = pairs[number + 1 : number + 2] and pairs[number + 1][0] == "ə" and pairs[number + 1][1]
@@ -447,6 +470,8 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
     ("p", "f"): "Close both lips, then open them. Your teeth do not touch your lip.",
     ("ɡ", "ʁ"): "Stop the air fully with the back of your tongue, then let go.",
     ("e", "i"): "Open your mouth a little more than for “i”, and hold it steady.",
+    ("o", "u"): "Keep your lips round, but open your mouth a little more than for “ou”, and hold it steady.",
+    ("ɔ", "u"): "Keep your lips round, but open your mouth clearly more than for “ou”.",
     ("ɛ", "i"): "Open your mouth more, as for the “e” in “bed”.",
 }
 _LETTERS = {"k": "k", "w": "w"}  # where the example of TIPS is spelled differently
@@ -526,6 +551,17 @@ def _adds_own_link(words: list[dict], expected: list[tuple], here: int, heard: s
     return bool(ending and text.endswith(ending) and text != "et" and linked)
 
 
+def _fills_a_gap(words: list[dict], expected: list[tuple], here: int, heard: str) -> bool:
+    """The recogniser often writes a consonant between two vowels that meet: "vie est" as "ville est"."""
+    if not 0 < here < len(expected) or expected[here - 1][1] == expected[here][1]:
+        return False
+    before, after = expected[here - 1][0], expected[here][0]
+    if not (_makes_a_syllable(before) and _makes_a_syllable(after)) or _is_nasal(before):
+        return False
+    noise = ("l", "ʁ", "v", "d", "z") if before == "i" else ("l", "ʁ", "v", "d")
+    return heard in noise and _letters(words[expected[here - 1][1]]["text"])[-1] in "aeiouyàâéèêîôùû"
+
+
 def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     """What went wrong with an expected sound."""
     phones, text = words[word]["phones"], _plain(words[word])
@@ -536,10 +572,12 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     what = f"{place} I did not hear {_sound(phone, text)}."
     if heard:
         what = f"{place} I heard {_sound(heard, text)}. It should be {_sound(phone, text)}."
-    if _is_nasal(phone) and heard and not _is_nasal(heard):
+    if text.lower() == "un" and heard == "y":
+        what, special, first = "This sounded like “une”. Here it is “un”.", TIPS[phone][1], True
+    elif _is_nasal(phone) and heard and not _is_nasal(heard):
         what = f"{place} I did not hear {_sound(phone, text)}. It sounded like a normal vowel or an “n”."
         special = "Let the air go through your nose during the vowel, and stop before your tongue or lips close."
-    elif heard and _is_nasal(heard) and phones[i + 1 : i + 2] in (["n"], ["m"]):
+    elif heard and _is_nasal(heard) and phones[i + 1 : i + 2] in (["n"], ["m"]) and not _is_nasal(phone):
         special = f"Keep the air out of your nose during the vowel, and say the “{phones[i + 1]}” clearly after it."
     elif phone in ("ø", "ə") and heard in ("u", "o", "ɔ"):
         special = "Your lips are right. Move your tongue forward, as for “é”."
@@ -549,6 +587,8 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         following = _plain(words[word + 1])
         what = f"I did not hear the link between “{text}” and “{following}”."
         special = f"Say them in one go, with no pause: “{_letter(phone)}” starts the second word."
+    elif not heard and i == len(phones) - 1 and i > 1 and not _is_vowel(phone) and not _letters(text).endswith("ent"):
+        what = f"I did not hear {_sound(phone, text)} at the end of “{text}”."
     elif not heard and phone == "n" and i == 0 and re.match(r"(ne$|n'(?!importe|est-ce))", _letters(text)):
         what = "I did not hear “ne”."
         special = "In everyday speech many people leave it out, but it is part of this phrase."
@@ -567,6 +607,8 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
 def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
     """Before the last syllable, French speakers say "joli" with either "o", and "dessert" with "é" or "è"."""
     if not any(map(_makes_a_syllable, phones[i + 1 :])):
+        if i == len(phones) - 1 and (phones[i], heard) == ("o", "ɔ"):
+            return True  # no French word ends in "ɔ", so the recogniser is wrong here
         if text in ("les", "des", "ces", "mes", "tes", "ses", "est", "c'est", "t'es", "es", "sais", "j'sais", "eh"):
             return {phones[i], heard} == {"e", "ɛ"}
         if text in ("premier", "dernier"):
@@ -596,6 +638,9 @@ def _breaks_elision(words: list[dict], expected: list[tuple], here: int) -> bool
     return bool(re.match(r"(?:[ldjnmtsc]|qu)'[aeiouyhàâéèêîïôûœ]", _letters(words[expected[here][1]]["text"])))
 
 
+_LEAVE_IT_OUT = "Listen again and leave it out."
+
+
 def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: str) -> dict:
     """What to say about a sound that was heard before expected sound number `here`, but does not belong there."""
     before = expected[here - 1] if here else None
@@ -603,7 +648,7 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
     phone, word, _ = before or after
     text = _plain(words[word])
     letter, ends = _letter(heard), after is None or after[1] != word
-    what, advice = f"I heard an extra “{letter}” in “{text}”.", "Listen again and leave it out."
+    what, advice = f"I heard an extra “{letter}” in “{text}”.", _LEAVE_IT_OUT
     tail = re.search(r"[^aeiouyàâäéèêëîïôöûüœæ]*(?:es)?$", _letters(text)).group()
     if heard == "ə":
         start, rest = re.split("['’]", _plain(words[after[1]]), maxsplit=1)
@@ -627,6 +672,8 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
         what, advice = f"I heard “{letter}” between “{text}” and “{following}”.", "Say them without it here."
     elif before and ends and set(tail) & set(_SILENT.get(heard, "")):
         what, advice = f"I heard “{letter}” at the end of “{text}”.", "That consonant is silent here."
+    elif heard == "d" and "d-ch" in _letters(text):
+        what, advice = f"I heard “d” in “{text}”.", "The “d” is silent here."  # grand-chose
     elif after and (heard, after[0]) in {("d", "ʒ"), ("t", "ʃ"), ("d", "ʃ"), ("t", "ʒ")}:
         what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{_plain(words[after[1]])}”."
         advice = f"Let the air flow from the start, without a “{letter}”."
@@ -646,5 +693,14 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
     if not problems:
         return []
     often = Counter(p["advice"] for p in problems)
-    first = min(problems, key=lambda p: (not p.get("first"), p["status"] == "close", -often[p["advice"]], p["unsure"]))
+    first = min(
+        problems,
+        key=lambda p: (
+            not p.get("first"),
+            p["status"] == "close",
+            p["advice"] == _LEAVE_IT_OUT,
+            -often[p["advice"]],
+            p["unsure"],
+        ),
+    )
     return [{key: first[key] for key in ("phone", "what", "advice", "unsure")}]

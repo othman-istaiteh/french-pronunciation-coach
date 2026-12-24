@@ -74,10 +74,15 @@ def test_wrong_vowel_is_marked_and_explained():
         ("N'importe quoi", "ɛ̃pɔʁtkwa", "In “N'importe”", "hum"),
         ("Ils prennent le train", "ilpʁɑ̃lətʁɛ̃", "“n” at the end of “prennent”", "clearly"),
         ("le livre", "lulivʁ", "I heard “ou”", "Move your tongue forward"),
-        ("la plage", "laplaj", "In “plage”", "Say “sh”"),
+        ("la plage", "laplaj", "at the end of “plage”", "Say “sh”"),
         ("une station de ski", "ynstasjɔ̃dəiski", "before “ski”", "no vowel before it"),
         ("trop de bruit", "tʁodəbʁuji", "“ou” as in “vous”. It should be “u” as in “tu”", ""),
         ("Le livre", "lelivʁ", "It should be “e”.", "uh"),
+        ("La rose est belle", "laʁuzɛbɛl", "“ou” as in “vous”", "open your mouth"),
+        ("J'ai dix ans", "ʒɛdiɑ̃", "link between “dix” and “ans”", "in one go"),
+        ("en avion", "ɔ̃navjɔ̃", "“on” as in “bon”", "Say “ah” through your nose"),
+        ("un livre", "ynlivʁ", "sounded like “une”", "è"),
+        ("la grand-chose", "laɡʁɑ̃dʃoz", "“d” in “grand-chose”", "silent"),
         ("du ski", "dueski", "before “ski”", "no vowel before it"),
         ("la base", "labas", "It should be “z”", "buzz"),
         ("des fleurs", "deflur", "“eu” as in “fleur”", "Move your tongue forward"),
@@ -113,6 +118,17 @@ def test_the_most_frequent_mistake_comes_first():
         ("Le huitième jour au Danemark", "ləɥitjɛmʒuʁodanmaʁk"),
         ("Il a vécu à Rouen", "ilavekyaʁuɑ̃"),
         ("Il est absent", "ilɛtapsɑ̃"),
+        ("Il a neuf ans", "ilanœfvɑ̃"),
+        # what the recogniser writes for correct speech
+        ("J'ai dix-huit ans", "ʒedisɥitɑ̃"),
+        ("quatre-vingt-huit", "katʁvɛ̃tɥit"),
+        ("quatre-vingt-onze", "katʁvɛ̃nɔ̃z"),
+        ("À l'est", "alɛ"),
+        ("Il est au parking", "ilɛtopaʁkin"),
+        ("À bientôt", "abjɛ̃tɔ"),
+        ("La vie est belle", "lavilɛbɛl"),
+        ("La pluie est froide", "laplɥidɛfʁwad"),
+        ("Il en reste dix", "ilɑ̃ʁɛstdi"),
         ("Les jeunes aiment la musique", "leʒœnɛmlamyzik"),
         ("Je suis avec vous aujourd'hui", "ʒəsɥizavɛkvuoʒuʁdɥi"),
         ("Il vient avec nous après", "ilvjɛ̃avɛknuapʁɛ"),
@@ -399,3 +415,14 @@ def test_vingt_heures_needs_its_t():
 def test_the_first_reading(text, sounds):
     """What the voice is asked to say."""
     assert "".join(p for w in text_to_words(text, spellings(text)[0]) for p in w["phones"]) == sounds
+
+
+@pytest.mark.parametrize("phrase, heard", [("Bon week-end", "bɔ̃wikɛd"), ("J'ai trouvé un job", "ʒetʁuveœ̃ʒab")])
+def test_words_the_recogniser_cannot_write_are_not_judged(phrase, heard):
+    result = assess(phrase, heard)
+    assert result["score"] == 100 and result["unchecked"] == [phrase.split()[-1]]
+
+
+def test_parking_ends_with_ng():
+    [tip] = assess("Le parking est grand", "ləpaʁkisɛɡʁɑ̃")["tips"]
+    assert "as in English “parking”" in tip["advice"]

@@ -74,7 +74,8 @@
       "So does “e” before two consonants, most of the time: belle, merci, cette. But not in dessus and dessous (relaxed “e”), in vent and temps (said through the nose, see “an”), or in “femme”, said “fam”.",
       "“e” before a final consonant that you hear, and “-et” at the end of a word, sound like this too: avec, mer, billet. Before a group such as “cr”, “gr”, “tr” or “pl”, “e” is usually relaxed: secret, degré, retrouver, replacer. But elle and terre have “è”.",
       "“est” (is) is said “è”. “et” (and) is said “é”."
-    ]
+    ],
+    "note": "The app can miss “é” said instead of “è”, so compare your recording with Listen as well."
   },
   {
     "group": "Vowels",
@@ -142,7 +143,7 @@
     "mouths": [["beau", "round"], ["porte", "open, round"]],
     "pairs": [["le pot", "le pou"], ["la folle", "la foule"]],
     "note": "The app checks the whole phrase here, because it does not hear the difference between the two “o” sounds well. It can also miss “ou” said instead of “o”, and the slide at the end of an English “oh”, so compare your recording with Listen as well.",
-    "say": ["à gauche", "L'eau est bonne", "La porte est fermée", "La rose est belle"],
+    "say": ["à gauche", "L'eau est bonne", "La porte est fermée", "Les roses sont belles"],
     "remember": [
       "“eau” and “ô” are closed, and “au” usually is: beau, drôle, chaud. But Paul and restaurant are open.",
       "“o” is closed when it is the last sound you hear, and before a “z” sound: vélo, mot, gros, rose.",
@@ -318,14 +319,15 @@
     ],
     "pairs": [["français", "française"], ["ouvert", "ouverte"], ["froid", "froide"]],
     "real": [["petit", "petite"], ["ouvert", "ouverte"]],
-    "say": ["le petit chat", "l'homme est grand", "trois petits chats", "Les enfants parlent"],
+    "say": ["trois petits chats", "l'homme est grand", "le petit chat", "Les enfants parlent"],
     "remember": [
       "The final letters most often said are c, r, f and l, the consonants of “careful”: avec, jour, neuf, il. But not in blanc, parler, gentil or travail.",
       "The plural “s” is silent: chat and chats sound the same. A few words change: you say the “f” in un œuf, but des œufs is “dé-zeu”. “tous” has an “s” sound when no noun follows: ils sont tous là.",
       "The verb ending “-ent” is silent too: ils parlent sounds like il parle.",
       "“est” (is) is said “è”: the “s” and the “t” are silent. “et” (and) is said “é”.",
       "You also say the last letter of cinq, sept, huit, bus, mars, sud and maïs, and of many words from English, such as foot. “fils” (son) is said “fiss”."
-    ]
+    ],
+    "note": "The app can miss the last letters of “petit” and “petits” said aloud, so compare your recording with Listen as well."
   },
   {
     "group": "Consonants",
@@ -369,7 +371,7 @@
       "“g” has it before e, i and y: manger, girafe.",
       "“ch” is usually “sh”: chat, dimanche. In a few words it is “k”: orchestre, technique."
     ],
-    "note": "The app can miss a small “d” before “j”, so compare your recording with Listen as well."
+    "note": "The app can miss a small “d” before “j” or “t” before “ch”, so compare your recording with Listen as well."
   },
   {
     "group": "Consonants",
@@ -390,7 +392,8 @@
       "“th” is just “t”: thé."
     ],
     "hard_for": ["English", "Spanish"],
-    "note": "The app cannot hear a puff of air, so listen for it in your own recording."
+    "note": "The app cannot hear a puff of air, so listen for it in your own recording.",
+    "extras": {"ʃ": "Do not let the “t” slide into “tch”."}
   },
   {
     "group": "Consonants",
@@ -512,12 +515,13 @@
     ],
     "pairs": [["le lit", "le nid"], ["la motte", "la note"], ["le mien", "le lien"]],
     "real": [["mort", "nord"], ["même", "mène"]],
-    "say": ["la semaine", "le problème", "le lundi matin", "Elle mange une pomme"],
+    "say": ["la semaine", "C'est normal", "le lundi matin", "Elle mange une pomme"],
     "remember": [
       "“ll”, “mm” and “nn” sound like one letter: elle, pomme, bonne.",
       "“ill” is often a different sound, as in fille.",
       "After a vowel, “n” and “m” often only make it nasal: bon, blanc."
-    ]
+    ],
+    "note": "The app can miss “m” and “n” mixed up at the end of a word, so compare your recording with Listen as well."
   },
   {
     "group": "Consonants",
@@ -663,11 +667,10 @@
       "Your voice goes on without stopping: “tu as”, “à Orléans”.",
       "Each vowel keeps its own sound and its own beat."
     ],
-    "note": "The app cannot hear a small pause between words, so listen for it in your own recording.",
-    "say": ["Tu as un vélo", "à Orléans", "Il va au théâtre", "J'ai eu un vélo"],
+    "note": "The app cannot hear a small pause between words, and it sometimes hears a consonant between two vowels that you did not say. If your recording sounds like Listen, ignore it.",
+    "say": ["Tu as raison", "Il va au marché", "Il a été malade", "Où est Anna ?"],
     "remember": [
       "The French name is “enchaînement vocalique”.",
-      "In “j'ai eu”, “eu” is said like the “u” of “tu”.",
       "The same happens inside a word: théâtre.",
       "Between two words, do not put a “w” or a “y”.",
       "Two dots tell you to say the vowels separately: Noël, maïs."
@@ -743,7 +746,7 @@
       "The “f” of “neuf” becomes “v” in “neuf ans” and “neuf heures”."
     ],
     "pairs": [["cinq ans", "cent ans"], ["treize", "trente"], ["six heures", "seize heures"]],
-    "say": ["dix minutes", "J'ai dix ans", "Il a neuf ans", "J'en veux six"],
+    "say": ["Il reste dix minutes", "J'ai dix ans", "Il a neuf ans", "Il en reste dix"],
     "remember": [
       "“huit” loses its “t” before a consonant: huit jours.",
       "“vingt” has no “t” sound alone, but it has one in vingt ans and from vingt et un to vingt-neuf. From 81 to 99 there is none.",
@@ -751,7 +754,7 @@
       "In 17, 18 and 19 you hear the “x”: “s” in dix-sept, “z” in dix-huit and dix-neuf.",
       "In sept, the “p” is silent but you say the “t”. In cinq, the “q” is said “k”, but before a consonant many people drop it: cinq minutes."
     ],
-    "note": "The app can miss an extra sound here, such as the “t” of “huit” said in “huit jours”, so compare your recording with Listen as well."
+    "note": "The app can miss an extra sound here, such as the “t” of “huit” said in “huit jours”. It can also miss the “s” of “six” and “dix” at the end of a phrase, and it cannot hear whether “dix-huit” has a “z”. Compare your recording with Listen as well."
   },
   {
     "group": "Reading French",
@@ -809,14 +812,18 @@
       "ʒ": {"said": "ɡ", "fix": "Here “g” is said like the “j” of “je”."},
       "ɡ": {"said": "ʒ", "fix": "Here “g” is said as in “gare”."}
     },
-    "say": ["le collège", "un pigeon", "C'est un garçon", "Il mange une glace"],
+    "say": ["le collège", "le pigeon", "C'est un garçon", "Il mange une glace"],
     "remember": [
       "“gu” before “e” or “i” is said like the “g” in “go”, and the “u” is silent: guitare, guerre.",
       "“cc” before “e” or “i” is said “ks”: accent.",
       "“gn” has its own sound: montagne.",
       "“ch” is different: chat, vache. And the “c” of second is said “g”."
     ],
-    "extras": {"e": ""}
+    "extras": {
+      "e": "The “e” of “pigeon” is silent. It only shows that “g” is said “j”.",
+      "ɛ": "The “e” of “pigeon” is silent. It only shows that “g” is said “j”.",
+      "j": "The “e” of “pigeon” is silent. It only shows that “g” is said “j”."
+    }
   },
   {
     "group": "Reading French",
@@ -835,6 +842,7 @@
       "“-ent” is silent when it is the verb ending for several people: ils parlent, les enfants parlent. But you hear “in” in il vient, and “an” in un moment and souvent.",
       "“tu es” is different: you hear the vowel.",
       "“-ons” and “-ont” end with the vowel of “bon”: nous parlons, ils sont, ils font."
-    ]
+    ],
+    "note": "The app can miss the “z” of “parlez” said aloud, so compare your recording with Listen as well."
   }
 ]
