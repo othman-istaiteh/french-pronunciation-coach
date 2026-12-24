@@ -57,6 +57,10 @@ async function api(path, options) {
     throw new Error("The app is not responding. Is it still running?");
   }
   if (response.ok) return response;
+  if (response.status === 503 && ready) { // the app was restarted
+    ready = false;
+    setTimeout(waitUntilReady, 1500);
+  }
   const body = await response.json().catch(() => ({}));
   throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Please try again.");
 }
@@ -95,6 +99,7 @@ $("record").onclick = () => {
 
 async function startRecording() {
   if (!phrase().trim()) throw new Error("Type a French word or phrase first.");
+  if (/\d/.test(phrase())) throw new Error("Please write numbers as words, for example “vingt”.");
   if (!navigator.mediaDevices) throw new Error("Open the app at http://localhost to use the microphone.");
   quiet();
 
@@ -106,6 +111,7 @@ async function startRecording() {
       ? "No microphone was found."
       : "The microphone is blocked. Allow it in your browser and system settings, then try again.");
   }
+  quiet(); // the old recording may have been started while waiting
   microphone = stream.getAudioTracks()[0].label || "your microphone";
   $("spoken").textContent = "";
   $("result").hidden = true;
@@ -209,12 +215,14 @@ function render(result) {
   $("words").replaceChildren(...result.words.map((word) => {
     const box = element("div", "word");
     const phones = element("span", "phones");
-    for (const { phone, heard, status } of word.phones) {
+    for (const { phone, status, what } of word.phones) {
       const checked = !lesson?.sounds || phone in lesson.sounds;
       const span = element("span", checked ? status : "", phone);
-      if (checked) span.title = heard ? `heard ${heard}` : "not heard";
       phones.append(span);
-      if (checked && status !== "good") phones.append(element("span", "visually-hidden", ` (${span.title}) `));
+      if (checked && what) {
+        span.title = what;
+        phones.append(element("span", "visually-hidden", ` (${what}) `));
+      }
     }
     const text = element("span", "", word.text);
     text.lang = "fr";
@@ -224,14 +232,13 @@ function render(result) {
 
   $("heard").textContent = `/${result.heard}/`;
   $("extras").textContent = result.extras.length
-    ? `, with extra sounds: ${result.extras.map((phone) => `/${phone}/`).join(", ")}`
+    ? `, with extra sounds: ${result.extras.map(({ phone }) => `/${phone}/`).join(", ")}`
     : "";
 
   $("tips").replaceChildren(...result.tips.map((tip) => {
     const item = element("li");
-    const heard = tip.heard ? `I heard /${tip.heard}/ instead. ` : "I did not hear it. ";
-    item.append(element("strong", "", `/${tip.phone}/, ${tip.example}. `), heard + tip.advice,
-      tip.unsure ? " The app is less sure about this sound." : "");
+    item.append(element("strong", "", tip.what + " "), tip.advice,
+      tip.unsure ? " The app is less sure about this sound, so try once more before you change anything." : "");
     return item;
   }));
 
@@ -243,10 +250,14 @@ function render(result) {
 // The result belongs to the phrase that was said, so it goes away with it.
 function forgetResult() {
   quiet();
+  if (ready) show("");
   $("result").hidden = true;
 }
 
-$("playback").onplay = () => voice.pause();
+$("playback").onplay = () => {
+  if (busy || recorder) $("playback").pause();
+  else voice.pause();
+};
 $("text").oninput = forgetResult;
 for (const button of $("examples").children) {
   button.onclick = () => {
@@ -263,7 +274,7 @@ async function waitUntilReady() {
     show(...(waited ? ["Ready.", false] : status));
     ready = state === "ready";
     refresh();
-    if (state !== "loading") return;
+    if (ready) return;
   } catch (error) {
     show(error.message, true);
   }

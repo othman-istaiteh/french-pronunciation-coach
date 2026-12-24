@@ -150,7 +150,7 @@ def test_a_screen_reader_gets_the_whole_result(page, recogniser):
     recogniser.hears = "ty a vy la ʁu"
     page.fill("#text", "Tu as vu la rue")
     record(page)
-    expect(page.locator("#words")).to_contain_text("(heard u)")
+    expect(page.locator("#words")).to_contain_text("(In “rue” I heard “ou”")
     expect(page.locator("#spoken")).to_contain_text(page.locator("#score").inner_text())
     expect(page.locator("#spoken")).to_contain_text(page.locator("#tips li").inner_text())
     expect(page.locator("#words [lang=fr]")).to_have_count(5)
@@ -225,7 +225,9 @@ def test_a_lesson(page, recogniser):
     page.click("#next")
     recogniser.hears = "le livʁ"
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text("I heard /e/ instead of /ə/ in “le”. Keep the tongue")
+    expect(page.locator("#lesson-result")).to_contain_text(
+        "In “le” I heard “é” as in “été”. It should be “e” as in “le”. Keep the tongue"
+    )
     recogniser.hears = "lə lifʁ"
     record(page, 0.5)
     expect(page.locator("#lesson-result")).to_contain_text("Well done")
@@ -283,7 +285,7 @@ def test_the_first_language_chooses_where_to_start(page):
     # The next lesson is the next one in the list, also after a reload.
     page.select_option("#lessons", label="“è”, as in mère")
     page.click("#steps button >> text=Remember")
-    expect(page.locator("#next")).to_have_text("Next lesson: “an”, as in blanc")
+    expect(page.locator("#next")).to_have_text("Next lesson: “u” and “ou”, as in tu and tout")
     page.reload()
     page.click("#mode-tutorial")
     expect(page.locator("#tongue")).to_have_value("Arabic")
@@ -293,7 +295,7 @@ def test_the_first_language_chooses_where_to_start(page):
     page.select_option("#tongue", "")
     expect(page.locator("#lessons optgroup").first).to_have_attribute("label", "Vowels")
     expect(opened).to_have_text("“è”, as in mère")
-    expect(page.locator("#next")).to_have_text("Next lesson: “o”, as in beau and porte")
+    expect(page.locator("#next")).to_have_text("Next lesson: “u” and “ou”, as in tu and tout")
 
 
 def test_the_lesson_cannot_change_during_a_recording(page):
@@ -327,7 +329,7 @@ def test_a_lesson_hears_an_extra_sound(page, recogniser):
     page.get_by_role("button", name="un gros chat").click()
     recogniser.hears = "œ̃ɡʁotʃa"
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text("I heard an extra /t/")
+    expect(page.locator("#lesson-result")).to_contain_text("I heard “t” before the “ch” of “chat”")
 
 
 def test_the_keyboard_can_stop_a_recording(page):

@@ -18,6 +18,7 @@
 
     <div id="free">
       <label for="text">What do you want to say?</label>
+      <p id="accents">Type the accents too: “café”, not “cafe”.</p>
       <input id="text" lang="fr" maxlength="200" value="Bonjour" autocomplete="off" spellcheck="false">
       <div id="examples" class="choices" lang="fr">
         <button type="button">Je voudrais un café</button>
@@ -39,7 +40,6 @@
       <select id="lessons"></select>
       <div id="steps" role="group" aria-label="Steps"></div>
       <div id="step" role="group" tabindex="-1"></div>
-      <p id="credit">Some examples are from <a href="https://www.laits.utexas.edu/fi/">Français interactif</a>, University of Texas at Austin (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), adapted. The real voices are from <a href="https://huggingface.co/datasets/MLCommons/ml_spoken_words">Multilingual Spoken Words</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), trimmed and levelled.</p>
     </div>
 
     <div id="actions">
@@ -63,6 +63,7 @@
       <ul id="tips"></ul>
     </section>
     <button type="button" id="next" hidden>Next</button>
+    <p id="credit" hidden>Some examples are from <a href="https://www.laits.utexas.edu/fi/">Français interactif</a>, University of Texas at Austin (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), adapted. The real voices are from <a href="https://huggingface.co/datasets/MLCommons/ml_spoken_words">Multilingual Spoken Words</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), trimmed and levelled.</p>
   </main>
   <script src="app.js"></script>
   <script src="tutorial.js"></script>

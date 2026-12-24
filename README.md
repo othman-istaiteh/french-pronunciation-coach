@@ -2,28 +2,33 @@
 
 Type a French phrase, listen to it, say it, and see which sounds to work on.
 
-The **Tutorial** tab has short lessons on sounds that learners often find hard. Most of them show how to make a sound, let you hear and guess the difference between two words, check you when you say it, and explain how it is written. There are 39, from single sounds to liaison, rhythm and reading, in `static/lessons.json`. Choose your first language to start with the sounds that are often hard for its speakers.
+The **Tutorial** tab has short lessons on sounds that learners often find hard. Most of them show how to make a sound, let you hear and guess the difference between two words, check you when you say it, and explain how it is written. There are 39, from single sounds to liaison, rhythm and reading, in `static/lessons.json`. Choose your first language (Arabic, English or Spanish) to start with the sounds that are often hard for its speakers.
 
 Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. The page only remembers your last lesson and your first language, in your browser.
 
 ## Run it
 
-You need about 3 GB of free disk space. The first start downloads the speech models (about 450 MB). After that the app works offline.
+You need about 3 GB of free disk space, and on a Mac, macOS 14 or newer. Get the code with [Git](https://git-scm.com/downloads), or press **Code**, then **Download ZIP** on GitHub and open that folder:
+
+```bash
+git clone https://github.com/othman-istaiteh/french-pronunciation-coach.git
+cd french-pronunciation-coach
+```
+
+The first start downloads the packages and the speech models (about 450 MB). Let it finish, because an interrupted download starts again from the beginning. After that the app works offline.
 
 ### With uv (macOS, Windows, Linux)
 
 1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python and all the packages for you.
-2. Get the code and start the app:
+2. Start the app:
 
    ```bash
-   git clone https://github.com/othman-istaiteh/french-pronunciation-coach.git
-   cd french-pronunciation-coach
    uv run app.py
    ```
 
 3. Open <http://localhost:8000> and allow the microphone.
 
-Intel Macs need Docker, because PyTorch no longer supports them directly.
+Intel Macs and Windows on ARM need Docker, because PyTorch does not support them directly.
 
 ### With Docker
 
@@ -31,9 +36,12 @@ Intel Macs need Docker, because PyTorch no longer supports them directly.
 docker compose up --build
 ```
 
-Then open <http://localhost:8000>. Use `localhost` and not an IP address, because browsers only allow the microphone there.
+Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Use `localhost` and not an IP address, because browsers only allow the microphone there.
 
-If port 8000 is taken, set the `PORT` environment variable, or change the first `8000` in `compose.yaml` when using Docker.
+### If something goes wrong
+
+- **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, change the first `8000` in `compose.yaml`.
+- **The models do not download:** some school and work networks block part of Hugging Face. Set `HF_HUB_DISABLE_XET=1` in the same way and try again.
 
 ## How it works
 
@@ -41,7 +49,7 @@ If port 8000 is taken, set the `PORT` environment variable, or change the first 
 2. A [wav2vec2 model](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) writes down the sounds in your recording. It tends to correct mistakes by itself, so the app takes a second look inside the model for “ou” said instead of “u”, for “an” and “on” mixed up, and for the “s” of “plus”.
 3. The app lines the two up, scores them, and explains the main sound to work on.
 
-The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist. It rarely notices a missing liaison after “vous” or “nous”.
+The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist. It often misses a liaison that you left out or added.
 
 | File | What it does |
 | --- | --- |
@@ -62,7 +70,7 @@ uv run ruff format         # formats the Python code
 
 The browser tests need `uv run playwright install chromium` once. To use another browser, install it the same way and set `BROWSER` to `firefox` or `webkit`.
 
-GitHub runs all of these on every pull request, and they must pass before it can be merged.
+GitHub runs all of these on every pull request.
 
 The phrases for the second command are in `tests/phrases.csv`, and typical mistakes of English, Arabic and Spanish speakers are in `tests/accents.csv`. To add a case to the first file, add a line with the phrase. To test a mistake, also give a spelling that makes the voice say it wrong, and the sound the app should mark.
 

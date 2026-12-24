@@ -29,7 +29,7 @@ import pytest
 from huggingface_hub.constants import HF_HOME
 from piper_tts import SynthesisConfig
 
-from phonetics import assess, spellings
+from phonetics import assess, for_voice
 
 pytestmark = pytest.mark.models
 
@@ -51,7 +51,7 @@ def results(models):
     recogniser, voice = models
     rows = []
     for row in csv.DictReader(PHRASES.open(encoding="utf-8")):
-        audio = say(voice, row["said"] or spellings(row["phrase"])[0])
+        audio = say(voice, row["said"] or for_voice(row["phrase"]))
         result = assess(row["phrase"], recogniser.transcribe(audio))
         marked = {p["phone"] for w in result["words"] for p in w["phones"] if p["status"] != "good"}
         rows.append({**row, **result, "marked": marked})
@@ -109,14 +109,14 @@ def test_typical_accents(models):
     for row in csv.DictReader(ACCENTS.open(encoding="utf-8")):
         sound, said_as = (unicodedata.normalize("NFD", row[key]) for key in ("sound", "said_as"))
         for phrase in row["phrases"].split("|"):
-            right = unicodedata.normalize("NFD", "".join("".join(s) for s in voice.voice.phonemize(phrase)))
+            right = unicodedata.normalize("NFD", "".join("".join(s) for s in voice.voice.phonemize(for_voice(phrase))))
             wrong = re.sub(re.escape(sound) + "(?!\u0303)", said_as, right)
             assert wrong != right, f"{phrase} has no /{sound}/"
             total += 1
             wrongly_marked += marked(check(phrase, right), sound)
             result = check(phrase, wrong)
             # Some mistakes add a sound, such as /tʃ/ for /ʃ/.
-            if marked(result, sound) or any(extra in said_as for extra in result["extras"]):
+            if marked(result, sound) or any(extra["phone"] in said_as for extra in result["extras"]):
                 caught += 1
             else:
                 print(f"MISSED /{sound}/ said as /{said_as}/  {phrase}  heard /{result['heard']}/")
@@ -130,11 +130,11 @@ def test_typical_accents(models):
 @pytest.mark.parametrize("phrase", ["Il ne travaille plus ici", "Je ne mange plus de pain", "Il n'y a plus de lait"])
 def test_the_s_of_plus_is_heard(models, phrase):
     recogniser, voice = models
-    silent = "".join("".join(s) for s in voice.voice.phonemize(phrase))
+    silent = "".join("".join(s) for s in voice.voice.phonemize(for_voice(phrase)))
     silent = re.sub(r"(pl[ˈˌ]?y)[sz]?", r"\1", silent)
     spoken = re.sub(r"(pl[ˈˌ]?y)", r"\1s", silent)
     extras = [assess(phrase, recogniser.transcribe(say(voice, f"[[{ipa}]]")))["extras"] for ipa in (silent, spoken)]
-    assert extras == [[], ["s"]]
+    assert [[extra["phone"] for extra in found] for found in extras] == [[], ["s"]]
 
 
 def lessons():
@@ -148,7 +148,7 @@ def test_lesson_phrases(models, lesson):
     recogniser, voice = models
     sounds = lesson.get("sounds", {})
     for phrase in lesson["say"]:
-        right = unicodedata.normalize("NFD", "".join("".join(s) for s in voice.voice.phonemize(phrase)))
+        right = unicodedata.normalize("NFD", "".join("".join(s) for s in voice.voice.phonemize(for_voice(phrase))))
         for sound in ["", *(sound for sound in sounds if sound in right)]:
             ipa = right.replace(sound, sounds[sound]["said"]) if sound else right
             result = assess(phrase, recogniser.transcribe(say(voice, f"[[{ipa}]]", LISTEN)))
@@ -166,7 +166,7 @@ def test_lesson_pairs(models, lesson):
         if pair[0].strip(".") == pair[1].strip(" ?"):
             continue  # a statement and a question: only the melody differs
         for word, other in (pair, pair[::-1]):
-            heard = recogniser.transcribe(say(voice, word, LISTEN))
+            heard = recogniser.transcribe(say(voice, for_voice(word), LISTEN))
             assert assess(word, heard)["score"] > assess(other, heard)["score"], f"{word}: heard /{heard}/"
 
 

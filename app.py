@@ -4,6 +4,8 @@ import io
 import logging
 import os
 import re
+import socket
+import sys
 import threading
 import unicodedata
 import wave
@@ -74,6 +76,8 @@ def clean_text(text: str) -> str:
     text = "".join(c for c in text if unicodedata.category(c) not in ("So", "Sk", "Cc", "Cf", "Cn", "Co", "Cs")).strip()
     if not re.search(r"[^\W\d_]", text):
         raise HTTPException(400, "Type a French word or phrase first.")
+    if any(c.isalpha() and not unicodedata.name(c, "").startswith("LATIN") for c in text):
+        raise HTTPException(400, "Please type French letters.")
     if re.search(r"\d", text):
         raise HTTPException(400, "Please write numbers as words, for example “vingt”.")
     if len(text) > MAX_TEXT:
@@ -102,7 +106,7 @@ def read_wav(data: bytes) -> np.ndarray:
 
 @lru_cache(maxsize=64)
 def speak(text: str, slow: bool) -> bytes:
-    return coach.voice.speak(phonetics.spellings(text)[0], slow)
+    return coach.voice.speak(phonetics.for_voice(text), slow)
 
 
 @app.get("/api/status")
@@ -147,11 +151,25 @@ def assess(text: str, audio: np.ndarray) -> dict:
     return phonetics.assess(text, heard)
 
 
-app.mount("/", StaticFiles(directory=STATIC, html=True))
+class Page(StaticFiles):
+    """Makes the browser ask whether a file has changed, or it would mix old and new files after an update."""
+
+    def file_response(self, *args, **kwargs):
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+app.mount("/", Page(directory=STATIC, html=True))
 
 
 if __name__ == "__main__":
     # Local only by default. Docker sets HOST=0.0.0.0 inside the container.
     host, port = os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "8000"))
+    with socket.socket() as probe:
+        if probe.connect_ex(("127.0.0.1", port)) == 0:
+            sys.exit(
+                f"Port {port} is already in use. Close the other program, or set PORT to another number, such as 8001."
+            )
     print(f"\n  Open http://localhost:{port} in your browser. Press Ctrl+C to stop.\n", flush=True)
     uvicorn.run(app, host=host, port=port, access_log=False)

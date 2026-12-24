@@ -29,6 +29,7 @@ main {
   border-radius: 12px;
 }
 h1 { margin: 0 0 24px; font-size: 1.5rem; }
+h1, button { overflow-wrap: anywhere; }
 label { display: block; margin-bottom: 6px; color: var(--muted); }
 input {
   width: 100%;
@@ -53,7 +54,7 @@ button:disabled { opacity: .45; cursor: default; }
   border-radius: 99px;
 }
 .choices button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-#modes { display: flex; gap: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+#modes { display: flex; flex-wrap: wrap; gap: 0 24px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
 #modes button { padding: 8px 0; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); }
 #modes button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); font-weight: 600; }
 select { width: 100%; padding: 10px; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--muted); border-radius: 8px; }
@@ -64,7 +65,7 @@ select + label { display: block; margin-top: 14px; }
 #step { margin-bottom: 20px; }
 #step:focus { outline: none; }
 #step li { margin-bottom: 8px; }
-.mouths, .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.mouths, .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
 .pair button, .play, #next, #step p button { padding: 12px; background: none; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); }
 .play { width: 100%; margin-bottom: 12px; font-weight: 600; }
 #next { margin-top: 12px; font-weight: 600; }
@@ -95,7 +96,7 @@ figure svg { width: 100%; max-width: 150px; }
 #words { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .word { display: grid; }
 /* Fonts that put the nasal sign on the right letter. Some system fonts do not. */
-.ipa, .phones, #tips strong { font-family: "DejaVu Sans", "Lucida Grande", "Segoe UI", sans-serif; }
+.ipa, .phones, #extras { font-family: "DejaVu Sans", "Lucida Grande", "Segoe UI", sans-serif; }
 .ipa, .phones { font-size: 1.5rem; }
 .phones span { padding: 0 1px; }
 #heard { font-size: 1.1rem; }

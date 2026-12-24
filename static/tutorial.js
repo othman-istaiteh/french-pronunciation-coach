@@ -1,6 +1,7 @@
 // The lessons. Each one goes through the same steps, one on screen at a time.
 // "hard_for" names the first languages whose speakers should start with the lesson.
 // Lessons without "pairs" have nothing to compare, and those without "sounds" check the whole phrase.
+// "guess": false is for pairs that another word gives away, and "praise" is for what the app cannot judge.
 // It shares phrase(), say(), run() and element() with app.js.
 
 const LAST_KEY = "lesson"; // the title of the last lesson opened
@@ -74,13 +75,13 @@ function openLesson(next) {
   $("tutorial").hidden = lesson === null;
   $("result").hidden = true;
   $("actions").hidden = false;
-  $("next").hidden = lesson === null;
+  $("next").hidden = $("credit").hidden = lesson === null;
   document.body.classList.toggle("teaching", Boolean(lesson && lesson.sounds));
   $("mode-free").setAttribute("aria-pressed", lesson === null);
   $("mode-tutorial").setAttribute("aria-pressed", lesson !== null);
   if (!lesson) return;
   lessonPhrase = lesson.say[0];
-  steps = lesson.pairs ? ["Learn", "Hear", "Guess", "Say", "Remember"] : ["Learn", "Say", "Remember"];
+  steps = ["Learn", ...(lesson.pairs ? ["Hear"] : []), ...(lesson.pairs && lesson.guess !== false ? ["Guess"] : []), "Say", "Remember"];
   remember(LAST_KEY, lesson.title);
   drawLessonList();
   openStep(0);
@@ -211,25 +212,28 @@ const draw = {
 };
 
 function renderLesson({ score, words, extras }) {
-  $("lesson-result").hidden = !lesson?.sounds;
-  if (!lesson?.sounds) return;
-  const checked = words.flatMap((word) => word.phones
-    .filter(({ phone }) => phone in lesson.sounds)
-    .map((sound) => ({ ...sound, word: word.text })));
-  const missed = checked.find(({ status }) => status !== "good");
-  const extra = extras.find((phone) => phone in (lesson.extras || {}));
-  if (score < 45) {
-    $("lesson-result").textContent = "That was too far from the phrase. Listen and try again.";
-  } else if (!missed && extra) {
-    $("lesson-result").textContent = `I heard an extra /${extra}/. ${lesson.extras[extra]}`;
-  } else if (!checked.some(({ heard }) => heard)) {
-    $("lesson-result").textContent = "I did not hear the sound of this lesson. Try again, a little slower.";
-  } else if (!missed) {
-    $("lesson-result").textContent = "You got the sound of this lesson. Well done!";
-  } else {
-    const heard = missed.heard ? `I heard /${missed.heard}/ instead of /${missed.phone}/` : `I did not hear /${missed.phone}/`;
-    $("lesson-result").textContent = `${heard} in “${missed.word}”. ${lesson.sounds[missed.phone].fix}`;
+  const problem = words.some((word) => word.phones.some(({ status }) => status !== "good")) || extras.length > 0;
+  $("lesson-result").hidden = !lesson?.sounds && !(lesson?.praise && !problem);
+  if (!lesson) return;
+  if (!lesson.sounds) {
+    $("lesson-result").textContent = lesson.praise || "";
+    return;
   }
+  const checked = words.flatMap((word) => word.phones).filter(({ phone }) => phone in lesson.sounds);
+  const missed = checked.find(({ status }) => status !== "good");
+  const extra = extras.find(({ phone }) => phone in (lesson.extras || {}));
+  // With a strong accent the whole phrase scores low, but the sound of the lesson may still be clear.
+  let text = "That was too far from the phrase. Listen and try again.";
+  if (missed && (score >= 45 || (score >= 25 && missed.heard))) {
+    text = `${missed.what} ${missed.special ? missed.advice : lesson.sounds[missed.phone].fix}`;
+  } else if (!missed && extra && score >= 25) {
+    text = `${extra.what} ${lesson.extras[extra.phone] || extra.advice}`;
+  } else if (!missed && score >= 45) {
+    text = lesson.praise || "Well done, you got the sound of this lesson! The rest of the phrase was not checked.";
+  } else if (!missed && score >= 25) {
+    text = "You got the sound of this lesson, but the rest was hard to recognise. Listen and try again.";
+  }
+  $("lesson-result").textContent = text;
 }
 
 $("next").onclick = () => {

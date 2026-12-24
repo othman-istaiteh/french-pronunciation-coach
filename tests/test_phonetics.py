@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from phonetics import align, assess, compare, spellings, split_phones, text_to_words
+from phonetics import align, assess, compare, for_voice, spellings, split_phones, text_to_words
 
 STATIC = Path(__file__).parent.parent / "static"
 
@@ -37,8 +37,65 @@ def test_perfect_attempt(text):
 def test_wrong_vowel_is_marked_and_explained():
     result = check("tu", "tu")  # said "tout"
     assert result["score"] == 50
-    assert result["words"][0]["phones"][1] == {"phone": "y", "heard": "u", "status": "wrong", "unsure": True}
+    sound = result["words"][0]["phones"][1]
+    assert (sound["heard"], sound["status"], sound["unsure"]) == ("u", "wrong", True)
+    assert result["tips"][0]["what"] == "In “tu” I heard “ou” as in “vous”. It should be “u” as in “tu”."
     assert "whistle" in result["tips"][0]["advice"]
+
+
+@pytest.mark.parametrize(
+    "text, heard, what, advice",
+    [
+        ("les amis", "leami", "link between “les” and “amis”", "in one go"),
+        ("une chanson", "ynʃɑ̃sɔn", "a normal vowel or an “n”", "through your nose"),
+        ("bon", "bɔ̃n", "“n” after the “on” of “bon”", "Stop before"),
+        ("le petit chat", "ləpətiʃat", "“t” at the end of “chat”", "silent"),
+        ("Elles parlent français", "ɛlpaʁlɑ̃tfʁɑ̃sɛ", "ending of “parlent”", "silent"),
+        ("J'aime les haricots", "ʒɛmlezaʁiko", "“z” between “les” and “haricots”", "without it"),
+        ("C'est l'heure", "sɛləœʁ", "“le heure”", "“l'heure”"),
+        ("la station", "laestasjɔ̃", "before “station”", "no vowel before it"),
+        ("Il est triste", "ilɛteʁist", "extra “é” in “triste”", "close together"),
+        ("la ville", "labil", "It should be “v”", "Your lips must not close"),
+        ("je mange", "dʒəmɑ̃ʒ", "“d” before the “j”", "from the start"),
+        ("Ils prennent", "ilpʁɛ", "“n” at the end of “prennent”", "one person"),
+        ("Je ne sais pas", "ʒəsɛpa", "“ne”", "everyday speech"),
+        ("des fleurs", "deflur", "“eu” as in “fleur”", "Your lips are right"),
+    ],
+)
+def test_the_tip_names_the_mistake(text, heard, what, advice):
+    result = check(text, heard)
+    assert result["score"] < 100
+    [tip] = result["tips"]
+    assert what in tip["what"] and advice in tip["advice"]
+
+
+def test_the_most_frequent_mistake_comes_first():
+    [tip] = check("Je vous vois venir", "ʃəbubwabəniʁ")["tips"]
+    assert tip["phone"] == "v"
+
+
+@pytest.mark.parametrize(
+    "text, heard",
+    [
+        ("pas encore", "paɑ̃kɔʁ"),
+        ("Je voudrais un café", "ʒəvudʁɛœ̃kafe"),
+        ("Ils parlent anglais", "ilpaʁlɑ̃ɡlɛ"),
+        ("Mes parents habitent à Lyon", "mepaʁɑ̃abitaljɔ̃"),
+        ("J'peux pas venir", "ʃpøpavəniʁ"),
+        ("J'sais pas", "ʃɛpa"),
+        ("Il y a un problème", "iljaœ̃pʁɔblɛm"),
+        ("Il y a un problème", "ilaœ̃pʁɔblɛm"),
+        ("C'est bon et beau", "sɛbɔ̃ebo"),
+    ],
+)
+def test_everyday_speech_is_accepted(text, heard):
+    assert assess(text, heard)["score"] == 100
+
+
+def test_the_voice_does_not_link_everything():
+    assert for_voice("Ils parlent anglais") == "Ils parle anglais"
+    assert for_voice("Les enfants parlent") == "Les enfants parlent"
+    assert for_voice("Il y a un chat") == "Il ya un chat"
 
 
 def test_denasalised_vowel():
@@ -52,7 +109,7 @@ def test_missing_and_extra_sounds():
 
 
 def test_extra_sounds_are_reported_but_held_ones_are_free():
-    assert check("bonjour", "bɔ̃nʒuʁ")["extras"] == ["n"]
+    assert check("bonjour", "bɔ̃nʒuʁ")["extras"][0]["phone"] == "n"
     held = check("café", "kaafe")
     assert held["extras"] == [] and held["score"] == 100
 
@@ -86,7 +143,7 @@ def test_mistakes_line_up():
         ("Les fils", ["le fis", "le fil"], []),
         ("quatre livres", ["katʁ livʁ", "kat livʁ"], ["ka livʁ"]),
         ("vingt-quatre livres", ["vɛ̃tkatʁ livʁ", "vɛ̃tkat livʁ"], ["vɛ̃kat livʁ"]),
-        ("cent ans", ["sɑ̃t ɑ̃"], ["sɑ̃ ɑ̃"]),
+        ("cent ans", ["sɑ̃t ɑ̃", "sɑ̃ ɑ̃"], ["sɑ̃ dɑ̃"]),
     ],
 )
 def test_words_with_several_pronunciations(text, right, wrong):
