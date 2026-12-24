@@ -14,8 +14,18 @@ _espeak_lock = threading.Lock()  # espeak keeps global state
 # most French speakers merge them, or espeak and the recogniser simply write
 # the same sound differently.
 SAME = {
-    "g": "ɡ", "r": "ʁ", "ʀ": "ʁ", "ɑ": "a", "œ̃": "ɛ̃",
-    "œ": "ø", "ə": "ø", "ɥ": "y", "j": "i", "w": "u", "ɪ": "i", "ʊ": "u",
+    "g": "ɡ",
+    "r": "ʁ",
+    "ʀ": "ʁ",
+    "ɑ": "a",
+    "œ̃": "ɛ̃",
+    "œ": "ø",
+    "ə": "ø",
+    "ɥ": "y",
+    "j": "i",
+    "w": "u",
+    "ɪ": "i",
+    "ʊ": "u",
 }
 
 # Real differences, but ones that rarely stop you being understood.
@@ -203,7 +213,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             position += 1
         if want is None:
             # A sound heard twice in a row was only held longer.
-            held = got in heard[max(0, position - 2):position - 1] + heard[position:position + 1]
+            held = got in heard[max(0, position - 2) : position - 1] + heard[position : position + 1]
             if got != "ə" and not held:
                 extras.append(got)
         elif got is None:
@@ -220,9 +230,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         "score": round(100 * points / max(1, len(marks) + len(extras))),
         "heard": "".join(heard),
         "extras": extras,
-        "words": [
-            {"text": w["text"], "phones": [next(remaining) for _ in w["phones"]]} for w in words
-        ],
+        "words": [{"text": w["text"], "phones": [next(remaining) for _ in w["phones"]]} for w in words],
         "tips": _tips(marks),
     }
 

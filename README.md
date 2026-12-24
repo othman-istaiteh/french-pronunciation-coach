@@ -55,7 +55,10 @@ The score is a guide and not an exam. The recogniser makes mistakes too, especia
 ```bash
 uv run pytest              # fast, no downloads
 uv run pytest -m models -s # runs the real speech models and shows what they got wrong
+uv run ruff format         # formats the Python code
 ```
+
+GitHub runs all of these on every pull request, and they must pass before it can be merged.
 
 The phrases for the second command are in `tests/phrases.csv`, and typical mistakes of English, Arabic and Spanish speakers are in `tests/accents.csv`. To add a case to the first file, add a line with the phrase. To test a mistake, also give a spelling that makes the voice say it wrong, and the sound the app should mark.
 

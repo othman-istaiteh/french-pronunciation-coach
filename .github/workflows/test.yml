@@ -2,12 +2,20 @@ name: Test
 
 on:
   push:
+    branches: [master]
   pull_request:
 
 permissions:
   contents: read
 
 jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --locked --only-group format ruff format --check --diff .
+
   test:
     strategy:
       fail-fast: false

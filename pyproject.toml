@@ -14,7 +14,11 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "httpx"]
+dev = ["pytest", "httpx", { include-group = "format" }]
+format = ["ruff"]
+
+[tool.ruff]
+line-length = 120
 
 [tool.uv]
 package = false

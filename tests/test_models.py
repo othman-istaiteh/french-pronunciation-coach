@@ -110,6 +110,8 @@ def test_typical_accents(models):
                 caught += 1
             else:
                 print(f"MISSED /{sound}/ said as /{said_as}/  {phrase}  heard /{result['heard']}/")
-    print(f"{caught} of {total} accent mistakes were marked, {wrongly_marked} of {total} correct sounds were marked too")
+    print(
+        f"{caught} of {total} accent mistakes were marked, {wrongly_marked} of {total} correct sounds were marked too"
+    )
     assert caught >= 0.75 * total
     assert wrongly_marked <= 0.1 * total

@@ -99,6 +99,8 @@ def test_sounds_the_recogniser_often_gets_wrong_are_flagged():
     assert [p["unsure"] for p in phones] == [False, True]
 
 
-@pytest.mark.parametrize("text, heard", [("Il a gagné", "ilaɡaɲe"), ("Il a gagné", "ilaɡanje"), ("La montagne", "lamɔ̃tanj")])
+@pytest.mark.parametrize(
+    "text, heard", [("Il a gagné", "ilaɡaɲe"), ("Il a gagné", "ilaɡanje"), ("La montagne", "lamɔ̃tanj")]
+)
 def test_both_ways_of_writing_gn_are_the_same_sound(text, heard):
     assert check(text, heard)["score"] == 100

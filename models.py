@@ -28,8 +28,13 @@ class Recogniser:
     REPO = "Cnam-LMSSC/wav2vec2-french-phonemizer-v2"
     REVISION = "3f8280323ae80391119991e4937b4503dc3f056d"
     FILES = [
-        "config.json", "model.safetensors", "preprocessor_config.json", "vocab.json",
-        "tokenizer_config.json", "special_tokens_map.json", "added_tokens.json",
+        "config.json",
+        "model.safetensors",
+        "preprocessor_config.json",
+        "vocab.json",
+        "tokenizer_config.json",
+        "special_tokens_map.json",
+        "added_tokens.json",
     ]
 
     def __init__(self):
