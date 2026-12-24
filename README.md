@@ -2,6 +2,8 @@
 
 Type a French phrase, listen to it, say it, and see which sounds to work on.
 
+The **Tutorial** tab has short lessons on sounds that learners often find hard. Each has a tip, words to compare, and three phrases to say. To add a lesson, edit `static/lessons.json`.
+
 Everything runs on your own computer. Your recordings are never saved or sent anywhere.
 
 ## Run it

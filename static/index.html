@@ -11,13 +11,30 @@
   <main>
     <h1>French Pronunciation Coach</h1>
 
-    <label for="text">What do you want to say?</label>
-    <input id="text" lang="fr" maxlength="200" value="Bonjour" autocomplete="off" spellcheck="false">
-    <div id="examples" lang="fr">
-      <button type="button">Je voudrais un café</button>
-      <button type="button">Tu as vu la rue ?</button>
-      <button type="button">Un bon vin blanc</button>
-      <button type="button">Les amis sont arrivés</button>
+    <div id="modes">
+      <button type="button" id="mode-free" aria-pressed="true">Free practice</button>
+      <button type="button" id="mode-tutorial" aria-pressed="false">Tutorial</button>
+    </div>
+
+    <div id="free">
+      <label for="text">What do you want to say?</label>
+      <input id="text" lang="fr" maxlength="200" value="Bonjour" autocomplete="off" spellcheck="false">
+      <div id="examples" class="choices" lang="fr">
+        <button type="button">Je voudrais un café</button>
+        <button type="button">Tu as vu la rue ?</button>
+        <button type="button">Un bon vin blanc</button>
+        <button type="button">Les amis sont arrivés</button>
+      </div>
+    </div>
+
+    <div id="tutorial" hidden>
+      <div id="lessons" class="choices"></div>
+      <h2 id="lesson-title"></h2>
+      <p id="lesson-tip"></p>
+      <h3>Hear the difference</h3>
+      <div id="lesson-words" lang="fr"></div>
+      <h3>Say a phrase</h3>
+      <div id="lesson-phrases" class="choices" lang="fr"></div>
     </div>
 
     <div id="actions">
@@ -29,6 +46,7 @@
 
     <section id="result" aria-label="Your result" hidden>
       <p id="score"></p>
+      <p id="lesson-result" hidden></p>
       <div id="words"></div>
       <p id="legend">
         <span class="good">good</span> <span class="close">close</span>

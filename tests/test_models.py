@@ -15,6 +15,7 @@ correctly and once with only that one sound changed:
 
 import csv
 import io
+import json
 import re
 import unicodedata
 import wave
@@ -30,6 +31,7 @@ pytestmark = pytest.mark.models
 
 PHRASES = Path(__file__).with_name("phrases.csv")
 ACCENTS = Path(__file__).with_name("accents.csv")
+LESSONS = Path(__file__).parents[1] / "static" / "lessons.json"
 
 
 @pytest.fixture(scope="module")
@@ -125,3 +127,17 @@ def test_the_s_of_plus_is_heard(models, phrase):
     spoken = re.sub(r"(pl[ˈˌ]?y)", r"\1s", silent)
     extras = [assess(phrase, recogniser.transcribe(say(voice, f"[[{ipa}]]")))["extras"] for ipa in (silent, spoken)]
     assert extras == [[], ["s"]]
+
+
+def test_lessons_catch_their_own_mistakes(models):
+    recogniser, voice = models
+    for lesson in json.loads(LESSONS.read_text(encoding="utf-8")):
+        for phrase in lesson["phrases"]:
+            right = "".join("".join(s) for s in voice.voice.phonemize(phrase))
+            used = {sound: said_as for sound, said_as in lesson["mistakes"].items() if sound in right}
+            assert used, phrase
+            for sound, said_as in [("", ""), *used.items()]:
+                heard = recogniser.transcribe(say(voice, f"[[{right.replace(sound, said_as) if sound else right}]]"))
+                phones = [p for word in assess(phrase, heard)["words"] for p in word["phones"]]
+                marked = {p["phone"] for p in phones if p["phone"] in lesson["mistakes"] and p["status"] != "good"}
+                assert marked == ({sound} if sound else set()), f"{phrase}: heard /{heard}/"

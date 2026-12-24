@@ -44,14 +44,24 @@ button { font: inherit; color: inherit; cursor: pointer; }
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-#examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 24px; }
-#examples button {
+.choices { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 24px; }
+.choices button {
   padding: 4px 12px;
   font-size: .9rem;
   background: none;
   border: 1px solid var(--line);
   border-radius: 99px;
 }
+.choices button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+#modes { display: flex; gap: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+#modes button { padding: 8px 0; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); }
+#modes button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); font-weight: 600; }
+h2 { margin: 0; font-size: 1.25rem; }
+h3 { margin: 16px 0 8px; font-size: 1rem; }
+#lesson-tip { margin: 8px 0 0; }
+#lesson-words div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+#lesson-words button { padding: 8px; background: none; border: 1px solid var(--line); border-radius: 8px; }
+#lesson-result { font-weight: 600; }
 #actions { display: flex; flex-wrap: wrap; gap: 12px; }
 #actions button {
   flex: 1;

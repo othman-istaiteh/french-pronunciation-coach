@@ -1,0 +1,16 @@
+[
+  {
+    "title": "The relaxed “e”",
+    "tip": "In je, le, de and ce, the “e” is short and lazy. Round your lips a little and relax your tongue. If you smile, it turns into the “é” of les.",
+    "mistakes": { "ə": "e" },
+    "words": [["le livre", "les livres"], ["je finis", "j'ai fini"], ["de", "des"]],
+    "phrases": ["Le livre de Paul", "Le café de Marie", "Je te vois demain"]
+  },
+  {
+    "title": "d and t, v and f",
+    "tip": "Your mouth does the same for d and t, and for v and f. Only the voice changes. Put a hand on your throat: it should already buzz when d or v starts.",
+    "mistakes": { "d": "t", "v": "f" },
+    "words": [["dans", "temps"], ["des doigts", "des toits"], ["ville", "fil"]],
+    "phrases": ["La vie est douce", "Deux verres de vin", "Vous avez deux enfants"]
+  }
+]

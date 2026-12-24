@@ -168,3 +168,31 @@ def test_blocked_microphone(page):
     page.click("#record")
     expect(page.locator("#message.error")).to_contain_text("The microphone is blocked")
     expect(page.locator("#record")).to_be_enabled()
+
+
+def test_a_lesson(page, recogniser):
+    page.click("#mode-tutorial")
+    page.get_by_role("button", name="d and t, v and f").click()
+    page.get_by_role("button", name="ville", exact=True).click()
+    expect(page.locator("#listen")).to_be_enabled()
+    phrase = page.get_by_role("button", name="Deux verres de vin")
+    phrase.click()
+
+    recogniser.hears = "døvɛʁtəvɛ̃"
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_have_text("Try /d/ in “de” again. I heard /t/.")
+    expect(phrase).to_have_text("Deux verres de vin")
+
+    recogniser.hears = "døvɛʁdəvɛ̃"
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text("Well done")
+    expect(phrase).to_have_text("Deux verres de vin ✓")
+
+    # Free practice is as it was, and the tick is still there later.
+    page.click("#mode-free")
+    expect(page.locator("#text")).to_have_value(PHRASE)
+    expect(page.locator("#result")).to_be_hidden()
+    page.reload()
+    page.click("#mode-tutorial")
+    page.get_by_role("button", name="d and t, v and f").click()
+    expect(phrase).to_have_text("Deux verres de vin ✓")

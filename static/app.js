@@ -7,6 +7,9 @@ let busy = false;
 let recorder = null;
 let microphone = "";
 let playbackUrl = null;
+let lessons = [];
+let lesson = null; // the open one, or null in free practice
+let lessonPhrase = "";
 const voice = new Audio();
 
 function show(message, isError = false) {
@@ -21,7 +24,8 @@ function refresh() {
   $("record").textContent = recording ? "Stop" : "Record";
   $("record").classList.toggle("recording", recording);
   $("text").disabled = busy || recording;
-  for (const button of $("examples").children) button.disabled = busy || recording;
+  for (const button of document.querySelectorAll("#modes button, .choices button")) button.disabled = busy || recording;
+  for (const button of document.querySelectorAll("#lesson-words button")) button.disabled = !ready || busy || recording;
 }
 
 // Run one task at a time and show anything that goes wrong.
@@ -52,18 +56,19 @@ async function api(path, options) {
   throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Please try again.");
 }
 
-const query = () => "?text=" + encodeURIComponent($("text").value);
+const phrase = () => (lesson ? lessonPhrase : $("text").value);
+const query = (text) => "?text=" + encodeURIComponent(text);
 
 // --- Listening ---------------------------------------------------------------
 
-const listen = (slow) => run("Preparing the voice…", async () => {
-  const blob = await (await api("/api/speak" + query() + "&slow=" + slow)).blob();
+const say = (text, slow) => run("Preparing the voice…", async () => {
+  const blob = await (await api("/api/speak" + query(text) + "&slow=" + slow)).blob();
   URL.revokeObjectURL(voice.src);
   voice.src = URL.createObjectURL(blob);
   await voice.play();
 });
-$("listen").onclick = () => listen(false);
-$("listen-slowly").onclick = () => listen(true);
+$("listen").onclick = () => say(phrase(), false);
+$("listen-slowly").onclick = () => say(phrase(), true);
 
 // --- Recording ---------------------------------------------------------------
 
@@ -75,7 +80,7 @@ $("record").onclick = () => {
 };
 
 async function startRecording() {
-  if (!$("text").value.trim()) throw new Error("Type a French word or phrase first.");
+  if (!phrase().trim()) throw new Error("Type a French word or phrase first.");
   if (!navigator.mediaDevices) throw new Error("Open the app at http://localhost to use the microphone.");
   voice.pause();
   $("playback").pause();
@@ -113,13 +118,14 @@ async function startRecording() {
 
 async function check(recording) {
   const body = await toWav(recording);
-  const response = await api("/api/check" + query(), {
+  const response = await api("/api/check" + query(phrase()), {
     method: "POST",
     headers: { "Content-Type": "audio/wav" },
     body,
   });
   const result = await response.json();
   render(result);
+  renderLesson(result);
   URL.revokeObjectURL(playbackUrl);
   playbackUrl = URL.createObjectURL(body);
   $("playback").src = playbackUrl;
@@ -208,6 +214,78 @@ function render(result) {
 
   $("result").hidden = false;
 }
+
+// --- Tutorial ----------------------------------------------------------------
+
+const DONE_KEY = "lessons";
+
+function donePhrases() {
+  try {
+    return JSON.parse(localStorage.getItem(DONE_KEY)) || [];
+  } catch {
+    return [];
+  }
+}
+
+function choice(text, onclick, pressed) {
+  const button = element("button", "", text);
+  button.type = "button";
+  button.onclick = onclick;
+  if (pressed !== undefined) button.setAttribute("aria-pressed", pressed);
+  return button;
+}
+
+function openLesson(next, chosen = next && next.phrases[0]) {
+  lesson = next;
+  lessonPhrase = chosen || "";
+  $("free").hidden = lesson !== null;
+  $("tutorial").hidden = lesson === null;
+  $("mode-free").setAttribute("aria-pressed", lesson === null);
+  $("mode-tutorial").setAttribute("aria-pressed", lesson !== null);
+  $("result").hidden = true;
+  if (lesson) drawLesson();
+}
+
+function drawLesson() {
+  const done = donePhrases();
+  $("lessons").replaceChildren(...lessons.map((item) => choice(item.title, () => openLesson(item), item === lesson)));
+  $("lesson-title").textContent = lesson.title;
+  $("lesson-tip").textContent = lesson.tip;
+  $("lesson-words").replaceChildren(...lesson.words.map((pair) => {
+    const row = element("div");
+    row.append(...pair.map((word) => choice(word, () => say(word, true))));
+    return row;
+  }));
+  $("lesson-phrases").replaceChildren(...lesson.phrases.map((text) =>
+    choice(done.includes(text) ? `${text} ✓` : text, () => openLesson(lesson, text), text === lessonPhrase)));
+  refresh();
+}
+
+// In a lesson, only its own sounds decide whether a phrase is done.
+function renderLesson({ score, words }) {
+  $("lesson-result").hidden = lesson === null;
+  if (!lesson) return;
+  const sounds = words.flatMap((word) => word.phones.map((p) => ({ ...p, word: word.text })));
+  const missed = sounds.find(({ phone, status }) => phone in lesson.mistakes && status !== "good");
+  if (score < 45) {
+    $("lesson-result").textContent = "That was too far from the phrase. Press Listen and try again.";
+  } else if (missed) {
+    $("lesson-result").textContent = `Try /${missed.phone}/ in “${missed.word}” again. `
+      + (missed.heard ? `I heard /${missed.heard}/.` : "I did not hear it.");
+  } else {
+    $("lesson-result").textContent = "You got the sound of this lesson. Well done!";
+    try {
+      localStorage.setItem(DONE_KEY, JSON.stringify([...new Set([...donePhrases(), lessonPhrase])]));
+    } catch { /* no storage: the tick is not kept */ }
+    drawLesson();
+  }
+}
+
+$("mode-free").onclick = () => openLesson(null);
+$("mode-tutorial").onclick = () => run("Opening the lessons…", async () => {
+  if (!lessons.length) lessons = await (await api("lessons.json")).json();
+  openLesson(lessons[0]);
+});
 
 // --- Start-up ----------------------------------------------------------------
 
