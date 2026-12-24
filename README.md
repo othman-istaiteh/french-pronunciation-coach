@@ -1,208 +1,69 @@
-# 🎙️ French Pronunciation App
+# French Pronunciation Coach
 
-Welcome to the **French Pronunciation App**! This tool helps learners improve their French pronunciation using phoneme recognition, text-to-speech synthesis, and AI-powered feedback.
+Type a French phrase, listen to it, say it, and see which sounds to work on.
 
----
+Everything runs on your own computer. Your recordings are never saved or sent anywhere.
 
-## 🚀 Overview
+## Run it
 
-This app provides:
+You need about 3 GB of free disk space. The first start downloads the speech models (about 450 MB). After that the app works offline.
 
-- **Phoneme Recognition**: Detects and analyzes French phonemes from user speech.
-- **Personalized Feedback**: AI compares expected vs. spoken phonemes and explains mistakes in simple English.
-- **Basic Scoring**: Uses Levenshtein distance to quantify pronunciation accuracy.
-- **Text-to-Speech (TTS)**: Supports Hugging Face, Coqui, and Kyutai models.
-- **Interactive Web Interface**: User-friendly and engaging practice environment.
-- **Cross-Browser Support**: Works on Firefox and Chrome (Safari not yet supported).
+### With uv (macOS, Windows, Linux)
 
----
-
-## 📋 Table of Contents
-
-- [Features](#-features)
-- [Requirements](#-requirements)
-- [Setup](#-setup)
-- [Configuration](#-configuration)
-- [Running the App](#-running-the-app)
-- [Project Structure](#-project-structure)
-- [Contributing](#-contributing)
-- [License](#-license)
-
----
-
-## ✨ Features
-
-- **Phoneme Recognition**: Analyze French phonemes from speech input.
-- **AI-Driven Feedback**: Clear, beginner-friendly explanations of pronunciation errors.
-- **Pronunciation Scoring**: Simple scoring based on phoneme similarity.
-- **Multiple TTS Options**: Choose from fast or high-quality speech synthesis models.
-- **Web Frontend**: Accessible and interactive practice interface.
-- **Browser Compatibility**: Tested on Firefox and Chrome.
-
----
-
-## 📦 Requirements
-
-- **Python 3.11** (recommended)
-- **FFmpeg** (for audio format conversion)
-
-### Installing FFmpeg
-
-- **macOS (Homebrew):**
-
-  ```bash
-  brew install ffmpeg
-  ```
-
-- **Ubuntu/Debian:**
-
-  ```bash
-  sudo apt update && sudo apt install ffmpeg
-  ```
-
-- **Windows (Chocolatey):**
-
-  ```bash
-  choco install ffmpeg
-  ```
-
-- Or download directly from the [FFmpeg website](https://ffmpeg.org/) and add the `bin` folder to your system PATH.
-
----
-
-## ⚙️ Setup
-
-0. **Clone the repository**
-
-  ```bash
-  git clone https://github.com/othman-istaiteh/french-pronunciation-coach.git
-  cd french-pronunciation-coach
-  ```
-
-1. **Create a virtual environment**
+1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python and all the packages for you.
+2. Get the code and start the app:
 
    ```bash
-   python -m venv venv
-   source venv/bin/activate   # Windows: venv\Scripts\activate
+   git clone https://github.com/othman-istaiteh/french-pronunciation-coach.git
+   cd french-pronunciation-coach
+   uv run app.py
    ```
 
-2. **Install dependencies**
+3. Open <http://localhost:8000> and allow the microphone.
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+Intel Macs need Docker, because PyTorch no longer supports them directly.
 
-3. **Create the models directory**
-
-   ```bash
-   mkdir models
-   ```
-
-4. **Download language models** (choose one or more):
-
-   - **Mistral-7B** (recommended):
-
-     ```bash
-     huggingface-cli download TheBloke/Mistral-7B-Instruct-v0.2-GGUF mistral-7b-instruct-v0.2.Q5_K_M.gguf --local-dir models --local-dir-use-symlinks False
-     ```
-
-   - **Lucie-7B** :
-
-     ```bash
-     huggingface-cli download OpenLLM-France/Lucie-7B-Instruct-v1.1-gguf Lucie-7B-Instruct-v1.1-q4_k_m.gguf --local-dir models --local-dir-use-symlinks False
-     ```
-
-   - **Llama-3.2-3B** :
-
-     ```bash
-     huggingface-cli download unsloth/Llama-3.2-3B-Instruct-GGUF Llama-3.2-3B-Instruct-Q5_K_S.gguf --local-dir models --local-dir-use-symlinks False
-     ```
-
----
-
-## 🔧 Configuration
-
-The app uses a `config.json` file to select feedback and TTS strategies as well as models.
-
-### Feedback Strategies
-
-- `llama-cpp`: Runs on llama.cpp with GGUF models (⚡ recommended for speed and memory efficiency)
-- `llama`: Standard Hugging Face Llama backend
-- `rb`: Rule-based fallback feedback
-
-### TTS Strategies
-
-- `hf`: Hugging Face models
-- `facebook/mms-tts-fra`: ⚡ Much faster, recommended for interactive use
-- `coqui`: Coqui TTS
-- `kyutai`: 🎵 Higher quality and more natural speech, but slower than Hugging Face
-
-### Example `config.json`
-
-```json
-{
-  "feedback_strategy": "llama-cpp",
-  "tts_strategy": "hf",
-  "feedback_model": "models/Lucie-7B-Instruct-v1.1-q4_k_m.gguf",
-  "tts_model": "facebook/mms-tts-fra"
-}
-```
-
-> **Notes:**
-> - `llama-cpp` offers fast and efficient inference with GGUF models.
-> - Recommended feedback models: Lucie-7B  or Mistral-7B.
-> - TTS trade-offs: `facebook/mms-tts-fra` is faster; `kyutai` provides better quality but is slower.
-> - The first LLM inference may take longer due to model loading.
-
----
-
-## ▶️ Running the App
-
-Start the app with:
+### With Docker
 
 ```bash
-python app.py
+docker compose up --build
 ```
 
-Then open your browser and navigate to:
+Then open <http://localhost:8000>. Use `localhost` and not an IP address, because browsers only allow the microphone there.
 
-👉 [http://localhost:8000](http://localhost:8000)
+If port 8000 is taken, set the `PORT` environment variable, or change the first `8000` in `compose.yaml` when using Docker.
 
-> **Supported browsers:** Firefox and Chrome ✅  
-> Safari is currently **not supported** ❌
+## How it works
 
----
+1. [espeak-ng](https://github.com/espeak-ng/espeak-ng) turns the phrase into the sounds a French speaker would make.
+2. A [wav2vec2 model](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) writes down the sounds in your recording. It tends to correct mistakes by itself, so the app takes a second look inside the model for “ou” said instead of “u”, for “an” and “on” mixed up, and for the “s” of “plus”.
+3. The app lines the two up, scores them, and explains the main sound to work on.
 
-## 📂 Project Structure
+The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist.
 
+| File | What it does |
+| --- | --- |
+| `app.py` | Web server |
+| `phonetics.py` | Text to sounds, scoring and tips |
+| `models.py` | Speech recognition and the French voice |
+| `second_look.npz` | The small checks for the second look, made by `tools/train_second_look.py` |
+| `static/` | The web page |
+
+## Tests
+
+```bash
+uv run pytest              # fast, no downloads
+uv run pytest -m models -s # runs the real speech models and shows what they got wrong
+uv run pytest -m browser   # clicks through the page in Chromium, Firefox or WebKit
+uv run ruff format         # formats the Python code
 ```
-French Pronunciation App/
-├── app.py                 # Main FastAPI application
-├── api/                   # API routes and endpoints
-├── core/                  # Core logic: phoneme recognition, scoring, feedback, TTS
-├── frontend/              # Web interface (HTML, JS, CSS)
-└── models/                # Directory for downloaded models
-```
 
----
+The browser tests need `uv run playwright install chromium` once. To use another browser, install it the same way and set `BROWSER` to `firefox` or `webkit`.
 
-## 🤝 Contributing
+GitHub runs all of these on every pull request, and they must pass before it can be merged.
 
-We welcome contributions! Whether you want to improve scoring, add new TTS or feedback strategies, enhance the frontend, fix bugs, or optimize performance, your help is invaluable.
+The phrases for the second command are in `tests/phrases.csv`, and typical mistakes of English, Arabic and Spanish speakers are in `tests/accents.csv`. To add a case to the first file, add a line with the phrase. To test a mistake, also give a spelling that makes the voice say it wrong, and the sound the app should mark.
 
-- Fork the repository
-- Create a feature branch
-- Submit a Pull Request or open an Issue to discuss your ideas
+## License
 
-Thank you for helping make this app better for French learners worldwide!
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file for details.
-
----
-
-Thank you for being part of this journey!  
-Happy learning and bon courage!
+The code is under the [MIT License](LICENSE). The [speech recogniser](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) is for non-commercial use only (CC BY-NC 4.0). The app also uses [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) with a French voice trained on the [SIWIS dataset](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0). `second_look.npz` was made from [Common Voice recordings](https://huggingface.co/datasets/Cnam-LMSSC/common_voice_13_french_phoneme) (CC BY 4.0) and the [UPMC voices](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/upmc/medium) of Piper (CC BY-SA 4.0).

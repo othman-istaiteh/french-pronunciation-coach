@@ -1,0 +1,170 @@
+"""The web page in a real browser, with a made-up microphone and no speech models.
+
+BROWSER picks the browser: chromium (default), firefox or webkit, the engine of Safari.
+"""
+
+import os
+import threading
+import time
+
+import numpy as np
+import pytest
+import uvicorn
+from playwright.sync_api import expect, sync_playwright
+
+import app as server
+from test_app import tone
+
+pytestmark = pytest.mark.browser
+
+PHRASE = "Demain matin"
+PERFECT = "dəmɛ̃matɛ̃"
+PITCH = 440
+
+# A steady tone in place of the microphone. The browser still records and converts it itself.
+MICROPHONE = (
+    """(volume) => {
+  MediaDevices.prototype.getUserMedia = async () => {
+    const context = window.fakeMicrophone = new AudioContext(); // kept, or the browser may drop it
+    const tone = context.createOscillator();
+    const gain = context.createGain();
+    const output = context.createMediaStreamDestination();
+    tone.frequency.value = %d;
+    gain.gain.value = volume;
+    tone.connect(gain).connect(output);
+    tone.start();
+    await context.resume();
+    while (context.currentTime < 0.2) await new Promise((done) => setTimeout(done, 20));
+    return output.stream;
+  };
+}"""
+    % PITCH
+)
+
+
+class FakeRecogniser:
+    """Keeps the recordings, and hears whatever the test tells it to."""
+
+    def __init__(self):
+        self.recordings = []
+        self.hears = PERFECT
+
+    def transcribe(self, audio):
+        self.recordings.append(audio)
+        return self.hears
+
+
+class FakeVoice:
+    def speak(self, text, slow):
+        return tone(1 if slow else 0.5)
+
+
+@pytest.fixture(scope="module")
+def address():
+    """The real server, on any free port."""
+    patch = pytest.MonkeyPatch()
+    patch.setattr(server.coach, "load", lambda: None)
+    patch.setattr(server.coach, "state", "ready")
+    patch.setattr(server.coach, "message", "")
+    patch.setattr(server.coach, "voice", FakeVoice())
+    running = uvicorn.Server(uvicorn.Config(server.app, port=0, log_level="warning"))
+    thread = threading.Thread(target=running.run, daemon=True)
+    thread.start()
+    deadline = time.monotonic() + 20
+    while not running.started:
+        assert thread.is_alive() and time.monotonic() < deadline, "the server did not start"
+        time.sleep(0.05)
+    yield f"http://localhost:{running.servers[0].sockets[0].getsockname()[1]}"
+    running.should_exit = True
+    thread.join(10)
+    patch.undo()
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_playwright() as playwright:
+        browser = getattr(playwright, os.getenv("BROWSER", "chromium")).launch()
+        yield browser
+        browser.close()
+
+
+@pytest.fixture
+def recogniser(monkeypatch):
+    fake = FakeRecogniser()
+    monkeypatch.setattr(server.coach, "recogniser", fake)
+    return fake
+
+
+@pytest.fixture
+def page(browser, address, recogniser):
+    context = browser.new_context()  # empty storage for every test
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(address)
+    page.evaluate(MICROPHONE, 0.3)
+    page.fill("#text", PHRASE)
+    yield page
+    context.close()
+    assert errors == []
+
+
+def record(page, seconds=1.0):
+    page.click("#record")
+    page.wait_for_function(
+        "document.querySelector('#record').textContent === 'Stop' || document.querySelector('.error')"
+    )
+    assert page.inner_text("#record") == "Stop", page.inner_text("#message")
+    page.wait_for_timeout(seconds * 1000)
+    page.click("#record")
+    expect(page.locator("#record")).to_have_text("Record")
+    expect(page.locator("#record")).to_be_enabled()
+
+
+def test_recording_a_perfect_try(page, recogniser):
+    record(page)
+    expect(page.locator("#score")).to_have_text("100% · Excellent")
+    expect(page.locator("#tips li")).to_have_count(0)
+    # The recording can be played back.
+    page.wait_for_function("document.querySelector('#playback').duration > 0.5")
+
+    # The server received the tone at the right speed, whatever format the browser records in.
+    audio = recogniser.recordings[0]
+    assert 0.5 < len(audio) / server.SAMPLE_RATE < 5
+    strongest = np.abs(np.fft.rfft(audio)).argmax() * server.SAMPLE_RATE / len(audio)
+    assert strongest == pytest.approx(PITCH, rel=0.02)
+
+
+def test_a_mistake_gets_one_tip(page, recogniser):
+    recogniser.hears = "təmɛ̃matɔ̃"
+    record(page, 0.5)
+    expect(page.locator("#words .wrong")).to_have_text(["d", "ɛ̃"])
+    expect(page.locator("#tips li")).to_have_count(1)
+
+    page.fill("#text", "Bonjour")
+    expect(page.locator("#result")).to_be_hidden()
+
+
+def test_listen(page):
+    for button, slow in [("#listen", "false"), ("#listen-slowly", "true")]:
+        with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
+            page.click(button)
+        assert answer.value.ok and answer.value.url.endswith(f"&slow={slow}")
+        expect(page.locator(button)).to_be_enabled()
+        expect(page.locator("#message")).to_have_text("")
+
+
+def test_silent_microphone(page):
+    page.evaluate(MICROPHONE, 0)
+    record(page)
+    expect(page.locator("#message.error")).to_contain_text("The recording is silent")
+    expect(page.locator("#result")).to_be_hidden()
+
+
+def test_blocked_microphone(page):
+    page.evaluate(
+        "() => { MediaDevices.prototype.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError'); }; }"
+    )
+    page.click("#record")
+    expect(page.locator("#message.error")).to_contain_text("The microphone is blocked")
+    expect(page.locator("#record")).to_be_enabled()

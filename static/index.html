@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>French Pronunciation Coach</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>French Pronunciation Coach</h1>
+
+    <label for="text">What do you want to say?</label>
+    <input id="text" lang="fr" maxlength="200" value="Bonjour" autocomplete="off" spellcheck="false">
+    <div id="examples" lang="fr">
+      <button type="button">Je voudrais un café</button>
+      <button type="button">Tu as vu la rue ?</button>
+      <button type="button">Un bon vin blanc</button>
+      <button type="button">Les amis sont arrivés</button>
+    </div>
+
+    <div id="actions">
+      <button type="button" id="listen" disabled>Listen</button>
+      <button type="button" id="listen-slowly" disabled>Listen slowly</button>
+      <button type="button" id="record" disabled>Record</button>
+    </div>
+    <p id="message" role="status"></p>
+
+    <section id="result" aria-label="Your result" hidden>
+      <p id="score"></p>
+      <div id="words"></div>
+      <p id="legend">
+        <span class="good">good</span> <span class="close">close</span>
+        <span class="wrong">different</span> <span class="missing">not heard</span>
+      </p>
+      <p>I heard <span id="heard" class="ipa"></span><span id="extras"></span></p>
+      <audio id="playback" controls aria-label="Your recording"></audio>
+      <ul id="tips"></ul>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

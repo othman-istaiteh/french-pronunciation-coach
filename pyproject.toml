@@ -1,0 +1,41 @@
+[project]
+name = "french-pronunciation-coach"
+version = "0.2.0"
+description = "Say a French phrase and see which sounds to work on."
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "numpy",
+    "torch",
+    "transformers",
+    "huggingface-hub",
+    "piper-tts>=1.9,<2",    # the French voice, and espeak-ng for text to IPA
+]
+
+[dependency-groups]
+dev = ["pytest", "httpx", "playwright>=1.63,<1.64", { include-group = "format" }]
+format = ["ruff"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.uv]
+package = false
+
+# On Linux, PyPI's torch pulls in gigabytes of CUDA libraries we do not need.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+markers = [
+    "models: downloads and runs the real speech models (about 450 MB)",
+    "browser: opens the page in a real browser",
+]
+addopts = "-m 'not models and not browser'"

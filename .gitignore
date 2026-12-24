@@ -1,12 +1,6 @@
-MeloTTS/
 __pycache__/
 *.pyc
-temp_audio/
-tts_outputs/
-venv11/
-*.wav
-*.webm
+.pytest_cache/
+.venv/
+venv*/
 .DS_Store
-models/
-!/core/models/
-venv
