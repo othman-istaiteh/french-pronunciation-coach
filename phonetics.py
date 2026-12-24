@@ -1,5 +1,6 @@
 """French text to IPA, and comparing what was said with what was expected."""
 
+import itertools
 import re
 import threading
 import unicodedata
@@ -74,10 +75,42 @@ def split_phones(ipa: str) -> list[str]:
     return phones
 
 
-def text_to_words(text: str) -> list[dict]:
+# Words said in different ways depending on their meaning, which espeak cannot
+# know. Each rule lists respellings that espeak reads correctly, best one first.
+# The recogniser tends to miss the s of "plus" even when it is said clearly, so
+# the reading without it is always accepted too.
+_NUMBER = "(?:un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|vingt|trente|cent)"
+_RESPELL = [
+    (rf"\b{_NUMBER} (?P<word>plus)(?= {_NUMBER}\b)", ["plusse", "plus"]),  # deux plus deux
+    (r"(?<!\bnon )(?<!\bpas )\b(?P<word>plus)(?=\s*(?:[.,;:!?…]|$))", ["plusse", "plus"]),  # j'en veux plus
+    (r"\b(?P<word>plus)(?= ou moins\b)", ["pluze", "plus"]),
+    (r"\b(?P<word>plus)(?= (?:que\b|qu'|de\b|d'|des\b))", ["plus", "plusse"]),  # plus de pain
+    (r"\b[ldmtsc]es (?P<word>fils)\b", ["fisse", "fils"]),  # sons, or threads
+]
+_NEGATIVE = re.compile(r"\b(?:ne\b|n')", re.IGNORECASE)  # "ne ... plus" never has the s
+
+
+def spellings(text: str) -> list[str]:
+    """Every accepted reading of the text, spelled for espeak. The first is the usual one."""
+    choices = {}
+    for pattern, options in _RESPELL:
+        if "fils" not in options and _NEGATIVE.search(text):
+            continue
+        for match in re.finditer(pattern, text, re.IGNORECASE):
+            choices.setdefault(match.span("word"), options)
+    readings = []
+    for picks in itertools.islice(itertools.product(*choices.values()), 16):
+        reading = text
+        for (start, end), word in sorted(zip(choices, picks), reverse=True):
+            reading = reading[:start] + word + reading[end:]
+        readings.append(reading)
+    return readings
+
+
+def text_to_words(text: str, spelling: str | None = None) -> list[dict]:
     """Split text into words with their sounds: [{'text': 'un', 'phones': ['œ̃']}]."""
     with _espeak_lock:
-        sentences = _espeak.phonemize("fr", text)
+        sentences = _espeak.phonemize("fr", spelling or text)
     ipa = " ".join("".join(sentence) for sentence in sentences)
     groups = [phones for phones in map(split_phones, ipa.split()) if phones]
     words = [w for w in text.split() if re.search(r"\w", w)]
@@ -143,6 +176,12 @@ def align(expected: list[str], heard: list[str]) -> list[tuple[str | None, str |
             j -= 1
             pairs.append((None, heard[j]))
     return pairs[::-1]
+
+
+def assess(text: str, heard_ipa: str) -> dict:
+    """Compare an attempt with every accepted reading of the text and keep the best."""
+    results = [compare(text_to_words(text, spelling), heard_ipa) for spelling in spellings(text)]
+    return max(results, key=lambda result: result["score"])
 
 
 def compare(words: list[dict], heard_ipa: str) -> dict:

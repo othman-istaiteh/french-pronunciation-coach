@@ -1,6 +1,6 @@
 import pytest
 
-from phonetics import align, compare, split_phones, text_to_words
+from phonetics import align, assess, compare, spellings, split_phones, text_to_words
 
 
 def check(text, heard):
@@ -64,6 +64,30 @@ def test_mistakes_line_up():
     assert align(list("lyn"), list("lun")) == [("l", "l"), ("y", "u"), ("n", "n")]
     # "un" said as "une", without the liaison before it
     assert align(["z", "œ̃"], ["y", "n"]) == [("z", None), ("œ̃", "y"), (None, "n")]
+
+
+@pytest.mark.parametrize(
+    "text, right, wrong",
+    [
+        ("Deux plus deux", ["dø plys dø", "dø ply dø"], ["dø pli dø"]),
+        ("J'en veux plus !", ["ʒɑ̃ vø plys", "ʒɑ̃ vø ply"], []),
+        ("De plus en plus", ["də plyz ɑ̃ plys", "də plyz ɑ̃ ply"], []),
+        ("Plus ou moins", ["plyz u mwɛ̃", "ply u mwɛ̃"], []),
+        ("Il y a plus de pain", ["il i a plys də pɛ̃", "il i a ply də pɛ̃"], []),
+        ("Je n'en veux plus", ["ʒə nɑ̃ vø ply"], ["ʒə nɑ̃ vø plys"]),
+        ("Moi non plus", ["mwa nɔ̃ ply"], ["mwa nɔ̃ plys"]),
+        ("Elle est plus grande", ["ɛl ɛ ply ɡʁɑ̃d"], ["ɛl ɛ plys ɡʁɑ̃d"]),
+        ("Les fils", ["le fis", "le fil"], []),
+    ],
+)
+def test_words_with_several_pronunciations(text, right, wrong):
+    assert all(assess(text, ipa)["score"] == 100 for ipa in right)
+    assert all(assess(text, ipa)["score"] < 100 for ipa in wrong)
+
+
+def test_the_voice_uses_the_usual_reading():
+    assert spellings("Deux plus deux")[0] == "Deux plusse deux"
+    assert spellings("Bonjour") == ["Bonjour"]
 
 
 def test_unrelated_speech_scores_low():

@@ -95,7 +95,7 @@ def read_wav(data: bytes) -> np.ndarray:
 
 @lru_cache(maxsize=64)
 def speak(text: str) -> bytes:
-    return coach.voice.speak(text)
+    return coach.voice.speak(phonetics.spellings(text)[0])
 
 
 @app.get("/api/status")
@@ -132,7 +132,7 @@ def assess(text: str, audio: np.ndarray) -> dict:
     heard = coach.recogniser.transcribe(audio)
     if not phonetics.split_phones(heard):
         raise HTTPException(422, "I could not make out any speech. Try again, a little louder.")
-    return phonetics.compare(phonetics.text_to_words(text), heard)
+    return phonetics.assess(text, heard)
 
 
 app.mount("/", StaticFiles(directory=STATIC, html=True))

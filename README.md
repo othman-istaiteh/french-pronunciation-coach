@@ -39,7 +39,7 @@ If port 8000 is taken, set the `PORT` environment variable, or change the first 
 2. A [wav2vec2 model](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer) writes down the sounds in your recording.
 3. The app lines the two up, scores them, and explains up to three sounds to improve.
 
-The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise.
+The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. It is less reliable on single short words, and it often misses the “s” of “plus”, so the app accepts both ways of saying it where both exist.
 
 | File | What it does |
 | --- | --- |
