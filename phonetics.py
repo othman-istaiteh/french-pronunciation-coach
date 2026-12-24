@@ -33,6 +33,7 @@ SAME = {
 CLOSE = [{"e", "ɛ"}, {"o", "ɔ"}, {"ɑ̃", "ɔ̃"}]
 
 VOWELS = set("aeiouyøɛɔɑ")
+GLIDES = [{"i", "j"}, {"u", "w"}, {"y", "ɥ"}]
 
 # sound: (example, how to make it)
 TIPS = {
@@ -115,6 +116,21 @@ _RESPELL = [
     (r"\b(?P<word>new)(?=[ -]york\b)", ["nou"]),
     (r"\bnew[ -](?P<word>york)\b", ["yorque"]),
     (r"\b(?P<word>facebook)\b", ["fessbouque"]),
+    (r"\b(?P<word>football)\b", ["foutebol"]),
+    (r"\b(?P<word>footballeur)(?=s?\b)", ["foutebolleur"]),
+    (r"\b(?P<word>design)\b", ["dizaïne"]),
+    (r"\b(?P<word>jury)(?=s?\b)", ["juri"]),
+    (r"\b(?P<word>danemark)\b", ["danemarque"]),
+    (r"\b(?P<word>vécut)\b", ["vécu"]),
+    (r"\b(?P<word>huitième)(?=s?\b)", ["huitiaime"]),
+    (r"\b(?P<word>égyptien)(?=s?\b)", ["égipsien"]),
+    (r"\b(?P<word>égyptienne)(?=s?\b)", ["égipsienne"]),
+    (r"\b(?P<word>abbaye)(?=s?\b)", ["abéi"]),
+    (r"\b(?P<word>reims)\b", ["rince"]),
+    (r"\b(?P<word>rouen)\b", ["rouan"]),
+    (r"\b(?P<word>[ée]li[sz]abeth)\b", ["élizabette"]),
+    (r"\b(?P<word>marketing)\b", ["marquétingue"]),
+    (r"\b(?P<word>parking)(?=s?\b)", ["parquingue"]),
     (r"\b(?P<word>hamburger)(?=s?\b)", ["hambourgueur"]),
     (r"\b(?P<word>week-ends)\b", ["week-end"]),
     (r"\b(?P<word>porc)(?=s?\b)", ["por"]),
@@ -137,6 +153,7 @@ _RESPELL = [
     (r"\ben (?P<word>fait)\b", ["faite", "fait"]),
     (r"\b(?:dans|à|de|vers|pour) (?P<word>l'est)\b", ["leste"]),
     (r"\bchamps-(?P<word>élysées)\b", ["zélysées", "élysées"]),
+    (rf"\b(?P<word>mais)(?= {_LINKED})", ["mais", "maize"]),
     (r"\b(?P<word>avant-hier)\b", ["avan-tière", "avant-hier"]),
     (r"\bmieux (?P<word>en)(?= mieux\b)", ["zan", "en"]),
     (r"\b(?P<word>comment)(?= allez\b)", ["commente", "comment"]),
@@ -164,8 +181,9 @@ def spellings(text: str) -> list[str]:
         reading = text
         for (start, end), word in sorted(zip(choices, picks), reverse=True):
             reading = reading[:start] + word + reading[end:]
-        readings.append(_drop_rare_links(reading))
-    return readings
+        # The recogniser often writes these links when nobody said them, so both readings are accepted.
+        readings += [_drop_rare_links(reading), reading]
+    return list(dict.fromkeys(readings))
 
 
 def _drop_rare_links(text: str) -> str:
@@ -267,9 +285,14 @@ def assess(text: str, heard_ipa: str) -> dict:
     return max(results, key=lambda result: result["score"])
 
 
-# Sounds the recogniser marks wrongly more often than others: 7 to 17% of the time on
-# 124 recordings of French volunteers, against 4% for all sounds together.
-UNSURE = {"v", "z", "o", "y", "œ", "ɛ̃", "œ̃"}
+# Sounds the recogniser marks wrongly more often than others: 7 to 10% of the time on
+# 904 recordings of French volunteers, against 4% for all sounds together.
+UNSURE = {"y", "ø", "ɔ", "ɛ̃", "œ̃", "ɑ̃", "ʃ", "ɲ"}
+
+
+def _is_foreign(word: dict) -> bool:
+    """espeak read this word as English, so its sounds cannot be judged."""
+    return any(phone not in TIPS for phone in word["phones"])
 
 
 def compare(words: list[dict], heard_ipa: str) -> dict:
@@ -284,8 +307,12 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             position += 1
         if want is None:
             # A sound heard twice in a row was only held longer.
-            held = got in heard[max(0, position - 2) : position - 1] + heard[position : position + 1]
+            neighbours = heard[max(0, position - 2) : position - 1] + heard[position : position + 1]
+            held = any(got == other or {got, other} in GLIDES for other in neighbours)  # crier: /kʁie/ or /kʁije/
             here = len(marks)
+            near = {expected[i][1] for i in (here - 1, here) if 0 <= i < len(expected)}
+            if any(_is_foreign(words[word]) for word in near):
+                continue
             followed_by_vowel = position < len(heard) and _is_vowel(heard[position])
             if held or (got == "ə" and not (followed_by_vowel and _breaks_elision(words, expected, here))):
                 continue
@@ -300,6 +327,8 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         ]
         merged = _is_vowel(want) and want in around  # the recogniser writes "eu une" with a single "u"
         if not got and (merged or skipped or _link(words, word, i) == "optional"):
+            status = "good"
+        if _is_foreign(words[word]):
             status = "good"
         if (want, got) == ("ʒ", "ʃ") and _loses_its_voice(words, word):
             status = "good"

@@ -102,7 +102,8 @@ class Recogniser:
         if name not in self.checks:
             return False
         bias, weights = self.checks[name][0], self.checks[name][1:]
-        return bool((frames @ weights + bias).max() > 0)
+        limit = 1 if name == "yu" else 0  # at 0, real voices saying a correct /y/ failed 6% of the time
+        return bool((frames @ weights + bias).max() > limit)
 
 
 def around(frames: np.ndarray, frame: int) -> np.ndarray:

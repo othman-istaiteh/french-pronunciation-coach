@@ -207,7 +207,7 @@
     ],
     "mouths": [["bon", "round"], ["banc", "open"]],
     "pairs": [["le son", "le sang"], ["c'est long", "c'est lent"], ["son café", "sans café"]],
-    "real": [["ton", "temps"], ["son", "sans"]],
+    "real": [["son", "sans"]],
     "sounds": {"ɔ̃": {"said": "ɑ̃", "fix": "Make your lips smaller and rounder."}},
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
     "say": ["la maison", "une chanson", "un bon garçon", "Il chante une chanson"],
@@ -323,7 +323,7 @@
       "Use your voice, so your throat buzzes. Make a light, soft rub at the back, weaker than gargling."
     ],
     "pairs": [["le riz", "le lit"], ["les rois", "les lois"], ["la mare", "la malle"]],
-    "real": [["rire", "lire"], ["roi", "loi"]],
+    "real": [["roi", "loi"]],
     "sounds": {"ʁ": {"said": "l", "fix": "Keep the tip of your tongue down and use the back."}},
     "note": "The app may accept an English “r” or a rolled one, so compare your recording with Listen as well.",
     "say": ["la mer", "au revoir", "se reposer", "Je préfère le noir"],
@@ -444,7 +444,6 @@
       "For “b”, your throat buzzes before your lips open."
     ],
     "pairs": [["le pain", "le bain"], ["la poule", "la boule"], ["la pierre", "la bière"]],
-    "real": [["pas", "bas"]],
     "sounds": {
       "p": {"said": "b", "fix": "No voice here. Your throat should not buzz."},
       "b": {"said": "p", "fix": "Start your voice before the sound. You should feel your throat buzz."}

@@ -49,7 +49,7 @@ Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Use
 2. A [wav2vec2 model](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) writes down the sounds in your recording. It tends to correct mistakes by itself, so the app takes a second look inside the model for “ou” said instead of “u”, for “an” and “on” mixed up, and for the “s” of “plus”.
 3. The app lines the two up, scores them, and explains the main sound to work on.
 
-The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist. It often misses a liaison that you left out or added.
+The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. On 904 recordings of French volunteers, half of the correct sentences scored 98% or more, but about half of them still got one correction. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist. It often misses a liaison that you left out or added.
 
 | File | What it does |
 | --- | --- |

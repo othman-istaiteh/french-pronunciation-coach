@@ -226,7 +226,7 @@ function renderLesson({ score, words, extras }) {
   let text = "That was too far from the phrase. Listen and try again.";
   if (missed && (score >= 45 || (score >= 25 && missed.heard))) {
     const { said, fix } = lesson.sounds[missed.phone]; // the advice of the lesson is for its own mistake
-    text = `${missed.what} ${missed.special || (missed.heard && missed.heard !== said) ? missed.advice : fix}`;
+    text = `${missed.what} ${missed.special || (missed.heard && missed.heard !== said) ? missed.advice : fix}${missed.unsure ? UNSURE_NOTE : ""}`;
   } else if (!missed && extra && score >= 25) {
     text = `${extra.what} ${lesson.extras[extra.phone] || extra.advice}`;
   } else if (!missed && score >= 25 && !checked.some(({ heard }) => heard)) {

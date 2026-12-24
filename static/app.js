@@ -200,6 +200,8 @@ function element(tag, className, text) {
   return node;
 }
 
+const UNSURE_NOTE = " The app is less sure about this sound, so try once more before you change anything.";
+
 function verdict({ score, words, extras, tips }) {
   // One wrong sound can change the meaning (dessus, dessous), whatever the score.
   const mistake = extras.length > 0 || words.some((word) => word.phones.some((p) => p.status === "wrong" || p.status === "missing"));
@@ -238,7 +240,7 @@ function render(result) {
   $("tips").replaceChildren(...result.tips.map((tip) => {
     const item = element("li");
     item.append(element("strong", "", tip.what + " "), tip.advice,
-      tip.unsure ? " The app is less sure about this sound, so try once more before you change anything." : "");
+      tip.unsure ? UNSURE_NOTE : "");
     return item;
   }));
 

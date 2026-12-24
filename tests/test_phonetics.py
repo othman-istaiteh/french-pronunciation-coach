@@ -91,6 +91,10 @@ def test_the_most_frequent_mistake_comes_first():
         ("Il y a un problème", "ilaœ̃pʁɔblɛm"),
         ("C'est bon et beau", "sɛbɔ̃ebo"),
         ("J'ai eu une idée", "ʒeynide"),
+        ("Il fait ses études au Canada", "ilfɛsezetydzokanada"),
+        ("Il a oublié de crier", "ilaublijedəkʁije"),
+        ("Le huitième jour au Danemark", "ləɥitjɛmʒuʁodanmaʁk"),
+        ("Il a vécu à Rouen", "ilavekyaʁuɑ̃"),
     ],
 )
 def test_everyday_speech_is_accepted(text, heard):
