@@ -55,6 +55,10 @@ def test_wrong_vowel_is_marked_and_explained():
         ("C'est l'heure", "sɛləœʁ", "“le heure”", "“l'heure”"),
         ("la station", "laestasjɔ̃", "before “station”", "no vowel before it"),
         ("Il est triste", "ilɛteʁist", "extra “é” in “triste”", "close together"),
+        ("Maman chante", "mamaʃɑ̃t", "a normal vowel or an “n”", "through your nose"),
+        ("Il est blanc", "ilɛblɔ̃", "I heard “on”", "through your nose"),
+        ("Ils disent bonjour", "ildizebɔ̃ʒuʁ", "ending of “disent”", "silent"),
+        ("C'est un taxi", "sɛtœtasi", "In “taxi”", "“k”"),
         ("la ville", "labil", "It should be “v”", "Your lips must not close"),
         ("je mange", "dʒəmɑ̃ʒ", "“d” before the “j”", "from the start"),
         ("Ils prennent", "ilpʁɛ", "“n” at the end of “prennent”", "one person"),
@@ -86,6 +90,7 @@ def test_the_most_frequent_mistake_comes_first():
         ("Il y a un problème", "iljaœ̃pʁɔblɛm"),
         ("Il y a un problème", "ilaœ̃pʁɔblɛm"),
         ("C'est bon et beau", "sɛbɔ̃ebo"),
+        ("J'ai eu une idée", "ʒeynide"),
     ],
 )
 def test_everyday_speech_is_accepted(text, heard):

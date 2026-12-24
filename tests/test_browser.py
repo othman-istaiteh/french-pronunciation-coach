@@ -228,6 +228,9 @@ def test_a_lesson(page, recogniser):
     expect(page.locator("#lesson-result")).to_contain_text(
         "In “le” I heard “é” as in “été”. It should be “e” as in “le”. Keep the tongue"
     )
+    recogniser.hears = "livʁ"
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text("I did not hear the sound of this lesson")
     recogniser.hears = "lə lifʁ"
     record(page, 0.5)
     expect(page.locator("#lesson-result")).to_contain_text("Well done")

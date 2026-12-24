@@ -225,9 +225,12 @@ function renderLesson({ score, words, extras }) {
   // With a strong accent the whole phrase scores low, but the sound of the lesson may still be clear.
   let text = "That was too far from the phrase. Listen and try again.";
   if (missed && (score >= 45 || (score >= 25 && missed.heard))) {
-    text = `${missed.what} ${missed.special ? missed.advice : lesson.sounds[missed.phone].fix}`;
+    const { said, fix } = lesson.sounds[missed.phone]; // the advice of the lesson is for its own mistake
+    text = `${missed.what} ${missed.special || (missed.heard && missed.heard !== said) ? missed.advice : fix}`;
   } else if (!missed && extra && score >= 25) {
     text = `${extra.what} ${lesson.extras[extra.phone] || extra.advice}`;
+  } else if (!missed && score >= 25 && !checked.some(({ heard }) => heard)) {
+    text = "I did not hear the sound of this lesson. Say the phrase again, a little slower.";
   } else if (!missed && score >= 45) {
     text = lesson.praise || "Well done, you got the sound of this lesson! The rest of the phrase was not checked.";
   } else if (!missed && score >= 25) {

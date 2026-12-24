@@ -32,7 +32,7 @@ SAME = {
 # Real differences, but ones that rarely stop you being understood.
 CLOSE = [{"e", "ɛ"}, {"o", "ɔ"}, {"ɑ̃", "ɔ̃"}]
 
-VOWELS = set("aeiouyøɛɔ")
+VOWELS = set("aeiouyøɛɔɑ")
 
 # sound: (example, how to make it)
 TIPS = {
@@ -68,7 +68,7 @@ TIPS = {
     "f": ("f in “faim”", "Like an English “f”, with no buzz in the throat."),
     "v": ("v in “vin”", "Like an English “v”. You should feel a buzz in your throat."),
     "s": ("s in “sac”", "A clean hiss, with no buzz in the throat."),
-    "z": ("s in “maison”", "Like “z” in “zoo”. You should feel a buzz in your throat."),
+    "z": ("z in “zéro”", "Like “z” in “zoo”. You should feel a buzz in your throat."),
     "m": ("m in “main”", "Close your lips and hum."),
     "n": ("n in “nous”", "Touch the back of your top teeth and hum."),
 }
@@ -286,14 +286,20 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             # A sound heard twice in a row was only held longer.
             held = got in heard[max(0, position - 2) : position - 1] + heard[position : position + 1]
             here = len(marks)
-            if held or (got == "ə" and not _breaks_elision(words, expected, here)):
+            followed_by_vowel = position < len(heard) and _is_vowel(heard[position])
+            if held or (got == "ə" and not (followed_by_vowel and _breaks_elision(words, expected, here))):
                 continue
             extras.append({"phone": got, **_explain_extra(words, expected, here, got)})
             continue
         _, word, i = expected[len(marks)]
         status = _status(want, got) if got else "missing"
         skipped = want == "ə" or _letters(words[word]["text"]) == "y"  # il y a: "ya" in everyday speech
-        if not got and (skipped or _link(words, word, i) == "optional"):
+        around = [
+            phone
+            for phone, _, _ in expected[max(0, len(marks) - 1) : len(marks)] + expected[len(marks) + 1 : len(marks) + 2]
+        ]
+        merged = _is_vowel(want) and want in around  # the recogniser writes "eu une" with a single "u"
+        if not got and (merged or skipped or _link(words, word, i) == "optional"):
             status = "good"
         if (want, got) == ("ʒ", "ʃ") and _loses_its_voice(words, word):
             status = "good"
@@ -326,7 +332,7 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
     ("e", "i"): "Open your mouth a little more than for “i”, and hold it steady.",
     ("ɛ", "i"): "Open your mouth more, as for the “e” in “bed”.",
 }
-_LETTERS = {"z": "z", "k": "k", "j": "y", "w": "w"}  # where the example of TIPS is spelled differently
+_LETTERS = {"k": "k", "j": "y", "w": "w"}  # where the example of TIPS is spelled differently
 _SILENT = {"t": "td", "d": "d", "s": "sxzc", "z": "sxz", "p": "p", "ʁ": "r", "k": "cgk", "ɡ": "g", "l": "l", "f": "f"}
 _STARTS_WITH_VOWEL = re.compile("[aeiouyhàâäéèêëîïôöûüœæ]", re.IGNORECASE)
 # After these words the link is a must. After others, such as "est" or "pas", French speakers may leave it out.
@@ -399,7 +405,11 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     elif not heard and _letters(text).endswith("ent") and i == len(phones) - 1 and not _is_vowel(phone):
         what = f"I did not hear “{_letter(phone)}” at the end of “{text}”."
         special = "Without it, it can sound like only one person."
-    return {"what": what, "advice": special or _BETTER.get((phone, heard)) or TIPS[phone][1], "special": bool(special)}
+    return {
+        "what": what,
+        "advice": special or _BETTER.get((phone, heard)) or TIPS[phone][1],
+        "special": bool(special) or (phone, heard) in _BETTER,
+    }
 
 
 def _loses_its_voice(words: list[dict], word: int) -> bool:
@@ -439,7 +449,13 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
     elif before and _is_nasal(phone) and heard in ("n", "m", "ɲ", "ŋ"):
         what = f"I heard “{letter}” after the “{_letter(phone)}” of “{text}”."
         advice = "Stop before your tongue or lips close."
-    elif before and ends and _letters(text).endswith("ent") and heard in ("ɑ̃", "t", "n") and not _is_nasal(phone):
+    elif (
+        before
+        and ends
+        and _letters(text).endswith("ent")
+        and heard in ("ɑ̃", "t", "n", "e", "ɛ")
+        and not _is_nasal(phone)
+    ):
         what, advice = f"I heard the ending of “{text}”.", "“-ent” is silent here."
     elif before and ends and heard in ("z", "n", "t") and after and _is_vowel(after[0]):
         following = words[after[1]]["text"].strip(' .,;:!?…«»"')
@@ -452,7 +468,7 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
     elif _is_vowel(heard) and after and ends and _starts_with_two_consonants(words[after[1]]):
         what = f"I heard “{letter}” before “{words[after[1]]['text']}”."
         advice = "Start with the consonant itself, with no vowel before it."
-    elif _is_vowel(heard) and after and not _is_vowel(after[0]) and (not before or not _is_vowel(phone)):
+    elif _is_vowel(heard) and before and after and not _is_vowel(after[0]) and not _is_vowel(phone):
         advice = "Say the consonants close together, with nothing before or between them."
     return {"what": what, "advice": advice}
 
@@ -463,5 +479,5 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
     if not problems:
         return []
     often = Counter(p["advice"] for p in problems)
-    first = min(problems, key=lambda p: (p["status"] == "close", -often[p["advice"]]))
+    first = min(problems, key=lambda p: (p["status"] == "close", -often[p["advice"]], p["unsure"]))
     return [{key: first[key] for key in ("phone", "what", "advice", "unsure")}]

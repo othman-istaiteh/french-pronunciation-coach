@@ -200,10 +200,10 @@ function element(tag, className, text) {
   return node;
 }
 
-function verdict({ score, words, extras }) {
+function verdict({ score, words, extras, tips }) {
   // One wrong sound can change the meaning (dessus, dessous), whatever the score.
   const mistake = extras.length > 0 || words.some((word) => word.phones.some((p) => p.status === "wrong" || p.status === "missing"));
-  if (score >= 90 && !mistake) return "Excellent";
+  if (score >= 90 && !mistake) return tips.length ? "Very good" : "Excellent";
   if (score >= 70) return "Good, nearly there";
   if (score >= 45) return "Getting there";
   return "Listen and try again";
