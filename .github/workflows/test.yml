@@ -32,6 +32,24 @@ jobs:
       - name: Run the real speech models
         run: uv run pytest -m models -s
 
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, os: ubuntu-latest }
+          - { browser: firefox, os: ubuntu-latest }
+          - { browser: webkit, os: macos-latest } # the engine of Safari
+    runs-on: ${{ matrix.os }}
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - run: uv run playwright install --with-deps ${{ matrix.browser }}
+      - run: uv run pytest -m browser
+
   docker:
     runs-on: ubuntu-latest
     steps:

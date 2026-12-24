@@ -55,8 +55,11 @@ The score is a guide and not an exam. The recogniser makes mistakes too, especia
 ```bash
 uv run pytest              # fast, no downloads
 uv run pytest -m models -s # runs the real speech models and shows what they got wrong
+uv run pytest -m browser   # clicks through the page in Chromium, Firefox or WebKit
 uv run ruff format         # formats the Python code
 ```
+
+The browser tests need `uv run playwright install chromium` once. To use another browser, install it the same way and set `BROWSER` to `firefox` or `webkit`.
 
 GitHub runs all of these on every pull request, and they must pass before it can be merged.
 

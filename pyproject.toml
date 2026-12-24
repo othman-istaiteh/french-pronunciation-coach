@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "httpx", { include-group = "format" }]
+dev = ["pytest", "httpx", "playwright>=1.63,<1.64", { include-group = "format" }]
 format = ["ruff"]
 
 [tool.ruff]
@@ -34,5 +34,8 @@ explicit = true
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-markers = ["models: downloads and runs the real speech models (about 450 MB)"]
-addopts = "-m 'not models'"
+markers = [
+    "models: downloads and runs the real speech models (about 450 MB)",
+    "browser: opens the page in a real browser",
+]
+addopts = "-m 'not models and not browser'"
