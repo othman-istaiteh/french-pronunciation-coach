@@ -212,7 +212,7 @@ def test_a_lesson(page, recogniser):
     expect(page.locator("#score")).to_be_hidden()
 
     page.click("#next")
-    expect(page.locator("#step")).to_contain_text("je, te, le, de")
+    expect(page.locator("#step")).to_contain_text("je, me, te, se, le")
     expect(page.locator("#next")).to_contain_text("Next lesson")
 
     # Free practice is as it was.
@@ -294,6 +294,7 @@ def test_a_lesson_hears_an_extra_sound(page, recogniser):
 
 
 def test_the_keyboard_can_stop_a_recording(page):
+    expect(page.locator("#record")).to_be_enabled()  # a button that is still disabled takes no focus
     page.focus("#record")
     page.keyboard.press("Space")
     expect(page.locator("#record")).to_have_text("Stop")

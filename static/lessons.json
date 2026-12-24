@@ -13,10 +13,10 @@
     "sounds": {"ə": {"said": "e", "fix": "Keep the tongue of “les” and round your lips a little."}},
     "say": ["le livre", "ce matin", "le petit frère", "Je te vois demain"],
     "remember": [
-      "A short word that ends in “e” has the relaxed sound: je, te, le, de, ce, ne, que.",
+      "These little words have the relaxed sound: je, me, te, se, le, de, ce, ne, que.",
       "A short word that ends in “es” has the “é” sound: les, des, ces, mes. Many people say it a little more open, like “è”.",
       "“é” with an accent is never relaxed: café.",
-      "At the end of a longer word, “e” is usually silent: livre, rue, porte.",
+      "At the end of almost all other words, “e” is silent: une, rue, livre, porte.",
       "In fast speech the relaxed “e” often disappears: “je te vois” can sound like “j'te vois”."
     ]
   },
@@ -62,13 +62,14 @@
     "remember": [
       "It is written “eu” or “œu”: deux, sœur.",
       "At the end of a word it is closed: deux, peu, bleu.",
-      "Before a final r, f, v or l it is usually open: fleur, neuf, seul."
+      "Before a final r, f, v or l it is usually open: fleur, neuf, seul.",
+      "Before a “z” sound it is closed: vendeuse, heureuse."
     ]
   },
   {
     "group": "Vowels",
     "title": "“é”, as in café",
-    "hard_for": ["Arabic"],
+    "hard_for": ["Arabic", "English"],
     "learn": [
       "Smile a little and keep your lips tense.",
       "The mouth is almost closed, but more open than for “i”.",
@@ -83,7 +84,7 @@
         "fix": "Smile and hold it steady: a little more open than “i”, but more closed than “è”."
       }
     },
-    "say": ["la clé de René", "Vous avez mangé", "le premier étage", "J'ai parlé à René"],
+    "say": ["la clé de René", "Vous avez mangé", "le premier janvier", "J'ai parlé à René"],
     "remember": [
       "“é” almost always has this sound: été, télé.",
       "“er” and “ez” at the end of a verb sound the same: parler, vous parlez.",
@@ -107,19 +108,20 @@
     "remember": [
       "It is written “è” or “ê”: mère, tête.",
       "“ai” and “ei” often sound the same: aime, neige.",
-      "So does “e” before two consonants, most of the time: belle, merci, cette. But “femme” is said “fam”."
+      "So does “e” before two consonants, most of the time: belle, merci, cette. But not in dessus and dessous (relaxed “e”), in vent and temps (nasal), or in “femme”, said “fam”."
     ]
   },
   {
     "group": "Vowels",
     "title": "“o”, as in beau and porte",
+    "hard_for": ["English"],
     "learn": [
       "For “beau”, push your lips forward into a small circle and hold it still.",
       "In English, “oh” slides into “oo”. The French one does not move.",
       "For “porte”, open the circle but keep your lips round, and make the sound short."
     ],
     "mouths": [["beau", "round"], ["porte", "open, round"]],
-    "pairs": [["le pot", "le pou"], ["les roses", "les rousses"], ["la poste", "la pousse"]],
+    "pairs": [["le pot", "le pou"], ["la folle", "la foule"], ["le dos", "le doux"]],
     "note": "The app checks the whole phrase here, because it does not hear the difference between the two “o” sounds well.",
     "say": ["les roses", "à gauche", "La porte est fermée", "L'eau est bonne"],
     "remember": [
@@ -143,7 +145,7 @@
     "say": ["la vie", "C'est fini", "Il habite ici", "Il a fini"],
     "remember": [
       "It is written “i”, “î” or “y”: vie, île, stylo.",
-      "“in” and “im” are different. They have their own lesson."
+      "“in” and “im” are usually nasal, as in vin, and have their own lesson. Before a vowel, the “i” is normal: fini, cuisine."
     ]
   },
   {
@@ -204,8 +206,8 @@
     "say": ["la maison", "une chanson", "un bon garçon", "Il chante une chanson"],
     "remember": [
       "It is written “on”, or “om” before p and b: bon, nombre. Also in nom and prénom.",
-      "“-tion” is very common and has this sound: attention, natation.",
-      "Doubled, it is not nasal: bonne, pomme.",
+      "“-tion” is very common. It ends with this sound, and its “t” is said “s”: attention, natation. But in question the “t” stays “t”.",
+      "Before a vowel, or when doubled, it is not nasal: téléphone, bonne, pomme.",
       "“Monsieur” is an exception. It is said “meu-sieu”."
     ]
   },
@@ -229,7 +231,7 @@
     "say": ["le train", "demain matin", "un bon vin", "Je prends du café le matin"],
     "remember": [
       "It has many spellings: vin, simple, pain, faim, plein.",
-      "“ien” at the end of a word has this sound too: bien, chien. But client and science have “an”.",
+      "“ien” and “éen” at the end of a word have this sound too: bien, chien, lycéen. So does examen. But client and science have “an”.",
       "“un” was once a separate sound, with rounder lips. Many people in France now say it like “in”."
     ]
   },
@@ -276,7 +278,7 @@
       "an, am, en, em: blanc, chambre, enfant, temps.",
       "on, om: bon, nom.",
       "in, im, ain, ein, un: vin, simple, pain, plein, lundi.",
-      "After “i”, “en” is usually said “in”: bien, chien."
+      "“-ien” at the end of a word is said with “in”: bien, chien. But client has “an”."
     ]
   },
   {
@@ -296,7 +298,7 @@
     "remember": [
       "“r” and “rr” sound the same: Paris, arriver.",
       "It is said at the end of most words: jour, mer, pour.",
-      "It is silent at the end of “-er” verbs, such as parler, and of many longer words, such as premier."
+      "It is silent at the end of “-er” verbs, such as parler, and of many longer words in “-er”, such as premier and boulanger. It is also silent in monsieur. But you say it in mer, cher and hier."
     ]
   },
   {
@@ -322,7 +324,7 @@
     "remember": [
       "“j” always has this sound in French words: jour, jeudi.",
       "“g” has it before e, i and y: manger, girafe.",
-      "“ch” is usually “sh”: chat, dimanche."
+      "“ch” is usually “sh”: chat, dimanche. In a few words it is “k”: orchestre, technique."
     ]
   },
   {
@@ -356,7 +358,7 @@
       "For “v”, your throat buzzes. The lips never touch each other, or it becomes a “b”."
     ],
     "pairs": [["c'est vous", "c'est fou"], ["le verre", "le fer"], ["il vaut", "il faut"]],
-    "real": [["ville", "fille"], ["verre", "fer"]],
+    "real": [["verre", "fer"]],
     "sounds": {
       "v": {
         "said": "f",
@@ -501,9 +503,9 @@
     "real": [["petit", "petite"], ["ouvert", "ouverte"]],
     "say": ["le petit chat", "l'homme est grand", "trois petits chats", "Les enfants parlent"],
     "remember": [
-      "The final letters most often said are c, r, f and l, the consonants of “careful”: avec, jour, neuf, il.",
+      "The final letters most often said are c, r, f and l, the consonants of “careful”: avec, jour, neuf, il. But not in blanc, parler or gentil.",
       "The plural “s” is silent: chat and chats sound the same.",
-      "The “-ent” of verbs is silent too: ils parlent sounds like il parle."
+      "The “-ent” after ils and elles is silent too: ils parlent sounds like il parle."
     ]
   },
   {
@@ -527,6 +529,7 @@
   {
     "group": "Half-vowels",
     "title": "“ui”, as in nuit",
+    "hard_for": ["Arabic", "English", "Spanish"],
     "learn": [
       "Say the “u” of “tu”, with your tongue at the front.",
       "Slide quickly into “i” by spreading your lips.",
@@ -578,7 +581,7 @@
       "“n” is said “n”: un ami. A final “d” becomes “t”: un grand homme.",
       "Always link un, les, des or mes to the noun, and nous, vous, ils or elles to the verb: vous avez.",
       "Also after short words such as très and sans, and usually after est: très utile, c'est ici.",
-      "Never link after “et”, after a singular noun, or before some words with “h”: un client honnête, les haricots."
+      "Never link after “et”, or after a singular noun: un client important. Some words with “h” also block the link: les haricots."
     ]
   },
   {
@@ -625,7 +628,7 @@
     "pairs": [["tu es là", "t'es là"], ["il y a du pain", "y a du pain"], ["je ne sais pas", "je sais pas"]],
     "say": ["J'ai froid", "C'est l'heure", "T'as pas compris", "C'est pas vrai"],
     "remember": [
-      "Always: je, me, te, se, le, la, de, ne, que before a vowel or a silent “h”: l'hôtel.",
+      "Always: je, me, te, se, le, la, ce, de, ne, que before a vowel, or before most words with “h”: c'est, l'hôtel. But le haricot, with no link.",
       "“si” only does it before il and ils: s'il vous plaît.",
       "Everyday only: t'as, t'es, y a. Understand them, but do not write them in formal texts."
     ]
@@ -682,7 +685,9 @@
       "“huit” loses its “t” before a consonant: huit jours.",
       "The “f” of “neuf” becomes “v” in “neuf ans” and “neuf heures”.",
       "“vingt” has no “t” sound alone, but it has one in vingt ans and from vingt et un to vingt-neuf.",
-      "“cent” links to a noun, as in cent ans, but not to a number: cent un."
+      "“cent” links to a noun, as in cent ans, but not to a number: cent un.",
+      "In 17, 18 and 19 you hear the “x”: “s” in dix-sept, “z” in dix-huit and dix-neuf.",
+      "The “p” of “sept” is silent."
     ]
   },
   {
@@ -719,7 +724,7 @@
     "remember": [
       "“x” is “z” in deuxième, sixième and dixième.",
       "“x” is “s” in soixante, and in six and dix said alone.",
-      "A silent “x” becomes “z” before a vowel: deux ans.",
+      "In deux ans, six ans and dix ans, the “x” becomes “z”.",
       "“xc” before “e” or “i” is said “ks”: excellent."
     ]
   },
@@ -728,10 +733,10 @@
     "title": "“c” and “g”, as in cent and gare",
     "learn": [
       "Before “e”, “i” or “y”, “c” is said “s” and “g” is said like the “j” of “je”: “cent”, “girafe”.",
-      "Before other letters, “c” is said “k” and “g” is hard: “café”, “gare”.",
+      "Before most other letters, “c” is said “k” and “g” is hard: “café”, “gare”.",
       "“ç” is always “s”: “garçon”."
     ],
-    "pairs": [["cent", "quand"], ["les gens", "les gants"], ["la vache", "la vague"]],
+    "pairs": [["cent", "quand"], ["les gens", "les gants"], ["la place", "la plaque"]],
     "sounds": {
       "s": {"said": "k", "fix": "This is a soft “s” sound here."},
       "k": {"said": "s", "fix": "This is a hard “k” sound here."},
@@ -743,7 +748,8 @@
       "“gu” before “e” or “i” keeps the “g” hard, and the “u” is silent: guitare, guerre.",
       "“ge” before “a” or “o” is soft, and the “e” is silent: pigeon, nous mangeons.",
       "“cc” before “e” or “i” is said “ks”: accent.",
-      "“gn” has its own sound: montagne."
+      "“gn” has its own sound: montagne.",
+      "“ch” is different: chat, vache. And the “c” of second is said “g”."
     ]
   },
   {
@@ -754,7 +760,7 @@
       "Most words link as if the “h” were not there: “l'hôtel”, “les hôtels” with a “z”.",
       "Some words block the link: “le haricot”, “les haricots” with no “z”."
     ],
-    "pairs": [["les os", "les hauts"], ["l'aine", "la haine"]],
+    "pairs": [["les os", "les hauts"], ["l'auteur", "la hauteur"]],
     "say": ["l'histoire", "un homme et une femme", "les hôtels sont grands", "J'aime les haricots"],
     "remember": [
       "Common words that block the link: haricot, héros, haut, huit, honte, hasard, Hollande.",
@@ -767,7 +773,7 @@
     "group": "Reading French",
     "title": "Verb endings, as in ils parlent",
     "learn": [
-      "“-e”, “-es” and “-ent” are silent on verbs, so “il parle” and “ils parlent” sound the same.",
+      "The endings “-e”, “-es” and “-ent” (after “ils” or “elles”) are silent, so “il parle” and “ils parlent” sound the same.",
       "“-er”, “-ez” and “-é” all sound like “é”: “parler”, “vous parlez”, “parlé”.",
       "With some verbs, the plural wakes up a consonant: “il finit”, but “ils finissent”."
     ],
@@ -777,7 +783,8 @@
     "remember": [
       "“-ais”, “-ait” and “-aient” all sound the same, like “è”: je parlais, ils parlaient.",
       "Before a vowel, “ils” and “elles” link with a “z”: ils aiment.",
-      "“-ent” is silent only on verbs. In un moment or souvent it is said “an”."
+      "“-ent” is silent only after “ils” or “elles”. In il vient, un moment and souvent you hear a nasal vowel.",
+      "“tu es” is different: you hear the vowel."
     ]
   }
 ]
