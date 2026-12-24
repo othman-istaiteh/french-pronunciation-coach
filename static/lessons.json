@@ -843,7 +843,7 @@
     ],
     "pairs": [["il finit", "ils finissent"], ["il prend", "ils prennent"], ["il sort", "ils sortent"]],
     "real": [["vient", "viennent"]],
-    "say": ["Elles parlent français", "Vous parlez français", "Ils disent bonjour", "Ils prennent le train"],
+    "say": ["Elles parlent français", "Vous parlez français", "Ils partent à midi", "Ils prennent le train"],
     "remember": [
       "“-ais”, “-ait” and “-aient” all sound the same, like “è”: je parlais, ils parlaient.",
       "Before a vowel, “ils” and “elles” link with a “z”: ils aiment.",

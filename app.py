@@ -75,6 +75,7 @@ app = FastAPI(title="French Pronunciation Coach", lifespan=lifespan, openapi_url
 def clean_text(text: str) -> str:
     text = unicodedata.normalize("NFC", text)  # some programs copy "é" as "e" and an accent
     text = re.sub("[’‘´`]", "'", text)
+    text = re.sub("[‐‑–]", "-", text)
     text = " ".join(re.sub(r"[\[\]]", " ", text).split())  # [[...]] is phoneme code for the voice
     # The voice would read emoji aloud, and control characters break it.
     text = "".join(c for c in text if unicodedata.category(c) not in ("So", "Sk", "Cc", "Cf", "Cn", "Co", "Cs")).strip()

@@ -4,7 +4,6 @@ import itertools
 import json
 import os
 import re
-import threading
 import unicodedata
 from collections import Counter
 from functools import lru_cache
@@ -12,10 +11,11 @@ from pathlib import Path
 
 os.environ["ORT_DISABLE_TELEMETRY"] = "1"  # piper_tts starts ONNX Runtime, which reports to Microsoft otherwise
 
-from piper_tts.phonemize_espeak import EspeakPhonemizer  # espeak-ng, bundled for every OS
+# espeak-ng, bundled for every OS. It keeps global state, so the voice and this file share the lock.
+from piper_tts.phonemize_espeak import ESPEAK_LOCK as _espeak_lock
+from piper_tts.phonemize_espeak import EspeakPhonemizer
 
 _espeak = EspeakPhonemizer()
-_espeak_lock = threading.Lock()  # espeak keeps global state
 
 # Different symbols for sounds we do not ask a learner to tell apart: either
 # most French speakers merge them, or espeak and the recogniser simply write
@@ -115,6 +115,18 @@ _MISREAD = rf"\b(?<!e-)(?P<word>{'|'.join(sorted(_READINGS, key=len, reverse=Tru
 _ALONE = r"(?= (?:à|aux?|en|dans|sur|sous|par|avec|chez|contre|et|ici|qui|pour(?! cent))\b)"
 _NO_NOUN = r"(?= (?:est|et|ou|à|en|a|avril|août|octobre)\b)"
 _RESPELL = [
+    (r"\w[bcdfghjlmnprstvw]?ou(?P<word>es|ent)\b", ["e"]),  # les roues, ils jouent: espeak forgets the vowel
+    (r"\b(?P<word>août)\b", ["août", "ou"]),
+    (r"\b(?P<word>exact)\b", ["exact", "exa"]),
+    (r"\b(?P<word>persil)\b", ["persi", "persil"]),
+    (r"\b(?P<word>nombril)\b", ["nombri", "nombril"]),
+    (r"\b(?P<word>ananas)\b", ["ananas", "ananasse"]),
+    (r"\b(?P<word>mœurs)\b", ["mœurse", "mœurs"]),
+    (r"\b(?:un|le|du|au|ce|mon|ton|son|de|en) (?P<word>but)\b", ["bute", "bu"]),
+    (r"\b(?P<word>tous)(?= (?:deux|trois|quatre)\b)", ["tou"]),
+    (r"\b(?:un|le|du|au|ce|mon|ton|son|des|les|mes) (?P<word>poster)(?=s?\b)", ["postère"]),
+    (r"(?P<word>\b(?-i:M)\.)(?= \w)", ["monsieur"]),
+    (r"\b(?P<word>(?-i:RER))\b", ["èreuère"]),
     (r"\b(?P<word>je suis)\b", ["je suis", "chuis", "suis"]),
     (r"\b(?P<word>je sais)\b", ["je sais", "chais"]),
     (r"\bj'en peux (?P<word>plus)\b", ["plus"]),
@@ -123,7 +135,10 @@ _RESPELL = [
     (rf"\b(?P<word>dix)(?= (?:plus|moins) {_NUMBER}\b)", ["disse"]),
     (rf"\b(?P<word>huit)(?= (?:plus|moins) {_NUMBER}\b)", ["huite"]),
     (r"\b(?P<word>vingt)(?= (?:homme|heure|habit|histoire|hôtel|hectare|hiver|huître)s?\b)", ["vinte"]),
-    (r"\b(?:un|le|mon|ton|son|ce|en|des|les|mes|tes|ses|nos|vos|petit|vieux) (?P<word>(?-i:jean))\b", ["djine"]),
+    (
+        r"\b(?:un|le|mon|ton|son|ce|en|des|les|mes|tes|ses|nos|vos|petit|vieux|beau|nouveau|du) (?P<word>(?-i:jean))\b",
+        ["djine"],
+    ),
     (r"\b(?<!ils )(?<!elles )(?P<word>négligent)\b", ["négligeant"]),
     # six, dix and huit on their own keep their last sound
     (rf"\b(?P<word>six){_ALONE}", ["sisse"]),
@@ -241,24 +256,30 @@ def spellings(text: str) -> list[str]:
             add(match, options)
     for match in re.finditer(_MISREAD, text, re.IGNORECASE):
         add(match, [_READINGS.get(match["word"].lower(), match["word"])])
+    if text.isupper():  # espeak spells out short capital words next to small letters
+        choices = {span: [option.upper() for option in options] for span, options in choices.items()}
     readings = []
     for picks in itertools.islice(itertools.product(*choices.values()), 16):
         reading = text
         for (start, end), word in sorted(zip(choices, picks), reverse=True):
             reading = reading[:start] + word + reading[end:]
         # The recogniser often writes these links when nobody said them, so both readings are accepted.
-        readings += [_drop_rare_links(reading), reading]
+        readings += [_drop_rare_links(reading), _drop_rare_links(reading, only_doubled=True)]
     return list(dict.fromkeys(readings))
 
 
-def _drop_rare_links(text: str) -> str:
-    """'ils parlent anglais' -> 'ils parle anglais': espeak links these endings, but hardly anyone does."""
+def _drop_rare_links(text: str, only_doubled: bool = False) -> str:
+    """'ils parlent anglais' -> 'ils parle anglais': espeak links these endings, but hardly anyone does.
+
+    In "ils partent à midi" that link would be a second "t", and hide a missing first one: only_doubled drops those."""
     if not re.search(rf"(?:ent|es) {_VOWEL}", text, re.IGNORECASE):
         return text
     words = text_to_words(text, text)
     for i, word in enumerate(words):
         phones, plain = word["phones"], _letters(word["text"])
         silent = plain.endswith(("ent", "es")) and len(phones) > 1 and not _is_vowel(phones[-2])
+        if only_doubled and silent:
+            silent = phones[-1] == phones[-2]
         if silent and phones[-1] in ("t", "z") and _link(words, i, len(phones) - 1) == "optional":
             text = re.sub(
                 rf"\b{re.escape(plain)}(?= {_VOWEL})", re.sub("(?:nt|s)$", "", plain), text, flags=re.IGNORECASE
@@ -451,6 +472,8 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         # The recogniser writes "eu une" with a single "u", and "roses sont" with a single "s".
         if following == "ə" and len(marks) + 2 < len(expected):
             following = expected[len(marks) + 2][0]  # c'soir: a single "s"
+        if want == "ə" and following and _is_vowel(following) and _needs_its_e(words, word):
+            skipped = False  # le hasard, not l'hasard
         merged = (
             (want, following) == ("a", "ɑ̃")
             or want in (following, _BUZZ.get(following))
@@ -578,6 +601,8 @@ def _link(words: list[dict], word: int, i: int) -> str | None:
     following = _letters(words[word + 1]["text"])
     if not _STARTS_WITH_VOWEL.match(following) or text in ("sept", "huit"):  # their "t" is always said
         return None
+    if phones[i] != phones[i - 1] and _sounds(text)[-1:] == [phones[i]] and text not in ("six", "dix"):
+        return None  # ils partent à midi: this "t" belongs to the word
     if text == "un" and following in ("avril", "août", "octobre"):
         return "optional"
     if phones[i] == "n" and text.endswith("n") and _is_nasal(phones[i - 1]):
@@ -602,6 +627,12 @@ def _link(words: list[dict], word: int, i: int) -> str | None:
     if following in _NO_LINK_NEEDED or (verb and not before_verb):
         return "optional"
     return "must" if text in _MUST_LINK else "optional"
+
+
+def _needs_its_e(words: list[dict], word: int) -> bool:
+    """The "e" of "le" in "le haricot" and "le onze": it is never dropped before a vowel sound."""
+    text, following = _letters(words[word]["text"]), "".join(w["text"] for w in words[word + 1 : word + 2])
+    return text in ("le", "ce", "de", "que") and re.match("h(?!ui)|onz", following) is not None
 
 
 def _adds_own_link(words: list[dict], expected: list[tuple], here: int, heard: str) -> bool:
@@ -660,6 +691,9 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         special = "Your lips are right. Move your tongue forward, as for “é”."
     elif phone == "œ" and heard in ("u", "o", "ɔ"):
         special = "Move your tongue forward, as for “è”, and open your lips a little."
+    elif phone == "ə" and not heard:
+        what = f"I did not hear the “e” of “{text}”."
+        special = f"Do not shorten “{text}” here. Say the “e”, then start “{_plain(words[word + 1])}”."
     elif not heard and _link(words, word, i):
         following = _plain(words[word + 1])
         what = f"I did not hear the link between “{text}” and “{following}”."
