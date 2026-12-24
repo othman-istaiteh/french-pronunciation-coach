@@ -92,6 +92,11 @@ def split_phones(ipa: str) -> list[str]:
 # The recogniser tends to miss the s of "plus" even when it is said clearly, so
 # the reading without it is always accepted too.
 _NUMBER = "(?:un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|vingt|trente|cent)"
+_CONSONANT = "[bcdfgjklmnpqrstvwxz]"
+_LINKED_TO_CENT = (
+    r"(?:(?!une?\b|unième|onz|et\b|ou\b|à\b|est\b|ont\b|en\b|avec\b|aussi\b|alors\b)[aeiouéèêâîôœ]"
+    r"|yeux|homme|heure|habit|histoire|hôtel|hectare|herbe|hiver|huître)"
+)
 _RESPELL = [
     (rf"\b{_NUMBER} (?P<word>plus)(?= {_NUMBER}\b)", ["plusse", "plus"]),  # deux plus deux
     (r"(?<!\bnon )(?<!\bpas )\b(?P<word>plus)(?=\s*(?:[.,;:!?…]|$))", ["plusse", "plus"]),  # j'en veux plus
@@ -99,14 +104,17 @@ _RESPELL = [
     (r"\b(?P<word>plus)(?= (?:que\b|qu'|de\b|d'|des\b))", ["plus", "plusse"]),  # plus de pain
     (r"\b[ldmtsc]es (?P<word>fils)\b", ["fisse", "fils"]),  # sons, or threads
     # quat' livres: in everyday speech the end drops before a consonant
-    *((rf"\b(?P<word>{w}re)(?= [bcdfgjklmnpqrstvwxz])", [f"{w}re", f"{w}te"]) for w in ("quat", "not", "vot")),
+    (rf"\b(?P<word>vingt-quatre)(?= {_CONSONANT})", ["vingt-quatre", "vinte-katte"]),
+    (rf"\b(?<!vingt-)(?P<word>quatre)(?= {_CONSONANT})", ["quatre", "quatte"]),
+    (rf"\b(?P<word>notre)(?= {_CONSONANT})", ["notre", "notte"]),
+    (rf"\b(?P<word>votre)(?= {_CONSONANT})", ["votre", "votte"]),
     (r"\b(?P<word>dos)\b", ["dô"]),  # espeak reads it like the computer word
-    (r"\b[ldmtscnv][eo]s (?P<word>os)\b", ["eaux"]),  # bones: the s is silent in the plural
+    # bones: the s is silent in the plural
+    (r"\b(?:[ldmtscnv][eo]s|leurs|aux|deux|trois|six|dix|petits|gros|vieux) (?P<word>os)\b", ["eaux"]),
     (r"(?:\btu |\bt')(?P<word>as)\b", ["a", "as"]),  # tu as un vélo: few people link it
-    (
-        r"(?<!\bpour )\b(?P<word>cent)(?= (?:(?!une?\b|onz|et\b|ou\b|à\b)[aeiouéèêâîô]|(?:homme|heure|habitant|histoire|hôtel)))",
-        ["cente", "cent"],
-    ),  # cent ans, but cent un
+    # cent ans, but cent un and dix pour cent
+    (rf"(?<!\bpour )\b(?P<word>cent)(?= {_LINKED_TO_CENT})", ["cente"]),
+    (r"\bpour (?P<word>cent)(?= (?:ans|années|euros)\b)", ["cente"]),
 ]
 _NEGATIVE = re.compile(r"\b(?:ne\b|n')", re.IGNORECASE)  # "ne ... plus" never has the s
 

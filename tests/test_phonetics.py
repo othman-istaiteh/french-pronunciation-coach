@@ -85,6 +85,8 @@ def test_mistakes_line_up():
         ("Elle est plus grande", ["ɛl ɛ ply ɡʁɑ̃d"], ["ɛl ɛ plys ɡʁɑ̃d"]),
         ("Les fils", ["le fis", "le fil"], []),
         ("quatre livres", ["katʁ livʁ", "kat livʁ"], ["ka livʁ"]),
+        ("vingt-quatre livres", ["vɛ̃tkatʁ livʁ", "vɛ̃tkat livʁ"], ["vɛ̃kat livʁ"]),
+        ("cent ans", ["sɑ̃t ɑ̃"], ["sɑ̃ ɑ̃"]),
     ],
 )
 def test_words_with_several_pronunciations(text, right, wrong):
@@ -106,6 +108,11 @@ def test_the_voice_uses_the_usual_reading():
         ("cent ans", "sɑ̃t ɑ̃"),
         ("cent hommes", "sɑ̃t ɔm"),
         ("cent un", "sɑ̃ œ̃"),
+        ("cent yeux", "sɑ̃t jø"),
+        ("pour cent euros", "puʁ sɑ̃t øʁo"),
+        ("Dix pour cent ont répondu", "di puʁ sɑ̃ ɔ̃ ʁepɔ̃dy"),
+        ("J'en ai cent aussi", "ʒɑ̃n e sɑ̃ osi"),
+        ("deux os", "døz o"),
         ("Tu as un vélo", "ty a œ̃ velo"),
         ("T'as un vélo", "ta œ̃ velo"),
     ],

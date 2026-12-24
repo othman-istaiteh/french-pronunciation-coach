@@ -36,7 +36,7 @@
     "note": "The app can miss an English “oo” here, so compare your recording with Listen as well.",
     "say": ["la rue", "la musique", "La lune est belle", "Il est sûr"],
     "remember": [
-      "“u” is usually the “tu” sound: rue, lune, salut. But “un” and “um” are usually nasal: un, lundi, parfum.",
+      "“u” is usually the “tu” sound: rue, lune, salut. But “un” and “um” are usually nasal at the end of a word or before a consonant: un, lundi, parfum.",
       "“ou” is the other one: vous, rouge, jour.",
       "“eu” is said like “u” in the past of avoir: j'ai eu."
     ]
@@ -147,7 +147,7 @@
     "say": ["la vie", "C'est fini", "Il habite ici", "Il a fini"],
     "remember": [
       "It is written “i”, “î” or “y”: vie, île, stylo.",
-      "“in” and “im” are usually nasal, as in vin, and have their own lesson. Before a vowel, the “i” is normal: fini, cuisine."
+      "“in” and “im” are usually nasal, as in vin, and have their own lesson. When a vowel comes after the “n” or “m”, the “i” is normal: fini, cuisine."
     ]
   },
   {
@@ -638,7 +638,7 @@
       "Always: je, me, te, se, le, la, de, ne, que before a vowel, or before most words with “h”: j'ai, l'hôtel. But le haricot, with no link.",
       "“si” only does it before il and ils: s'il vous plaît.",
       "Everyday only: t'as, t'es, y a. Understand them, but do not write them in formal texts.",
-      "“ce” does it before “est”: c'est. Before a noun it becomes “cet”: cet ami, cet homme."
+      "“ce” does it before “est”: c'est. Before a noun that starts with a vowel sound, it becomes “cet”: cet ami, cet homme. But ce livre."
     ]
   },
   {
