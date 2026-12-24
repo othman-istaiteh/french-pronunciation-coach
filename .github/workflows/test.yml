@@ -48,6 +48,9 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv sync --locked
       - run: uv run playwright install --with-deps ${{ matrix.browser }}
+      - name: Add a virtual sound card, which Firefox needs
+        if: runner.os == 'Linux'
+        run: sudo apt-get install -y pulseaudio && pulseaudio --start
       - run: uv run pytest -m browser
 
   docker:

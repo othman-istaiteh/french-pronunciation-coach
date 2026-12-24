@@ -24,7 +24,8 @@ PITCH = 440
 # A steady tone in place of the microphone. The browser still records and converts it itself.
 MICROPHONE = (
     """(volume) => {
-  navigator.mediaDevices.getUserMedia = async () => {
+  MediaDevices.prototype.getUserMedia = async () => {
+    try {
     const context = new AudioContext();
     const tone = context.createOscillator();
     const gain = context.createGain();
@@ -35,6 +36,7 @@ MICROPHONE = (
     tone.start();
     context.resume();
     return output.stream;
+    } catch (error) { console.error(error.name, error.message); throw error; }
   };
 }"""
     % PITCH
@@ -100,6 +102,7 @@ def page(browser, address, recogniser):
     page = context.new_page()
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.on("console", lambda message: print("console:", message.text))
     page.goto(address)
     page.evaluate(MICROPHONE, 0.3)
     page.fill("#text", PHRASE)
@@ -178,7 +181,7 @@ def test_silent_microphone(page):
 
 def test_blocked_microphone(page):
     page.evaluate(
-        "() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError'); }; }"
+        "() => { MediaDevices.prototype.getUserMedia = async () => { throw new DOMException('no', 'NotAllowedError'); }; }"
     )
     page.click("#record")
     expect(page.locator("#message.error")).to_contain_text("The microphone is blocked")
