@@ -16,6 +16,12 @@ def download(repo: str, revision: str, files: list[str]) -> list[str]:
     return [hf_hub_download(repo, file, revision=revision) for file in files]
 
 
+SECOND_LOOK = Path(__file__).with_name("second_look.npz")
+NASAL = "\u0303"  # the tilde of /ɑ̃/, which the recogniser writes as a symbol of its own
+# What the recogniser hears, and what may really have been said.
+SWAPS = [("ɑ̃", "ɔ̃"), ("ɔ̃", "ɑ̃"), ("y", "u")]
+
+
 class Recogniser:
     """Speech to IPA.
 
@@ -27,6 +33,7 @@ class Recogniser:
 
     REPO = "Cnam-LMSSC/wav2vec2-french-phonemizer-v2"
     REVISION = "3f8280323ae80391119991e4937b4503dc3f056d"
+    MIDDLE_LAYERS = (4, 6)
     FILES = [
         "config.json",
         "model.safetensors",
@@ -37,17 +44,76 @@ class Recogniser:
         "added_tokens.json",
     ]
 
-    def __init__(self):
+    def __init__(self, second_look: Path | None = SECOND_LOOK):
         folder = Path(download(self.REPO, self.REVISION, self.FILES)[0]).parent
         self.processor = Wav2Vec2Processor.from_pretrained(folder)
         self.model = Wav2Vec2ForCTC.from_pretrained(folder).eval()
+        self.checks = {}
+        if second_look:
+            with np.load(second_look) as saved:
+                self.checks = {name: saved[name] for name in saved.files}
 
     def transcribe(self, audio: np.ndarray) -> str:
         """Takes 16 kHz mono audio."""
+        sounds, frames = self.listen(audio)
+        tokenizer = self.processor.tokenizer
+        tokens = tokenizer.convert_tokens_to_ids(self._look_again(sounds, frames))
+        return tokenizer.decode(tokens, group_tokens=False)
+
+    def listen(self, audio: np.ndarray) -> tuple[list[tuple[str, int]], np.ndarray]:
+        """The symbols heard, each with the frame where it starts, and what the middle layers hold for each frame."""
         inputs = self.processor(audio, sampling_rate=16_000, return_tensors="pt")
         with torch.inference_mode():
-            logits = self.model(inputs.input_values).logits
-        return self.processor.batch_decode(logits.argmax(dim=-1))[0]
+            output = self.model(inputs.input_values, output_hidden_states=True)
+        ids = output.logits[0].argmax(dim=-1).tolist()
+        tokenizer = self.processor.tokenizer
+        sounds = [
+            (tokenizer.convert_ids_to_tokens(token), frame)
+            for frame, token in enumerate(ids)
+            if token != tokenizer.pad_token_id and (frame == 0 or token != ids[frame - 1])
+        ]
+        return sounds, torch.cat([output.hidden_states[layer][0] for layer in self.MIDDLE_LAYERS], dim=1).numpy()
+
+    def _look_again(self, sounds: list[tuple[str, int]], frames: np.ndarray) -> list[str]:
+        """Undo the corrections that the model makes to sounds it finds unlikely.
+
+        Its last layers prefer real French words, so "blon" said for "blanc" comes out as
+        "blanc". Its middle layers still hold what was said. tools/train_second_look.py
+        makes one small check for each mistake in SWAPS, and one for the s of "plus".
+        """
+        heard = [symbol for symbol, _ in sounds]
+        for i, (symbol, frame) in enumerate(sounds):
+            nasal = i + 1 < len(sounds) and sounds[i + 1][0] == NASAL
+            for wanted, said in SWAPS:
+                if symbol + NASAL * nasal == wanted and self._check(wanted + said, around(frames, frame)):
+                    heard[i] = said[0]
+        for place, part in reversed(after_plu(sounds)):
+            if self._check("plus", frames[part]):
+                heard.insert(place, "s")
+        return heard
+
+    def _check(self, name: str, frames: np.ndarray) -> bool:
+        if name not in self.checks:
+            return False
+        bias, weights = self.checks[name][0], self.checks[name][1:]
+        return bool((frames @ weights + bias).max() > 0)
+
+
+def around(frames: np.ndarray, frame: int) -> np.ndarray:
+    return frames[max(0, frame - 1) : frame + 3].mean(axis=0)
+
+
+def after_plu(sounds: list[tuple[str, int]]) -> list[tuple[int, slice]]:
+    """For every /ply/ followed by a sound other than s or z: where an s would go, and the frames to look in.
+
+    The end of a recording is left out: a voice fading out there is too much like an s.
+    """
+    phones = [(symbol, frame, i) for i, (symbol, frame) in enumerate(sounds) if symbol.isalpha()]
+    return [
+        (y[2] + 1, slice(y[1], after[1]))
+        for p, l, y, after in zip(phones, phones[1:], phones[2:], phones[3:])
+        if p[0] + l[0] + y[0] == "ply" and after[0] not in "sz"
+    ]
 
 
 class Voice:

@@ -36,18 +36,19 @@ If port 8000 is taken, set the `PORT` environment variable, or change the first 
 ## How it works
 
 1. [espeak-ng](https://github.com/espeak-ng/espeak-ng) turns the phrase into the sounds a French speaker would make.
-2. A [wav2vec2 model](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) writes down the sounds in your recording.
+2. A [wav2vec2 model](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) writes down the sounds in your recording. It tends to correct mistakes by itself, so the app takes a second look inside the model for “ou” said instead of “u”, for “an” and “on” mixed up, and for the “s” of “plus”.
 3. The app lines the two up, scores them, and explains up to three sounds to improve.
 
 Your browser remembers the last three tries of each phrase. A sound marked in at least two of them is probably a real mistake, while a single mark can be a slip or an error by the app. The page also says when the app is less sure about a sound. Only the marks are kept, not your recordings.
 
-The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. It is less reliable on single short words, and it often misses the “s” of “plus”, so the app accepts both ways of saying it where both exist.
+The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist.
 
 | File | What it does |
 | --- | --- |
 | `app.py` | Web server |
 | `phonetics.py` | Text to sounds, scoring and tips |
 | `models.py` | Speech recognition and the French voice |
+| `second_look.npz` | The small checks for the second look, made by `tools/train_second_look.py` |
 | `static/` | The web page |
 
 ## Tests
@@ -67,4 +68,4 @@ The phrases for the second command are in `tests/phrases.csv`, and typical mista
 
 ## License
 
-The code is under the [MIT License](LICENSE). The [speech recogniser](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) is for non-commercial use only (CC BY-NC 4.0). The app also uses [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) with a French voice trained on the [SIWIS dataset](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0).
+The code is under the [MIT License](LICENSE). The [speech recogniser](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) is for non-commercial use only (CC BY-NC 4.0). The app also uses [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) with a French voice trained on the [SIWIS dataset](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0). `second_look.npz` was made from [Common Voice recordings](https://huggingface.co/datasets/Cnam-LMSSC/common_voice_13_french_phoneme) (CC BY 4.0) and the [UPMC voices](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/upmc/medium) of Piper (CC BY-SA 4.0).

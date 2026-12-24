@@ -115,3 +115,13 @@ def test_typical_accents(models):
     )
     assert caught >= 0.75 * total
     assert wrongly_marked <= 0.1 * total
+
+
+@pytest.mark.parametrize("phrase", ["Il ne travaille plus ici", "Je ne mange plus de pain", "Il n'y a plus de lait"])
+def test_the_s_of_plus_is_heard(models, phrase):
+    recogniser, voice = models
+    silent = "".join("".join(s) for s in voice.voice.phonemize(phrase))
+    silent = re.sub(r"(pl[ˈˌ]?y)[sz]?", r"\1", silent)
+    spoken = re.sub(r"(pl[ˈˌ]?y)", r"\1s", silent)
+    extras = [assess(phrase, recogniser.transcribe(say(voice, f"[[{ipa}]]")))["extras"] for ipa in (silent, spoken)]
+    assert extras == [[], ["s"]]
