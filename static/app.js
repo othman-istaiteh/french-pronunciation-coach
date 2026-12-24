@@ -158,15 +158,17 @@ function element(tag, className, text) {
   return node;
 }
 
-function verdict(score) {
-  if (score >= 90) return "Excellent";
+function verdict({ score, words }) {
+  // One wrong sound can change the meaning (dessus, dessous), whatever the score.
+  const mistake = words.some((word) => word.phones.some((p) => p.status === "wrong" || p.status === "missing"));
+  if (score >= 90 && !mistake) return "Excellent";
   if (score >= 70) return "Good, nearly there";
   if (score >= 45) return "Getting there";
   return "Listen and try again";
 }
 
 function render(result) {
-  $("score").textContent = `${result.score}% · ${verdict(result.score)}`;
+  $("score").textContent = `${result.score}% · ${verdict(result)}`;
 
   $("words").replaceChildren(...result.words.map((word) => {
     const box = element("div", "word");
