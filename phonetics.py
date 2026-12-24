@@ -54,7 +54,7 @@ TIPS = {
     "y": ("u in “tu”", "Say “ee”, keep your tongue still, and round your lips as if to whistle."),
     "ø": ("eu in “deux”", "Say “é” as in “été”, keep your tongue still, and round your lips."),
     "œ": ("eu in “fleur”", "Say the “e” of “bed” and round your lips."),
-    "ə": ("e in “le”", "A short, relaxed “uh” with rounded lips."),
+    "ə": ("e in “le”", "Say “é”, round your lips a little, and keep it short and light."),
     "ɑ̃": ("an in “sans”", "Say “ah” through your nose. Do not finish with an “n”."),
     "ɛ̃": ("in in “vin”", "Say “è” through your nose, with your lips slightly spread. Do not finish with an “n”."),
     "œ̃": ("un in “brun”", "Say it like the “in” of “vin”: “è” through your nose, with no “n”."),
@@ -211,6 +211,7 @@ _RESPELL = [
     (r"\b(?P<word>avant-hier)\b", ["avan-tière", "avant-hier"]),
     (r"\bmieux (?P<word>en)(?= mieux\b)", ["zan", "en"]),
     (r"\b(?P<word>comment)(?= allez\b)", ["commente", "comment"]),
+    (r"\b(?P<word>quand)(?= (?!est-ce)\w+-)", ["quan", "quand"]),  # quand arrives-tu
     # bones: the s is silent in the plural
     (r"\b(?:un|le|ce|du|au|mon|ton|son) (?:très )?(?:gros|vieux) (?P<word>os)\b", ["osse"]),
     (r"\b(?:quatre|cinq|sept|huit|neuf|beaucoup d') ?(?P<word>os)\b", ["eaux"]),
@@ -518,6 +519,8 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
         for quiet, loud in _BUZZ.items()
     },
     ("v", "b"): "Put your top teeth on your bottom lip and let the air pass. Your lips must not close.",
+    ("b", "v"): "Close both lips fully, then open them. Your teeth do not touch your lip.",
+    ("u", "y"): "Your lips are right. Pull your tongue back.",
     ("p", "f"): "Close both lips, then open them. Your teeth do not touch your lip.",
     ("ɡ", "ʁ"): "Stop the air fully with the back of your tongue, then let go.",
     ("e", "i"): "Open your mouth a little more than for “i”, and hold it steady.",
@@ -539,6 +542,7 @@ _NO_LINK_NEEDED = set("et ou à au aux aussi ici avec".split())  # beaux et gran
 _ONE_THING = set("un le mon ton son ce du au".split())
 _NOT_COUNTED = set("avril août octobre encore aujourd'hui en après avant".split())
 _PREPOSITIONS = set("avec chez pour sans entre de à contre sur".split())
+_AFTER_LE = set("aime arrive attend écoute entend essaie habite oublie est a avait était".split())
 _VERBS = set("est ont a avait avaient était étaient".split())  # les autres ont faim
 
 
@@ -589,6 +593,10 @@ def _link(words: list[dict], word: int, i: int) -> str | None:
         return "optional"  # chez nous aussi
     if text == "chez" and following not in ("eux", "elle", "elles", "un", "une"):
         return "optional"  # chez Anna
+    if text == "quand" and not re.match("(ils?|elles?|on|une?|est-ce)( |-|$)", words[word + 1]["text"].lower()):
+        return "optional"  # quand arrives-tu
+    if before == "le" and following in _AFTER_LE:
+        return "optional"  # le petit aime sa mère
     before_verb = text in ("nous", "vous", "ils", "elles")
     verb = following in _VERBS or following.endswith("ent")  # les jeunes aiment
     if following in _NO_LINK_NEEDED or (verb and not before_verb):
@@ -697,6 +705,7 @@ def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
             "t'es",
             "es",
             "sais",
+            "vais",
             "j'sais",
             "eh",
         ):
@@ -717,7 +726,7 @@ def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
         (phones[i], heard) == ("e", "ɛ")
         and text.startswith("ess")
         or (phones[i], heard) == ("ɛ", "e")
-        and after[0] in "skt"
+        and after[0] in "sktɡ"
     ):
         return True  # essayer, destin, section, maîtrise
     return {phones[i], heard} == {"o", "ɔ"} or (
