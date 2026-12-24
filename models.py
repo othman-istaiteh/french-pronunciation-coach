@@ -2,6 +2,7 @@
 
 import io
 import wave
+from pathlib import Path
 
 import numpy as np
 import torch
@@ -10,15 +11,25 @@ from piper_tts import PiperVoice
 from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 
 
+def download(repo: str, revision: str, files: list[str]) -> list[str]:
+    """Paths to the files. Once they are on disk this needs no internet connection."""
+    return [hf_hub_download(repo, file, revision=revision) for file in files]
+
+
 class Recogniser:
     """Speech to IPA."""
 
-    NAME = "Cnam-LMSSC/wav2vec2-french-phonemizer"
+    REPO = "Cnam-LMSSC/wav2vec2-french-phonemizer"
     REVISION = "12cd9dbad43d19ccebfe89041a7aad2df7133230"
+    FILES = [
+        "config.json", "model.safetensors", "preprocessor_config.json", "vocab.json",
+        "tokenizer_config.json", "special_tokens_map.json", "added_tokens.json",
+    ]
 
     def __init__(self):
-        self.processor = Wav2Vec2Processor.from_pretrained(self.NAME, revision=self.REVISION)
-        self.model = Wav2Vec2ForCTC.from_pretrained(self.NAME, revision=self.REVISION).eval()
+        folder = Path(download(self.REPO, self.REVISION, self.FILES)[0]).parent
+        self.processor = Wav2Vec2Processor.from_pretrained(folder)
+        self.model = Wav2Vec2ForCTC.from_pretrained(folder).eval()
 
     def transcribe(self, audio: np.ndarray) -> str:
         """Takes 16 kHz mono audio."""
@@ -33,11 +44,13 @@ class Voice:
 
     REPO = "rhasspy/piper-voices"
     REVISION = "97f2183611472245675bc257b5849a85ad0e853e"
-    FILE = "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx"
+    FILES = [
+        "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx",
+        "fr/fr_FR/siwis/medium/fr_FR-siwis-medium.onnx.json",
+    ]
 
     def __init__(self):
-        config = hf_hub_download(self.REPO, self.FILE + ".json", revision=self.REVISION)
-        model = hf_hub_download(self.REPO, self.FILE, revision=self.REVISION)
+        model, config = download(self.REPO, self.REVISION, self.FILES)
         self.voice = PiperVoice.load(model, config_path=config)
 
     def speak(self, text: str) -> bytes:
