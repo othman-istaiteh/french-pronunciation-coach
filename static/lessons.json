@@ -163,7 +163,7 @@
     "pairs": [["le lit", "le lait"], ["le nid", "le nez"], ["assis", "assez"]],
     "real": [["assis", "assez"], ["nid", "nez"]],
     "sounds": {"i": {"said": "e", "fix": "Smile more and raise the middle of your tongue, not the tip."}},
-    "say": ["la vie", "C'est petit", "La vie est belle", "un taxi"],
+    "say": ["la vie", "C'est petit", "Il part samedi", "un taxi"],
     "remember": [
       "It is written “i”, “î” or “y”: vie, île, stylo.",
       "“in” and “im” are usually nasal, as in vin, and have their own lesson. When a vowel comes after the “n” or “m”, the “i” is normal: fini, cuisine."
