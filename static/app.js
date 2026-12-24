@@ -38,8 +38,13 @@ function refresh() {
 }
 
 // Run one task at a time and show anything that goes wrong. The answer is whether it worked.
+let focused = document.body; // disabling a button takes the focus away from it
+function giveFocusBack() {
+  if (document.activeElement === document.body && focused.isConnected) focused.focus({ preventScroll: true });
+}
+
 async function run(message, task) {
-  const focused = document.activeElement; // disabling a button takes the focus away from it
+  if (document.activeElement !== document.body) focused = document.activeElement;
   busy = true;
   show(message);
   refresh();
@@ -53,7 +58,7 @@ async function run(message, task) {
   } finally {
     busy = false;
     refresh();
-    if (document.activeElement === document.body && focused.isConnected) focused.focus({ preventScroll: true });
+    giveFocusBack();
   }
 }
 
@@ -115,6 +120,9 @@ const play = (path) => run("Preparing the voice…", async () => {
   await voice.play().catch(() => { throw new Error("The voice did not play. Please try again."); });
 });
 $("listen").onclick = () => say(phrase(), false);
+$("text").onkeydown = (event) => {
+  if (event.key === "Enter" && !event.repeat && !event.isComposing) $("listen").click();
+};
 $("listen-slowly").onclick = () => say(phrase(), true);
 
 // --- Recording ---------------------------------------------------------------
@@ -159,7 +167,7 @@ async function startRecording() {
     stream = await askForMicrophone();
   } catch (error) {
     if (error.name === "NotFoundError") throw new Error("No microphone was found.");
-    if (error.name === "NotReadableError") throw new Error("The microphone does not start. Another program may be using it.");
+    if (["NotReadableError", "AbortError"].includes(error.name)) throw new Error("The microphone does not start. Another program may be using it.");
     if (error.message === NO_ANSWER) throw error;
     throw new Error("The microphone is blocked. Allow it in your browser and system settings, then try again.");
   }
@@ -340,6 +348,7 @@ async function waitUntilReady() {
     show(...(waited ? ["Ready.", false] : status));
     ready = state === "ready";
     refresh();
+    if (waited) giveFocusBack();
     if (ready) return;
   } catch (error) {
     show(error.message, true);

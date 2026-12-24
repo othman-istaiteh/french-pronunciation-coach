@@ -8,18 +8,20 @@ Everything runs on your own computer. Your recordings and the phrases you type a
 
 ## Run it
 
-You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14 or newer. Get the code with [Git](https://git-scm.com/downloads), or press **Code**, then **Download ZIP** on GitHub and open that folder:
+You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14 or newer.
+
+First get the code. On GitHub, press **Code**, then **Download ZIP**, and unpack the file (on Windows, right-click it and choose **Extract All**). Then open a terminal in the folder that contains `app.py`, because the commands below are typed there:
+
+- **Windows:** right-click inside the folder and choose **Open in Terminal**. On Windows 10, type `powershell` in the address bar of the folder window and press Enter.
+- **Mac:** right-click the folder and choose **Services**, then **New Terminal at Folder**.
+- **Linux:** right-click inside the folder and choose **Open in Terminal**.
+
+If you have [Git](https://git-scm.com/downloads), you can type this in a terminal instead, and stay in it:
 
 ```bash
 git clone https://github.com/othman-istaiteh/french-pronunciation-coach.git
 cd french-pronunciation-coach
 ```
-
-Then open a terminal in that folder, because the commands below are typed there:
-
-- **Windows:** right-click inside the folder and choose **Open in Terminal**.
-- **Mac:** right-click the folder and choose **Services**, then **New Terminal at Folder**.
-- **Linux:** right-click inside the folder and choose **Open in Terminal**.
 
 The first start downloads the packages (up to 400 MB) and the speech models (about 450 MB). Let it finish, because an interrupted download starts again from the beginning. After that the app works offline.
 
@@ -46,6 +48,12 @@ docker compose up --build
 
 Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Use `localhost` and not an IP address, because browsers only allow the microphone there.
 
+### Stop it and update it
+
+Press Ctrl+C in the terminal to stop the app. Closing the page in the browser does not stop it.
+
+To update it, run `git pull`, or download the ZIP file again. With Docker, run `docker compose up --build` once after that.
+
 ### If something goes wrong
 
 - **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, change the first `8000` in `compose.yaml`, and open that port in the browser, whatever the app prints.
@@ -54,7 +62,7 @@ Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Use
 
 ### Remove it
 
-Delete this folder. uv keeps a copy of the packages, which `uv cache clean` removes, but do not run it if you use uv for other projects. The speech models stay in `~/.cache/huggingface`, which other programs may use too, so delete that folder only if you do not need it for anything else. With Docker, run `docker compose down -v --rmi local` before you delete the folder.
+Delete this folder. uv keeps a copy of the packages, which `uv cache clean` removes, but do not run it if you use uv for other projects. The speech models stay in `~/.cache/huggingface` (on Windows `%USERPROFILE%\.cache\huggingface`), which other programs may use too, so delete that folder only if you do not need it for anything else. With Docker, run `docker compose down -v --rmi local` before you delete the folder. Then `docker builder prune` frees the space that the build used, also for your other projects.
 
 ## How it works
 

@@ -486,3 +486,23 @@ def test_a_voice_that_cannot_be_played_says_so(page):
     page.route("**/api/speak*", lambda route: route.fulfill(status=200, body="nothing"))
     page.click("#listen")
     expect(page.locator("#message.error")).to_contain_text("The voice did not play")
+
+
+def test_enter_plays_the_typed_phrase(page):
+    asked = []
+    page.on("request", lambda request: asked.append(request.url) if "/api/speak" in request.url else None)
+    page.fill("#text", "la rue")
+    page.keyboard.press("Enter")
+    expect(page.locator("#listen")).to_be_enabled()
+    assert len(asked) == 1
+
+
+def test_the_keyboard_keeps_its_place_when_the_models_load_again(page):
+    loading = {"status": 503, "json": {"detail": "Loading the models…"}}
+    page.route("**/api/speak*", lambda route: route.fulfill(**loading))
+    page.route("**/api/status", lambda route: route.fulfill(json={"state": "loading", "message": "Loading…"}), times=1)
+    page.focus("#listen")
+    page.keyboard.press("Enter")
+    expect(page.locator("#listen")).to_be_disabled()
+    expect(page.locator("#listen")).to_be_enabled()
+    expect(page.locator("#listen")).to_be_focused()

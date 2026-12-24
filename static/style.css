@@ -53,7 +53,7 @@ button:disabled { opacity: .45; cursor: default; }
   border: 1px solid var(--muted);
   border-radius: 99px;
 }
-.choices button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.choices button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; opacity: 1; }
 #modes { display: flex; flex-wrap: wrap; gap: 0 24px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
 #modes button { padding: 8px 0; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); }
 #modes button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); font-weight: 600; }
@@ -63,7 +63,7 @@ select + label { display: block; margin-top: 14px; }
 #steps button { padding: 4px 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); }
 #steps button[aria-current] { border-color: var(--accent); color: var(--text); font-weight: 600; }
 #step { margin-bottom: 20px; overflow-wrap: anywhere; }
-#step:focus { outline: none; }
+#step:focus:not(:focus-visible) { outline: none; }
 #step li { margin-bottom: 8px; }
 .mouths, .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
 .pair button, .play, #next, #step p button { padding: 12px; background: none; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); }
