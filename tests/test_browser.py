@@ -124,7 +124,6 @@ def record(page, seconds=1.0):
 def test_recording_a_perfect_try(page, recogniser):
     record(page)
     expect(page.locator("#score")).to_have_text("100% · Excellent")
-    expect(page.locator("#tries")).to_contain_text("Every sound was right this time")
     expect(page.locator("#tips li")).to_have_count(0)
     # The recording can be played back.
     page.wait_for_function("document.querySelector('#playback').duration > 0.5")
@@ -136,29 +135,11 @@ def test_recording_a_perfect_try(page, recogniser):
     assert strongest == pytest.approx(PITCH, rel=0.02)
 
 
-def test_repeated_mistakes_are_remembered(page, recogniser):
-    for heard, summary in [
-        ("tumɛ̃matɛ̃", "Try 1 of 3"),
-        (PERFECT, "Every sound was right"),
-        ("təmɛ̃matɛ̃", "last 3 tries"),
-    ]:
-        recogniser.hears = heard
-        record(page, 0.5)
-        expect(page.locator("#tries-summary")).to_contain_text(summary)
-    expect(page.locator("#words .wrong")).to_have_text(["d"])
-    expect(page.locator("#tries-list li")).to_have_text(
-        [
-            "/d/ in “Demain” was marked in 2 of 3 tries. Work on this one.",
-            "/ə/ in “Demain” was right this time.",
-        ]
-    )
-
-    # Still there after closing and opening the page.
-    page.reload()
-    page.evaluate(MICROPHONE, 0.3)
-    page.fill("#text", PHRASE)
+def test_a_mistake_gets_one_tip(page, recogniser):
+    recogniser.hears = "təmɛ̃matɔ̃"
     record(page, 0.5)
-    expect(page.locator("#tries-list li").first).to_contain_text("2 of 3 tries")
+    expect(page.locator("#words .wrong")).to_have_text(["d", "ɛ̃"])
+    expect(page.locator("#tips li")).to_have_count(1)
 
     page.fill("#text", "Bonjour")
     expect(page.locator("#result")).to_be_hidden()

@@ -120,7 +120,6 @@ async function check(recording) {
   });
   const result = await response.json();
   render(result);
-  renderTries($("text").value, result);
   URL.revokeObjectURL(playbackUrl);
   playbackUrl = URL.createObjectURL(body);
   $("playback").src = playbackUrl;
@@ -202,80 +201,12 @@ function render(result) {
   $("tips").replaceChildren(...result.tips.map((tip) => {
     const item = element("li");
     const heard = tip.heard ? `I heard /${tip.heard}/ instead. ` : "I did not hear it. ";
-    item.append(element("strong", "", `/${tip.phone}/, ${tip.example}. `), heard + tip.advice);
+    item.append(element("strong", "", `/${tip.phone}/, ${tip.example}. `), heard + tip.advice,
+      tip.unsure ? " The app is less sure about this sound." : "");
     return item;
   }));
 
   $("result").hidden = false;
-}
-
-// --- Several tries -----------------------------------------------------------
-// One mark can be a slip or a mistake by the app. The same mark in two of the
-// last three tries is much more likely to be real.
-
-const TRIES = 3;
-const STORAGE_KEY = "tries";
-const MAX_PHRASES = 50;
-const OFTEN_MISSED = { "y": "an English “oo”", "ɑ̃": "“on” said instead of “an”" };
-
-// Add this attempt to the ones for the same phrase and return the latest few.
-function remember(text, sounds) {
-  let saved = [];
-  try {
-    saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
-  } catch { /* no storage: only this attempt counts */ }
-  const expected = (attempt) => attempt.map(([phone]) => phone).join(" ");
-  const attempt = sounds.map(({ phone, status }) => [phone, status !== "good"]);
-  const key = text.trim().toLowerCase();
-  const earlier = (saved.find(([phrase]) => phrase === key) || [key, []])[1];
-  const tries = [...earlier.filter((old) => expected(old) === expected(attempt)), attempt].slice(-TRIES);
-  try {
-    const others = saved.filter(([phrase]) => phrase !== key);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...others, [key, tries]].slice(-MAX_PHRASES)));
-  } catch { /* same */ }
-  return tries;
-}
-
-function renderTries(text, { score, words }) {
-  $("tries-list").replaceChildren();
-  if (score < 45) {
-    $("tries-summary").textContent = "This try is not counted, because it was too far from the phrase.";
-    return;
-  }
-  const sounds = words.flatMap((word) => word.phones.map((p) => ({ ...p, word: word.text })));
-  const tries = remember(text, sounds);
-  const marked = sounds
-    .map((sound, i) => ({ ...sound, times: tries.filter((attempt) => attempt[i][1]).length }))
-    .filter((sound) => sound.times > 0)
-    .sort((a, b) => b.times - a.times);
-
-  // A perfect try comes first: do not bring up older mistakes.
-  if (sounds.every(({ status }) => status === "good")) {
-    $("tries-summary").textContent = "Every sound was right this time. Well done!";
-    return;
-  }
-
-  const left = TRIES - tries.length;
-  $("tries-summary").textContent = left > 0
-    ? `Try ${tries.length} of ${TRIES}. Record the phrase ${left === 1 ? "once" : "twice"} more to see which marks repeat.`
-    : `Your last ${TRIES} tries:`;
-
-  const lines = tries.length === 1 ? [] : marked.map(({ word, phone, times, unsure, status }) => {
-    const item = element("li", times > 1 ? "repeated" : "");
-    item.append(element("strong", "", `/${phone}/ in “${word}”`),
-      status === "good" ? " was right this time."
-      : times > 1
-        ? ` was marked in ${times} of ${tries.length} tries. Work on this one.`
-        : " was marked once. It may be a slip or a mistake by the app.",
-      unsure && status !== "good" ? " The app is less sure about this sound." : "");
-    return item;
-  });
-  for (const [sound, mistake] of Object.entries(OFTEN_MISSED)) {
-    if (sounds.some(({ phone, status }) => phone === sound && status === "good")) {
-      lines.push(element("li", "", `A green /${sound}/ is not proof: the app can miss ${mistake}. Compare your recording with Listen.`));
-    }
-  }
-  $("tries-list").replaceChildren(...lines);
 }
 
 // --- Start-up ----------------------------------------------------------------

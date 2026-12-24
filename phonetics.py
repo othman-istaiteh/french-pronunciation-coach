@@ -235,13 +235,13 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
     }
 
 
-def _tips(marks: list[dict], limit: int = 3) -> list[dict]:
-    """One tip per sound that needs work, clear mistakes before near misses."""
+def _tips(marks: list[dict], limit: int = 1) -> list[dict]:
+    """The sound to work on first: clear mistakes come before near misses."""
     tips: dict[str, dict] = {}
     for mark in sorted(marks, key=lambda m: m["status"] == "close"):
         phone = mark["phone"]
         if mark["status"] == "good" or phone in tips or phone not in TIPS:
             continue
         example, advice = TIPS[phone]
-        tips[phone] = {"phone": phone, "heard": mark["heard"], "example": example, "advice": advice}
+        tips[phone] = {k: mark[k] for k in ("phone", "heard", "unsure")} | {"example": example, "advice": advice}
     return list(tips.values())[:limit]
