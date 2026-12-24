@@ -49,7 +49,7 @@ TIPS = {
     "ɛ": ("è in “mère”", "Like the “e” in English “bed”, with the mouth a bit more open than for é."),
     "i": ("i in “lit”", "Like “ee” in “see”, but shorter and with the lips spread."),
     "o": ("eau in “beau”", "Round your lips tightly and hold it steady. It must not glide into “oh-oo”."),
-    "ɔ": ("o in “porte”", "Like a short “o” in “hot”, with rounded lips."),
+    "ɔ": ("o in “porte”", "Say “eau” as in “beau”, then open your lips a little more. Keep it short."),
     "u": ("ou in “vous”", "Like “oo” in “food”, with the lips pushed forward."),
     "y": ("u in “tu”", "Say “ee”, keep your tongue still, and round your lips as if to whistle."),
     "ø": ("eu in “deux”", "Say “é” as in “été”, keep your tongue still, and round your lips."),
@@ -443,12 +443,14 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
     marks, extras = [], []
     position = 0  # in the heard sounds
     pairs = align([phone for phone, _, _ in expected], heard)
+    belongs = [want is not None for want, got in pairs if got is not None]  # for every heard sound
     for number, (want, got) in enumerate(pairs):
         if got is not None:
             position += 1
         if want is None:
             # A sound heard twice in a row was only held longer.
-            neighbours = heard[max(0, position - 2) : position - 1] + heard[position : position + 1]
+            around = [i for i in (position - 2, position) if 0 <= i < len(heard) and belongs[i]]
+            neighbours = [heard[i] for i in around]
             # crier: /kʁie/ or /kʁije/, neuf ans: /nœfvɑ̃/
             held = any(got == other or {got, other} in GLIDES or (got, other) == ("f", "v") for other in neighbours)
             here = len(marks)
@@ -484,13 +486,11 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         if is_foreign(words[word]):
             marks.append({"phone": want, "heard": got, "status": "", "unsure": False})
             continue
+        if _BUZZ.get(want) == got and position < len(heard) and heard[position] in _BUZZ.values():
+            status = "good"  # Nantes vendredi: the "t" takes the voice of the "v"
         if _BUZZ.get(got) == want and position < len(heard) and heard[position] in _BUZZ:
             status = "good"  # absent: "apsent", tout de suite: "toutsuite"
-        if (
-            got in ("l", "ʁ", "v", "d")
-            and _link(words, word, i) == "optional"
-            and words[word]["text"].lower() != "cent"
-        ):
+        if got in ("l", "ʁ") and _link(words, word, i) == "optional" and words[word]["text"].lower() != "cent":
             status = "good"  # c'est | une amie: the recogniser fills the gap, as in _fills_a_gap()
         if (want, got) == ("z", "t") and _link(words, word, i) == "optional":
             status = "good"  # pris | une: another way to fill the gap
@@ -514,7 +514,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         said_e = pairs[number + 1 : number + 2] and pairs[number + 1][0] == "ə" and pairs[number + 1][1]
         if (want, got) == ("ʒ", "ʃ") and not said_e and _loses_its_voice(words, word):
             status = "good"
-        mark = {"phone": want, "heard": got, "status": status, "unsure": want in UNSURE}
+        mark = {"phone": want, "heard": got, "status": status, "unsure": want in UNSURE, "name": _is_name(words, word)}
         marks.append(mark if status == "good" else mark | _explain(words, word, i, got))
 
     foreign = [_plain(word) for word in words if is_foreign(word)]
@@ -566,6 +566,7 @@ _ONE_THING = set("un le mon ton son ce du au".split())
 _NOT_COUNTED = set("avril août octobre encore aujourd'hui en après avant".split())
 _PREPOSITIONS = set("avec chez pour sans entre de à contre sur".split())
 _AFTER_LE = set("aime arrive attend écoute entend essaie habite oublie est a avait était".split())
+_NUMBERS_WITHOUT_Z = set("quatre cinq sept huit neuf vingt cent mille".split())  # quatre-z-enfants
 _VERBS = set("est ont a avait avaient était étaient".split())  # les autres ont faim
 
 
@@ -664,10 +665,13 @@ def _fills_a_gap(words: list[dict], expected: list[tuple], here: int, heard: str
     if not 0 < here < len(expected) or expected[here - 1][1] == expected[here][1]:
         return False
     before, after = expected[here - 1][0], expected[here][0]
+    previous = _letters(words[expected[here - 1][1]]["text"])
+    if heard == "z" and _is_vowel(after) and previous[-1] not in "sxz" and previous not in _NUMBERS_WITHOUT_Z:
+        return True  # it writes "lire une" as "lire-z-une"
     if not (_makes_a_syllable(before) and _makes_a_syllable(after)) or _is_nasal(before):
         return False
-    noise = ("l", "ʁ", "v", "d", "z") if before == "i" else ("l", "ʁ", "v", "d")
-    return heard in noise and _letters(words[expected[here - 1][1]]["text"])[-1] in "aeiouyàâéèêîôùû"
+    noise = ("l", "ʁ", "z") if before == "i" else ("l", "ʁ")
+    return heard in noise and previous[-1] in "aeiouyàâéèêîôùû"
 
 
 def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
@@ -776,6 +780,12 @@ def _loses_its_voice(words: list[dict], word: int) -> bool:
     return text.startswith(("j'", "je")) and len(phones) > 1 and phones[1] in "ptksf"
 
 
+def _is_name(words: list[dict], word: int) -> bool:
+    """A capital letter inside a sentence."""
+    text, before = _plain(words[word]), words[word - 1]["text"][-1:] if word else "."
+    return text.istitle() and before not in ".!?…:"
+
+
 def _swallows_its_y(words: list[dict], word: int) -> bool:
     """In everyday speech, "il y a" sounds like "ya", and "il n'y a" like "il nya"."""
     text, before = (_letters(words[i]["text"]).replace("’", "'") if i >= 0 else "" for i in (word, word - 1))
@@ -814,6 +824,8 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
             f"I heard “{start.lower()}e {rest}”.",
             f"The “e” disappears here: say “{start}'{rest}” as one word.",
         )
+    elif phone == "e" and before and ends and heard in ("i", "j"):
+        advice = "Hold the vowel still. It must not slide into a “y” at the end."
     elif before and _is_nasal(phone) and heard in ("n", "m", "ɲ", "ŋ"):
         what = f"I heard “{letter}” after the “{_letter(phone)}” of “{text}”."
         advice = "Stop before your tongue or lips close."
@@ -855,6 +867,7 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
         problems,
         key=lambda p: (
             not p.get("first"),
+            p.get("name", False),  # espeak often guesses how a name is said
             p["status"] == "close",
             p["advice"] == _LEAVE_IT_OUT,
             -often[p["advice"]],

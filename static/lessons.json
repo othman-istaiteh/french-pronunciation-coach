@@ -11,7 +11,7 @@
     "mouths": [["le", "round"], ["les", "spread"]],
     "pairs": [["le livre", "les livres"], ["je finis", "j'ai fini"], ["ce chat", "ces chats"]],
     "sounds": {"ə": {"said": "e", "fix": "Keep the tongue of “les” and round your lips a little.", "also": "ɛ"}},
-    "note": "The app can miss “ou” or “é” said instead of the relaxed “e”, so compare your recording with Listen as well.",
+    "note": "The app can miss “ou”, “é” or an English “uh” said instead of the relaxed “e”, so compare your recording with Listen as well.",
     "say": ["le livre", "ce matin", "le petit frère", "Je te vois demain"],
     "remember": [
       "These little words have the relaxed sound: je, me, te, se, le, de, ce, ne, que.",
@@ -51,8 +51,8 @@
     "extras": {
       "ʁ": "",
       "z": "",
-      "j": "Hold the vowel still. It must not slide into a “y” at the end.",
-      "i": "Hold the vowel still. It must not slide into a “y” at the end."
+      "j": "",
+      "i": ""
     },
     "praise": "Well done, I heard “é”! I cannot always tell if it slid at the end, so play your recording and Listen one after the other."
   },
@@ -100,7 +100,7 @@
       "y": {"said": "u", "fix": "Say “ee”, keep your tongue there, and only round your lips."},
       "u": {"said": "y", "fix": "Pull your tongue back and keep your lips round, as for “oo” in “food”."}
     },
-    "note": "The app can miss “ou” said instead of “u” here, so compare your recording with Listen as well.",
+    "note": "The app can miss “ou” or “you” said instead of “u” here, so compare your recording with Listen as well.",
     "say": ["la rue", "la musique", "La lune est belle", "Où est la rue ?"],
     "remember": [
       "“u” is usually the “tu” sound: rue, lune, salut. After “q” it is almost always silent: qui, musique. But “un” is usually nasal, said through the nose, at the end of a word or before a consonant: un, lundi. So is the “um” of parfum. In album and forum it is said “omme”.",
@@ -341,13 +341,14 @@
       "Put the tip of your tongue down, behind your bottom teeth, and leave it there.",
       "Raise the back of your tongue, as if to say “k”, but let the air pass.",
       "Use your voice, so your throat buzzes. Make a light, soft sound at the back, weaker than when you wash your throat with water.",
-      "If you speak Arabic, use a light غ and not ر. If you speak Spanish, start from the “j” of “jota” and add your voice."
+      "If you speak Arabic, use a light غ and not ر. If you speak Spanish, start from the “j” of “jota” and add your voice. If your “j” is soft, like an English “h”, start from “k” instead."
     ],
     "pairs": [["le riz", "le lit"], ["les rois", "les lois"], ["la mare", "la malle"], ["pour", "pou"]],
     "real": [["roi", "loi"]],
     "sounds": {"ʁ": {"said": "l", "fix": "Keep the tip of your tongue down and use the back."}},
     "note": "The app may accept an English “r” or a rolled one, so compare your recording with Listen as well.",
     "say": ["la mer", "au revoir", "se reposer", "Je préfère le noir"],
+    "extras": {"ʁ": ""},
     "remember": [
       "“r” and “rr” sound the same: Paris, arriver.",
       "It is said at the end of most words that do not end in “-er”: jour, noir, pour.",
@@ -443,7 +444,8 @@
     "pairs": [["le poisson", "le poison"], ["ils sont", "ils ont"], ["le dessert", "le désert"]],
     "real": [["poisson", "poison"], ["basse", "base"]],
     "sounds": {"s": {"said": "z"}, "z": {"said": "s"}},
-    "say": ["merci", "la maison", "une tasse", "Le poisson est dans la cuisine"],
+    "note": "The app can miss “s” said instead of “z”, so compare your recording with Listen as well.",
+    "say": ["la maison", "merci", "une tasse", "Le poisson est dans la cuisine"],
     "remember": [
       "One “s” between two vowel letters is almost always “z”: maison, rose. After “n” or “r” it is usually “s”: chanson, personne.",
       "“ss”, “ç”, and “c” before e, i or y are “s”: tasse, garçon, merci.",
@@ -462,7 +464,7 @@
     ],
     "pairs": [["le pain", "le bain"], ["la poule", "la boule"], ["la pierre", "la bière"]],
     "sounds": {"p": {"said": "b"}, "b": {"said": "p"}},
-    "say": ["la bouche", "un ballon", "Le pain est bon", "Il part à Paris"],
+    "say": ["Le pain est bon", "Le bus est parti", "la bouche", "Il part à Paris"],
     "remember": [
       "A final “p” is usually silent: trop, beaucoup. It is also silent in compter, temps and sept.",
       "“ph” is “f”: photo.",
@@ -520,12 +522,13 @@
     ],
     "pairs": [["le lit", "le nid"], ["la motte", "la note"], ["le mien", "le lien"]],
     "real": [["mort", "nord"], ["même", "mène"]],
-    "say": ["C'est long", "C'est normal", "Il est malade", "Elle mange une pomme"],
+    "say": ["C'est long", "demain matin", "C'est normal", "J'aime les pommes"],
     "remember": [
       "“ll”, “mm” and “nn” sound like one letter: elle, pomme, bonne.",
       "“ill” is often a different sound, as in fille.",
       "After a vowel, “n” and “m” often only make it nasal: bon, blanc."
     ],
+    "sounds": {"l": {"said": "ʁ"}, "m": {"said": "n"}, "n": {"said": "m"}},
     "note": "The app can miss “m” and “n” mixed up at the end of a word, so compare your recording with Listen as well."
   },
   {
@@ -656,7 +659,7 @@
     ],
     "pairs": [["il ouvre", "il couvre"], ["une heure", "une peur"], ["elle aime", "elle m'aime"]],
     "note": "The app cannot hear a small pause between words, so listen for it in your own recording.",
-    "say": ["avec elle", "C'est une amie", "avec un ami", "Il habite avec elle"],
+    "say": ["avec elle", "C'est une amie", "avec un ami", "Il parle avec elle"],
     "remember": [
       "The French name is “enchaînement”.",
       "It is not a liaison: here the consonant is always said, even when the word is alone.",
@@ -751,7 +754,7 @@
       "The “f” of “neuf” becomes “v” in “neuf ans” and “neuf heures”."
     ],
     "pairs": [["cinq ans", "cent ans"], ["treize", "trente"], ["six heures", "seize heures"]],
-    "say": ["Il reste dix minutes", "J'ai dix ans", "Il a neuf ans", "Il en reste dix"],
+    "say": ["Il reste dix minutes", "J'ai dix ans", "Elle a neuf ans", "Il en reste dix"],
     "remember": [
       "“huit” loses its “t” before a consonant: huit jours.",
       "“vingt” has no “t” sound alone, but it has one in vingt ans and from vingt et un to vingt-neuf. From 81 to 99 there is none.",
@@ -794,7 +797,7 @@
       "At the end of a word it is usually silent: “deux”, “prix”, “heureux”.",
       "It is “z” in “deuxième”, “sixième” and “dixième”."
     ],
-    "say": ["C'est le prix", "C'est un taxi", "C'est un exemple", "le deuxième jour"],
+    "say": ["C'est le prix", "Elle prend un taxi", "C'est un exemple", "le deuxième jour"],
     "remember": [
       "“x” is “s” in soixante, and in six and dix said alone.",
       "In deux ans, six ans and dix ans, the “x” becomes “z”.",
@@ -819,7 +822,7 @@
       "ɡ": {"said": "ʒ", "fix": "Here “g” is said as in “gare”."}
     },
     "note": "The app can miss the silent “e” of “pigeon” said aloud, so compare your recording with Listen as well.",
-    "say": ["le collège", "le pigeon", "C'est un garçon", "Il mange une glace"],
+    "say": ["le collège", "le pigeon", "C'est un garçon", "Je mange du gâteau"],
     "remember": [
       "“gu” before “e” or “i” is said like the “g” in “go”, and the “u” is usually silent: guitare, guerre. But you hear it in aiguille.",
       "“cc” before “e” or “i” is said “ks”: accent.",
@@ -851,6 +854,6 @@
       "“tu es” is different: you hear the vowel.",
       "“-ons” and “-ont” end with the vowel of “bon”: nous parlons, ils sont, ils font."
     ],
-    "note": "The app can miss the “z” of “parlez” said aloud, so compare your recording with Listen as well."
+    "note": "The app can miss the “z” of “parlez” or the “s” of “français” said aloud, so compare your recording with Listen as well."
   }
 ]

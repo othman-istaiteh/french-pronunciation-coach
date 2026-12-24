@@ -102,7 +102,7 @@ class Recogniser:
         if name not in self.checks:
             return False
         bias, weights = self.checks[name][0], self.checks[name][1:]
-        limit = 1 if name == "yu" else 0  # at 0, real voices saying a correct /y/ failed 6% of the time
+        limit = 0 if name == "plus" else 1  # at 0, real voices saying a correct vowel failed too often
         return bool((frames @ weights + bias).max() > limit)
 
 
