@@ -4,10 +4,19 @@ phrases.csv has three columns:
   phrase    what the learner is asked to say
   said      a spelling that makes the voice say it wrong (empty: say it correctly)
   mistakes  the expected sounds that the app should then mark
+
+accents.csv holds typical mistakes of learners. The voice says each phrase twice, once
+correctly and once with only that one sound changed:
+  sound     the French sound
+  said_as   what the learner says instead
+  speakers  the mother languages where this is common
+  phrases   phrases that contain the sound, separated by |
 """
 
 import csv
 import io
+import re
+import unicodedata
 import wave
 from pathlib import Path
 
@@ -20,13 +29,19 @@ from phonetics import assess, spellings
 pytestmark = pytest.mark.models
 
 PHRASES = Path(__file__).with_name("phrases.csv")
+ACCENTS = Path(__file__).with_name("accents.csv")
 
 
 @pytest.fixture(scope="module")
-def results():
+def models():
     from models import Recogniser, Voice
 
-    recogniser, voice = Recogniser(), Voice()
+    return Recogniser(), Voice()
+
+
+@pytest.fixture(scope="module")
+def results(models):
+    recogniser, voice = models
     rows = []
     for row in csv.DictReader(PHRASES.open(encoding="utf-8")):
         audio = say(voice, row["said"] or spellings(row["phrase"])[0])
@@ -66,3 +81,35 @@ def test_mistakes_are_marked(results):
         print(f"MISSED {r['mistakes']}  {r['phrase']}  said “{r['said']}”  heard /{r['heard']}/")
     print(f"{len(wrong) - len(missed)} of {len(wrong)} mistakes were marked")
     assert len(missed) <= 0.2 * len(wrong)
+
+
+def test_typical_accents(models):
+    recogniser, voice = models
+    checked = {}
+
+    def check(phrase, ipa):
+        if ipa not in checked:  # [[...]] makes the voice say exactly these sounds
+            checked[ipa] = assess(phrase, recogniser.transcribe(say(voice, f"[[{ipa}]]")))
+        return checked[ipa]
+
+    def marked(result, sound):
+        return any(p["phone"] == sound and p["status"] != "good" for w in result["words"] for p in w["phones"])
+
+    total = caught = wrongly_marked = 0
+    for row in csv.DictReader(ACCENTS.open(encoding="utf-8")):
+        sound, said_as = (unicodedata.normalize("NFD", row[key]) for key in ("sound", "said_as"))
+        for phrase in row["phrases"].split("|"):
+            right = unicodedata.normalize("NFD", "".join("".join(s) for s in voice.voice.phonemize(phrase)))
+            wrong = re.sub(re.escape(sound) + "(?!\u0303)", said_as, right)
+            assert wrong != right, f"{phrase} has no /{sound}/"
+            total += 1
+            wrongly_marked += marked(check(phrase, right), sound)
+            result = check(phrase, wrong)
+            # Some mistakes add a sound, such as /tʃ/ for /ʃ/.
+            if marked(result, sound) or any(extra in said_as for extra in result["extras"]):
+                caught += 1
+            else:
+                print(f"MISSED /{sound}/ said as /{said_as}/  {phrase}  heard /{result['heard']}/")
+    print(f"{caught} of {total} accent mistakes were marked, {wrongly_marked} of {total} correct sounds were marked too")
+    assert caught >= 0.75 * total
+    assert wrongly_marked <= 0.1 * total

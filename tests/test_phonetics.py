@@ -97,3 +97,8 @@ def test_unrelated_speech_scores_low():
 def test_sounds_the_recogniser_often_gets_wrong_are_flagged():
     phones = compare(text_to_words("tu"), "ty")["words"][0]["phones"]
     assert [p["unsure"] for p in phones] == [False, True]
+
+
+@pytest.mark.parametrize("text, heard", [("Il a gagné", "ilaɡaɲe"), ("Il a gagné", "ilaɡanje"), ("La montagne", "lamɔ̃tanj")])
+def test_both_ways_of_writing_gn_are_the_same_sound(text, heard):
+    assert check(text, heard)["score"] == 100

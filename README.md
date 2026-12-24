@@ -57,7 +57,7 @@ uv run pytest              # fast, no downloads
 uv run pytest -m models -s # runs the real speech models and shows what they got wrong
 ```
 
-The phrases for the second command are in `tests/phrases.csv`. To add a case, add a line with the phrase. To test a mistake, also give a spelling that makes the voice say it wrong, and the sound the app should mark.
+The phrases for the second command are in `tests/phrases.csv`, and typical mistakes of English, Arabic and Spanish speakers are in `tests/accents.csv`. To add a case to the first file, add a line with the phrase. To test a mistake, also give a spelling that makes the voice say it wrong, and the sound the app should mark.
 
 ## License
 

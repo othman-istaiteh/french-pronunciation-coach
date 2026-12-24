@@ -214,6 +214,7 @@ function render(result) {
 const TRIES = 3;
 const STORAGE_KEY = "tries";
 const MAX_PHRASES = 50;
+const OFTEN_MISSED = { "y": "an English “oo”", "ɑ̃": "“on” said instead of “an”" };
 
 // Add this attempt to the ones for the same phrase and return the latest few.
 function remember(text, sounds) {
@@ -260,8 +261,10 @@ function renderTries(text, { score, words }) {
       unsure ? " The app is less sure about this sound." : "");
     return item;
   });
-  if (sounds.some(({ phone, status }) => phone === "y" && status === "good")) {
-    lines.push(element("li", "", "A green /y/ is not proof: the app can miss an English “oo”. Compare your recording with Listen."));
+  for (const [sound, mistake] of Object.entries(OFTEN_MISSED)) {
+    if (sounds.some(({ phone, status }) => phone === sound && status === "good")) {
+      lines.push(element("li", "", `A green /${sound}/ is not proof: the app can miss ${mistake}. Compare your recording with Listen.`));
+    }
   }
   $("tries-list").replaceChildren(...lines);
 }

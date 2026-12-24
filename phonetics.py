@@ -65,6 +65,8 @@ TIPS = {
 
 def split_phones(ipa: str) -> list[str]:
     """'bɔ̃ʒuʁ' -> ['b', 'ɔ̃', 'ʒ', 'u', 'ʁ'], ignoring stress, length and spaces."""
+    # espeak writes the gn of "gagner" as nj and the gn of "montagne" as ɲ.
+    ipa = re.sub("n[ˈˌ]?j", "ɲ", ipa)
     phones: list[str] = []
     for char in unicodedata.normalize("NFD", ipa):
         if unicodedata.combining(char):
