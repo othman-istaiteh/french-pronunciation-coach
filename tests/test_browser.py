@@ -3,6 +3,7 @@
 BROWSER picks the browser: chromium (default), firefox or webkit, the engine of Safari.
 """
 
+import datetime
 import os
 import threading
 import time
@@ -12,9 +13,9 @@ import numpy as np
 import pytest
 import uvicorn
 from playwright.sync_api import expect, sync_playwright
+from test_app import tone
 
 import app as server
-from test_app import tone
 
 pytestmark = pytest.mark.browser
 
@@ -460,13 +461,14 @@ def test_holding_enter_on_listen_asks_for_the_voice_once(page):
     assert len(asked) == 1
 
 
-def test_the_microphone_opens_in_silence(page):
-    page.evaluate(
-        """() => {
-          window.said = [];
-          new MutationObserver(() => said.push(document.querySelector('#message').textContent))
-            .observe(document.querySelector('#message'), { childList: true });
-        }"""
-    )
-    record(page)
-    assert not any("Waiting" in text for text in page.evaluate("said"))
+def test_the_microphone_hint_waits_for_a_second(page):
+    """A screen reader would say it into the microphone, which normally opens at once."""
+    page.evaluate("() => { MediaDevices.prototype.getUserMedia = () => new Promise(() => {}); }")
+    page.clock.install()
+    page.clock.pause_at(datetime.datetime.now() + datetime.timedelta(hours=1))
+    page.click("#record")
+    expect(page.locator("#record")).to_be_disabled()
+    page.clock.run_for(900)
+    assert page.inner_text("#message") == ""
+    page.clock.run_for(200)
+    expect(page.locator("#message")).to_contain_text("Allow it if your browser asks")

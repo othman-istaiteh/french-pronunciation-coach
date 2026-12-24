@@ -125,7 +125,7 @@ $("record").onclick = () => {
 async function askForMicrophone() {
   const question = navigator.mediaDevices.getUserMedia({ audio: true });
   // Only when the browser really asks: a screen reader would talk into an open microphone.
-  const hint = setTimeout(() => show("Waiting for the microphone. Allow it if your browser asks."), 500);
+  const hint = setTimeout(() => show("Waiting for the microphone. Allow it if your browser asks."), 1000);
   let timer;
   const noAnswer = new Promise((_, reject) => {
     timer = setTimeout(() => {
