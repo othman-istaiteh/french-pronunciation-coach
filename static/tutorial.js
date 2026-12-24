@@ -212,7 +212,7 @@ const draw = {
   },
 };
 
-function renderLesson({ score, words, extras }) {
+function renderLesson({ score, words, extras, tips, too_long: tooLong }) {
   const problem = words.some((word) => word.phones.some(({ status }) => status !== "good")) || extras.length > 0;
   $("lesson-result").hidden = !lesson?.sounds && !(lesson?.praise && !problem);
   if (!lesson) return;
@@ -226,7 +226,9 @@ function renderLesson({ score, words, extras }) {
   const extra = extras.find(({ phone }) => phone in (lesson.extras || {}));
   // With a strong accent the whole phrase scores low, but the sound of the lesson may still be clear.
   let text = "That was too far from the phrase. Listen and try again.";
-  if (missed && (score >= 45 || (score >= 25 && missed.heard))) {
+  if (tooLong) {
+    text = `${tips[0].what} ${tips[0].advice}`;
+  } else if (missed && (score >= 45 || (score >= 25 && missed.heard))) {
     const { said, also, fix } = lesson.sounds[missed.phone];
     const expected = !missed.heard || missed.heard === said || missed.heard === also; // the mistake this lesson is about
     text = `${missed.what} ${missed.special || !expected || !fix ? missed.advice : fix}${missed.unsure ? UNSURE_NOTE : ""}`;

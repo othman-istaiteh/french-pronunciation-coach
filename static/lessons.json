@@ -11,6 +11,7 @@
     "mouths": [["le", "round"], ["les", "spread"]],
     "pairs": [["le livre", "les livres"], ["je finis", "j'ai fini"], ["ce chat", "ces chats"]],
     "sounds": {"ə": {"said": "e", "fix": "Keep the tongue of “les” and round your lips a little.", "also": "ɛ"}},
+    "note": "The app can miss “ou” or “é” said instead of the relaxed “e”, so compare your recording with Listen as well.",
     "say": ["le livre", "ce matin", "le petit frère", "Je te vois demain"],
     "remember": [
       "These little words have the relaxed sound: je, me, te, se, le, de, ce, ne, que.",
@@ -201,7 +202,7 @@
     "real": [["sang", "son"], ["banc", "bon"]],
     "sounds": {"ɑ̃": {"said": "ɔ̃", "fix": "Open your mouth more, with your lips relaxed."}},
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
-    "note": "The app can miss “on” said instead of “an”, and a small “n” at the end, so compare your recording with Listen as well.",
+    "note": "The app can miss “on” or “in” said instead of “an”, and a small “n” at the end, so compare your recording with Listen as well.",
     "say": ["les enfants", "une orange", "Maman chante", "La chambre est blanche"],
     "remember": [
       "It is written “an”, “am”, “en” or “em”: blanc, chambre, vent, temps. But at the end of a word, “-ien”, “-yen” and “-éen” have the vowel of “vin”: bien, moyen, européen. The “-ent” of ils parlent is silent.",
@@ -249,6 +250,7 @@
       "œ̃": {"said": "ɑ̃", "fix": "Close your mouth a little."}
     },
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
+    "note": "The app can miss “an” said instead of “in”, so compare your recording with Listen as well.",
     "say": ["le train", "un jardin", "demain matin", "Je prends du café le matin"],
     "remember": [
       "It has many spellings: vin, simple, pain, faim, plein, sympa.",
@@ -279,7 +281,7 @@
       "It is usually not nasal before a vowel or a double “n” or “m”: bonne, année, une, bonheur.",
       "The verb ending “-ent” for “they” is silent, not nasal: ils viennent, ils parlent. In automne, the “m” is silent."
     ],
-    "note": "The app can miss a small “n” after a nasal vowel, so compare your recording with Listen as well."
+    "note": "The app can miss a small “n” after a nasal vowel, and “in” and “an” mixed up, so compare your recording with Listen as well."
   },
   {
     "group": "Nasal vowels",
@@ -307,7 +309,7 @@
     ],
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
     "hard_for": ["Arabic", "English", "Spanish"],
-    "note": "The app can miss a small “n” after a nasal vowel, so compare your recording with Listen as well."
+    "note": "The app can miss a small “n” after a nasal vowel, and “in” and “an” mixed up, so compare your recording with Listen as well."
   },
   {
     "group": "Consonants",
@@ -667,7 +669,7 @@
       "Your voice goes on without stopping: “tu as”, “à Orléans”.",
       "Each vowel keeps its own sound and its own beat."
     ],
-    "note": "The app cannot hear a small pause between words, and it sometimes hears a consonant between two vowels that you did not say. If your recording sounds like Listen, ignore it.",
+    "note": "The app cannot hear a small pause between words. It can also miss a consonant that you add between the vowels, or hear one that you did not say. Your own ear decides: your recording should sound like Listen.",
     "say": ["Tu as raison", "Il va au marché", "Il a été malade", "Où est Anna ?"],
     "remember": [
       "The French name is “enchaînement vocalique”.",
@@ -813,6 +815,7 @@
       "ʒ": {"said": "ɡ", "fix": "Here “g” is said like the “j” of “je”."},
       "ɡ": {"said": "ʒ", "fix": "Here “g” is said as in “gare”."}
     },
+    "note": "The app can miss the silent “e” of “pigeon” said aloud, so compare your recording with Listen as well.",
     "say": ["le collège", "le pigeon", "C'est un garçon", "Il mange une glace"],
     "remember": [
       "“gu” before “e” or “i” is said like the “g” in “go”, and the “u” is usually silent: guitare, guerre. But you hear it in aiguille.",

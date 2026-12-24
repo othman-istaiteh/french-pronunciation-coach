@@ -366,6 +366,12 @@ def test_every_real_word_has_two_recordings():
     assert wanted == {file.name for file in (STATIC / "voices").glob("*.mp3")}
 
 
+@pytest.mark.parametrize("text, heard", [("demain matin", "dəmɛ̃matɛ̃"), ("la rue", "laʁy"), ("oui", "wi")])
+def test_a_phrase_said_twice(text, heard):
+    assert assess(text, heard * 2)["tips"][0]["what"] == "I heard more than the phrase."
+    assert assess(text, heard)["tips"] == []
+
+
 def test_words_known_only_in_english_are_left_out_of_the_score():
     result = assess("J'aime le woman", "ʒɛmləbɔ̃ʒuʁ")
     assert result["unchecked"] == ["woman"] and result["score"] == 100

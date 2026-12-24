@@ -389,7 +389,14 @@ def align(expected: list[str], heard: list[str]) -> list[tuple[str | None, str |
 def assess(text: str, heard_ipa: str) -> dict:
     """Compare an attempt with every accepted reading of the text and keep the best."""
     results = [compare(text_to_words(text, spelling), heard_ipa) for spelling in spellings(text)]
-    return max(results, key=lambda result: result["score"])
+    best = max(results, key=lambda result: result["score"])
+    phones = sum(len(word["phones"]) for word in best["words"])
+    best["too_long"] = len(best["extras"]) >= max(2, 0.75 * phones)  # said twice, or with other words
+    if best["too_long"]:
+        best["tips"] = [
+            {"phone": "", "what": "I heard more than the phrase.", "advice": "Say it once.", "unsure": False}
+        ]
+    return best
 
 
 # Sounds the recogniser marks wrongly more often than others: 7 to 10% of the time on
