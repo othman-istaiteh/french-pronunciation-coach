@@ -2,7 +2,7 @@
 
 Type a French phrase, listen to it, say it, and see which sounds to work on.
 
-The **Tutorial** tab has short lessons on sounds that learners often find hard. Each one shows how to make the sound, lets you hear and guess the difference between two words, checks that sound when you say it, and explains how it is written. The lessons are in `static/lessons.json`.
+The **Tutorial** tab has short lessons on sounds that learners often find hard. Each one shows how to make the sound, lets you hear and guess the difference between two words, checks you when you say it, and explains how it is written. There are 30, from single sounds to liaison and rhythm, in `static/lessons.json`.
 
 Everything runs on your own computer. Your recordings are never saved or sent anywhere.
 

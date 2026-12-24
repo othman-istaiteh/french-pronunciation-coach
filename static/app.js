@@ -191,7 +191,7 @@ function render(result) {
     const box = element("div", "word");
     const phones = element("span", "phones");
     for (const { phone, heard, status } of word.phones) {
-      const checked = !lesson || phone in lesson.mistakes;
+      const checked = !lesson?.sounds || phone in lesson.sounds;
       const span = element("span", checked ? status : "", phone);
       if (checked) span.title = heard ? `heard ${heard}` : "not heard";
       phones.append(span);

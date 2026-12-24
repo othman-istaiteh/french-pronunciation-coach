@@ -204,7 +204,7 @@ def test_a_lesson(page, recogniser):
     page.click("#next")
     recogniser.hears = "le livʁ"
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text("In “le” I heard /e/ instead of /ə/")
+    expect(page.locator("#lesson-result")).to_contain_text("I heard /e/ instead of /ə/ in “le”. Keep the tongue")
     recogniser.hears = "lə lifʁ"
     record(page, 0.5)
     expect(page.locator("#lesson-result")).to_contain_text("Well done")
@@ -213,7 +213,7 @@ def test_a_lesson(page, recogniser):
 
     page.click("#next")
     expect(page.locator("#step")).to_contain_text("je, te, le, de")
-    expect(page.locator("#next")).to_be_hidden()
+    expect(page.locator("#next")).to_contain_text("Next lesson")
 
     # Free practice is as it was.
     page.click("#mode-free")
@@ -222,4 +222,36 @@ def test_a_lesson(page, recogniser):
     recogniser.hears = PERFECT
     record(page, 0.5)
     expect(page.locator("#score")).to_have_text("100% · Excellent")
+    expect(page.locator("#lesson-result")).to_be_hidden()
+
+
+def test_every_lesson_opens(page):
+    page.click("#mode-tutorial")
+    titles = page.locator("#lessons option").all_inner_texts()
+    assert len(titles) == len(set(titles)) >= 30
+    for title in titles:
+        assert page.locator("#lessons option:checked").inner_text() == title
+        while "Next:" in page.inner_text("#next"):
+            assert page.inner_text("#step").strip()
+            page.click("#next")
+        assert page.inner_text("#step").strip()
+        if title != titles[-1]:
+            page.click("#next")
+    expect(page.locator("#next")).to_be_hidden()
+
+    # The page opens where the learner stopped, even after a break.
+    page.reload()
+    page.click("#mode-tutorial")
+    expect(page.locator("#lessons option:checked")).to_have_text(titles[-1])
+
+
+def test_a_lesson_that_checks_the_whole_phrase(page, recogniser):
+    page.click("#mode-tutorial")
+    page.select_option("#lessons", label="Joining two vowels, as in tu as")
+    expect(page.locator("#steps button")).to_have_text(["Learn", "Say", "Remember"])
+    page.click("#next")
+    recogniser.hears = "tua"
+    record(page, 0.5)
+    expect(page.locator("#words .wrong")).to_have_text(["y"])
+    expect(page.locator("#score")).to_be_visible()
     expect(page.locator("#lesson-result")).to_be_hidden()

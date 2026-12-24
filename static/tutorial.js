@@ -1,11 +1,14 @@
-// The lessons. Each one goes through the same five steps, one on screen at a time.
+// The lessons. Each one goes through the same steps, one on screen at a time.
+// Lessons without "pairs" have nothing to compare, and those without "sounds" check the whole phrase.
 // It shares phrase(), say(), run() and element() with app.js.
 
-const STEPS = ["Learn", "Hear", "Guess", "Say", "Remember"];
+const LAST_KEY = "lesson"; // the title of the last lesson opened
 const LIPS = {
   round: { outer: [27, 24], inner: [10, 8] },
   spread: { outer: [46, 17], inner: [32, 5] },
+  open: { outer: [38, 27], inner: [26, 16] },
 };
+let steps = [];
 let step = 0;
 let round = 0; // in the Guess step
 
@@ -38,11 +41,15 @@ function openLesson(next) {
   $("result").hidden = true;
   $("actions").hidden = false;
   $("next").hidden = lesson === null;
-  document.body.classList.toggle("teaching", lesson !== null);
+  document.body.classList.toggle("teaching", Boolean(lesson && lesson.sounds));
   $("mode-free").setAttribute("aria-pressed", lesson === null);
   $("mode-tutorial").setAttribute("aria-pressed", lesson !== null);
   if (!lesson) return;
   lessonPhrase = lesson.say[0];
+  steps = lesson.pairs ? ["Learn", "Hear", "Guess", "Say", "Remember"] : ["Learn", "Say", "Remember"];
+  try {
+    localStorage.setItem(LAST_KEY, lesson.title);
+  } catch { /* no storage: the tutorial opens at the first lesson */ }
   drawLessonList();
   openStep(0);
 }
@@ -67,23 +74,24 @@ function openStep(next) {
   round = 0;
   voice.pause();
   $("result").hidden = true;
-  $("actions").hidden = STEPS[step] !== "Say";
-  $("steps").replaceChildren(...STEPS.map((name, i) => {
+  $("actions").hidden = steps[step] !== "Say";
+  $("steps").replaceChildren(...steps.map((name, i) => {
     const node = button(name, () => openStep(i));
     if (i === step) node.setAttribute("aria-current", "step");
     return node;
   }));
-  $("next").hidden = step === STEPS.length - 1;
-  $("next").textContent = `Next: ${STEPS[step + 1]}`;
-  draw[STEPS[step]]();
+  const following = lessons[lessons.indexOf(lesson) + 1];
+  $("next").hidden = step === steps.length - 1 && !following;
+  $("next").textContent = step < steps.length - 1 ? `Next: ${steps[step + 1]}` : `Next lesson: ${following?.title}`;
+  draw[steps[step]]();
   refresh();
 }
 
 const draw = {
   Learn() {
     const mouths = element("div", "mouths");
-    mouths.append(...lesson.mouths.map(([word, shape]) => lips(word, shape)));
-    $("step").replaceChildren(mouths, list(lesson.learn));
+    mouths.append(...(lesson.mouths || []).map(([word, shape]) => lips(word, shape)));
+    $("step").replaceChildren(...(lesson.mouths ? [mouths] : []), list(lesson.learn));
   },
 
   Hear() {
@@ -131,39 +139,44 @@ const draw = {
       node.setAttribute("aria-pressed", text === lessonPhrase);
       return node;
     }));
-    $("step").replaceChildren(element("p", "", "Pick a phrase, listen, then record yourself. Only the sound of this lesson is checked."), phrases);
+    const intro = "Pick a phrase, listen, then record yourself."
+      + (lesson.sounds ? " Only the sound of this lesson is checked." : "");
+    $("step").replaceChildren(element("p", "", intro), ...(lesson.note ? [element("p", "", lesson.note)] : []), phrases);
   },
 
   Remember() {
-    $("step").replaceChildren(element("p", "", "How it is written:"), list(lesson.remember));
+    $("step").replaceChildren(element("p", "", "Good to know:"), list(lesson.remember));
   },
 };
 
 function renderLesson({ score, words }) {
-  $("lesson-result").hidden = lesson === null;
-  if (!lesson) return;
+  $("lesson-result").hidden = !lesson?.sounds;
+  if (!lesson?.sounds) return;
   const missed = words.flatMap((word) => word.phones
-    .filter(({ phone, status }) => phone in lesson.mistakes && status !== "good")
+    .filter(({ phone, status }) => phone in lesson.sounds && status !== "good")
     .map((sound) => ({ ...sound, word: word.text })))[0];
   if (score < 45) {
     $("lesson-result").textContent = "That was too far from the phrase. Listen and try again.";
   } else if (!missed) {
     $("lesson-result").textContent = "You got the sound of this lesson. Well done!";
-  } else if (missed.heard === lesson.mistakes[missed.phone]) {
-    $("lesson-result").textContent = `In “${missed.word}” I heard /${missed.heard}/ instead of /${missed.phone}/. ${lesson.fix}`;
   } else {
-    $("lesson-result").textContent = `Listen to “${missed.word}” again. `
-      + (missed.heard ? `I heard /${missed.heard}/ instead of /${missed.phone}/.` : `I did not hear its /${missed.phone}/.`);
+    const heard = missed.heard ? `I heard /${missed.heard}/ instead of /${missed.phone}/` : `I did not hear /${missed.phone}/`;
+    $("lesson-result").textContent = `${heard} in “${missed.word}”. ${lesson.sounds[missed.phone].fix}`;
   }
 }
 
 $("next").onclick = () => {
-  openStep(step + 1);
+  if (step < steps.length - 1) openStep(step + 1);
+  else openLesson(lessons[lessons.indexOf(lesson) + 1]);
   $("step").focus();
 };
 $("lessons").onchange = () => openLesson(lessons[$("lessons").value]);
 $("mode-free").onclick = () => openLesson(null);
 $("mode-tutorial").onclick = () => run("Opening the lessons…", async () => {
   if (!lessons.length) lessons = await (await api("lessons.json")).json();
-  openLesson(lessons[0]);
+  let last = "";
+  try {
+    last = localStorage.getItem(LAST_KEY);
+  } catch { /* same */ }
+  openLesson(lessons.find(({ title }) => title === last) || lessons[0]);
 });
