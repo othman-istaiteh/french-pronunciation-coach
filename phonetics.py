@@ -98,6 +98,13 @@ _RESPELL = [
     (r"\b(?P<word>plus)(?= ou moins\b)", ["pluze", "plus"]),
     (r"\b(?P<word>plus)(?= (?:que\b|qu'|de\b|d'|des\b))", ["plus", "plusse"]),  # plus de pain
     (r"\b[ldmtsc]es (?P<word>fils)\b", ["fisse", "fils"]),  # sons, or threads
+    (r"\b(?P<word>dos)\b", ["dô"]),  # espeak reads it like the computer word
+    (r"\b[ldmtscnv][eo]s (?P<word>os)\b", ["eaux"]),  # bones: the s is silent in the plural
+    (r"(?:\btu |\bt')(?P<word>as)\b", ["a", "as"]),  # tu as un vélo: few people link it
+    (
+        r"(?<!\bpour )\b(?P<word>cent)(?= (?:(?!une?\b|onz|et\b|ou\b|à\b)[aeiouéèêâîô]|(?:homme|heure|habitant|histoire|hôtel)))",
+        ["cente", "cent"],
+    ),  # cent ans, but cent un
 ]
 _NEGATIVE = re.compile(r"\b(?:ne\b|n')", re.IGNORECASE)  # "ne ... plus" never has the s
 
@@ -106,7 +113,7 @@ def spellings(text: str) -> list[str]:
     """Every accepted reading of the text, spelled for espeak. The first is the usual one."""
     choices = {}
     for pattern, options in _RESPELL:
-        if "fils" not in options and _NEGATIVE.search(text):
+        if "plus" in options and _NEGATIVE.search(text):
             continue
         for match in re.finditer(pattern, text, re.IGNORECASE):
             choices.setdefault(match.span("word"), options)

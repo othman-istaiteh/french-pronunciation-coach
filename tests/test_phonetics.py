@@ -96,6 +96,24 @@ def test_the_voice_uses_the_usual_reading():
     assert spellings("Bonjour") == ["Bonjour"]
 
 
+@pytest.mark.parametrize(
+    "text, sounds",
+    [
+        ("J'ai mal au dos", "ʒe mal o do"),
+        ("les os", "lez o"),
+        ("un os", "œ̃n ɔs"),
+        ("cent ans", "sɑ̃t ɑ̃"),
+        ("cent hommes", "sɑ̃t ɔm"),
+        ("cent un", "sɑ̃ œ̃"),
+        ("Tu as un vélo", "ty a œ̃ velo"),
+        ("T'as un vélo", "ta œ̃ velo"),
+    ],
+)
+def test_words_that_espeak_reads_wrongly(text, sounds):
+    words = text_to_words(text, spellings(text)[0])
+    assert " ".join("".join(word["phones"]) for word in words) == unicodedata.normalize("NFD", sounds)
+
+
 def test_unrelated_speech_scores_low():
     assert check("bonjour", "meʁsi")["score"] < 30
 

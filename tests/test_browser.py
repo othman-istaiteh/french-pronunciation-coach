@@ -250,25 +250,41 @@ def test_the_first_language_chooses_where_to_start(page):
     page.click("#mode-tutorial")
     expect(page.locator("#step")).not_to_be_empty()
     everything = sorted(page.locator("#lessons option").all_inner_texts())
+    opened = page.locator("#lessons option:checked")
+    page.select_option("#lessons", label="Liaison, as in les amis")
     page.select_option("#tongue", "Arabic")
     start = page.locator("#lessons optgroup").first
     expect(start).to_have_attribute("label", "Start here if you speak Arabic")
     expect(start).to_contain_text("“p” and “b”")
+    expect(opened).to_have_text("The relaxed “e”, as in le")
     assert sorted(page.locator("#lessons option").all_inner_texts()) == everything
 
-    # The next lesson is the next one of that group, also after a reload.
-    titles = page.locator("#lessons option").all_inner_texts()
-    page.select_option("#lessons", label="“k” and “g”, as in classe and glace")
+    # The next lesson is the next one in the list, also after a reload.
+    page.select_option("#lessons", label="“è”, as in mère")
     page.click("#steps button >> text=Remember")
-    following = titles[titles.index("“k” and “g”, as in classe and glace") + 1]
-    expect(page.locator("#next")).to_have_text(f"Next lesson: {following}")
+    expect(page.locator("#next")).to_have_text("Next lesson: “an”, as in blanc")
     page.reload()
     page.click("#mode-tutorial")
     expect(page.locator("#tongue")).to_have_value("Arabic")
-    expect(page.locator("#lessons option:checked")).to_have_text("“k” and “g”, as in classe and glace")
+    expect(opened).to_have_text("“è”, as in mère")
 
+    page.click("#steps button >> text=Remember")
     page.select_option("#tongue", "")
     expect(page.locator("#lessons optgroup").first).to_have_attribute("label", "Vowels")
+    expect(opened).to_have_text("“è”, as in mère")
+    expect(page.locator("#next")).to_have_text("Next lesson: “o”, as in beau and porte")
+
+
+def test_the_lesson_cannot_change_during_a_recording(page):
+    page.click("#mode-tutorial")
+    page.click("#steps button >> text=Say")
+    page.click("#record")
+    expect(page.locator("#record")).to_have_text("Stop")
+    for control in ("#tongue", "#lessons", "#mode-free", "#next"):
+        expect(page.locator(control)).to_be_disabled()
+    page.wait_for_timeout(500)
+    page.click("#record")
+    expect(page.locator("#tongue")).to_be_enabled()
 
 
 def test_a_lesson_that_checks_the_whole_phrase(page, recogniser):

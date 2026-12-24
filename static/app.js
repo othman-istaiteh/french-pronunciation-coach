@@ -25,7 +25,7 @@ function refresh() {
   $("record").textContent = recording ? "Stop" : "Record";
   $("record").classList.toggle("recording", recording);
   $("text").disabled = busy || recording;
-  for (const button of document.querySelectorAll("#modes button, #lessons, #steps button, #next, .choices button, #step .more button")) button.disabled = busy || recording;
+  for (const button of document.querySelectorAll("#modes button, #tongue, #lessons, #steps button, #next, .choices button, #step .more button")) button.disabled = busy || recording;
   for (const button of document.querySelectorAll("#step .sound")) button.disabled = !ready || busy || recording;
 }
 

@@ -247,8 +247,11 @@ $("tongue").onchange = () => {
 };
 $("mode-free").onclick = () => { if (lesson) openLesson(null); };
 $("mode-tutorial").onclick = () => lesson || run("Opening the lessons…", async () => {
-  if (!lessons.length) lessons = await (await api("lessons.json")).json();
-  $("tongue").value = recall(TONGUE_KEY) || "";
+  if (!lessons.length) {
+    lessons = await (await api("lessons.json")).json();
+    $("tongue").value = recall(TONGUE_KEY) || "";
+    if ($("tongue").selectedIndex < 0) $("tongue").value = ""; // a language that is no longer offered
+  }
   const last = recall(LAST_KEY);
-  openLesson(lessons.find(({ title }) => title === last) || lessons.find(isHard) || lessons[0]);
+  openLesson(lessons.find(({ title }) => title === last) || lessons[0]);
 });
