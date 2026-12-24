@@ -112,6 +112,8 @@ _END = r"(?=\s*(?:[.,;:!?…]|$))"
 # Words that espeak reads wrongly, and a spelling that it reads correctly.
 _READINGS = json.loads(Path(__file__).with_name("readings.json").read_text(encoding="utf-8"))
 _MISREAD = rf"\b(?<!e-)(?P<word>{'|'.join(sorted(_READINGS, key=len, reverse=True))})(?=s?\b)"
+_ALONE = r"(?= (?:à|aux?|en|dans|sur|sous|par|avec|chez|contre|et|ici|qui|pour(?! cent))\b)"
+_NO_NOUN = r"(?= (?:est|et|ou|à|en|a|avril|août|octobre)\b)"
 _RESPELL = [
     (r"\b(?P<word>je suis)\b", ["je suis", "chuis"]),
     (r"\b(?P<word>je sais)\b", ["je sais", "chais"]),
@@ -122,6 +124,15 @@ _RESPELL = [
     (rf"\b(?P<word>huit)(?= (?:plus|moins) {_NUMBER}\b)", ["huite"]),
     (r"\b(?P<word>vingt)(?= (?:homme|heure|habit|histoire|hôtel|hectare|hiver|huître)s?\b)", ["vinte"]),
     (r"\b(?:un|le|mon|ton|son|ce|en|des|les|mes|tes|ses|nos|vos|petit|vieux) (?P<word>(?-i:jean))\b", ["djine"]),
+    # six, dix and huit on their own keep their last sound
+    (rf"\b(?P<word>six){_ALONE}", ["sisse"]),
+    (rf"\b(?P<word>dix){_ALONE}", ["disse"]),
+    (rf"\b(?P<word>huit){_ALONE}", ["huite"]),
+    (rf"\b(?P<word>premier){_NO_NOUN}", ["premié"]),
+    (rf"\b(?P<word>dernier){_NO_NOUN}", ["dernié"]),
+    (r"\b(?:une|la|des|les) (?P<word>vis)\b", ["visse"]),
+    (r"\b(?:ils|elles|qui|les \w+s) (?:se |ne |les? |la )?(?P<word>ferment)\b", ["ferme"]),
+    (r"(?:^|[,;:.!?] )en (?P<word>plus)\b", ["plusse", "plus"]),
     # Here the recogniser has habits of its own, so what it writes for correct speech is accepted too.
     (r"\b(?:\w+-)*(?P<word>dix)(?=-huit)", ["dix", "disse"]),
     (r"\bquatre-(?P<word>vingt)(?=-huit\b)", ["vin", "vinte"]),
@@ -164,8 +175,10 @@ _RESPELL = [
     # quat' livres: in everyday speech the end drops before a consonant
     (rf"\b(?P<word>vingt-quatre)(?= {_CONSONANT})", ["vingt-quatre", "vinte-katte"]),
     (rf"\b(?<!vingt-)(?P<word>quatre)(?= {_CONSONANT})", ["quatre", "quatte"]),
-    (rf"\b(?P<word>notre)(?= {_CONSONANT})", ["notre", "notte"]),
-    (rf"\b(?P<word>votre)(?= {_CONSONANT})", ["votre", "votte"]),
+    (rf"\b(?P<word>notre)(?= {_CONSONANT})", ["nottre", "notte"]),
+    (r"\b(?P<word>notre)\b", ["nottre"]),
+    (rf"\b(?P<word>votre)(?= {_CONSONANT})", ["vottre", "votte"]),
+    (r"\b(?P<word>votre)\b", ["vottre"]),
     (r"\b(?P<word>e-?mail)(?=s?\b)", ["imèle"]),
     (r"\b(?P<word>new)(?=[ -]york\b)", ["nou"]),
     (r"\bnew[ -](?P<word>york)\b", ["yorque"]),
@@ -187,6 +200,8 @@ _RESPELL = [
     (r"^(?P<word>bon)(?= (?:appétit|anniversaire|après-midi)\b)", ["bonne", "bon"]),
     (rf"\ben (?P<word>plein)(?= {_LINKED})", ["pleine", "plein"]),
     (rf"\b(?P<word>ancien)(?= {_LINKED})", ["ancienne", "ancien"]),
+    (rf"\b(?P<word>prochain)(?= {_LINKED})", ["prochaine", "prochain"]),
+    (rf"\b(?P<word>certain)(?= {_LINKED})", ["certaine", "certain"]),
     (r"\b(?P<word>moyen)(?= âge\b)", ["moyenne", "moyen"]),
     (r"(?:^|[,;:.!?] |\b(?:est|mais|et|car|que) )en (?P<word>fait)\b", ["faite", "fait"]),
     (r"\b(?<!il )(?<!elle )(?<!on )(?<!qui )(?<!ça )(?<!')en (?P<word>fait)\b", ["fait", "faite"]),
@@ -223,7 +238,7 @@ def spellings(text: str) -> list[str]:
                 continue
             add(match, options)
     for match in re.finditer(_MISREAD, text, re.IGNORECASE):
-        add(match, [_READINGS[match["word"].lower()]])
+        add(match, [_READINGS.get(match["word"].lower(), match["word"])])
     readings = []
     for picks in itertools.islice(itertools.product(*choices.values()), 16):
         reading = text
@@ -321,7 +336,7 @@ def _is_vowel(phone: str) -> bool:
 
 def _makes_a_syllable(phone: str) -> bool:
     """Not the y sound at the end of "soleil"."""
-    return phone[0] in VOWELS or phone.startswith("ə")
+    return phone[0] in VOWELS or phone[0] in "œə"
 
 
 @lru_cache(maxsize=5_000)
@@ -421,7 +436,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             continue
         _, word, i = expected[len(marks)]
         status = _status(want, got) if got else "missing"
-        skipped = want == "ə" or _letters(words[word]["text"]) == "y"  # il y a: "ya" in everyday speech
+        skipped = want == "ə" or (want == "i" and _swallows_its_y(words, word))
         following = expected[len(marks) + 1][0] if len(marks) + 1 < len(expected) else None
         # The recogniser writes "eu une" with a single "u", and "roses sont" with a single "s".
         merged = want in (following, _BUZZ.get(following)) or (
@@ -434,6 +449,10 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             continue
         if _BUZZ.get(got) == want and position < len(heard) and heard[position] in _BUZZ:
             status = "good"  # absent: "apsent", tout de suite: "toutsuite"
+        if (want, got) == ("n", "ɲ") and _letters(words[word]["text"]).replace("’", "'") == "n'y":
+            status = "good"  # il n'y a: "il nya"
+        if (want, got, following) == ("s", "z", "m"):
+            status = "good"  # tourisme
         if want == "ŋ" and got == "n":
             status = "good"  # the recogniser hardly knows this sound
         if status == "close" and _both_are_french(_letters(words[word]["text"]), words[word]["phones"], i, got):
@@ -487,6 +506,8 @@ _MUST_LINK = set(
     "derniers dernières mauvais mauvaises chers chères mêmes différents différentes".split()
 )
 _NO_LINK_NEEDED = set("et ou à au aux aussi ici avec".split())  # beaux et grands, chez nous à Paris
+_ONE_THING = set("un le mon ton son ce du au".split())
+_NOT_COUNTED = set("avril août octobre encore aujourd'hui en après avant".split())
 _PREPOSITIONS = set("avec chez pour sans entre de à contre sur".split())
 _VERBS = set("est ont a avait avaient était étaient".split())  # les autres ont faim
 
@@ -529,8 +550,8 @@ def _link(words: list[dict], word: int, i: int) -> str | None:
         return "must" if text in ("un", "mon", "ton", "son", "on", "en", "aucun") else "optional"
     if text in ("beaucoup", "trop") and phones[i] == "p":
         return "optional"
-    if text in ("deux", "trois") and following in ("avril", "août", "octobre"):
-        return "optional"  # le deux avril
+    if text in ("deux", "trois", "six", "dix") and following in _NOT_COUNTED:
+        return "optional"  # le deux avril, j'en veux deux encore
     if not (phones[i] == "z" and text.endswith(("s", "x", "z")) or phones[i] == "t" and text.endswith(("t", "d"))):
         return None
     before = _letters(words[word - 1]["text"]) if word else ""
@@ -548,6 +569,19 @@ def _adds_own_link(words: list[dict], expected: list[tuple], here: int, heard: s
     if not 0 < here < len(expected) or expected[here - 1][1] == expected[here][1]:
         return False
     text, following = _letters(words[expected[here - 1][1]]["text"]), _letters(words[expected[here][1]]["text"])
+    first = max(0, expected[here - 1][1] - 2)
+    *subject, before = [""] + [_letters(word["text"]) for word in words[first : expected[here - 1][1]]]
+    if before in _ONE_THING and subject[-1:] not in (
+        ["je"],
+        ["tu"],
+        ["il"],
+        ["elle"],
+        ["on"],
+        ["nous"],
+        ["vous"],
+        ["ne"],
+    ):
+        return False  # never after a singular noun, as in "le chat aime", but after a verb, as in "je le dis à"
     ending = {"z": ("s", "x", "z"), "t": ("t", "d")}.get(heard)
     linked = re.match(_LINKED, following) or following in _NO_LINK_NEEDED - {"et", "ou"}
     return bool(ending and text.endswith(ending) and text != "et" and linked)
@@ -608,14 +642,34 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
 
 def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
     """Before the last syllable, French speakers say "joli" with either "o", and "dessert" with "é" or "è"."""
+    if text.startswith("pays") and {phones[i], heard} == {"e", "ɛ"}:
+        return True
     if not any(map(_makes_a_syllable, phones[i + 1 :])):
+        if re.search("(oque|ogue)s?$|^[nv]otre$", text) and {phones[i], heard} == {"o", "ɔ"}:
+            return True  # the recogniser mixes them up here
         if i == len(phones) - 1 and (phones[i], heard) == ("o", "ɔ"):
             return True  # no French word ends in "ɔ", so the recogniser is wrong here
         if text in ("les", "des", "ces", "mes", "tes", "ses", "est", "c'est", "t'es", "es", "sais", "j'sais", "eh"):
             return {phones[i], heard} == {"e", "ɛ"}
+        if text.endswith("ai") and i == len(phones) - 1:
+            return {phones[i], heard} == {"e", "ɛ"}  # je serai, le quai
         if text in ("premier", "dernier"):
             return heard == "ɛ"  # premier étage
+        if (phones[i], heard) == ("o", "ɔ") and not re.search("au|ô", text):
+            return True  # notes: espeak expects a closed "o" in many plurals
         return phones[i + 1 : i + 2] == ["z"] and {phones[i], heard} == {"o", "ɔ"}  # rose
+    after = phones[i + 1 : i + 3]
+    if (phones[i], heard) == ("e", "ɛ") and (
+        len(after) == 2 and not any(map(_makes_a_syllable, after)) or "ə" in after
+    ):
+        return True  # médecin, événement
+    if (
+        (phones[i], heard) == ("e", "ɛ")
+        and text.startswith("ess")
+        or (phones[i], heard) == ("ɛ", "e")
+        and after[0] in "skt"
+    ):
+        return True  # essayer, destin, section, maîtrise
     return {phones[i], heard} == {"o", "ɔ"} or (
         (phones[i], heard) == ("ɛ", "e") and _is_vowel("".join(phones[i + 2 : i + 3]) or "-")
     )
@@ -627,6 +681,15 @@ def _loses_its_voice(words: list[dict], word: int) -> bool:
     if text == "je" and word + 1 < len(words):
         phones = [phones[0], *words[word + 1]["phones"]]
     return text.startswith(("j'", "je")) and len(phones) > 1 and phones[1] in "ptksf"
+
+
+def _swallows_its_y(words: list[dict], word: int) -> bool:
+    """In everyday speech, "il y a" sounds like "ya", and "il n'y a" like "il nya"."""
+    text, before = (_letters(words[i]["text"]).replace("’", "'") if i >= 0 else "" for i in (word, word - 1))
+    following = _letters(words[word + 1]["text"]) if word + 1 < len(words) else ""
+    return (
+        text in ("y", "n'y") and re.search(r"(^|il|elle|on|ça)$", before) and re.match(r"(a|av.*|aur.*|en)$", following)
+    )
 
 
 def _starts_with_two_consonants(word: dict) -> bool:

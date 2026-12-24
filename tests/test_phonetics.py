@@ -127,6 +127,17 @@ def test_the_most_frequent_mistake_comes_first():
         ("Il est au parking", "ilɛtopaʁkin"),
         ("Je suis en Suisse", "ʃɥizɑ̃sɥis"),
         ("Je sais pas", "ʃɛpa"),
+        ("Je le dis à Paul", "ʒələdizapɔl"),
+        ("Ce pays est grand", "səpɛiɛɡʁɑ̃"),
+        ("Votre machine", "votʁmaʃin"),
+        ("Je serai là", "ʒəsəʁɛla"),
+        ("Le médecin est là", "ləmɛdsɛ̃ɛla"),
+        ("Le bonheur", "ləbonœʁ"),
+        ("Le tourisme", "lətuʁizm"),
+        ("mes notes", "menɔt"),
+        ("Il n'y a pas de problème", "ilnjapadəpʁɔblɛm"),
+        ("Le premier est arrivé", "ləpʁəmjeɛtaʁive"),
+        ("le premier étage", "ləpʁəmjɛʁetaʒ"),
         ("À bientôt", "abjɛ̃tɔ"),
         ("La vie est belle", "lavilɛbɛl"),
         ("La pluie est froide", "laplɥidɛfʁwad"),
@@ -412,6 +423,51 @@ def test_vingt_heures_needs_its_t():
         ("Jean est là", "ʒɑ̃ɛla"),
         ("Ben est là", "bɛnɛla"),
         ("L'est de la France", "lɛstdəlafʁɑ̃s"),
+        ("notre ami", "nɔtʁami"),
+        ("votre maison", "vɔtʁmɛzɔ̃"),
+        ("mon ancien ami", "mɔ̃nɑ̃sjɛnami"),
+        ("en plein air", "ɑ̃plɛnɛʁ"),
+        ("Bon appétit", "bɔnapeti"),
+        ("Comment allez-vous", "kɔmɑ̃talevu"),
+        ("un héros", "œ̃eʁo"),
+        ("j'en peux plus", "ʒɑ̃pøply"),
+        ("se fier à", "səfjea"),
+        ("quatre-vingt-cinq", "katʁvɛ̃sɛ̃k"),
+        ("un bon ami", "œ̃bɔnami"),
+        ("t'es où", "tɛu"),
+        ("six plus deux", "sisplysdø"),
+        ("huit moins un", "yitmwɛ̃zœ̃"),
+        ("dix plus un", "displysœ̃"),
+        ("vingt hommes", "vɛ̃tɔm"),
+        ("la cheville", "laʃəvij"),
+        ("une BD", "ynbede"),
+        ("un CDI", "œ̃sedei"),
+        ("j'm'appelle", "ʒəmapɛl"),
+        ("j'crois", "ʒkʁwa"),
+        ("pas d'problème", "padpʁɔblɛm"),
+        ("un p'tit café", "œ̃ptikafe"),
+        ("quat' ans", "katɑ̃"),
+        ("un aut' jour", "œ̃notʒuʁ"),
+        ("ben oui", "bɛ̃wi"),
+        ("deux fils", "døfis"),
+        ("mon fils", "mɔ̃fis"),
+        ("un e-mail", "œ̃nimɛl"),
+        ("le Moyen Âge", "ləmwajɛnaʒ"),
+        ("mieux en mieux", "mjøzɑ̃mjø"),
+        ("des os", "dezo"),
+        ("cent ans", "sɑ̃tɑ̃"),
+        ("allons-nous à", "alɔ̃nua"),
+        ("parlent-ils anglais", "paʁltilɑ̃ɡlɛ"),
+        ("plus ou moins", "plyzumwɛ̃"),
+        ("Le premier et le dernier", "ləpʁəmjeelədɛʁɲe"),
+        ("six en tout", "sisɑ̃tu"),
+        ("dix à table", "disatabl"),
+        ("huit sur dix", "yitsyʁdis"),
+        ("le prochain arrêt", "ləpʁoʃɛnaʁɛ"),
+        ("un certain âge", "œ̃sɛʁtɛnaʒ"),
+        ("une vis", "ynvis"),
+        ("la compagnie", "lakɔ̃paɲi"),
+        ("nos écoles", "nozekɔl"),
     ],
 )
 def test_the_first_reading(text, sounds):
@@ -428,3 +484,26 @@ def test_words_the_recogniser_cannot_write_are_not_judged(phrase, heard):
 def test_parking_ends_with_ng():
     [tip] = assess("Le parking est grand", "ləpaʁkisɛɡʁɑ̃")["tips"]
     assert "as in English “parking”" in tip["advice"]
+
+
+@pytest.mark.parametrize(
+    "text, heard",
+    [
+        ("Ils démarrent", "ildemaʁ"),
+        ("Ils imposent", "ilzɛ̃poz"),
+        ("Les voitures roulent vite", "levwatyʁʁulvit"),
+        ("Les magasins ferment", "lemaɡazɛ̃fɛʁm"),
+    ],
+)
+def test_silent_ent_is_never_expected(text, heard):
+    assert assess(text, heard)["score"] == 100
+    assert "ending" in assess(text.removesuffix(" vite"), heard.removesuffix("vit") + "ɑ̃")["tips"][0]["what"]
+
+
+@pytest.mark.parametrize("text, heard", [("Tu y penses souvent", "typɑ̃ssuvɑ̃"), ("Je vais y aller", "ʒəvɛale")])
+def test_y_is_only_swallowed_before_a_form_of_avoir(text, heard):
+    assert "“y”" in assess(text, heard)["tips"][0]["what"]
+
+
+def test_a_singular_noun_is_never_linked():
+    assert "between “chat” and “aime”" in assess("Le chat aime le lait", "ləʃatɛmləlɛ")["tips"][0]["what"]
