@@ -98,6 +98,8 @@ _RESPELL = [
     (r"\b(?P<word>plus)(?= ou moins\b)", ["pluze", "plus"]),
     (r"\b(?P<word>plus)(?= (?:que\b|qu'|de\b|d'|des\b))", ["plus", "plusse"]),  # plus de pain
     (r"\b[ldmtsc]es (?P<word>fils)\b", ["fisse", "fils"]),  # sons, or threads
+    # quat' livres: in everyday speech the end drops before a consonant
+    *((rf"\b(?P<word>{w}re)(?= [bcdfgjklmnpqrstvwxz])", [f"{w}re", f"{w}te"]) for w in ("quat", "not", "vot")),
     (r"\b(?P<word>dos)\b", ["dô"]),  # espeak reads it like the computer word
     (r"\b[ldmtscnv][eo]s (?P<word>os)\b", ["eaux"]),  # bones: the s is silent in the plural
     (r"(?:\btu |\bt')(?P<word>as)\b", ["a", "as"]),  # tu as un vélo: few people link it

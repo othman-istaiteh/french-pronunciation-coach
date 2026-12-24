@@ -192,7 +192,7 @@ const draw = {
     phrases.append(...lesson.say.map((text) => {
       const node = button(text, () => {
         lessonPhrase = text;
-        $("result").hidden = true;
+        forgetResult();
         for (const other of phrases.children) other.setAttribute("aria-pressed", other === node);
       });
       node.setAttribute("aria-pressed", text === lessonPhrase);

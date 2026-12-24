@@ -84,6 +84,7 @@ def test_mistakes_line_up():
         ("Moi non plus", ["mwa nɔ̃ ply"], ["mwa nɔ̃ plys"]),
         ("Elle est plus grande", ["ɛl ɛ ply ɡʁɑ̃d"], ["ɛl ɛ plys ɡʁɑ̃d"]),
         ("Les fils", ["le fis", "le fil"], []),
+        ("quatre livres", ["katʁ livʁ", "kat livʁ"], ["ka livʁ"]),
     ],
 )
 def test_words_with_several_pronunciations(text, right, wrong):

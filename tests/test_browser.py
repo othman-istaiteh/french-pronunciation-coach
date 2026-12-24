@@ -155,6 +155,15 @@ def test_listen(page):
         expect(page.locator("#message")).to_have_text("")
 
 
+def test_choosing_another_phrase_stops_your_recording(page):
+    record(page)
+    page.evaluate("document.querySelector('#playback').loop = true")
+    page.evaluate("document.querySelector('#playback').play()")
+    page.click("#examples button >> nth=0")
+    expect(page.locator("#result")).to_be_hidden()
+    assert page.evaluate("document.querySelector('#playback').paused")
+
+
 def test_silent_microphone(page):
     page.evaluate(MICROPHONE, 0)
     record(page)

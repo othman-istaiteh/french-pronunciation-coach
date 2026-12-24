@@ -232,11 +232,18 @@ function render(result) {
 
 // --- Start-up ----------------------------------------------------------------
 
-$("text").oninput = () => { $("result").hidden = true; };
+// The result belongs to the phrase that was said, so it goes away with it.
+function forgetResult() {
+  quiet();
+  $("result").hidden = true;
+}
+
+$("playback").onplay = () => voice.pause();
+$("text").oninput = forgetResult;
 for (const button of $("examples").children) {
   button.onclick = () => {
     $("text").value = button.textContent;
-    $("result").hidden = true;
+    forgetResult();
   };
 }
 

@@ -18,7 +18,7 @@ body {
   padding: 24px 16px;
   background: var(--bg);
   color: var(--text);
-  font: 17px/1.5 system-ui, sans-serif;
+  font: 1.0625rem/1.5 system-ui, sans-serif;
 }
 main {
   max-width: 620px;
@@ -94,6 +94,8 @@ figure svg { width: 100%; max-width: 150px; }
 #score { margin: 0 0 12px; font-size: 1.5rem; font-weight: 700; }
 #words { display: flex; flex-wrap: wrap; gap: 12px 24px; }
 .word { display: grid; }
+/* Fonts that put the nasal sign on the right letter. Some system fonts do not. */
+.ipa, .phones, #tips strong { font-family: "DejaVu Sans", "Lucida Grande", "Segoe UI", sans-serif; }
 .ipa, .phones { font-size: 1.5rem; }
 .phones span { padding: 0 1px; }
 #heard { font-size: 1.1rem; }
