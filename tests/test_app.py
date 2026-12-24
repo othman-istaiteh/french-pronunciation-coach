@@ -72,6 +72,10 @@ def test_bad_audio(client, body, status):
     assert post(client, body=body).status_code == status
 
 
+def test_quiet_speech_is_accepted(client):
+    assert post(client, body=tone(volume=0.002)).status_code == 200
+
+
 def test_not_ready(client, monkeypatch):
     monkeypatch.setattr(server.coach, "state", "loading")
     assert post(client).status_code == 503

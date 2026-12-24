@@ -5,6 +5,7 @@ const MAX_SECONDS = 20;
 let ready = false;
 let busy = false;
 let recorder = null;
+let microphone = "";
 let playbackUrl = null;
 const voice = new Audio();
 
@@ -67,7 +68,7 @@ $("listen").onclick = () => run("Preparing the voice…", async () => {
 $("record").onclick = () => {
   if (recorder) recorder.stop();
   else run("Waiting for the microphone…", startRecording).then(() => {
-    if (recorder) show("Recording. Say the phrase, then press Stop.");
+    if (recorder) show(`Recording with ${microphone}. Say the phrase, then press Stop.`);
   });
 };
 
@@ -85,6 +86,7 @@ async function startRecording() {
       ? "No microphone was found."
       : "The microphone is blocked. Allow it in your browser and system settings, then try again.");
   }
+  microphone = stream.getAudioTracks()[0].label || "your microphone";
   $("result").hidden = true;
 
   const chunks = [];
@@ -95,7 +97,13 @@ async function startRecording() {
     clearTimeout(timer);
     stream.getTracks().forEach((track) => track.stop());
     recorder = null;
-    run("Checking your pronunciation…", () => check(new Blob(chunks, { type: current.mimeType })));
+    run("Checking your pronunciation…", async () => {
+      try {
+        await check(new Blob(chunks, { type: current.mimeType }));
+      } catch (error) {
+        throw new Error(`${error.message} (Microphone used: ${microphone})`);
+      }
+    });
   };
   current.start();
   recorder = current;

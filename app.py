@@ -22,6 +22,7 @@ import phonetics
 SAMPLE_RATE = 16_000
 MAX_TEXT = 200  # characters
 MAX_SECONDS = 30
+SILENCE = 0.0005  # the recogniser copes with very quiet speech, so only reject a dead microphone
 STATIC = Path(__file__).parent / "static"
 
 log = logging.getLogger("uvicorn.error")
@@ -127,8 +128,8 @@ async def check(text: str, request: Request):
 def assess(text: str, audio: np.ndarray) -> dict:
     if len(audio) < SAMPLE_RATE * 0.2:
         raise HTTPException(422, "That was too short. Record again and speak after pressing the button.")
-    if np.abs(audio).max() < 0.01:
-        raise HTTPException(422, "I could not hear anything. Check your microphone and try again.")
+    if np.abs(audio).max() < SILENCE:
+        raise HTTPException(422, "The recording is silent. The microphone may be muted, or the wrong one.")
     heard = coach.recogniser.transcribe(audio)
     if not phonetics.split_phones(heard):
         raise HTTPException(422, "I could not make out any speech. Try again, a little louder.")
