@@ -246,6 +246,31 @@ def test_every_lesson_opens(page):
     expect(page.locator("#lessons option:checked")).to_have_text(titles[-1])
 
 
+def test_the_first_language_chooses_where_to_start(page):
+    page.click("#mode-tutorial")
+    expect(page.locator("#step")).not_to_be_empty()
+    everything = sorted(page.locator("#lessons option").all_inner_texts())
+    page.select_option("#tongue", "Arabic")
+    start = page.locator("#lessons optgroup").first
+    expect(start).to_have_attribute("label", "Start here if you speak Arabic")
+    expect(start).to_contain_text("“p” and “b”")
+    assert sorted(page.locator("#lessons option").all_inner_texts()) == everything
+
+    # The next lesson is the next one of that group, also after a reload.
+    titles = page.locator("#lessons option").all_inner_texts()
+    page.select_option("#lessons", label="“k” and “g”, as in classe and glace")
+    page.click("#steps button >> text=Remember")
+    following = titles[titles.index("“k” and “g”, as in classe and glace") + 1]
+    expect(page.locator("#next")).to_have_text(f"Next lesson: {following}")
+    page.reload()
+    page.click("#mode-tutorial")
+    expect(page.locator("#tongue")).to_have_value("Arabic")
+    expect(page.locator("#lessons option:checked")).to_have_text("“k” and “g”, as in classe and glace")
+
+    page.select_option("#tongue", "")
+    expect(page.locator("#lessons optgroup").first).to_have_attribute("label", "Vowels")
+
+
 def test_a_lesson_that_checks_the_whole_phrase(page, recogniser):
     page.click("#mode-tutorial")
     page.select_option("#lessons", label="Joining two vowels, as in tu as")

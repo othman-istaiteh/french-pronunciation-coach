@@ -2,7 +2,7 @@
 
 Type a French phrase, listen to it, say it, and see which sounds to work on.
 
-The **Tutorial** tab has short lessons on sounds that learners often find hard. Most of them show how to make a sound, let you hear and guess the difference between two words, check you when you say it, and explain how it is written. There are 30, from single sounds to liaison and rhythm, in `static/lessons.json`.
+The **Tutorial** tab has short lessons on sounds that learners often find hard. Most of them show how to make a sound, let you hear and guess the difference between two words, check you when you say it, and explain how it is written. There are 39, from single sounds to liaison, rhythm and reading, in `static/lessons.json`. Choose your first language to start with the sounds that are often hard for its speakers.
 
 Everything runs on your own computer. Your recordings are never saved or sent anywhere.
 
@@ -41,7 +41,7 @@ If port 8000 is taken, set the `PORT` environment variable, or change the first 
 2. A [wav2vec2 model](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) writes down the sounds in your recording. It tends to correct mistakes by itself, so the app takes a second look inside the model for “ou” said instead of “u”, for “an” and “on” mixed up, and for the “s” of “plus”.
 3. The app lines the two up, scores them, and explains the main sound to work on.
 
-The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist.
+The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist. It rarely notices a missing liaison after “vous” or “nous”.
 
 | File | What it does |
 | --- | --- |

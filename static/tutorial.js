@@ -1,8 +1,10 @@
 // The lessons. Each one goes through the same steps, one on screen at a time.
+// "hard_for" names the first languages whose speakers should start with the lesson.
 // Lessons without "pairs" have nothing to compare, and those without "sounds" check the whole phrase.
 // It shares phrase(), say(), run() and element() with app.js.
 
 const LAST_KEY = "lesson"; // the title of the last lesson opened
+const TONGUE_KEY = "tongue"; // the first language of the learner
 const LIPS = {
   round: { outer: [27, 24], inner: [10, 8] },
   spread: { outer: [46, 17], inner: [32, 5] },
@@ -44,6 +46,26 @@ function realVoice(word) {
   return play(`voices/${name}-${turns[word] + 1}.mp3`);
 }
 
+function remember(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch { /* no storage: the tutorial starts from the beginning each time */ }
+}
+
+function recall(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+const isHard = ({ hard_for = [] }) => hard_for.includes($("tongue").value);
+const following = () => {
+  const order = [...lessons.filter(isHard), ...lessons.filter((item) => !isHard(item))];
+  return order[order.indexOf(lesson) + 1];
+};
+
 function openLesson(next) {
   quiet();
   show(...status);
@@ -59,19 +81,19 @@ function openLesson(next) {
   if (!lesson) return;
   lessonPhrase = lesson.say[0];
   steps = lesson.pairs ? ["Learn", "Hear", "Guess", "Say", "Remember"] : ["Learn", "Say", "Remember"];
-  try {
-    localStorage.setItem(LAST_KEY, lesson.title);
-  } catch { /* no storage: the tutorial opens at the first lesson */ }
+  remember(LAST_KEY, lesson.title);
   drawLessonList();
   openStep(0);
 }
 
 function drawLessonList() {
-  const groups = [...new Set(lessons.map(({ group }) => group))];
+  const first = `Start here if you speak ${$("tongue").value}`;
+  const groupOf = (item) => (isHard(item) ? first : item.group);
+  const groups = [...new Set([...lessons.filter(isHard), ...lessons].map(groupOf))];
   $("lessons").replaceChildren(...groups.map((name) => {
     const group = element("optgroup");
     group.label = name;
-    group.append(...lessons.filter((item) => item.group === name).map((item) => {
+    group.append(...lessons.filter((item) => groupOf(item) === name).map((item) => {
       const option = element("option", "", item.title);
       option.value = lessons.indexOf(item);
       option.selected = item === lesson;
@@ -96,11 +118,15 @@ function openStep(next) {
     if (i === step) node.setAttribute("aria-current", "step");
     return node;
   }));
-  const following = lessons[lessons.indexOf(lesson) + 1];
-  $("next").hidden = step === steps.length - 1 && !following;
-  $("next").textContent = step < steps.length - 1 ? `Next: ${steps[step + 1]}` : `Next lesson: ${following?.title}`;
+  drawNext();
   draw[steps[step]]();
   refresh();
+}
+
+function drawNext() {
+  const last = step === steps.length - 1;
+  $("next").hidden = last && !following();
+  $("next").textContent = last ? `Next lesson: ${following()?.title}` : `Next: ${steps[step + 1]}`;
 }
 
 const draw = {
@@ -206,16 +232,23 @@ function renderLesson({ score, words, extras }) {
 
 $("next").onclick = () => {
   if (step < steps.length - 1) openStep(step + 1);
-  else openLesson(lessons[lessons.indexOf(lesson) + 1]);
+  else openLesson(following());
   $("step").focus();
 };
 $("lessons").onchange = () => openLesson(lessons[$("lessons").value]);
+$("tongue").onchange = () => {
+  remember(TONGUE_KEY, $("tongue").value);
+  const start = lessons.find(isHard);
+  if (start) openLesson(start);
+  else {
+    drawLessonList();
+    drawNext();
+  }
+};
 $("mode-free").onclick = () => { if (lesson) openLesson(null); };
 $("mode-tutorial").onclick = () => lesson || run("Opening the lessons…", async () => {
   if (!lessons.length) lessons = await (await api("lessons.json")).json();
-  let last = "";
-  try {
-    last = localStorage.getItem(LAST_KEY);
-  } catch { /* same */ }
-  openLesson(lessons.find(({ title }) => title === last) || lessons[0]);
+  $("tongue").value = recall(TONGUE_KEY) || "";
+  const last = recall(LAST_KEY);
+  openLesson(lessons.find(({ title }) => title === last) || lessons.find(isHard) || lessons[0]);
 });
