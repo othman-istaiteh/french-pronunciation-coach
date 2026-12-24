@@ -36,7 +36,7 @@ If port 8000 is taken, set the `PORT` environment variable, or change the first 
 ## How it works
 
 1. [espeak-ng](https://github.com/espeak-ng/espeak-ng) turns the phrase into the sounds a French speaker would make.
-2. A [wav2vec2 model](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) writes down the sounds in your recording.
+2. A [WavLM model](https://huggingface.co/hugofara/wavlm-base-plus-phonemizer-fr-it) writes down the sounds in your recording.
 3. The app lines the two up, scores them, and explains up to three sounds to improve.
 
 The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. It is less reliable on single short words, and it often misses the “s” of “plus”, so the app accepts both ways of saying it where both exist.
@@ -59,4 +59,4 @@ The phrases for the second command are in `tests/phrases.csv`. To add a case, ad
 
 ## License
 
-The code is under the [MIT License](LICENSE). The [speech recogniser](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) is for non-commercial use only (CC BY-NC 4.0). The app also uses [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) with a French voice trained on the [SIWIS dataset](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0).
+The code is under the [MIT License](LICENSE). The [speech recogniser](https://huggingface.co/hugofara/wavlm-base-plus-phonemizer-fr-it) by Hugo Fara is under Apache 2.0, and is built on Microsoft's [WavLM](https://huggingface.co/microsoft/wavlm-base-plus) (CC BY-SA 3.0). The app also uses [Piper](https://github.com/OHF-Voice/piper1-gpl) (GPL-3.0) with a French voice trained on the [SIWIS dataset](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0).

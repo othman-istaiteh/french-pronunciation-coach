@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from huggingface_hub import hf_hub_download
 from piper_tts import PiperVoice
-from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
+from transformers import Wav2Vec2CTCTokenizer, Wav2Vec2FeatureExtractor, WavLMForCTC
 
 
 def download(repo: str, revision: str, files: list[str]) -> list[str]:
@@ -16,31 +16,41 @@ def download(repo: str, revision: str, files: list[str]) -> list[str]:
     return [hf_hub_download(repo, file, revision=revision) for file in files]
 
 
+class FrenchItalianWavLM(WavLMForCTC):
+    """WavLM whose last layer also takes the language: 0 for French, 1 for Italian."""
+
+    def __init__(self, config):
+        super().__init__(config)
+        self.lm_head = torch.nn.Linear(config.hidden_size + 1, config.vocab_size)
+
+    def french_logits(self, audio: torch.Tensor) -> torch.Tensor:
+        hidden = self.wavlm(audio).last_hidden_state
+        return self.lm_head(torch.nn.functional.pad(hidden, (0, 1)))  # adds the 0
+
+
 class Recogniser:
     """Speech to IPA.
 
-    Version 1 of this model garbles every phrase with "aujourd'hui". Version 2 is
-    about as good otherwise, but its licence is non-commercial (CC BY-NC 4.0).
+    Chosen by comparing seven models on tests/phrases.csv, with and without noise.
+    Cnam-LMSSC/wav2vec2-french-phonemizer-v2 is about as good, but non-commercial.
     """
 
-    REPO = "Cnam-LMSSC/wav2vec2-french-phonemizer-v2"
-    REVISION = "3f8280323ae80391119991e4937b4503dc3f056d"
-    FILES = [
-        "config.json", "model.safetensors", "preprocessor_config.json", "vocab.json",
-        "tokenizer_config.json", "special_tokens_map.json", "added_tokens.json",
-    ]
+    REPO = "hugofara/wavlm-base-plus-phonemizer-fr-it"
+    REVISION = "ea4351a11f38760fb73b3c825c6ca376c69341da"
+    FILES = ["config.json", "model.safetensors", "preprocessor_config.json", "vocab.json"]
 
     def __init__(self):
         folder = Path(download(self.REPO, self.REVISION, self.FILES)[0]).parent
-        self.processor = Wav2Vec2Processor.from_pretrained(folder)
-        self.model = Wav2Vec2ForCTC.from_pretrained(folder).eval()
+        self.extractor = Wav2Vec2FeatureExtractor.from_pretrained(folder)
+        self.tokenizer = Wav2Vec2CTCTokenizer(folder / "vocab.json", unk_token="[UNK]", pad_token="[PAD]")
+        self.model = FrenchItalianWavLM.from_pretrained(folder).eval()
 
     def transcribe(self, audio: np.ndarray) -> str:
         """Takes 16 kHz mono audio."""
-        inputs = self.processor(audio, sampling_rate=16_000, return_tensors="pt")
+        inputs = self.extractor(audio, sampling_rate=16_000, return_tensors="pt")
         with torch.inference_mode():
-            logits = self.model(inputs.input_values).logits
-        return self.processor.batch_decode(logits.argmax(dim=-1))[0]
+            logits = self.model.french_logits(inputs.input_values)
+        return self.tokenizer.decode(logits[0].argmax(dim=-1))
 
 
 class Voice:
