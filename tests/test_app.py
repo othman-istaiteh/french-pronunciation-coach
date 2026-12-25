@@ -139,3 +139,16 @@ def test_copied_text_is_cleaned():
     assert server.clean_text("J' ai faim") == "J'ai faim"
     assert server.clean_text("c est l ecole qu il a") == "c'est l'ecole qu'il a"
     assert server.clean_text("J aime la vitamine C aussi") == "J'aime la vitamine C aussi"
+
+
+def test_it_notices_a_recording_that_starts_in_the_middle_of_speech(client):
+    late = np.zeros(server.SAMPLE_RATE // 2, dtype="<i2")
+    body = tone()
+    assert post(client, body=body).json()["starts_in_speech"] is True
+    out = io.BytesIO()
+    with wave.open(out, "wb") as wav:
+        wav.setframerate(server.SAMPLE_RATE)
+        wav.setnchannels(1)
+        wav.setsampwidth(2)
+        wav.writeframes(late.tobytes() + body[44:])
+    assert post(client, body=out.getvalue()).json()["starts_in_speech"] is False

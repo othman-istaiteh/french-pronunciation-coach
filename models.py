@@ -110,10 +110,15 @@ class Recogniser:
 
 def with_silence(audio: np.ndarray) -> np.ndarray:
     """Add silence where a recording starts or ends in the middle of speech: the model often misses those sounds."""
+    return np.pad(audio, [4800 * edge for edge in speech_at_edges(audio)])
+
+
+def speech_at_edges(audio: np.ndarray) -> tuple[bool, bool]:
+    """Whether a recording starts, and whether it ends, in the middle of speech or noise."""
     frames = audio[: len(audio) // 320 * 320].reshape(-1, 320)  # 0.02 seconds each
     loudness = np.sqrt((frames**2).mean(axis=1))
     speech = loudness > 0.06 * loudness.max(initial=0)
-    return np.pad(audio, [4800 * bool(edge.any()) for edge in (speech[:2], speech[-2:])])
+    return bool(speech[:2].any()), bool(speech[-2:].any())
 
 
 def around(frames: np.ndarray, frame: int) -> np.ndarray:

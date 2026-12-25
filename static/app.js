@@ -285,6 +285,7 @@ function element(tag, className, text) {
   return node;
 }
 
+const CUT_NOTE = " Your recording starts in the middle of speech or noise. Press Record, wait a moment, then speak.";
 const UNSURE_NOTE = " The app is sometimes wrong about this sound, so compare your recording with Listen too.";
 
 function verdict({ score, words, extras, tips }) {
@@ -330,7 +331,8 @@ function render(result) {
   }));
   if (!lesson?.sounds && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too far from the phrase. Listen and try again."));
   $("caution").textContent = "The app can miss a mistake, so compare your recording with Listen as well."
-    + (result.tips.length ? " It can also be wrong about a correct sound: even French speakers often get a tip." : "");
+    + (result.tips.length ? " It can also be wrong about a correct sound: even French speakers often get a tip." : "")
+    + (result.tips.length && result.starts_in_speech ? CUT_NOTE : "");
   if (result.unchecked.length) {
     const names = result.unchecked.map((word) => `“${word}”`).join(", ");
     $("tips").append(element("li", "", `I did not check ${names}, because I cannot judge its sounds.`));

@@ -190,6 +190,10 @@ _RESPELL = [
     (r"\b(?P<word>(?-i:ben))\b", ["bain"]),
     (r"^(?P<word>ben)(?= (?:oui|non|si|alors|voilà)\b|,)", ["bain"]),
     (r"\b(?P<word>qu'hier)\b", ["qu'ière"]),
+    (r"\b(?P<word>qu'hiver)\b", ["qu'ivère"]),
+    (r"\b(?P<word>qu'hélas)\b", ["qu'élasse"]),
+    (r"\bqu'(?P<word>h)(?=[aeiouyàâéèêîïôûœ])", [""]),  # espeak reads "qu'habite" as English
+    (r"\b(?:qu|d|jusqu)'(?P<word>aujourd'hui)\b", ["aujourdui"]),
     (r"^(?P<word>l'est)(?= (?:de|du|des)\b)", ["leste"]),
     (rf"\b(?:en|de) (?P<word>plus)(?= (?!en\b){_VOWEL})", ["plusse", "plus"]),
     (r"\ble (?P<word>plus)(?= est\b)", ["plusse", "plus"]),
@@ -855,7 +859,7 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
 
 def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
     """Before the last syllable, French speakers say "joli" with either "o", and "dessert" with "é" or "è"."""
-    if text.startswith("pays") and {phones[i], heard} == {"e", "ɛ"}:
+    if text.startswith(("pays", "abbaye")) and {phones[i], heard} == {"e", "ɛ"}:
         return True
     if not any(map(_makes_a_syllable, phones[i + 1 :])):
         if re.search("(oque|ogue)s?$|^[nv]otre$", text) and {phones[i], heard} == {"o", "ɔ"}:

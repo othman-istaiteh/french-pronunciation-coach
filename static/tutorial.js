@@ -213,7 +213,7 @@ const draw = {
   },
 };
 
-function renderLesson({ score, words, extras, tips, too_long: tooLong }) {
+function renderLesson({ score, words, extras, tips, too_long: tooLong, starts_in_speech: cut }) {
   const problem = words.some((word) => word.phones.some(({ status }) => status !== "good")) || extras.length > 0;
   $("lesson-result").hidden = !lesson?.sounds && !(lesson?.praise && !problem);
   if (!lesson) return;
@@ -228,6 +228,7 @@ function renderLesson({ score, words, extras, tips, too_long: tooLong }) {
   // "janvier" with its "r" also has another vowel, but the "r" is the mistake to correct.
   const readsTheR = missed?.phone === "e" && extra?.phone === "ʁ";
   // With a strong accent the whole phrase scores low, but the sound of the lesson may still be clear.
+  let right = false;
   let text = "That was too far from the phrase. Listen and try again.";
   if (tooLong && score >= 25) {
     text = `${tips[0].what} ${tips[0].advice}`;
@@ -240,11 +241,12 @@ function renderLesson({ score, words, extras, tips, too_long: tooLong }) {
   } else if (!missed && score >= 25 && !checked.some(({ heard }) => heard)) {
     text = "I did not hear the sound of this lesson. Say the phrase again, a little slower.";
   } else if (!missed && score >= 60) {
+    right = true;
     text = lesson.praise || "Well done, you got the sound of this lesson! The rest of the phrase was not checked.";
   } else if (!missed && score >= 25) {
     text = "You got the sound of this lesson, but the rest was hard to recognise. Listen and try again.";
   }
-  $("lesson-result").textContent = text;
+  $("lesson-result").textContent = text + (cut && !right ? CUT_NOTE : "");
 }
 
 $("next").onclick = (event) => {
