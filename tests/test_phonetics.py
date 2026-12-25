@@ -41,13 +41,13 @@ def test_wrong_vowel_is_marked_and_explained():
     sound = result["words"][0]["phones"][1]
     assert (sound["heard"], sound["status"], sound["unsure"]) == ("u", "wrong", True)
     assert result["tips"][0]["what"] == "In “tu” I heard “ou” as in “vous”. It should be “u”."
-    assert "whistle" in result["tips"][0]["advice"]
+    assert "small circle" in result["tips"][0]["advice"]
 
 
 @pytest.mark.parametrize(
     "text, heard, what, advice",
     [
-        ("les amis", "leami", "link between “les” and “amis”", "in one go"),
+        ("les amis", "leami", "link between “les” and “amis”", "together"),
         ("une chanson", "ynʃɑ̃sɔn", "a normal vowel or an “n”", "through your nose"),
         ("bon", "bɔ̃n", "“n” after the “on” of “bon”", "Stop before"),
         ("le petit chat", "ləpətiʃat", "“t” at the end of “chat”", "silent"),
@@ -65,13 +65,13 @@ def test_wrong_vowel_is_marked_and_explained():
         ("Ils prennent", "ilpʁɛ", "“n” at the end of “prennent”", "Only the letters “-ent”"),
         ("Je ne sais pas", "ʒəsɛpa", "“ne”", "everyday speech"),
         ("Ils prennent", "ilpʁɑ̃n", "In “prennent” I heard “an”", "Keep the air out of your nose"),
-        ("Vous avez faim", "vuavefɛ̃", "link between “Vous” and “avez”", "in one go"),
-        ("Ils ont faim", "ilɔ̃fɛ̃", "link between “Ils” and “ont”", "in one go"),
+        ("Vous avez faim", "vuavefɛ̃", "link between “Vous” and “avez”", "together"),
+        ("Ils ont faim", "ilɔ̃fɛ̃", "link between “Ils” and “ont”", "together"),
         ("J'en veux un e-mail demain", "ʒɑ̃vøœ̃imɛlmɛ̃", "In “demain”", "teeth"),
-        ("Je crois qu'elles aiment", "ʒəkʁwakɛlɛm", "between “qu'elles” and “aiment”", "in one go"),
-        ("d'autres amis", "dotʁami", "between “d'autres” and “amis”", "in one go"),
+        ("Je crois qu'elles aiment", "ʒəkʁwakɛlɛm", "between “qu'elles” and “aiment”", "together"),
+        ("d'autres amis", "dotʁami", "between “d'autres” and “amis”", "together"),
         ("Qu'est-ce que c'est ?", "kɛskəzsɛ", "in “Qu'est-ce que”", "leave it out"),
-        ("N'importe quoi", "ɛ̃pɔʁtkwa", "In “N'importe”", "hum"),
+        ("N'importe quoi", "ɛ̃pɔʁtkwa", "In “N'importe”", "nnn"),
         ("Ils prennent le train", "ilpʁɑ̃lətʁɛ̃", "“n” at the end of “prennent”", "clearly"),
         ("le livre", "lulivʁ", "I heard “ou”", "Move your tongue forward"),
         ("la plage", "laplaj", "at the end of “plage”", "Say “sh”"),
@@ -79,7 +79,7 @@ def test_wrong_vowel_is_marked_and_explained():
         ("trop de bruit", "tʁodəbʁuji", "“ou” as in “vous”. It should be “u” as in “tu”", ""),
         ("Le livre", "lelivʁ", "It should be “e”.", "round your lips"),
         ("La rose est belle", "laʁuzɛbɛl", "“ou” as in “vous”", "open your mouth"),
-        ("J'ai dix ans", "ʒɛdiɑ̃", "link between “dix” and “ans”", "in one go"),
+        ("J'ai dix ans", "ʒɛdiɑ̃", "link between “dix” and “ans”", "together"),
         ("en avion", "ɔ̃navjɔ̃", "“on” as in “bon”", "Say “ah” through your nose"),
         ("un livre", "ynlivʁ", "sounded like “une”", "è"),
         ("la grand-chose", "laɡʁɑ̃dʃoz", "“d” in “grand-chose”", "silent"),
@@ -334,6 +334,8 @@ def test_mistakes_line_up():
         ("Le but est clair", ["lə byt ɛ klɛʁ", "lə by ɛ klɛʁ"], []),
         ("Il fait bon", ["il fɛ bɔ̃", "i fɛ bɔ̃"], []),
         ("Il a faim", ["il a fɛ̃"], ["i a fɛ̃"]),
+        ("Saint-Exupéry", ["sɛ̃ ɛɡzypeʁi", "sɛ̃t ɛɡzypeʁi"], []),
+        ("Uber", ["ybɛʁ"], []),
         ("depuis hier", ["dəpɥijɛʁ", "dəpɥizjɛʁ"], []),
         ("un jardin", ["œ̃ ʒaʁdɛ̃"], ["œ̃ ʒadɛ̃"]),
         ("Je mange du pain", ["ʒə mɑ̃ʒ dy pɛ̃"], ["ʒə mʒ dy pɛ̃"]),

@@ -319,7 +319,7 @@ def test_a_lesson_that_checks_the_whole_phrase(page, recogniser):
     page.select_option("#lessons", label="Joining two vowels, as in tu as")
     expect(page.locator("#steps button")).to_have_text(["Learn", "Say", "Remember"])
     page.click("#next")
-    recogniser.hears = "tua"
+    recogniser.hears = "tuafʁwa"
     record(page, 0.5)
     expect(page.locator("#words .wrong")).to_have_text(["y"])
     expect(page.locator("#score")).to_be_visible()

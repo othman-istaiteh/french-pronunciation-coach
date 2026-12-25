@@ -45,21 +45,24 @@ GLIDES = [{"i", "j"}, {"u", "w"}, {"y", "ɥ"}]
 # sound: (example, how to make it)
 TIPS = {
     "a": ("a in “chat”", "Open your mouth wide and keep the sound short."),
-    "e": ("é in “été”", "Smile a little and hold it steady. It must not glide into “ay”."),
+    "e": ("é in “été”", "Smile a little and do not move your lips. It must not become “ay”."),
     "ɛ": ("è in “mère”", "Like the “e” in English “bed”, with the mouth a bit more open than for é."),
     "i": ("i in “lit”", "Like “ee” in “see”, but shorter and with the lips spread."),
-    "o": ("eau in “beau”", "Round your lips tightly and hold it steady. It must not glide into “oh-oo”."),
+    "o": ("eau in “beau”", "Round your lips tightly and do not move them. It must not become “oh-oo”."),
     "ɔ": ("o in “porte”", "Say “eau” as in “beau”, then open your lips a little more. Keep it short."),
     "u": ("ou in “vous”", "Like “oo” in “food”, with the lips pushed forward."),
-    "y": ("u in “tu”", "Say “ee”, keep your tongue still, and round your lips as if to whistle."),
-    "ø": ("eu in “deux”", "Say “é” as in “été”, keep your tongue still, and round your lips."),
+    "y": ("u in “tu”", "Say “ee”, do not move your tongue, and push your lips into a small circle."),
+    "ø": ("eu in “deux”", "Say “é” as in “été”, do not move your tongue, and round your lips."),
     "œ": ("eu in “fleur”", "Say the “e” of “bed” and round your lips."),
     "ə": ("e in “le”", "Say “é”, round your lips a little, and keep it short and light."),
     "ɑ̃": ("an in “sans”", "Say “ah” through your nose. Do not finish with an “n”."),
     "ɛ̃": ("in in “vin”", "Say “è” through your nose, with your lips slightly spread. Do not finish with an “n”."),
     "œ̃": ("un in “brun”", "Say it like the “in” of “vin”: “è” through your nose, with no “n”."),
     "ɔ̃": ("on in “bon”", "Round your lips and say “oh” through your nose. Do not finish with an “n”."),
-    "ʁ": ("r in “Paris”", "Keep the tip of your tongue down and make a light, soft rub at the back, with your voice."),
+    "ʁ": (
+        "r in “Paris”",
+        "Keep the tip of your tongue down and make a light, soft sound at the back, with your voice.",
+    ),
     "ʒ": ("j in “je”", "Say “sh” with your lips forward, then add your voice, with no “d” in front of it."),
     "ʃ": ("ch in “chat”", "Like “sh” in “shoe”, never “tch”."),
     "ɲ": ("gn in “montagne”", "Like the “ny” in “canyon”, as one sound."),
@@ -67,19 +70,19 @@ TIPS = {
     "j": ("y in “yeux”", "Like the “y” in “yes”."),
     "w": ("ou in “oui”", "Like the “w” in “we”."),
     "l": ("l in “elle”", "Keep the tip of your tongue behind your top teeth, even at the end of a word."),
-    "p": ("p in “pain”", "Like an English “p” without the puff of air."),
-    "t": ("t in “temps”", "Touch the back of your top teeth, without a puff of air."),
-    "k": ("c in “café”", "Like an English “k” without the puff of air."),
+    "p": ("p in “pain”", "Like an English “p” without the strong air."),
+    "t": ("t in “temps”", "Touch the back of your top teeth, without strong air."),
+    "k": ("c in “café”", "Like an English “k” without the strong air."),
     "b": ("b in “beau”", "Let your voice buzz before your lips open."),
     "d": ("d in “dame”", "Touch the back of your top teeth and let your voice buzz."),
     "ɡ": ("g in “gare”", "Like “g” in “go”, with your voice buzzing."),
     "f": ("f in “faim”", "Like an English “f”, with no buzz in the throat."),
     "v": ("v in “vin”", "Like an English “v”. You should feel a buzz in your throat."),
-    "s": ("s in “sac”", "A clean hiss, with no buzz in the throat."),
+    "s": ("s in “sac”", "A clean, long “sss”. Your throat does not buzz."),
     "z": ("z in “zéro”", "Like “z” in “zoo”. You should feel a buzz in your throat."),
-    "m": ("m in “main”", "Close your lips and hum."),
+    "m": ("m in “main”", "Close your lips and say “mmm”."),
     "ŋ": ("ng in “parking”", "End with “ng”, as in English “parking”."),
-    "n": ("n in “nous”", "Touch the back of your top teeth and hum."),
+    "n": ("n in “nous”", "Touch the back of your top teeth and say “nnn”."),
 }
 
 
@@ -167,6 +170,7 @@ _RESPELL = [
     (rf"\b(?P<word>dix){_END}", ["dix", "di"]),
     (r"\b(?P<word>cheville)\b", ["cheviille"]),
     (r"\b(?:un|le|ce|du|au) (?P<word>héros)\b", ["héro"]),
+    (r"\b(?P<word>saint-exupéry)\b", ["saint-tégzupéri", "saint-exupéri"]),
     (r"\b(?P<word>bruxelles)\b", ["brusselle", "Bruxelles"]),
     (r"(?P<word>(?-i:BD))\b", ["bédé"]),
     (r"(?P<word>(?-i:CDI))\b", ["cédéi"]),
@@ -557,7 +561,10 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
 
 _BUZZ = {"p": "b", "t": "d", "k": "ɡ", "f": "v", "s": "z", "ʃ": "ʒ"}  # without voice, with voice
 _BETTER = {  # advice for one particular mistake: (expected, heard)
-    **{(quiet, loud): "Use no voice here. Your throat should not buzz." for quiet, loud in _BUZZ.items()},
+    **{
+        (quiet, loud): "Only this sound has no voice, so your throat should not buzz here."
+        for quiet, loud in _BUZZ.items()
+    },
     **{
         (loud, quiet): "Start your voice before the sound. You should feel your throat buzz."
         for quiet, loud in _BUZZ.items()
@@ -566,9 +573,9 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
     ("b", "v"): "Close both lips fully, then open them. Your teeth do not touch your lip.",
     ("u", "y"): "Your lips are right. Pull your tongue back.",
     ("p", "f"): "Close both lips, then open them. Your teeth do not touch your lip.",
-    ("ɡ", "ʁ"): "Stop the air fully with the back of your tongue, then let go.",
-    ("e", "i"): "Open your mouth a little more than for “i”, and hold it steady.",
-    ("o", "u"): "Keep your lips round, but open your mouth a little more than for “ou”, and hold it steady.",
+    ("ɡ", "ʁ"): "Stop the air fully with the back of your tongue, then open.",
+    ("e", "i"): "Open your mouth a little more than for “i”, and do not move it.",
+    ("o", "u"): "Keep your lips round, but open your mouth a little more than for “ou”, and do not move it.",
     ("ɔ", "u"): "Keep your lips round, but open your mouth clearly more than for “ou”.",
     ("ɛ", "i"): "Open your mouth more, as for the “e” in “bed”.",
 }
@@ -738,7 +745,7 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     elif not heard and _link(words, word, i):
         following = _plain(words[word + 1])
         what = f"I did not hear the link between “{text}” and “{following}”."
-        special = f"Say them in one go, with no pause: “{_letter(phone)}” starts the second word."
+        special = f"Say them together, with no pause: “{_letter(phone)}” starts the second word."
     elif not heard and i == len(phones) - 1 and i > 1 and not _is_vowel(phone) and not _letters(text).endswith("ent"):
         what = f"I did not hear {_sound(phone, text)} at the end of “{text}”."
     elif not heard and phone == "n" and i == 0 and re.match(r"(ne$|n'(?!importe|est-ce))", _letters(text)):
@@ -862,7 +869,7 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
             f"The “e” disappears here: say “{start}'{rest}” as one word.",
         )
     elif phone == "e" and before and ends and heard in ("i", "j"):
-        advice = "Hold the vowel still. It must not slide into a “y” at the end."
+        advice = "Do not change the vowel. There is no “y” at the end."
     elif before and _is_nasal(phone) and heard in ("n", "m", "ɲ", "ŋ"):
         what = f"I heard “{letter}” after the “{_letter(phone)}” of “{text}”."
         advice = "Stop before your tongue or lips close."

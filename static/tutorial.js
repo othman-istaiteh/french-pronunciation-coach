@@ -146,7 +146,7 @@ const draw = {
       return row;
     });
     $("step").replaceChildren(
-      element("p", "", "Press the two words in turn and listen for the difference."),
+      element("p", "", "Press one word, then the other, and listen for the difference."),
       ...rows(lesson.pairs, (word) => say(word, true)),
       ...(lesson.real ? [element("p", "", "Now real people. Press a word again to hear someone else."), ...rows(lesson.real, realVoice)] : []));
   },
