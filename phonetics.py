@@ -138,7 +138,7 @@ _RESPELL = [
     (r"\b(?:gar|le|fa|gla|ma|cale)(?P<word>c)(?=ons?\b)", ["ç"]),
     (r"\b(?:re|aper|con|per)(?P<word>c)(?=ue?s?\b)", ["ç"]),
     (r"(?<![\w'-])(?P<word>é)(?![\w'-])", ["hé"]),  # espeak reads out its name
-    (r"\b(?P<word>etes)(?=-vous\b)", ["êtes"]),
+    (r"\b(?P<word>etes)\b", ["êtes"]),
     (r"\b(?:le|au|du) (?P<word>mans)\b", ["ment"]),
     (r"\bau cas (?P<word>où)\b", ["où", "hou"]),
     (r"\w[bcdfghjlmnprstvw]?ou(?P<word>es|ent)\b", ["e"]),  # les roues, ils jouent: espeak forgets the vowel
@@ -201,6 +201,15 @@ _RESPELL = [
     (r"\b(?P<word>saint-exupéry)\b", ["saint-tégzupéri", "saint-exupéri"]),
     (r"\b(?P<word>bruxelles)\b", ["brusselle", "Bruxelles"]),
     (r"(?P<word>(?-i:BD))\b", ["bédé"]),
+    (r"\b(?:une?|la|les|des|ma|ta|sa|mes|tes|ses|de|en|cette) (?P<word>bd)\b", ["bédé"]),  # alone, "bd" is "boulevard"
+    (r"\b(?P<word>wc)\b", ["vécé", "vècé", "double vécé", "double vècé"]),  # it hears "è" here
+    (r"\b(?P<word>youtube)\b", ["youtube", "youtoube"]),
+    # The voice needs the first spelling, and the recogniser often writes the second.
+    (r"\b(?P<word>marrakech)\b", ["marrakèche", "marrakèque"]),
+    (r"\b(?P<word>copenhague)\b", ["copenague", "copenhague"]),
+    (r"\b(?P<word>damas)\b", ["damasse", "damas"]),
+    (r"\b(?P<word>fès)\b", ["fesse", "fès"]),
+    (r"\b(?P<word>(?-i:CPAM))\b", ["cépame", "cépéaème"]),
     (r"\b(?P<word>hameau)(?=x?\b)", ["hammeau"]),
     (r"\b(?P<word>mcdo)\b", ["macdô"]),
     (r"\b(?P<word>(?-i:Mc))(?=(?-i:[A-Z]))", ["mac"]),
@@ -264,7 +273,7 @@ _RESPELL = [
     (r"\b(?P<word>plus)(?= ou moins\b)", ["pluze", "plus"]),
     (r"\b(?P<word>plus)(?= (?:que\b|qu'))", ["plusse", "plus"]),  # il travaille plus que moi
     (r"\b(?P<word>plus)(?= (?:de\b|d'|des\b))", ["plus", "plusse"]),  # plus de pain
-    (rf"\b(?:[ldmtsc]es|nos|vos|leurs|{_NUMBER}) (?P<word>fils)\b", ["fisse", "fils"]),  # sons, or threads
+    (r"\b(?:[ldc]es) (?P<word>fils)\b", ["fisse", "fils"]),  # sons, or threads
     (r"\b(?P<word>fils)\b", ["fisse"]),
     (rf"\bquatre-(?P<word>vingt-cinq)(?= {_CONSONANT})", ["vin-cinq", "vin-cin", "vinte-cinq"]),
     (rf"\bquatre-(?P<word>vingt-quatre)(?= {_CONSONANT})", ["vin-quatre", "vin-katte", "vinte-quatre"]),
@@ -343,7 +352,7 @@ _SINGULAR = re.compile(
 # After these words espeak expects a verb ("il content", "vous le bus": "ils content", "je bus") or a noun ("le son"),
 # and says the next word wrongly or without its link. A "(" makes it start afresh.
 _AFRESH = re.compile(
-    rf"-(?:je|tu|ils?|elles?|on(?! {_VOWEL})|nous|vous|lui) "  # êtes-vous content, prends-tu le bus
+    rf"-(?:je|tu|ils?|elles?|on(?! {_VOWEL}| h)|nous|vous|lui) "  # êtes-vous content, prends-tu le bus
     r"|\b(?:c'est|est|sont|pour|avec|chez|sur|à|sans|entre|comme|de) (?:lui|elle|nous|vous|elles|eux) (?=l(?:es?|a) |l')"
     rf"|\bde (?=son {_LINKED})",  # la voiture de son ami
     re.IGNORECASE,
@@ -357,7 +366,8 @@ _NO_N = re.compile(
     rf" (?={_VOWEL}|h)"
     rf"|\b(un) (?=(?:à|au|aux|ici|avec)\b|aussi{_END})"
     r"|(?<!le )(?<!un )(?<!au )(?<!du )(?<!mon )(?<!ton )(?<!son )(?<!ce )(?<!notre )(?<!votre )(?<!leur )"
-    rf"\b(prochain) (?={_VOWEL})",
+    rf"\b(prochain) (?={_VOWEL})"
+    r"|\b(?:grand|gros|mauvais|petit|vieux)s? (?=(?:aujourd'hui|en|encore|hier)\b)",  # il est grand | en photo
     re.IGNORECASE,
 )
 
@@ -396,6 +406,8 @@ def _drop_rare_links(text: str, only_doubled: bool = False) -> str:
     """'ils parlent anglais' -> 'ils parle anglais': espeak links these endings, but hardly anyone does.
 
     In "ils partent à midi" that link would be a second "t", and hide a missing first one: only_doubled drops those."""
+    # Without its "s", espeak would say the "f" of "neuf heures et quart".
+    text = re.sub(rf"\b(neuf heures) (?={_VOWEL}|h)", r"\1 (", text, flags=re.IGNORECASE)
     if not re.search(rf"(?:ent|es) {_VOWEL}", text, re.IGNORECASE):
         return text
     words = text_to_words(text, text)
@@ -608,8 +620,9 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         skipped = want == "ə" or (want == "i" and _swallows_its_y(words, word))
         following = expected[len(marks) + 1][0] if len(marks) + 1 < len(expected) else None
         # The recogniser writes "eu une" with a single "u", and "roses sont" with a single "s".
-        if following == "ə" and len(marks) + 2 < len(expected) and pairs[number + 1][1] is None:
-            following = expected[len(marks) + 2][0]  # c'soir: a single "s"
+        if following and len(marks) + 2 < len(expected) and pairs[number + 1][1] is None:
+            if following == "ə" or _link(words, *expected[len(marks) + 1][1:]) == "optional":
+                following = expected[len(marks) + 2][0]  # c'soir: a single "s", grand | en photo: a single "an"
         if want == "ə" and following and _is_vowel(following) and _needs_its_e(words, word):
             skipped = False  # le hasard, not l'hasard
         merged = (
@@ -726,16 +739,18 @@ _LETTERS = {"k": "k", "w": "w"}  # where the example of TIPS is spelled differen
 _SILENT = {"t": "td", "d": "d", "s": "sxz", "z": "sxz", "p": "p", "ʁ": "r", "k": "cgk", "ɡ": "g", "l": "l", "f": "f"}
 _STARTS_WITH_VOWEL = re.compile("[aeiouyhàâäéèêëîïôöûüœæ]", re.IGNORECASE)
 # After these words the link is a must. After others, such as "est" or "pas", French speakers may leave it out.
-_MUST_LINK = set(
+_ADJECTIVES = set(  # before a noun
+    "autres petit petits petites grand grands grandes gros bons bonnes beaux belles vieux jeunes jœunes nouveaux nouvelles "
+    "premiers premières derniers dernières mauvais mauvaises chers chères mêmes différents différentes".split()
+)
+_MUST_LINK = _ADJECTIVES | set(
     "les des ces mes tes ses nos vos leurs aux nous vous ils elles deux trois six dix vingt quelques plusieurs "
-    "certains quels quelles autres petit petits petites grand grands grandes gros bons bonnes beaux belles vieux "
-    "chez dans sans sous en très quand tout certaines toutes jeunes jœunes nouveaux nouvelles premiers premières "
-    "derniers dernières mauvais mauvaises chers chères mêmes différents différentes".split()
+    "certains quels quelles chez dans sans sous en très quand tout certaines toutes".split()
 )
 _NO_LINK_NEEDED = set("et ou à au aux aussi ici avec".split())  # beaux et grands, chez nous à Paris
 _ONE_THING = set("un le mon ton son ce du au".split())
-_NOT_COUNTED = set("avril août octobre encore aujourd'hui en après avant".split())
-_PREPOSITIONS = set("avec chez pour sans entre de à contre sur".split())
+_NOT_COUNTED = set("avril août octobre encore aujourd'hui en après avant hier".split())
+_PREPOSITIONS = set("avec chez pour sans entre de à contre sur devant derrière".split())
 _AFTER_LE = set("aime arrive attend écoute entend essaie habite oublie est a avait était".split())
 _NUMBERS_WITHOUT_Z = set("quatre cinq sept huit neuf vingt cent mille".split())  # quatre-z-enfants
 _VERBS_IN_T = set(  # ce serait une bonne idée, Marie le fait encore
@@ -807,8 +822,8 @@ def _link(words: list[dict], word: int, i: int) -> str | None:
         return "optional"
     if phones[i] == "z" and following in ("euro", "euros"):
         return "optional"  # the recogniser often misses this one
-    if text in ("deux", "trois", "six", "dix") and following in _NOT_COUNTED:
-        return "optional"  # le deux avril, j'en veux deux encore
+    if text in _ADJECTIVES | {"deux", "trois", "six", "dix"} and following in _NOT_COUNTED:
+        return "optional"  # le deux avril, j'en veux deux encore, il fait mauvais aujourd'hui
     if not (phones[i] == "z" and text.endswith(("s", "x", "z")) or phones[i] == "t" and text.endswith(("t", "d"))):
         return None
     before = _letters(words[word - 1]["text"]) if word else ""
@@ -825,6 +840,12 @@ def _link(words: list[dict], word: int, i: int) -> str | None:
     if following in _NO_LINK_NEEDED or (verb and not before_verb):
         return "optional"
     return "must" if text in _MUST_LINK else "optional"
+
+
+def _blocks_the_link(word: str) -> bool:
+    """Whether this word starts like "haricot", and not like "habiter"."""
+    word = _letters(word)
+    return word.startswith("h") and _sounds(spellings(f"les {word}")[0])[2:3] != ["z"]
 
 
 def _needs_its_e(words: list[dict], word: int) -> bool:
@@ -1111,7 +1132,7 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
         )
     elif phone == "e" and before and ends and heard in ("i", "j"):
         advice = "Keep your mouth still to the end. There is no “y” there."
-    elif before and ends and heard == "n" and after and _letters(words[after[1]]["text"]).startswith("h"):
+    elif before and ends and heard == "n" and after and _blocks_the_link(words[after[1]]["text"]):
         following = _plain(words[after[1]])
         what = f"I heard a link between “{text}” and “{following}”."
         advice = f"The “h” of “{following}” blocks it. Start “{following}” with its vowel."

@@ -728,3 +728,52 @@ def test_a_tip_that_is_often_wrong_says_so(text, heard, unsure):
 def test_the_voice_links_only_where_french_does(text, said, not_said):
     sounds = "".join(phone for word in text_to_words(for_voice(text)) for phone in word["phones"]).replace("ɔ", "o")
     assert said in sounds and not_said not in sounds
+
+
+@pytest.mark.parametrize(
+    "text, said",
+    [
+        ("Il est neuf heures et quart", "ilɛnœvœʁekaʁ"),
+        ("De neuf heures à midi", "dənœvœʁamidi"),
+        ("Où sont les WC ?", "usɔ̃levese"),
+        ("Où sont les WC ?", "usɔ̃ledubləvese"),
+        ("Je regarde YouTube", "ʒəʁəɡaʁdjutub"),
+        ("Je regarde YouTube", "ʒəʁəɡaʁdjutyb"),
+        ("J'aime les bd", "ʒɛmlebede"),
+        ("Vous etes en retard", "vuzɛtɑ̃ʁətaʁ"),
+        ("À Orly", "aɔʁli"),
+        ("La CPAM", "lasepam"),
+        ("Peut-on habiter ici ?", "pøtɔ̃abiteisi"),
+        ("Peut-on habiter ici ?", "pøtɔ̃nabiteisi"),
+        ("Il fait mauvais aujourd'hui", "ilfɛmovɛoʒuʁdyi"),
+        ("Il est grand en photo", "ilɛɡʁɑ̃ɑ̃foto"),
+        ("Il est grand en photo", "ilɛɡʁɑ̃foto"),
+        ("J'habite à Cergy", "ʒabitasɛʁʒi"),
+    ],
+)
+def test_common_speech_that_was_marked(text, said):
+    assert assess(text, said)["score"] == 100
+
+
+@pytest.mark.parametrize(
+    "text, said",
+    [
+        ("J'ai deux fils", "ʒedøfil"),
+        ("Mes fils sont grands", "mefilsɔ̃ɡʁɑ̃"),
+        ("Il est neuf heures et quart", "ilɛnœfœʁekaʁ"),
+    ],
+)
+def test_common_mistakes_that_got_full_marks(text, said):
+    assert assess(text, said)["score"] < 100
+
+
+def test_the_voice_says_the_v_of_neuf_heures():
+    words = text_to_words("neuf heures et quart", for_voice("neuf heures et quart"))
+    assert words[0]["phones"][-1] == "v"
+
+
+@pytest.mark.parametrize("text, blocks", [("un train habituel", False), ("un train haut", True)])
+def test_only_some_h_block_a_link(text, blocks):
+    said = "".join(sum((word["phones"] for word in text_to_words(text)), []))
+    said = said.replace("tʁɛ̃", "tʁɛ̃n")
+    assert ("blocks it" in str(assess(text, said))) == blocks

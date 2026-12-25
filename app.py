@@ -98,6 +98,8 @@ def clean_text(text: str) -> str:
     text = unicodedata.normalize("NFC", text)  # some programs copy "é" as "e" and an accent
     text = re.sub("[ﬀ-ﬆ]", lambda joined: unicodedata.normalize("NFKC", joined[0]), text)  # "ﬁlle", copied from a PDF
     text = re.sub("[’‘´`ʼ]", "'", text)
+    text = re.sub(r"\bn[°º]", "numéro", text, flags=re.IGNORECASE)
+    text = re.sub(r"\b(aujourd) (?=hui\b)", r"\1'", text, flags=re.IGNORECASE)
     text = re.sub(r"\b(qu|[cdjlmnst])' +(?=\w)", r"\1'", text, flags=re.IGNORECASE)  # j' ai
     text = re.sub(
         r"(^[CDJLMNST]|\bqu|(?<!\ble )(?<!\bdu )(?<!vitamine )\b[cdjlmnst]) (?=[aeéèêhiouy])", r"\1'", text
