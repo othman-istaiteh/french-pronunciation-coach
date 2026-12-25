@@ -118,3 +118,20 @@ def test_one_request_at_a_time_uses_the_voice(client, monkeypatch):
 
 def test_no_pages_that_load_files_from_elsewhere(client):
     assert client.get("/docs").status_code == client.get("/openapi.json").status_code == 404
+
+
+def test_typed_text_stays_out_of_the_browser_cache(client):
+    assert client.get("/api/speak", params={"text": "bonjour"}).headers["cache-control"] == "no-store"
+
+
+def test_only_this_computer_can_open_the_app_and_nothing_is_logged(monkeypatch):
+    started = {}
+    monkeypatch.delenv("HOST", raising=False)
+    monkeypatch.setenv("PORT", "1")  # nothing listens there
+    monkeypatch.setattr(server.uvicorn, "run", lambda app, **settings: started.update(settings))
+    server.main()
+    assert started["host"] == "127.0.0.1" and started["access_log"] is False
+
+
+def test_copied_text_is_cleaned():
+    assert server.clean_text("l’e\u0301cole  dix\u2011huit 🙂") == "l'école dix-huit"

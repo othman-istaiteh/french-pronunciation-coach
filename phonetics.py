@@ -115,6 +115,13 @@ _MISREAD = rf"\b(?<!e-)(?P<word>{'|'.join(sorted(_READINGS, key=len, reverse=Tru
 _ALONE = r"(?= (?:à|aux?|en|dans|sur|sous|par|avec|chez|contre|et|ici|qui|pour(?! cent))\b)"
 _NO_NOUN = r"(?= (?:est|et|ou|à|en|a|avril|août|octobre)\b)"
 _RESPELL = [
+    (r"\w[^\Ws](?P<word>t)(?=ionn)", ["ç"]),  # je collectionne
+    (r"\b(?:tren|quaran|cinquan|soixan|cen)(?P<word>t)(?=ièmes?\b)", ["tt"]),
+    (r"\w*[vp]er(?P<word>sons)\b", ["çons"]),  # nous traversons
+    (r"\b(?P<word>bronzer)\b", ["bronzé"]),
+    (r"\b(?P<word>etes)(?=-vous\b)", ["êtes"]),
+    (r"\b(?:le|au|du) (?P<word>mans)\b", ["ment"]),
+    (r"\bau cas (?P<word>où)\b", ["où", "hou"]),
     (r"\w[bcdfghjlmnprstvw]?ou(?P<word>es|ent)\b", ["e"]),  # les roues, ils jouent: espeak forgets the vowel
     (r"\b(?P<word>août)\b", ["août", "ou"]),
     (r"\b(?P<word>exact)\b", ["exact", "exa"]),
@@ -240,6 +247,16 @@ _RESPELL = [
 _NEGATIVE = re.compile(r"\b(?:ne\b|n')[^,.;:!?]*(?<!\bde )(?<!\ben )(?<!\ble )(?<!\bpas )$", re.IGNORECASE)
 
 
+# No link after a singular noun: le repas | est prêt
+_SINGULAR = re.compile(
+    r"\b((?:(?:un|le|la|du|au|ce|cet|mon|ton|son|notre|votre) |l')"
+    r"(?!(?:petit|grand|gros|mauvais|excellent|long|second|vieux|deux|trois|six|dix|vingt|tout|plus|moins|très|mieux"
+    r"|faux|heureux|parfait|doux|bas|épais|fort|haut|cas|temps|sept|huit)\b)"
+    rf"\w+[sxztd]) (?={_VOWEL})",
+    re.IGNORECASE,
+)
+
+
 def spellings(text: str) -> list[str]:
     """Every accepted reading of the text, spelled for espeak. The first is the usual one."""
     choices = {}
@@ -263,6 +280,7 @@ def spellings(text: str) -> list[str]:
         reading = text
         for (start, end), word in sorted(zip(choices, picks), reverse=True):
             reading = reading[:start] + word + reading[end:]
+        reading = _SINGULAR.sub(r"\1 (", reading)  # espeak never links across a "("
         # The recogniser often writes these links when nobody said them, so both readings are accepted.
         readings += [_drop_rare_links(reading), _drop_rare_links(reading, only_doubled=True)]
     return list(dict.fromkeys(readings))
@@ -486,7 +504,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         if is_foreign(words[word]):
             marks.append({"phone": want, "heard": got, "status": "", "unsure": False})
             continue
-        if _BUZZ.get(want) == got and position < len(heard) and heard[position] in _BUZZ.values():
+        if got and _BUZZ.get(want) == got and position < len(heard) and heard[position] in _BUZZ.values():
             status = "good"  # Nantes vendredi: the "t" takes the voice of the "v"
         if _BUZZ.get(got) == want and position < len(heard) and heard[position] in _BUZZ:
             status = "good"  # absent: "apsent", tout de suite: "toutsuite"
@@ -505,7 +523,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             status = "good"
         if (want, got) == ("n", "ɲ") and _letters(words[word]["text"]).replace("’", "'") == "n'y":
             status = "good"  # il n'y a: "il nya"
-        if (want, got, following) == ("s", "z", "m"):
+        if (want, got) == ("s", "z") and _letters(words[word]["text"]).endswith(("sme", "smes")):
             status = "good"  # tourisme
         if want == "ŋ" and got == "n":
             status = "good"  # the recogniser hardly knows this sound

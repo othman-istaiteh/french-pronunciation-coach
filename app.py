@@ -177,7 +177,7 @@ class Page(StaticFiles):
 app.mount("/", Page(directory=STATIC, html=True))
 
 
-if __name__ == "__main__":
+def main():
     # Local only by default. Docker sets HOST=0.0.0.0 inside the container.
     host, port = os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "8000"))
     with socket.socket() as probe:
@@ -187,3 +187,7 @@ if __name__ == "__main__":
             )
     print(f"\n  Open http://localhost:{port} in your browser. Press Ctrl+C to stop.\n", flush=True)
     uvicorn.run(app, host=host, port=port, access_log=False)
+
+
+if __name__ == "__main__":
+    main()
