@@ -18,6 +18,7 @@
       ["ce chat", "ces chats"],
       ["je le prends", "je la prends"]
     ],
+    "real": [["que", "quai"]],
     "sounds": {"ə": {"said": "e", "fix": "Keep the tongue of “les” and round your lips.", "also": "ɛ"}},
     "note": "The app may not notice “o”, “ou”, “é” or an English “uh” said instead of the relaxed “e”, so compare your recording with the French voice.",
     "say": ["le livre", "ce matin", "le petit frère", "Je te vois demain"],
@@ -44,7 +45,7 @@
     ],
     "mouths": [["pré", "e"], ["mère", "ɛ"]],
     "pairs": [["les prés", "les prix"], ["un pré", "un prêt"], ["été", "était"]],
-    "real": [["pré", "prêt"]],
+    "real": [["des", "dit"], ["préfère", "préféré"]],
     "sounds": {
       "e": {
         "said": "i",
@@ -76,7 +77,7 @@
     ],
     "mouths": [["pré", "e"], ["mère", "ɛ"]],
     "pairs": [["le père", "le pire"], ["la mère", "la mire"], ["elle mange", "il mange"], ["été", "était"]],
-    "real": [["père", "pire"]],
+    "real": [["père", "pire"], ["terre", "tir"], ["cette", "site"]],
     "sounds": {"ɛ": {"said": "i", "fix": "Open your mouth a little more, as in “bed”."}},
     "say": ["ma mère", "la boulangère", "Elle aime la neige", "Mon père est belge"],
     "remember": [
@@ -107,7 +108,7 @@
       ["le dessus", "le dessous"],
       ["la bulle", "la bile"]
     ],
-    "real": [["dessus", "dessous"]],
+    "real": [["dessus", "dessous"], ["pur", "pour"], ["jure", "jour"]],
     "sounds": {
       "y": {"said": "u", "fix": "Say “ee”, keep your tongue there, and only round your lips."},
       "u": {"said": "y", "fix": "Pull your tongue back and keep your lips round, as for “oo” in “food”."}
@@ -141,7 +142,7 @@
       ["le jeu", "le jus"],
       ["les cheveux", "les chevaux"]
     ],
-    "real": [["sœur", "serre"], ["peur", "paire"]],
+    "real": [["sœur", "serre"], ["peur", "paire"], ["deux", "des"], ["cheveux", "chevaux"]],
     "sounds": {
       "ø": {"said": "e", "fix": "Say “des”, then round your lips."},
       "œ": {"said": "ɛ", "fix": "Say “è”, then round your lips."}
@@ -171,6 +172,7 @@
     ],
     "mouths": [["beau", "o"], ["porte", "ɔ"]],
     "pairs": [["le pot", "le pou"], ["la folle", "la foule"]],
+    "real": [["folle", "foule"], ["corps", "cour"], ["Paul", "poule"]],
     "note": "The app checks the whole phrase here, because it does not hear the difference between the two “o” sounds well. It may also not notice “ou” said instead of “o”, and the slide at the end of an English “oh”, so compare your recording with the French voice.",
     "say": ["à gauche", "L'eau est bonne", "Il dort encore", "Il fait trop chaud"],
     "remember": [
@@ -193,7 +195,7 @@
     ],
     "mouths": [["vie", "i"]],
     "pairs": [["le lit", "le lait"], ["le nid", "le nez"], ["assis", "assez"]],
-    "real": [["assis", "assez"], ["nid", "nez"]],
+    "real": [["assis", "assez"], ["dit", "des"], ["prix", "prêt"]],
     "sounds": {"i": {"said": "e", "fix": "Smile more and raise the middle of your tongue, not the tip."}},
     "extras": {
       "a": "Leave out this “a”. It is not said here.",
@@ -220,7 +222,7 @@
     ],
     "mouths": [["chat", "a"]],
     "pairs": [["la balle", "la belle"], ["la salle", "la selle"], ["la mare", "la mère"]],
-    "real": [["salle", "selle"]],
+    "real": [["salle", "selle"], ["sac", "sec"], ["part", "père"]],
     "sounds": {"a": {"said": "ɛ", "fix": "Open your mouth wider."}},
     "note": "“ç” is said “s”. The app may not hear one of two “a” in a row, as in “va à”, or notice an open “o” in “pas”, so compare your recording with the French voice.",
     "say": ["ma cravate", "Ça ne va pas", "Ça va mal", "Il va à la gare"],
@@ -244,7 +246,7 @@
     ],
     "mouths": [["banc", "ɑ̃"], ["bon", "ɔ̃"]],
     "pairs": [["il est blanc", "il est blond"], ["sans toi", "son toit"], ["sans sel", "son sel"]],
-    "real": [["sang", "son"], ["banc", "bon"]],
+    "real": [["sang", "son"], ["cent", "son"]],
     "sounds": {
       "ɑ̃": {
         "said": "ɔ̃",
@@ -274,7 +276,7 @@
     ],
     "mouths": [["bon", "ɔ̃"], ["banc", "ɑ̃"]],
     "pairs": [["le son", "le sang"], ["c'est long", "c'est lent"], ["son café", "sans café"]],
-    "real": [["son", "sans"]],
+    "real": [["son", "sans"], ["plomb", "plan"]],
     "sounds": {"ɔ̃": {"said": "ɑ̃", "fix": "Make the opening of your lips smaller and rounder."}},
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
     "say": ["la maison", "une chanson", "un bon garçon", "Il chante une chanson"],
@@ -300,7 +302,7 @@
     ],
     "mouths": [["vin", "ɛ̃"], ["vent", "ɑ̃"]],
     "pairs": [["le bain", "le banc"], ["éteindre", "étendre"]],
-    "real": [["vin", "vent"], ["teinte", "tente"]],
+    "real": [["vin", "vent"], ["teinte", "tente"], ["saint", "cent"], ["plein", "plan"]],
     "sounds": {
       "ɛ̃": {"said": "ɑ̃", "fix": "Spread your lips and close your mouth a little."},
       "œ̃": {"said": "ɑ̃", "fix": "Close your mouth a little."}
@@ -329,7 +331,7 @@
     ],
     "mouths": [["Jean", "ɑ̃"], ["Jeanne", "a"]],
     "pairs": [["Jean", "Jeanne"], ["certain", "certaine"], ["il vient", "ils viennent"], ["américain", "américaine"]],
-    "real": [["bon", "bonne"], ["vient", "viennent"]],
+    "real": [["bon", "bonne"], ["Jean", "Jeanne"], ["voisin", "voisine"]],
     "sounds": {
       "ɑ̃": {"said": "an", "fix": "Stop before your tongue touches the top of your mouth."},
       "ɔ̃": {"said": "ɔn", "fix": "Stop before your tongue touches the top of your mouth."},
@@ -358,7 +360,7 @@
     ],
     "mouths": [["vin", "ɛ̃"], ["blanc", "ɑ̃"], ["bon", "ɔ̃"]],
     "pairs": [["le bain", "le bon"], ["les bancs", "les bons"], ["le pain", "le pont"], ["c'est beau", "c'est bon"]],
-    "real": [["vin", "vent"], ["bon", "banc"], ["son", "sans"]],
+    "real": [["son", "sans"], ["saint", "cent"], ["pain", "pont"]],
     "sounds": {
       "ɑ̃": {
         "said": "ɔ̃",
@@ -402,7 +404,7 @@
     ],
     "mouths": [["roi", "ʁ"]],
     "pairs": [["le riz", "le lit"], ["les rois", "les lois"], ["la mare", "la malle"], ["pour", "pou"]],
-    "real": [["roi", "loi"]],
+    "real": [["roi", "loi"], ["corps", "col"], ["part", "pas"], ["cour", "cou"]],
     "sounds": {"ʁ": {"said": "l", "fix": "Keep the tip of your tongue down and use the back."}},
     "note": "The app may accept an English “r”, a rolled one, or a very weak one at the end, so compare your recording with the French voice.",
     "say": ["la mer", "au revoir", "se reposer", "Je préfère le noir"],
@@ -428,7 +430,7 @@
     ],
     "mouths": [["chant", "ʃ"]],
     "pairs": [["Jean", "chant"], ["la cage", "la cache"], ["la marge", "la marche"], ["cacher", "casser"]],
-    "real": [["Jean", "chant"]],
+    "real": [["Jean", "chant"], ["cage", "cache"], ["gens", "champ"]],
     "sounds": {"ʒ": {"said": "ʃ"}, "ʃ": {"said": "s", "fix": "Pull your tongue back and push your lips forward."}},
     "extras": {"i": "Stop on the consonant. There is no “i” after it.", "t": "", "d": ""},
     "say": ["bonjour", "un gros chat", "J'achète une chemise", "La plage est jolie"],
@@ -454,7 +456,7 @@
     ],
     "mouths": [["temps", "t"]],
     "pairs": [["dans", "temps"], ["des doigts", "des toits"], ["la douche", "la touche"]],
-    "real": [["vide", "vite"], ["monde", "monte"]],
+    "real": [["vide", "vite"], ["dire", "tire"], ["droit", "trois"], ["monde", "monte"]],
     "sounds": {"d": {"said": "t"}, "t": {"said": "d"}},
     "say": ["une tomate", "deux tasses", "C'est mardi", "Il est très tard"],
     "remember": [
@@ -494,7 +496,7 @@
       ["je vois", "je bois"],
       ["il va", "il bat"]
     ],
-    "real": [["verre", "fer"]],
+    "real": [["verre", "fer"], ["vif", "vive"]],
     "sounds": {
       "v": {
         "said": "f",
@@ -524,7 +526,7 @@
       "It changes the meaning: “poisson” is fish, “poison” is poison."
     ],
     "pairs": [["le poisson", "le poison"], ["ils sont", "ils ont"], ["le dessert", "le désert"]],
-    "real": [["poisson", "poison"], ["basse", "base"]],
+    "real": [["poisson", "poison"], ["basse", "base"], ["douce", "douze"]],
     "sounds": {"s": {"said": "z"}, "z": {"said": "s"}},
     "note": "The app may not notice “s” said instead of “z”, or “ch” instead of “s”, so compare your recording with the French voice. Do not whisper, because only your voice makes these sounds different.",
     "extras": {"i": "Stop on the consonant. There is no “i” after it.", "t": ""},
@@ -550,6 +552,7 @@
     ],
     "mouths": [["bon", "p"]],
     "pairs": [["le pain", "le bain"], ["la poule", "la boule"], ["la pierre", "la bière"]],
+    "real": [["pas", "bas"], ["pont", "bon"], ["plan", "blanc"]],
     "sounds": {"p": {"said": "b"}, "b": {"said": "p"}},
     "say": ["la bouche", "Je peux payer", "Le bus est parti", "Il part à Paris"],
     "remember": [
@@ -574,7 +577,7 @@
     ],
     "mouths": [["classe", "k"]],
     "pairs": [["la classe", "la glace"], ["le camp", "le gant"], ["les coûts", "les goûts"]],
-    "real": [["classe", "glace"]],
+    "real": [["classe", "glace"], ["car", "gare"], ["crise", "grise"]],
     "sounds": {"k": {"said": "ɡ"}, "ɡ": {"said": "k"}},
     "say": ["la gare", "Il a un cadeau", "Le gâteau est bon", "Il regarde la carte"],
     "remember": [
@@ -656,6 +659,7 @@
       "At the end of a phrase, “-re” and “-le” after a consonant such as t, d, b or p are weak, and the “e” is silent: “quatre”, “table”. Before another consonant, careful speech adds a light “e” (as in le): “quatre livres”."
     ],
     "pairs": [["le train", "le terrain"], ["le pli", "le poli"], ["un prix", "un pari"]],
+    "real": [["train", "terrain"], ["prix", "Paris"]],
     "say": ["une autre table", "quatre livres", "trop de bruit", "une station de ski"],
     "remember": [
       "In everyday speech, this “-re” or “-le” often drops: “quatre livres” becomes “quat' livres”.",
@@ -676,7 +680,7 @@
       "It is all one syllable: “moi” is one beat."
     ],
     "pairs": [["le bois", "le bas"], ["le roi", "le rat"], ["le toit", "le tas"]],
-    "real": [["toit", "tas"], ["bois", "bas"]],
+    "real": [["toit", "tas"], ["bois", "bas"], ["poids", "pas"]],
     "sounds": {
       "a": {"said": "i", "also": "u", "fix": "Slide from “ou” into a clear “a”."},
       "w": {
@@ -708,7 +712,7 @@
     ],
     "mouths": [["tu", "y"], ["vie", "i"]],
     "pairs": [["la cuisine", "la cousine"], ["la muette", "la mouette"], ["la buée", "la bouée"]],
-    "real": [["lui", "Louis"]],
+    "real": [["lui", "Louis"], ["cuisine", "cousine"], ["puits", "poids"]],
     "sounds": {
       "y": {"said": "u", "fix": "Say “ee” with your lips in a small circle, then smile."},
       "i": {"said": "e", "fix": "Say a clear “i”, with your lips spread."}
@@ -738,7 +742,7 @@
       "“y” between two vowels usually works like two letters “i”: “crayon” is “crai” and “yon”, said “crè-yon”. “payer” is “pè-yé”. Inside a word, “i” before a vowel sound usually gives this sound too: “hier”, “bien”. In “client” you say both: “i”, then “y”. In “vie” the “e” is silent, so there is no “y”."
     ],
     "pairs": [["la bille", "la bile"], ["la paille", "la pale"], ["la maille", "la malle"]],
-    "real": [["fille", "fil"]],
+    "real": [["taille", "tas"], ["feuille", "feu"]],
     "sounds": {
       "j": {"said": "", "also": "l", "fix": "Make a clear “y” here, as in “yes”, and no “l”."},
       "i": {"said": "a", "fix": "Say “ee” here, as in “see”. It does not sound like “eye”."}
@@ -969,7 +973,7 @@
       "“h” is never said: l'hôtel, l'homme."
     ],
     "pairs": [["français", "française"], ["ouvert", "ouverte"], ["froid", "froide"]],
-    "real": [["petit", "petite"], ["ouvert", "ouverte"]],
+    "real": [["petit", "petite"], ["ouvert", "ouverte"], ["grand", "grande"]],
     "say": ["Il est trop tard", "L'homme est grand", "le petit chat", "Les enfants parlent"],
     "remember": [
       "The plural “s” is silent: chat and chats sound the same.",
@@ -995,7 +999,7 @@
       "With some verbs, in the plural you hear one more consonant: “il finit”, but “ils finissent”. In “ils prennent” and “ils viennent” the vowel changes too, to “è”."
     ],
     "pairs": [["il finit", "ils finissent"], ["il prend", "ils prennent"], ["il sort", "ils sortent"]],
-    "real": [["vient", "viennent"]],
+    "real": [["vient", "viennent"], ["sort", "sortent"], ["devient", "deviennent"]],
     "say": ["Elles parlent français", "Vous allez manger", "Ils partent demain", "Ils prennent le train"],
     "remember": [
       "“-ais”, “-ait” and “-aient” all sound the same, like “è”: je parlais, ils parlaient. In the south of France, many people say “é”.",
@@ -1019,6 +1023,7 @@
       "A few very common words are not said as they are written. “femme” is said “fam”, and “monsieur” is said “meu-sieu”, with no “r”."
     ],
     "pairs": [["achète", "acheté"], ["répète", "répété"], ["espère", "espéré"]],
+    "real": [["complète", "complété"], ["préfère", "préféré"]],
     "note": "The app may not hear every vowel of “maïs”, so compare your recording with the French voice.",
     "say": ["Bonjour, monsieur Martin", "une femme", "du maïs", "la soupe à l'oignon"],
     "remember": [
@@ -1043,6 +1048,7 @@
       "“ge” before “a” or “o” is said like “j”, and the “e” is silent: “pigeon”, “nous mangeons”."
     ],
     "pairs": [["cent", "quand"], ["les gens", "les gants"], ["la place", "la plaque"]],
+    "real": [["cent", "quand"], ["place", "plaque"], ["cité", "quitté"]],
     "sounds": {
       "s": {"said": "k", "fix": "Here “c” or “ç” is said “s”, as in “merci”."},
       "k": {"said": "s", "fix": "Here “c” is said “k”, as in “café”."},
@@ -1161,6 +1167,7 @@
       "The “f” of “neuf” becomes “v” in “neuf ans” and “neuf heures”."
     ],
     "pairs": [["six heures", "seize heures"], ["deux ans", "douze ans"], ["treize", "trente"]],
+    "real": [["six", "seize"], ["treize", "trente"], ["deux", "douze"]],
     "say": ["Il reste huit jours", "J'ai dix ans", "Elle a neuf ans", "Il en reste six"],
     "remember": [
       "“huit” loses its “t” before a consonant: huit jours.",
@@ -1196,6 +1203,7 @@
       ["six euros", "seize euros"],
       ["treize euros", "trente euros"]
     ],
+    "real": [["quatorze", "quarante"], ["trois", "treize"], ["treize", "trente"]],
     "note": "The app may not notice a missing link before “euros” or “heures”, so compare your recording with the French voice.",
     "say": [
       "Ça fait vingt euros",
