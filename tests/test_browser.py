@@ -485,7 +485,7 @@ def test_the_listening_game(page):
     result = page.locator("#round [role=status]").last
     expect(result).to_contain_text("of 10")
     right = int(re.search(r"You got (\d+)", result.inner_text())[1])
-    assert progress(page).get("best", 0) == right
+    assert (progress(page) or {}).get("best", 0) == right  # nothing is saved for 0
     assert right == 10 - len(missed)
     lessons = {lesson["id"]: lesson.get("real", []) for lesson in json.loads(LESSONS.read_text(encoding="utf-8"))}
     links = [link.get_attribute("href").split("/")[2] for link in result.locator("a").all()]
