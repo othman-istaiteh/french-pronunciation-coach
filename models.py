@@ -115,6 +115,8 @@ class Recogniser:
             in_jusque = [sound for sound, _ in sounds[max(0, i - 1) : i + 2]] == ["ʒ", "y", "s"]  # often correct
             for wanted, said in SWAPS:
                 limit = 3 if in_jusque else 1  # at 0, real voices saying a correct vowel failed too often
+                if wanted == "y" and [sound for sound, _ in sounds[max(0, i - 1) : i + 2]] == ["p", "y", "b"]:
+                    limit = 8  # public, république: 7 of 72 real voices got more than 1 here, and none more than 8
                 if symbol + NASAL * nasal == wanted and self._check(wanted + said, around(frames, frame), limit):
                     heard[i] = said[0]
         for place, part in reversed(after_plu(sounds)):

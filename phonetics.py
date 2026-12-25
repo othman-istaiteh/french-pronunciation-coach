@@ -145,6 +145,7 @@ _RESPELL = [
     (r"\b(?P<word>ao[uû]t)\b", ["août", "ou"]),
     (r"\b(?P<word>abbaye)(?=s?\b)", ["abéi", "abaille"]),  # the recogniser always writes /abaj/
     (r"\b(?P<word>exact)\b", ["exact", "exa"]),
+    (r"\b(?P<word>penta)(?=gon|thl)", ["pinta"]),
     (r"\b(?P<word>persil)\b", ["persi", "persil"]),
     (r"\b(?P<word>vingt)(?=\W*$)", ["vingt", "vinte"]),  # Belgium, Switzerland and eastern France
     (r"\b(?P<word>nombril)\b", ["nombri", "nombril"]),
@@ -660,6 +661,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             and _is_vowel(want)
             and words[word]["phones"][i + 1 :] in ([], ["z"])
             and _next_word(words, word) == "un"
+            and sum(map(_makes_a_syllable, words[word]["phones"])) == 1  # but not "il a donne un livre"
         ):
             after = next((g for w, g in pairs[number + 1 :] if w and _is_nasal(w)), None)
             if after and _is_nasal(after):
@@ -1027,7 +1029,7 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
 
 def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
     """Before the last syllable, French speakers say "joli" with either "o", and "dessert" with "é" or "è"."""
-    if text.startswith(("pays", "abbaye")) and {phones[i], heard} == {"e", "ɛ"}:
+    if re.match("(?:[ld]['’])?(?:pays|abbaye)", text) and {phones[i], heard} == {"e", "ɛ"}:
         return True
     if not any(map(_makes_a_syllable, phones[i + 1 :])):
         if re.search("(oque|ogue)s?$|^[nv]otre$", text) and {phones[i], heard} == {"o", "ɔ"}:
@@ -1226,6 +1228,8 @@ def _is_often_imagined(problem: dict) -> bool:
     """
     phone, heard = problem["phone"], problem.get("heard")
     if problem["status"] == "extra":
+        return True
+    if phone == "a" and not problem["special"]:
         return True
     return not _is_vowel(phone) and phone not in "jwɥʁ" and (phone, heard) not in _BETTER
 
