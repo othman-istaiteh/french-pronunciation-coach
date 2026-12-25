@@ -11,7 +11,7 @@
       "Keep your tongue where it is and round your lips a little. You are now saying “le”.",
       "Make it short and light. This one sound shows if you mean one book, “le livre”, or more, “les livres”."
     ],
-    "mouths": [["le", "round"], ["les", "spread"]],
+    "mouths": [["les", "e"], ["le", "ø"]],
     "pairs": [["le livre", "les livres"], ["je finis", "j'ai fini"], ["ce chat", "ces chats"]],
     "sounds": {"ə": {"said": "e", "fix": "Keep the tongue of “les” and round your lips a little.", "also": "ɛ"}},
     "note": "The app may not notice “o”, “ou”, “é” or an English “uh” said instead of the relaxed “e”, so compare your recording with Listen as well.",
@@ -37,7 +37,7 @@
       "The mouth is almost closed, but a little more open than for “ee” in “see”.",
       "Do not let it change. In English, “ay” slides at the end. The French “é” does not."
     ],
-    "mouths": [["é", "spread"], ["è", "half-open"]],
+    "mouths": [["é", "e"], ["è", "ɛ"]],
     "pairs": [["les prés", "les prix"], ["un pré", "un prêt"], ["été", "était"]],
     "real": [["pré", "prêt"]],
     "sounds": {
@@ -74,7 +74,7 @@
       "It is close to the “e” in English “bed”.",
       "Your tongue stays at the front and nothing slides."
     ],
-    "mouths": [["è", "half-open"], ["é", "spread"]],
+    "mouths": [["é", "e"], ["è", "ɛ"]],
     "pairs": [["le père", "le pire"], ["la mère", "la mire"], ["elle mange", "il mange"], ["été", "était"]],
     "real": [["père", "pire"]],
     "sounds": {"ɛ": {"said": "i", "fix": "Open your mouth a little more, as in “bed”."}},
@@ -100,7 +100,7 @@
       "Without moving your tongue, make a small circle with your lips, as for “oo” in “food”. That is the French “u”.",
       "For “ou”, the lips are just as round, but the tongue moves to the back, as in “food”."
     ],
-    "mouths": [["tu", "round"], ["si", "spread"]],
+    "mouths": [["si", "i"], ["tu", "y"], ["tout", "u"]],
     "pairs": [
       ["dans la rue", "dans la roue"],
       ["c'est sûr", "c'est sourd"],
@@ -132,7 +132,7 @@
       "For “fleur”, start from the “e” in “bed” and round your lips. The mouth is a little more open.",
       "Keep the sound the same to the end. It must not slide into another vowel."
     ],
-    "mouths": [["deux", "round"], ["des", "spread"]],
+    "mouths": [["des", "e"], ["deux", "ø"], ["fleur", "œ"]],
     "pairs": [["deux", "des"], ["il pleut", "il plaît"], ["la peur", "la paire"], ["deux", "doux"]],
     "real": [["sœur", "serre"], ["peur", "paire"]],
     "sounds": {
@@ -161,7 +161,7 @@
       "In English, “oh” slides into “oo”. The French one does not move.",
       "For “porte”, open the circle but keep your lips round, and make the sound short."
     ],
-    "mouths": [["beau", "round"], ["porte", "open, round"]],
+    "mouths": [["beau", "o"], ["porte", "ɔ"]],
     "pairs": [["le pot", "le pou"], ["la folle", "la foule"]],
     "note": "The app checks the whole phrase here, because it does not hear the difference between the two “o” sounds well. It may also not notice “ou” said instead of “o”, and the slide at the end of an English “oh”, so compare your recording with Listen as well.",
     "say": ["à gauche", "L'eau est bonne", "Il dort encore", "Il fait trop chaud"],
@@ -183,7 +183,7 @@
       "Keep the tip of your tongue behind your bottom teeth, and raise the middle close to the top of your mouth.",
       "Keep it short and always the same. It is not the relaxed “i” of “sit”, which you may hear in Quebec."
     ],
-    "mouths": [["vie", "spread"]],
+    "mouths": [["vie", "i"]],
     "pairs": [["le lit", "le lait"], ["le nid", "le nez"], ["assis", "assez"]],
     "real": [["assis", "assez"], ["nid", "nez"]],
     "sounds": {"i": {"said": "e", "fix": "Smile more and raise the middle of your tongue, not the tip."}},
@@ -206,7 +206,7 @@
       "Keep the lips relaxed, neither round nor spread.",
       "Say every “a” clearly, even in long words. It never becomes “uh”. In août, the “a” is silent."
     ],
-    "mouths": [["chat", "open"]],
+    "mouths": [["chat", "a"]],
     "pairs": [["la balle", "la belle"], ["la salle", "la selle"], ["la mare", "la mère"]],
     "real": [["salle", "selle"]],
     "sounds": {"a": {"said": "ɛ", "fix": "Open your mouth wider."}},
@@ -230,7 +230,7 @@
       "Let the air go through your mouth and your nose. To check, hold your nose closed: the sound should change.",
       "Stop before you reach an “n”. Your tongue must not touch the top of your mouth."
     ],
-    "mouths": [["blanc", "open"], ["blond", "round"]],
+    "mouths": [["blanc", "ɑ̃"], ["blond", "ɔ̃"]],
     "pairs": [["il est blanc", "il est blond"], ["sans toi", "son toit"], ["sans sel", "son sel"]],
     "real": [["sang", "son"], ["banc", "bon"]],
     "sounds": {"ɑ̃": {"said": "ɔ̃", "fix": "Let the air go through your nose, and open your mouth more, with your lips relaxed."}},
@@ -255,7 +255,7 @@
       "Let the air go through your nose as well.",
       "Keep your lips round until the end, and do not finish with an “n”."
     ],
-    "mouths": [["bon", "round"], ["banc", "open"]],
+    "mouths": [["bon", "ɔ̃"], ["banc", "ɑ̃"]],
     "pairs": [["le son", "le sang"], ["c'est long", "c'est lent"], ["son café", "sans café"]],
     "real": [["son", "sans"]],
     "sounds": {"ɔ̃": {"said": "ɑ̃", "fix": "Make the opening of your lips smaller and rounder."}},
@@ -281,7 +281,7 @@
       "Let the air go through your nose as well.",
       "Do not finish with an “n”."
     ],
-    "mouths": [["vin", "spread"], ["vent", "open"]],
+    "mouths": [["vin", "ɛ̃"], ["vent", "ɑ̃"]],
     "pairs": [["le bain", "le banc"], ["éteindre", "étendre"]],
     "real": [["vin", "vent"], ["teinte", "tente"]],
     "sounds": {
@@ -338,7 +338,7 @@
       "“vin”: spread lips. “blanc”: open mouth, relaxed lips. “bon”: small, round lips.",
       "Air goes through your nose every time, and your tongue does not touch the top of your mouth at the end of the vowel."
     ],
-    "mouths": [["vin", "spread"], ["blanc", "open"], ["bon", "round"]],
+    "mouths": [["vin", "ɛ̃"], ["blanc", "ɑ̃"], ["bon", "ɔ̃"]],
     "pairs": [["le bain", "le bon"], ["les bancs", "les bons"], ["le pain", "le pont"]],
     "real": [["vin", "vent"], ["bon", "banc"], ["son", "sans"]],
     "sounds": {
@@ -394,6 +394,7 @@
       "Use your voice, so your throat buzzes. To check, put two fingers on your neck: it shakes with “zzz”, not with “sss”. Make a light, soft sound at the back, weaker than when you wash your throat with water. After p, t, k or f, as in “très”, it is mostly air, and that is normal.",
       "If you speak Arabic, use a light غ and not ر. If you speak Spanish, start from the “j” of “jota” and add your voice. If your “j” is soft, like an English “h”, start from “k” instead."
     ],
+    "mouths": [["rue", "ʁ"]],
     "pairs": [["le riz", "le lit"], ["les rois", "les lois"], ["la mare", "la malle"], ["pour", "pou"]],
     "real": [["roi", "loi"]],
     "sounds": {"ʁ": {"said": "l", "fix": "Keep the tip of your tongue down and use the back."}},
@@ -443,6 +444,7 @@
       "For “d”, your throat buzzes just before you open. No air goes through your nose, or it becomes “nd”.",
       "Between two vowels, as in “la date”, still touch your teeth fully. Do not let it become the “th” of “this”."
     ],
+    "mouths": [["temps", "t"]],
     "pairs": [["dans", "temps"], ["des doigts", "des toits"], ["la douche", "la touche"]],
     "real": [["vide", "vite"], ["monde", "monte"]],
     "sounds": {"d": {"said": "t"}, "t": {"said": "d"}},
@@ -554,6 +556,7 @@
       "For “g”, your throat buzzes just before you open. No air goes through your nose, or it becomes “ng”.",
       "Between two vowels, as in “la gare”, still stop the air fully for “g”. If the air passes, it sounds like a French “r”."
     ],
+    "mouths": [["classe", "k"]],
     "pairs": [["la classe", "la glace"], ["le camp", "le gant"], ["les coûts", "les goûts"]],
     "real": [["classe", "glace"]],
     "sounds": {"k": {"said": "ɡ"}, "ɡ": {"said": "k"}},
@@ -578,6 +581,7 @@
       "Let go into the next vowel, or without a vowel at the end of a word, as in “montagne”. It is like the “ny” in “canyon”.",
       "Say it as one sound, not as “g” and then “n”."
     ],
+    "mouths": [["montagne", "ɲ"]],
     "pairs": [["l'agneau", "l'anneau"], ["les règnes", "les reines"], ["peigner", "peiner"]],
     "real": [["règne", "reine"]],
     "sounds": {"ɲ": {"said": "n", "fix": "Press the middle of your tongue against the top of your mouth and let your voice out through your nose."}},

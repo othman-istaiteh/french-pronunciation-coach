@@ -71,10 +71,25 @@ button:disabled { opacity: .45; cursor: default; }
 #step li { margin-bottom: 8px; }
 .word-button { padding: 0 1px; font-weight: 600; border: 0; border-radius: 3px; text-decoration: underline dotted; text-underline-offset: 4px; }
 .mouths, .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
+.mouths { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
 figure { margin: 0; padding: 12px; text-align: center; border: 1px solid var(--line); border-radius: 8px; }
-figure svg { width: 100%; max-width: 150px; }
-.lips { fill: light-dark(#c9605f, #d97a78); }
-.opening { fill: light-dark(#4a1c1f, #2b0f12); }
+figure svg { display: block; width: 100%; max-width: 120px; margin: 0 auto 8px; }
+figure .side { max-width: 220px; border-radius: 8px; background: light-dark(#e3ebf3, #2b323a); }
+.lips { fill: #d8787a; }
+.upper-lip { fill: #c4605f; }
+.shine { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; opacity: 0.35; }
+.opening { fill: #4a1c1f; }
+.tongue { fill: #c9686c; }
+.teeth { fill: #fff; }
+.skin { fill: #f3d3bd; }
+.hole { fill: #5b3a3f; }
+.palate { fill: #e9a99a; }
+.side .tongue { fill: #d9536a; }
+.side .teeth { stroke: #0003; }
+.air { fill: none; stroke: #7fc4ff; stroke-width: 3.5; stroke-dasharray: 6 5; }
+.air-tip { fill: #7fc4ff; }
+.side text { fill: #fff; font-size: 17px; font-weight: 600; text-anchor: middle; }
+figcaption span { display: block; font-size: .9rem; }
 .meaning { display: block; font-size: .85rem; font-weight: 400; color: var(--muted); }
 .play { width: 100%; margin-bottom: 12px; }
 .phrases { display: grid; gap: 8px; margin-bottom: 20px; }

@@ -16,13 +16,6 @@ const FIRST = {
   Portuguese: ["silent-letters", "relaxed-e", "u-ou", "r", "d-t", "in"],
   Spanish: ["silent-letters", "relaxed-e", "u-ou", "v-f", "s-z", "j-ch"],
 };
-const LIPS = {
-  round: { outer: [27, 24], inner: [10, 8] },
-  spread: { outer: [46, 17], inner: [32, 5] },
-  "half-open": { outer: [42, 22], inner: [29, 10] },
-  open: { outer: [38, 27], inner: [26, 16] },
-  "open, round": { outer: [31, 27], inner: [15, 14] },
-};
 const SPEAKERS = 2; // recordings of each word in "real"
 const GAME_ROUNDS = 10;
 const GOOD_GUESSES = 0.8; // of all rounds, for the star
@@ -77,15 +70,6 @@ function list(items) {
   const node = element("ul");
   node.append(...items.map((text) => explain("li", text)));
   return node;
-}
-
-function lips(word, shape) {
-  const { outer, inner } = LIPS[shape];
-  const ellipse = (kind, [rx, ry]) => `<ellipse class="${kind}" cx="50" cy="28" rx="${rx}" ry="${ry}"/>`;
-  const figure = element("figure");
-  figure.innerHTML = `<svg viewBox="0 0 100 56" aria-hidden="true">${ellipse("lips", outer)}${ellipse("opening", inner)}</svg>`;
-  figure.append(element("figcaption", "", `${word}: ${shape} lips`));
-  return figure;
 }
 
 // A word said by a real person, someone else each time. "sœur" is in voices/soeur-1.mp3 and so on.
@@ -330,7 +314,7 @@ function choose(text) {
 const draw = {
   Learn() {
     const mouths = element("div", "mouths");
-    mouths.append(...(lesson.mouths || []).map(([word, shape]) => lips(word, shape)));
+    mouths.append(...(lesson.mouths || []).map(([word, sound]) => mouth(word, sound)));
     $("step").replaceChildren(...(lesson.mouths ? [mouths] : []), list(lesson.learn),
       element("p", "count", "Press an underlined word to hear it."));
     if (!$("step").querySelector(".word-button")) $("step").lastChild.remove();

@@ -4,10 +4,12 @@ BROWSER picks the browser: chromium (default), firefox or webkit, the engine of 
 """
 
 import datetime
+import json
 import os
 import re
 import threading
 import time
+from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 import numpy as np
@@ -214,7 +216,7 @@ def test_a_lesson(page, recogniser):
     page.click("header >> text=Lessons")
     expect(page.locator("#continue")).to_have_text("Start: The relaxed “e”, as in le")
     page.click("#continue")
-    expect(page.locator("#step svg")).to_have_count(2)
+    expect(page.locator("#step figure")).to_have_count(2)
     expect(page.locator("#actions")).to_be_hidden()
     expect(page.locator("#sign")).not_to_have_class(re.compile("lit"))
 
@@ -763,3 +765,14 @@ def test_a_lesson_names_the_r_that_was_read_aloud(page, recogniser):
     recogniser.hears = "ləpʁəmjeʒɑ̃vjɛʁ"
     record(page)
     expect(page.locator("#lesson-result")).to_contain_text("“r” at the end of “janvier”")
+
+
+def test_the_mouth_pictures_show_the_tongue_in_every_lesson_that_has_them(page):
+    lessons = json.loads((Path(__file__).parent.parent / "static/lessons.json").read_text(encoding="utf-8"))
+    with_pictures = [lesson for lesson in lessons if "mouths" in lesson]
+    assert len(with_pictures) == 16
+    for lesson in with_pictures:
+        page.goto(f"{page.url.split('#')[0]}#/lesson/{lesson['id']}/learn")
+        expect(page.locator("#lesson h1")).to_have_text(lesson["title"])
+        expect(page.locator("figure .side")).to_have_count(len(lesson["mouths"]))
+        expect(page.locator("figcaption").first).to_contain_text("Tongue:")
