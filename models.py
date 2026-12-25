@@ -1,8 +1,14 @@
 """The two speech models. Both are downloaded from Hugging Face on first use."""
 
+import hashlib
 import io
+import os
 import wave
 from pathlib import Path
+
+# Both libraries report their use to their makers unless this is set before they start.
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
 import numpy as np
 import torch
@@ -11,9 +17,28 @@ from piper_tts import PiperVoice, SynthesisConfig
 from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 
 
+# A damaged model can load without an error, and then it hears nothing.
+SHA256 = {
+    "model.safetensors": "430bb9d173c147665cd6dd92c494c086426786f29964570eb200fba300bc90ca",
+    "fr_FR-siwis-medium.onnx": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef",
+}
+
+
 def download(repo: str, revision: str, files: list[str]) -> list[str]:
     """Paths to the files. Once they are on disk this needs no internet connection."""
-    return [hf_hub_download(repo, file, revision=revision) for file in files]
+    paths = [hf_hub_download(repo, file, revision=revision) for file in files]
+    for path in paths:
+        if (known := SHA256.get(Path(path).name)) and known != sha256(path):
+            raise ValueError(f"{path} is damaged")
+    return paths
+
+
+def sha256(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as file:
+        while block := file.read(1 << 20):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 SECOND_LOOK = Path(__file__).with_name("second_look.npz")
@@ -26,9 +51,10 @@ class Recogniser:
     """Speech to IPA.
 
     Version 1 of this model garbles every phrase with "aujourd'hui". Version 2 is
-    about as good otherwise, but its licence is non-commercial (CC BY-NC 4.0).
-    hugofara/wavlm-base-plus-phonemizer-fr-it allows commercial use, but it did worse
-    on real French speakers and stops writing partway through longer recordings.
+    about as good otherwise. Its licence is non-commercial (CC BY-NC 4.0), and so is
+    the model that both versions were made from.
+    hugofara/wavlm-base-plus-phonemizer-fr-it has a freer licence, but it did worse on
+    real French speakers and stops writing partway through longer recordings.
     """
 
     REPO = "Cnam-LMSSC/wav2vec2-french-phonemizer-v2"
@@ -45,6 +71,8 @@ class Recogniser:
     ]
 
     def __init__(self, second_look: Path | None = SECOND_LOOK):
+        # With a thread for every core, a check takes ten times as long as soon as another program is busy.
+        torch.set_num_threads(max(1, torch.get_num_threads() // 2))
         folder = Path(download(self.REPO, self.REVISION, self.FILES)[0]).parent
         self.processor = Wav2Vec2Processor.from_pretrained(folder)
         self.model = Wav2Vec2ForCTC.from_pretrained(folder).eval()
@@ -55,7 +83,7 @@ class Recogniser:
 
     def transcribe(self, audio: np.ndarray) -> str:
         """Takes 16 kHz mono audio."""
-        sounds, frames = self.listen(audio)
+        sounds, frames = self.listen(with_silence(audio))
         tokenizer = self.processor.tokenizer
         tokens = tokenizer.convert_tokens_to_ids(self._look_again(sounds, frames))
         return tokenizer.decode(tokens, group_tokens=False)
@@ -84,19 +112,36 @@ class Recogniser:
         heard = [symbol for symbol, _ in sounds]
         for i, (symbol, frame) in enumerate(sounds):
             nasal = i + 1 < len(sounds) and sounds[i + 1][0] == NASAL
+            in_jusque = [sound for sound, _ in sounds[max(0, i - 1) : i + 2]] == ["ʒ", "y", "s"]  # often correct
             for wanted, said in SWAPS:
-                if symbol + NASAL * nasal == wanted and self._check(wanted + said, around(frames, frame)):
+                limit = 3 if in_jusque else 1  # at 0, real voices saying a correct vowel failed too often
+                if wanted == "y" and [sound for sound, _ in sounds[max(0, i - 1) : i + 2]] == ["p", "y", "b"]:
+                    limit = 8  # public, république: 7 of 72 real voices got more than 1 here, and none more than 8
+                if symbol + NASAL * nasal == wanted and self._check(wanted + said, around(frames, frame), limit):
                     heard[i] = said[0]
         for place, part in reversed(after_plu(sounds)):
-            if self._check("plus", frames[part]):
+            if self._check("plus", frames[part], limit=0):
                 heard.insert(place, "s")
         return heard
 
-    def _check(self, name: str, frames: np.ndarray) -> bool:
+    def _check(self, name: str, frames: np.ndarray, limit: int) -> bool:
         if name not in self.checks:
             return False
         bias, weights = self.checks[name][0], self.checks[name][1:]
-        return bool((frames @ weights + bias).max() > 0)
+        return bool((frames @ weights + bias).max() > limit)
+
+
+def with_silence(audio: np.ndarray) -> np.ndarray:
+    """Add silence where a recording starts or ends in the middle of speech: the model often misses those sounds."""
+    return np.pad(audio, [4800 * edge for edge in speech_at_edges(audio)])
+
+
+def speech_at_edges(audio: np.ndarray) -> tuple[bool, bool]:
+    """Whether a recording starts, and whether it ends, in the middle of speech or noise."""
+    frames = audio[: len(audio) // 320 * 320].reshape(-1, 320)  # 0.02 seconds each
+    loudness = np.sqrt((frames**2).mean(axis=1))
+    speech = loudness > 0.06 * loudness.max(initial=0)
+    return bool(speech[:2].any()), bool(speech[-2:].any())
 
 
 def around(frames: np.ndarray, frame: int) -> np.ndarray:

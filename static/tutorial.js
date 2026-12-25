@@ -1,11 +1,15 @@
 // The lessons. Each one goes through the same steps, one on screen at a time.
+// "hard_for" names the first languages whose speakers should start with the lesson.
 // Lessons without "pairs" have nothing to compare, and those without "sounds" check the whole phrase.
+// "guess": false is for pairs that another word gives away, and "praise" is for what the app cannot judge.
 // It shares phrase(), say(), run() and element() with app.js.
 
 const LAST_KEY = "lesson"; // the title of the last lesson opened
+const TONGUE_KEY = "tongue"; // the first language of the learner
 const LIPS = {
   round: { outer: [27, 24], inner: [10, 8] },
   spread: { outer: [46, 17], inner: [32, 5] },
+  "half-open": { outer: [42, 22], inner: [29, 10] },
   open: { outer: [38, 27], inner: [26, 16] },
   "open, round": { outer: [31, 27], inner: [15, 14] },
 };
@@ -44,34 +48,54 @@ function realVoice(word) {
   return play(`voices/${name}-${turns[word] + 1}.mp3`);
 }
 
+function remember(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch { /* no storage: the tutorial starts from the beginning each time */ }
+}
+
+function recall(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+const isHard = ({ hard_for = [] }) => hard_for.includes($("tongue").value);
+const following = () => {
+  const order = [...lessons.filter(isHard), ...lessons.filter((item) => !isHard(item))];
+  return order[order.indexOf(lesson) + 1];
+};
+
 function openLesson(next) {
   quiet();
   show(...status);
   lesson = next;
   $("free").hidden = lesson !== null;
   $("tutorial").hidden = lesson === null;
-  $("result").hidden = true;
+  hideResult();
   $("actions").hidden = false;
-  $("next").hidden = lesson === null;
+  $("next").hidden = $("credit").hidden = lesson === null;
   document.body.classList.toggle("teaching", Boolean(lesson && lesson.sounds));
   $("mode-free").setAttribute("aria-pressed", lesson === null);
   $("mode-tutorial").setAttribute("aria-pressed", lesson !== null);
   if (!lesson) return;
   lessonPhrase = lesson.say[0];
-  steps = lesson.pairs ? ["Learn", "Hear", "Guess", "Say", "Remember"] : ["Learn", "Say", "Remember"];
-  try {
-    localStorage.setItem(LAST_KEY, lesson.title);
-  } catch { /* no storage: the tutorial opens at the first lesson */ }
+  steps = ["Learn", ...(lesson.pairs ? ["Hear"] : []), ...(lesson.pairs && lesson.guess !== false ? ["Guess"] : []), "Say", "Remember"];
+  remember(LAST_KEY, lesson.title);
   drawLessonList();
   openStep(0);
 }
 
 function drawLessonList() {
-  const groups = [...new Set(lessons.map(({ group }) => group))];
+  const first = `Start here if you speak ${$("tongue").value}`;
+  const groupOf = (item) => (isHard(item) ? first : item.group);
+  const groups = [...new Set([...lessons.filter(isHard), ...lessons].map(groupOf))];
   $("lessons").replaceChildren(...groups.map((name) => {
     const group = element("optgroup");
     group.label = name;
-    group.append(...lessons.filter((item) => item.group === name).map((item) => {
+    group.append(...lessons.filter((item) => groupOf(item) === name).map((item) => {
       const option = element("option", "", item.title);
       option.value = lessons.indexOf(item);
       option.selected = item === lesson;
@@ -86,7 +110,7 @@ function openStep(next) {
   round = 0;
   quiet();
   show(...status);
-  $("result").hidden = true;
+  hideResult();
   $("actions").hidden = steps[step] !== "Say";
   $("steps").replaceChildren(...steps.map((name, i) => {
     const node = button(name, () => {
@@ -96,11 +120,16 @@ function openStep(next) {
     if (i === step) node.setAttribute("aria-current", "step");
     return node;
   }));
-  const following = lessons[lessons.indexOf(lesson) + 1];
-  $("next").hidden = step === steps.length - 1 && !following;
-  $("next").textContent = step < steps.length - 1 ? `Next: ${steps[step + 1]}` : `Next lesson: ${following?.title}`;
+  drawNext();
+  $("step").setAttribute("aria-label", `${lesson.title}, ${steps[step]}`);
   draw[steps[step]]();
   refresh();
+}
+
+function drawNext() {
+  const last = step === steps.length - 1;
+  $("next").hidden = last && !following();
+  $("next").textContent = last ? `Next lesson: ${following()?.title}` : `Next: ${steps[step + 1]}`;
 }
 
 const draw = {
@@ -118,7 +147,7 @@ const draw = {
       return row;
     });
     $("step").replaceChildren(
-      element("p", "", "Press the two words in turn and listen for the difference."),
+      element("p", "", "Press one word, then the other, and listen for the difference."),
       ...rows(lesson.pairs, (word) => say(word, true)),
       ...(lesson.real ? [element("p", "", "Now real people. Press a word again to hear someone else."), ...rows(lesson.real, realVoice)] : []));
   },
@@ -134,8 +163,9 @@ const draw = {
     const choices = pair.map((word) => button(word, () => {
       choices.forEach((node) => { node.onclick = () => (real ? realVoice(node.textContent) : say(node.textContent, true)); });
       feedback.className = word === answer ? "good" : "close";
-      feedback.textContent = (word === answer ? "Yes, " : "Not quite, ")
-        + `it was “${answer.replace(/\.$/, "")}”. Press the words to compare them.`;
+      const said = element("span", "", answer.replace(/\.$/, ""));
+      said.lang = "fr";
+      feedback.replaceChildren(word === answer ? "Yes, it was “" : "Not quite, it was “", said, "”. Press the words to compare them.");
       if (round + 1 < rounds.length) {
         more.append(button("Another one", () => {
           quiet();
@@ -166,7 +196,7 @@ const draw = {
     phrases.append(...lesson.say.map((text) => {
       const node = button(text, () => {
         lessonPhrase = text;
-        $("result").hidden = true;
+        forgetResult();
         for (const other of phrases.children) other.setAttribute("aria-pressed", other === node);
       });
       node.setAttribute("aria-pressed", text === lessonPhrase);
@@ -178,44 +208,74 @@ const draw = {
   },
 
   Remember() {
-    $("step").replaceChildren(element("p", "", "Good to know:"), list(lesson.remember));
+    $("step").replaceChildren(element("p", "", "Good to know:"), list(lesson.remember),
+      element("p", "", "These rules cover most words, not all. To check a word, type it in Free practice and press Listen."),
+      ...(following() ? [] : [element("p", "", "This was the last lesson. Choose any lesson above to repeat it.")]));
   },
 };
 
-function renderLesson({ score, words, extras }) {
-  $("lesson-result").hidden = !lesson?.sounds;
-  if (!lesson?.sounds) return;
-  const checked = words.flatMap((word) => word.phones
-    .filter(({ phone }) => phone in lesson.sounds)
-    .map((sound) => ({ ...sound, word: word.text })));
-  const missed = checked.find(({ status }) => status !== "good");
-  const extra = extras.find((phone) => phone in (lesson.extras || {}));
-  if (score < 45) {
-    $("lesson-result").textContent = "That was too far from the phrase. Listen and try again.";
-  } else if (!missed && extra) {
-    $("lesson-result").textContent = `I heard an extra /${extra}/. ${lesson.extras[extra]}`;
-  } else if (!checked.some(({ heard }) => heard)) {
-    $("lesson-result").textContent = "I did not hear the sound of this lesson. Try again, a little slower.";
-  } else if (!missed) {
-    $("lesson-result").textContent = "You got the sound of this lesson. Well done!";
-  } else {
-    const heard = missed.heard ? `I heard /${missed.heard}/ instead of /${missed.phone}/` : `I did not hear /${missed.phone}/`;
-    $("lesson-result").textContent = `${heard} in “${missed.word}”. ${lesson.sounds[missed.phone].fix}`;
+function renderLesson({ score, words, extras, tips, too_long: tooLong, starts_in_speech: cut }) {
+  const problem = words.some((word) => word.phones.some(({ status }) => status !== "good")) || extras.length > 0;
+  $("lesson-result").hidden = !lesson?.sounds && !(lesson?.praise && !problem);
+  if (!lesson) return;
+  if (!lesson.sounds) {
+    $("lesson-result").textContent = lesson.praise || "";
+    return;
   }
+  const checked = words.flatMap((word) => word.phones).filter(({ phone }) => phone in lesson.sounds);
+  const mistakes = checked.filter(({ status }) => status !== "good");
+  const missed = mistakes.find(({ unsure }) => !unsure) || mistakes[0];
+  const extra = extras.find(({ phone }) => phone in (lesson.extras || {}));
+  // "janvier" with its "r" also has another vowel, but the "r" is the mistake to correct.
+  const readsTheR = missed?.phone === "e" && extra?.phone === "ʁ";
+  // With a strong accent the whole phrase scores low, but the sound of the lesson may still be clear.
+  let right = false;
+  let text = "That was too different from the phrase. Listen and try again.";
+  if (tooLong && score >= 25) {
+    text = `${tips[0].what} ${tips[0].advice}`;
+  } else if (missed && !readsTheR && (score >= 45 || (score >= 25 && missed.heard))) {
+    const { said, also, fix } = lesson.sounds[missed.phone];
+    const expected = !missed.heard || missed.heard === said || missed.heard === also; // the mistake this lesson is about
+    text = `${missed.what} ${missed.special || !expected || !fix ? missed.advice : fix}${missed.unsure ? UNSURE_NOTE : ""}`;
+  } else if ((!missed || readsTheR) && extra && score >= 25) {
+    text = `${extra.what} ${lesson.extras[extra.phone] || extra.advice}`;
+  } else if (!missed && score >= 25 && !checked.some(({ heard }) => heard)) {
+    text = "I did not hear the sound of this lesson. Say the phrase again, a little slower.";
+  } else if (!missed && score >= 60) {
+    right = true;
+    text = lesson.praise || "Well done, you got the sound of this lesson! The rest of the phrase was not checked.";
+  } else if (!missed && score >= 25) {
+    text = "You got the sound of this lesson, but the rest was hard to recognise. Listen and try again.";
+  }
+  $("lesson-result").textContent = text + (cut && !right ? CUT_NOTE : "");
 }
 
-$("next").onclick = () => {
+$("next").onclick = (event) => {
+  if (event.detail > 1) return; // a double click would skip a step
   if (step < steps.length - 1) openStep(step + 1);
-  else openLesson(lessons[lessons.indexOf(lesson) + 1]);
-  $("step").focus();
+  else openLesson(following());
+  $("step").focus({ preventScroll: true });
+  $("lessons").scrollIntoView({ block: "nearest" }); // the name of the lesson stays in view
 };
 $("lessons").onchange = () => openLesson(lessons[$("lessons").value]);
+$("tongue").onchange = () => {
+  remember(TONGUE_KEY, $("tongue").value);
+  const start = lessons.find(isHard);
+  if (start) {
+    openLesson(start);
+    show(`The lesson is now ${start.title}.`);
+  } else {
+    drawLessonList();
+    drawNext();
+  }
+};
 $("mode-free").onclick = () => { if (lesson) openLesson(null); };
 $("mode-tutorial").onclick = () => lesson || run("Opening the lessons…", async () => {
-  if (!lessons.length) lessons = await (await api("lessons.json")).json();
-  let last = "";
-  try {
-    last = localStorage.getItem(LAST_KEY);
-  } catch { /* same */ }
+  if (!lessons.length) {
+    lessons = await api("lessons.json", "json");
+    $("tongue").value = recall(TONGUE_KEY) || "";
+    if ($("tongue").selectedIndex < 0) $("tongue").value = ""; // a language that is no longer offered
+  }
+  const last = recall(LAST_KEY);
   openLesson(lessons.find(({ title }) => title === last) || lessons[0]);
 });

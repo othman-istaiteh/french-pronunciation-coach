@@ -18,7 +18,7 @@ body {
   padding: 24px 16px;
   background: var(--bg);
   color: var(--text);
-  font: 17px/1.5 system-ui, sans-serif;
+  font: 1.0625rem/1.5 system-ui, sans-serif;
 }
 main {
   max-width: 620px;
@@ -29,6 +29,7 @@ main {
   border-radius: 12px;
 }
 h1 { margin: 0 0 24px; font-size: 1.5rem; }
+h1, button { overflow-wrap: anywhere; }
 label { display: block; margin-bottom: 6px; color: var(--muted); }
 input {
   width: 100%;
@@ -37,7 +38,7 @@ input {
   font-size: 1.25rem;
   color: inherit;
   background: transparent;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 8px;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -49,21 +50,22 @@ button:disabled { opacity: .45; cursor: default; }
   padding: 4px 12px;
   font-size: .9rem;
   background: none;
-  border: 1px solid var(--line);
+  border: 1px solid var(--muted);
   border-radius: 99px;
 }
-.choices button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-#modes { display: flex; gap: 24px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+.choices button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; opacity: 1; }
+#modes { display: flex; flex-wrap: wrap; gap: 0 24px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
 #modes button { padding: 8px 0; background: none; border: 0; border-bottom: 3px solid transparent; color: var(--muted); }
 #modes button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); font-weight: 600; }
-select { width: 100%; padding: 10px; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+select { width: 100%; padding: 10px; font: inherit; color: inherit; background: var(--card); border: 1px solid var(--muted); border-radius: 8px; }
+select + label { display: block; margin-top: 14px; }
 #steps { display: flex; flex-wrap: wrap; gap: 4px clamp(8px, 2.5vw, 20px); margin: 20px 0 16px; }
 #steps button { padding: 4px 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--muted); }
 #steps button[aria-current] { border-color: var(--accent); color: var(--text); font-weight: 600; }
-#step { margin-bottom: 20px; }
-#step:focus { outline: none; }
+#step { margin-bottom: 20px; overflow-wrap: anywhere; }
+#step:focus:not(:focus-visible) { outline: none; }
 #step li { margin-bottom: 8px; }
-.mouths, .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.mouths, .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
 .pair button, .play, #next, #step p button { padding: 12px; background: none; border: 1px solid var(--accent); border-radius: 8px; color: var(--accent); }
 .play { width: 100%; margin-bottom: 12px; font-weight: 600; }
 #next { margin-top: 12px; font-weight: 600; }
@@ -72,11 +74,11 @@ figure svg { width: 100%; max-width: 150px; }
 .lips { fill: light-dark(#c9605f, #d97a78); }
 .opening { fill: light-dark(#4a1c1f, #2b0f12); }
 #step .good, #step .close { border: 0; }
-.teaching #score, .teaching #legend, .teaching #heard-line, .teaching #tips { display: none; }
+.teaching #score, .teaching #legend, .teaching #heard-line, .teaching #tips, .teaching #caution { display: none; }
 #lesson-result { font-weight: 600; }
 #actions { display: flex; flex-wrap: wrap; gap: 12px; }
 #actions button {
-  flex: 1;
+  flex: 1 1 auto;
   padding: 14px;
   font-weight: 600;
   background: none;
@@ -89,10 +91,12 @@ figure svg { width: 100%; max-width: 150px; }
 #message { min-height: 1.5em; margin: 12px 0 0; color: var(--muted); }
 #message.error { color: var(--bad); }
 
-#result { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+#result { overflow-wrap: anywhere; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 #score { margin: 0 0 12px; font-size: 1.5rem; font-weight: 700; }
 #words { display: flex; flex-wrap: wrap; gap: 12px 24px; }
-.word { display: grid; }
+.word { display: grid; max-width: 100%; }
+/* Fonts that put the nasal sign on the right letter. Some system fonts do not. */
+.ipa, .phones, #extras { font-family: "DejaVu Sans", "Lucida Grande", "Segoe UI", sans-serif; }
 .ipa, .phones { font-size: 1.5rem; }
 .phones span { padding: 0 1px; }
 #heard { font-size: 1.1rem; }
@@ -100,10 +104,15 @@ figure svg { width: 100%; max-width: 150px; }
 .close { color: var(--close); border-bottom: 2px dotted; }
 .wrong { color: var(--bad); border-bottom: 2px solid; }
 .missing { color: var(--bad); text-decoration: line-through; }
-#legend, #credit { font-size: .9rem; }
+#legend, #credit, #caution { font-size: .9rem; }
+#caution { color: var(--muted); }
 #credit, #credit a { color: var(--muted); }
 #legend span { margin-right: 12px; }
 audio { width: 100%; }
 #tips { padding: 0; list-style: none; }
 #tips li { padding: 12px 0; border-top: 1px solid var(--line); }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+@media (forced-colors: active) { /* Windows high contrast draws transparent lines too */
+  #modes button[aria-pressed="false"], #steps button:not([aria-current]) { border-bottom-color: Canvas; }
+}

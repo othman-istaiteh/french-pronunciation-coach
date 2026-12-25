@@ -1,11 +1,14 @@
 const $ = (id) => document.getElementById(id);
 const SAMPLE_RATE = 16000;
-const MAX_SECONDS = 20;
+const MAX_SECONDS = 29; // the server accepts 30
+const PATIENCE = 60000; // milliseconds to wait for an answer
 
 let ready = false;
 let status = ["", false]; // what the server says about the models: message, is it an error
 let busy = false;
 let recorder = null;
+let answeredAt = -Infinity; // when the last result appeared
+let notChecked = false; // the app was restarted during a recording
 let microphone = "";
 let playbackUrl = null;
 let lessons = [];
@@ -14,8 +17,15 @@ let lessonPhrase = "";
 const voice = new Audio();
 
 function show(message, isError = false) {
-  $("message").textContent = message;
   $("message").classList.toggle("error", isError);
+  if ($("message").textContent === message) return; // a screen reader would say it again
+  $("message").textContent = message;
+  if (isError) $("message").scrollIntoView({ block: "nearest" });
+}
+
+function hideResult() {
+  $("result").hidden = true;
+  $("spoken").textContent = "";
 }
 
 function refresh() {
@@ -25,13 +35,18 @@ function refresh() {
   $("record").textContent = recording ? "Stop" : "Record";
   $("record").classList.toggle("recording", recording);
   $("text").disabled = busy || recording;
-  for (const button of document.querySelectorAll("#modes button, #lessons, #steps button, #next, .choices button, #step .more button")) button.disabled = busy || recording;
+  for (const button of document.querySelectorAll("#modes button, #tongue, #lessons, #steps button, #next, .choices button, #step .more button")) button.disabled = busy || recording;
   for (const button of document.querySelectorAll("#step .sound")) button.disabled = !ready || busy || recording;
 }
 
 // Run one task at a time and show anything that goes wrong. The answer is whether it worked.
+let focused = document.body; // disabling a button takes the focus away from it
+function giveFocusBack() {
+  if (document.activeElement === document.body && focused.isConnected) focused.focus({ preventScroll: true });
+}
+
 async function run(message, task) {
-  const focused = document.activeElement; // disabling a button takes the focus away from it
+  if (document.activeElement !== document.body) focused = document.activeElement;
   busy = true;
   show(message);
   refresh();
@@ -40,29 +55,60 @@ async function run(message, task) {
     show(...status);
     return true;
   } catch (error) {
+    await new Promise((done) => setTimeout(done, 100)); // so a screen reader says the same error again
     show(error.message, true);
     return false;
   } finally {
     busy = false;
     refresh();
-    if (document.activeElement === document.body && focused.isConnected) focused.focus();
+    giveFocusBack();
   }
 }
 
-async function api(path, options) {
+async function api(path, read, options) {
   let response;
   try {
-    response = await fetch(path, options);
-  } catch {
-    throw new Error("The app is not responding. Is it still running?");
+    response = await fetch(path, { ...options, signal: AbortSignal.timeout(PATIENCE) });
+  } catch (error) {
+    if (error.name === "TimeoutError") throw new Error("This is taking too long. The computer may be busy. Please try again.");
+    throw new Error("The app is not responding. Check that the window where you started it is still open, or start the app again.");
   }
-  if (response.ok) return response;
+  if (response.ok) {
+    try {
+      return await response[read]();
+    } catch {
+      throw new Error("The answer did not arrive completely. Please try again.");
+    }
+  }
+  if (response.status === 503 && ready) { // the app was restarted
+    ready = false;
+    notChecked = path.startsWith("/api/check");
+    setTimeout(waitUntilReady, 1500);
+  }
+  if (path.startsWith("voices/")) throw new Error("This voice could not be loaded. Please try another word.");
   const body = await response.json().catch(() => ({}));
-  throw new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Please try again.");
+  const error = new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Please try again.");
+  error.unclear = response.status === 422; // the recording cannot be used
+  throw error;
 }
 
 const phrase = () => (lesson ? lessonPhrase : $("text").value);
 const query = (text) => "?text=" + encodeURIComponent(text);
+
+// Holding Enter is one press.
+document.addEventListener("keydown", (event) => {
+  if (event.repeat && event.key === "Enter" && event.target.closest("button")) event.preventDefault();
+});
+
+// The second click of a double click must not press something that moved under it.
+let firstClicked = null;
+document.addEventListener("click", (event) => {
+  if (event.detail < 2) firstClicked = event.target;
+  else if (event.target !== firstClicked) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+}, true);
 
 function quiet() {
   voice.pause();
@@ -74,71 +120,125 @@ function quiet() {
 const say = (text, slow) => play("/api/speak" + query(text) + "&slow=" + slow);
 const play = (path) => run("Preparing the voice…", async () => {
   quiet();
-  const blob = await (await api(path)).blob();
+  const blob = await api(path, "blob");
   URL.revokeObjectURL(voice.src);
   voice.src = URL.createObjectURL(blob);
-  await voice.play();
+  await voice.play().catch(() => { throw new Error("The voice did not play. Please try again."); });
 });
 $("listen").onclick = () => say(phrase(), false);
+$("text").onkeydown = (event) => {
+  if (event.key === "Enter" && !event.repeat && !event.isComposing) $("listen").click();
+};
 $("listen-slowly").onclick = () => say(phrase(), true);
 
 // --- Recording ---------------------------------------------------------------
 
-$("record").onclick = () => {
+$("record").onclick = (event) => {
+  if (event.detail > 1) return; // the second click of a double click would stop the recording at once
+  if (!recorder && performance.now() - answeredAt < 800) return; // a second press on Stop
   if (recorder) recorder.stop();
-  else run("Waiting for the microphone…", startRecording).then(() => {
-    if (recorder) show(`Recording with ${microphone}. Say the phrase, then press Stop.`);
+  else run("", startRecording).then(() => {
+    if (!recorder) return;
+    $("message").setAttribute("aria-live", "off"); // a screen reader would talk into the microphone
+    show(`Recording with ${microphone}. Say the phrase, then press Stop.`);
   });
 };
 
+const MICROPHONE_BUSY = "The microphone does not start. Close other programs that may use it, such as a video call, then press Record again.";
+const NO_ANSWER = "The microphone was not allowed in time. Press Record again, and allow it when your browser asks.";
+
+async function askForMicrophone() {
+  const question = navigator.mediaDevices.getUserMedia({ audio: true });
+  // Only when the browser really asks: a screen reader would talk into an open microphone.
+  const hint = setTimeout(() => show("Waiting for the microphone. Allow it if your browser asks."), 1000);
+  let timer;
+  const noAnswer = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      question.then((late) => late.getTracks().forEach((track) => track.stop()), () => {});
+      reject(new Error(NO_ANSWER));
+    }, PATIENCE);
+  });
+  return Promise.race([question, noAnswer]).finally(() => {
+    clearTimeout(hint);
+    clearTimeout(timer);
+  });
+}
+
 async function startRecording() {
   if (!phrase().trim()) throw new Error("Type a French word or phrase first.");
-  if (!navigator.mediaDevices) throw new Error("Open the app at http://localhost to use the microphone.");
+  if (/\d|\b[IVX]{2,}e?\b/.test(phrase())) throw new Error("Please write numbers as words, for example “vingt”.");
+  if (!/\p{L}/u.test(phrase())) throw new Error("Type a French word or phrase first.");
+  if (!/\p{Script=Latin}/u.test(phrase())) throw new Error("Please type French letters.");
+  if (!navigator.mediaDevices) throw new Error("The microphone only works on the computer that runs the app, at http://localhost.");
   quiet();
 
   let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    stream = await askForMicrophone();
   } catch (error) {
-    throw new Error(error.name === "NotFoundError"
-      ? "No microphone was found."
-      : "The microphone is blocked. Allow it in your browser and system settings, then try again.");
+    if (error.name === "NotFoundError") throw new Error("No microphone was found. Connect one, then press Record again.");
+    if (["NotReadableError", "AbortError"].includes(error.name)) throw new Error(MICROPHONE_BUSY);
+    if (error.message === NO_ANSWER) throw error;
+    throw new Error("The microphone is blocked. Allow it in your browser and system settings, then try again.");
   }
+  quiet(); // the old recording may have been started while waiting
   microphone = stream.getAudioTracks()[0].label || "your microphone";
-  $("spoken").textContent = "";
-  $("result").hidden = true;
+  hideResult();
 
   const chunks = [];
-  const current = new MediaRecorder(stream);
-  const timer = setTimeout(() => current.stop(), MAX_SECONDS * 1000);
+  let current;
+  try {
+    current = new MediaRecorder(stream);
+    current.start();
+  } catch {
+    stream.getTracks().forEach((track) => track.stop());
+    throw new Error(MICROPHONE_BUSY);
+  }
+  let cut = false;
+  let lost = false;
+  stream.getAudioTracks()[0].onended = () => { // unplugged, or no longer allowed
+    lost = true;
+    if (current.state !== "inactive") current.stop();
+  };
+  const timer = setTimeout(() => {
+    cut = true;
+    current.stop();
+  }, MAX_SECONDS * 1000);
   current.ondataavailable = (event) => chunks.push(event.data);
   current.onstop = () => {
     clearTimeout(timer);
     stream.getTracks().forEach((track) => track.stop());
     recorder = null;
+    $("message").removeAttribute("aria-live");
     run("Checking your pronunciation…", async () => {
       try {
         await check(new Blob(chunks, { type: current.mimeType }));
       } catch (error) {
-        throw new Error(`${error.message} (Microphone used: ${microphone})`);
+        if (lost && error.unclear) throw new Error("The microphone stopped by itself. Check that it is connected and allowed, then record again.");
+        throw error.unclear ? new Error(`${error.message} (Microphone used: ${microphone})`) : error;
       }
+    }).then((worked) => {
+      if (worked && lost) show("The microphone stopped by itself, so the end may be missing. Check that it is connected, then record again.", true);
+      else if (worked && cut) show(`The recording stopped by itself, so the end may be missing. It can be at most ${MAX_SECONDS} seconds long.`);
     });
   };
-  current.start();
   recorder = current;
 }
 
 async function check(recording) {
   const body = await toWav(recording);
-  const response = await api("/api/check" + query(phrase()), {
+  const result = await api("/api/check" + query(phrase()), "json", {
     method: "POST",
     headers: { "Content-Type": "audio/wav" },
     body,
   });
-  const result = await response.json();
+  if (!result?.words) throw new Error("Something went wrong. Please try again.");
   render(result);
+  answeredAt = performance.now();
   renderLesson(result);
-  $("spoken").textContent = $(lesson?.sounds ? "lesson-result" : "score").textContent;
+  $("spoken").textContent = lesson?.sounds
+    ? $("lesson-result").textContent
+    : [$("score"), ...$("tips").children, ...($("lesson-result").hidden ? [] : [$("lesson-result")])].map((node) => node.textContent).join(". ");
   $("result").scrollIntoView({ block: "nearest" });
   URL.revokeObjectURL(playbackUrl);
   playbackUrl = URL.createObjectURL(body);
@@ -189,65 +289,94 @@ function element(tag, className, text) {
   return node;
 }
 
-function verdict({ score, words, extras }) {
+const CUT_NOTE = " Your recording starts in the middle of speech or noise. Press Record, wait a moment, then speak.";
+const UNSURE_NOTE = " The app is sometimes wrong about this sound, so compare your recording with Listen too.";
+
+function verdict({ score, words, extras, tips }) {
   // One wrong sound can change the meaning (dessus, dessous), whatever the score.
-  const mistake = extras.length > 0 || words.some((word) => word.phones.some((p) => p.status === "wrong" || p.status === "missing"));
-  if (score >= 90 && !mistake) return "Excellent";
-  if (score >= 70) return "Good, nearly there";
-  if (score >= 45) return "Getting there";
+  const mistakes = extras.length + words.flatMap((word) => word.phones).filter((p) => p.status === "wrong" || p.status === "missing").length;
+  if (score >= 90 && !mistakes) return tips.length ? "Very good" : "Well done, I found no mistake";
+  if (score >= 70 && (mistakes < 3 || score >= 85)) return "Good, nearly there";
+  if (score >= 45) return "Partly right";
   return "Listen and try again";
 }
 
 function render(result) {
-  $("score").textContent = `${result.score}% · ${verdict(result)}`;
+  $("score").textContent = result.too_long ? "No score this time" : `${result.score}% · ${verdict(result)}`;
 
   $("words").replaceChildren(...result.words.map((word) => {
     const box = element("div", "word");
     const phones = element("span", "phones");
-    for (const { phone, heard, status } of word.phones) {
+    for (const { phone, status, what } of word.phones) {
       const checked = !lesson?.sounds || phone in lesson.sounds;
       const span = element("span", checked ? status : "", phone);
-      if (checked) span.title = heard ? `heard ${heard}` : "not heard";
       phones.append(span);
+      if (checked && what) {
+        span.title = what;
+        phones.append(element("span", "visually-hidden", ` (${what}) `));
+      }
     }
-    box.append(element("span", "", word.text), phones);
+    const text = element("span", "", word.text);
+    text.lang = "fr";
+    box.append(text, phones);
     return box;
   }));
 
   $("heard").textContent = `/${result.heard}/`;
   $("extras").textContent = result.extras.length
-    ? `, with extra sounds: ${result.extras.map((phone) => `/${phone}/`).join(", ")}`
+    ? `, with extra sounds: ${result.extras.map(({ phone }) => `/${phone}/`).join(", ")}`
     : "";
 
   $("tips").replaceChildren(...result.tips.map((tip) => {
     const item = element("li");
-    const heard = tip.heard ? `I heard /${tip.heard}/ instead. ` : "I did not hear it. ";
-    item.append(element("strong", "", `/${tip.phone}/, ${tip.example}. `), heard + tip.advice,
-      tip.unsure ? " The app is less sure about this sound." : "");
+    item.append(element("strong", "", tip.what + " "), tip.advice,
+      tip.unsure ? UNSURE_NOTE : "");
     return item;
   }));
+  if (!lesson?.sounds && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too different from the phrase."));
+  $("caution").textContent = "The app may not notice a mistake, so compare your recording with Listen as well."
+    + (result.tips.length ? " It can also be wrong about a correct sound: even French speakers often get a tip." : "")
+    + (result.tips.length && result.starts_in_speech ? CUT_NOTE : "");
+  if (result.unchecked.length) {
+    const names = result.unchecked.map((word) => `“${word}”`).join(", ");
+    $("tips").append(element("li", "", `I did not check ${names}, because I cannot judge its sounds.`));
+  }
 
   $("result").hidden = false;
 }
 
 // --- Start-up ----------------------------------------------------------------
 
-$("text").oninput = () => { $("result").hidden = true; };
+// The result belongs to the phrase that was said, so it goes away with it.
+function forgetResult() {
+  quiet();
+  if (ready) show("");
+  hideResult();
+}
+
+$("playback").onplay = () => {
+  if (busy || recorder) $("playback").pause();
+  else voice.pause();
+};
+$("text").oninput = forgetResult;
 for (const button of $("examples").children) {
   button.onclick = () => {
     $("text").value = button.textContent;
-    $("result").hidden = true;
+    forgetResult();
   };
 }
 
 async function waitUntilReady() {
   try {
-    const { state, message } = await (await api("/api/status")).json();
+    const { state, message } = await api("/api/status", "json");
+    const waited = (status[0] !== "" || notChecked) && state === "ready";
     status = [message, state === "error"];
-    show(...status);
+    show(...(waited ? [notChecked ? "The app was restarted, so your recording was not checked. Please record again." : "Ready.", false] : status));
+    if (waited) notChecked = false;
     ready = state === "ready";
     refresh();
-    if (state !== "loading") return;
+    if (waited) giveFocusBack();
+    if (ready) return;
   } catch (error) {
     show(error.message, true);
   }

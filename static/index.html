@@ -18,7 +18,8 @@
 
     <div id="free">
       <label for="text">What do you want to say?</label>
-      <input id="text" lang="fr" maxlength="200" value="Bonjour" autocomplete="off" spellcheck="false">
+      <p id="accents">Type the accents too: “café”, not “cafe”. Write names as they sound in French: “Youssouf”, not “Yusuf”.</p>
+      <input id="text" lang="fr" maxlength="200" aria-describedby="accents" value="Bonjour madame" autocomplete="off" spellcheck="false">
       <div id="examples" class="choices" lang="fr">
         <button type="button">Je voudrais un café</button>
         <button type="button">Tu as vu la rue ?</button>
@@ -28,11 +29,17 @@
     </div>
 
     <div id="tutorial" hidden>
+      <label for="tongue">My first language</label>
+      <select id="tongue">
+        <option value="">Other</option>
+        <option>Arabic</option>
+        <option>English</option>
+        <option>Spanish</option>
+      </select>
       <label for="lessons">Lesson</label>
       <select id="lessons"></select>
       <div id="steps" role="group" aria-label="Steps"></div>
-      <div id="step" tabindex="-1"></div>
-      <p id="credit">Some examples are from <a href="https://www.laits.utexas.edu/fi/">Français interactif</a>, University of Texas at Austin (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), adapted. The real voices are from <a href="https://huggingface.co/datasets/MLCommons/ml_spoken_words">Multilingual Spoken Words</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), trimmed and levelled.</p>
+      <div id="step" role="group" tabindex="-1"></div>
     </div>
 
     <div id="actions">
@@ -48,14 +55,16 @@
       <p id="lesson-result" hidden></p>
       <div id="words"></div>
       <p id="legend">
-        <span class="good">good</span> <span class="close">close</span>
+        <span class="good">good</span> <span class="close">almost</span>
         <span class="wrong">different</span> <span class="missing">not heard</span>
       </p>
       <p id="heard-line">I heard <span id="heard" class="ipa"></span><span id="extras"></span></p>
+      <p id="caution"></p>
       <audio id="playback" controls aria-label="Your recording"></audio>
       <ul id="tips"></ul>
     </section>
     <button type="button" id="next" hidden>Next</button>
+    <p id="credit" hidden>Some examples are from <a href="https://www.laits.utexas.edu/fi/">Français interactif</a>, University of Texas at Austin (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), adapted. The real voices are from <a href="https://huggingface.co/datasets/MLCommons/ml_spoken_words">Multilingual Spoken Words</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), trimmed and levelled.</p>
   </main>
   <script src="app.js"></script>
   <script src="tutorial.js"></script>

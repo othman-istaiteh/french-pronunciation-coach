@@ -1,14 +1,21 @@
 """French text to IPA, and comparing what was said with what was expected."""
 
 import itertools
+import json
+import os
 import re
-import threading
 import unicodedata
+from collections import Counter
+from functools import lru_cache
+from pathlib import Path
 
-from piper_tts.phonemize_espeak import EspeakPhonemizer  # espeak-ng, bundled for every OS
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"  # piper_tts starts ONNX Runtime, which reports to Microsoft otherwise
+
+# espeak-ng, bundled for every OS. It keeps global state, so the voice and this file share the lock.
+from piper_tts.phonemize_espeak import ESPEAK_LOCK as _espeak_lock
+from piper_tts.phonemize_espeak import EspeakPhonemizer
 
 _espeak = EspeakPhonemizer()
-_espeak_lock = threading.Lock()  # espeak keeps global state
 
 # Different symbols for sounds we do not ask a learner to tell apart: either
 # most French speakers merge them, or espeak and the recogniser simply write
@@ -26,50 +33,65 @@ SAME = {
     "w": "u",
     "ɪ": "i",
     "ʊ": "u",
+    "ŋ": "ɲ",
 }
 
 # Real differences, but ones that rarely stop you being understood.
 CLOSE = [{"e", "ɛ"}, {"o", "ɔ"}, {"ɑ̃", "ɔ̃"}]
 
-VOWELS = set("aeiouyøɛɔ")
+VOWELS = set("aeiouyøɛɔɑ")
+GLIDES = [{"i", "j"}, {"u", "w"}, {"y", "ɥ"}]
 
 # sound: (example, how to make it)
 TIPS = {
     "a": ("a in “chat”", "Open your mouth wide and keep the sound short."),
-    "e": ("é in “été”", "Smile a little and hold it steady. It must not glide into “ay”."),
+    "e": ("é in “été”", "Smile a little and do not move your lips. It must not become “ay”."),
     "ɛ": ("è in “mère”", "Like the “e” in English “bed”, with the mouth a bit more open than for é."),
     "i": ("i in “lit”", "Like “ee” in “see”, but shorter and with the lips spread."),
-    "o": ("eau in “beau”", "Round your lips tightly and hold it steady. It must not glide into “oh-oo”."),
-    "ɔ": ("o in “porte”", "Like a short “o” in “hot”, with rounded lips."),
-    "u": ("ou in “vous”", "Like “oo” in “food”, with the lips pushed forward."),
-    "y": ("u in “tu”", "Say “ee”, keep your tongue still, and round your lips as if to whistle."),
-    "ø": ("eu in “deux”", "Say “ay”, keep your tongue still, and round your lips."),
-    "œ": ("eu in “fleur”", "Say the “e” of “bed” and round your lips."),
-    "ə": ("e in “le”", "A short, relaxed “uh” with rounded lips."),
-    "ɑ̃": ("an in “sans”", "Say “ah” through your nose. Do not finish with an “n”."),
-    "ɛ̃": ("in in “vin”", "Say the “a” of “cat” through your nose. Do not finish with an “n”."),
-    "œ̃": ("un in “brun”", "Say “uh” through your nose. Do not finish with an “n”."),
+    "o": (
+        "eau in “beau”",
+        "Round your lips, a little more open than for “ou”, and do not move them. It must not become “oh-oo”.",
+    ),
+    "ɔ": ("o in “porte”", "Say “eau” as in “beau”, then open your lips a little more. Keep it short."),
+    "u": ("ou in “vous”", "Like “oo” in “food”, with the lips pushed forward and the tongue pulled back."),
+    "y": ("u in “tu”", "Say “ee”, do not move your tongue, and push your lips into a small circle."),
+    "ø": ("eu in “deux”", "Say “é” as in “été”, do not move your tongue, and round your lips."),
+    "œ": ("eu in “fleur”", "Say “è” as in “mère” and round your lips."),
+    "ə": ("e in “le”", "Say “é”, round your lips a little, and keep it short and light."),
+    "ɑ̃": ("an in “sans”", "Pull your tongue back and say “ah” through your nose. Do not finish with an “n”."),
+    "ɛ̃": ("in in “vin”", "Say “è” through your nose, with your lips slightly spread. Do not finish with an “n”."),
+    "œ̃": ("un in “brun”", "Say it like the “in” of “vin”: “è” through your nose, with no “n”."),
     "ɔ̃": ("on in “bon”", "Round your lips and say “oh” through your nose. Do not finish with an “n”."),
-    "ʁ": ("r in “Paris”", "Keep the tip of your tongue down and make a soft gargle at the back of the throat."),
-    "ʒ": ("j in “je”", "Like the “s” in “measure”, with no “d” in front of it."),
+    "ʁ": (
+        "r in “Paris”",
+        "Keep the tip of your tongue down and make a light, soft sound at the back, with your voice.",
+    ),
+    "ʒ": ("j in “je”", "Say “sh” with your lips forward, then add your voice, with no “d” in front of it."),
     "ʃ": ("ch in “chat”", "Like “sh” in “shoe”, never “tch”."),
-    "ɲ": ("gn in “montagne”", "Like the “ny” in “canyon”, as one sound."),
+    "ɲ": (
+        "gn in “montagne”",
+        "Press the middle of your tongue against the top of your mouth and let your voice out through your nose.",
+    ),
     "ɥ": ("u in “huit”", "Start from the French “u” of “tu” and slide quickly into the next vowel."),
-    "j": ("ill in “fille”", "Like the “y” in “yes”."),
+    "j": ("y in “yeux”", "Like the “y” in “yes”."),
     "w": ("ou in “oui”", "Like the “w” in “we”."),
     "l": ("l in “elle”", "Keep the tip of your tongue behind your top teeth, even at the end of a word."),
-    "p": ("p in “pain”", "Like an English “p” without the puff of air."),
-    "t": ("t in “temps”", "Touch the back of your top teeth, without a puff of air."),
-    "k": ("c in “café”", "Like an English “k” without the puff of air."),
-    "b": ("b in “beau”", "Let your voice buzz before your lips open."),
+    "p": ("p in “pain”", "Close your lips and open them softly, without strong air or buzz."),
+    "t": ("t in “temps”", "Touch the back of your top teeth, without strong air."),
+    "k": ("c in “café”", "Like an English “k” without the strong air."),
+    "b": ("b in “beau”", "Use your voice: your throat should buzz just before your lips open."),
     "d": ("d in “dame”", "Touch the back of your top teeth and let your voice buzz."),
     "ɡ": ("g in “gare”", "Like “g” in “go”, with your voice buzzing."),
-    "f": ("f in “faim”", "Like an English “f”, with no buzz in the throat."),
-    "v": ("v in “vin”", "Like an English “v”. You should feel a buzz in your throat."),
-    "s": ("s in “sac”", "A clean hiss, with no buzz in the throat."),
-    "z": ("s in “maison”", "Like “z” in “zoo”. You should feel a buzz in your throat."),
-    "m": ("m in “main”", "Close your lips and hum."),
-    "n": ("n in “nous”", "Touch the back of your top teeth and hum."),
+    "f": ("f in “faim”", "Put your top teeth on your bottom lip and let the air pass, with no buzz in the throat."),
+    "v": (
+        "v in “vin”",
+        "Put your top teeth on your bottom lip and use your voice. You should feel a buzz in your throat.",
+    ),
+    "s": ("s in “sac”", "A clean, long “sss”. Your throat does not buzz."),
+    "z": ("z in “zéro”", "Like “z” in “zoo”. You should feel a buzz in your throat."),
+    "m": ("m in “main”", "Close your lips and say “mmm”."),
+    "ŋ": ("ng in “parking”", "End with “ng”, as in English “parking”."),
+    "n": ("n in “nous”", "Touch the back of your top teeth and say “nnn”."),
 }
 
 
@@ -92,31 +114,355 @@ def split_phones(ipa: str) -> list[str]:
 # The recogniser tends to miss the s of "plus" even when it is said clearly, so
 # the reading without it is always accepted too.
 _NUMBER = "(?:un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|vingt|trente|cent)"
+_CONSONANT = "[bcdfgjklmnpqrstvwxz]"
+_VOWEL = "[aeiouyàéèêâîôœ]"
+_LINKED = (
+    r"(?:(?!une?\b|oui\b|unième|onz|et\b|ou\b|à\b|est\b|ont\b|en\b|avec\b|aussi\b|alors\b)[aeiouéèêâîôœ]"
+    r"|yeux|hier|homme|heure|heureu|habit|honn|humain|humid|humeur|humour|hôpita|horaire|horrib|histor|huile|hésit|hérit|harmon|histoire|hôtel|hectare|herbe|hiver|huître"
+    r"|h(?:al(?:eine|luc|t[èé]r)|ebdo|éroï|ermé|ilar|indou|ispan|om(?:ici|o|éo)|or(?:mon|tens)))"
+)
+_END = r"(?=\s*(?:[.,;:!?…]|$))"
+# Words that espeak reads wrongly, and a spelling that it reads correctly.
+_READINGS = json.loads(Path(__file__).with_name("readings.json").read_text(encoding="utf-8"))
+_MISREAD = rf"\b(?<!e-)(?P<word>{'|'.join(sorted(_READINGS, key=len, reverse=True))})(?=s?\b)"
+_ALONE = r"(?= (?:à|aux?|en|dans|sur|sous|par|avec|chez|contre|et|ici|qui|pour(?! cent))\b)"
+_NO_NOUN = r"(?= (?:est|et|ou|à|en|a|avril|août|octobre)\b)"
 _RESPELL = [
+    (r"\w[^\Ws](?P<word>t)(?=ionn)", ["ç"]),  # je collectionne
+    (r"\b(?:tren|quaran|cinquan|soixan|cen)(?P<word>t)(?=ièmes?\b)", ["tt"]),
+    (r"\w*[vp]er(?P<word>sons)\b", ["çons"]),  # nous traversons
+    (r"\b(?P<word>bronzer)\b", ["bronzé"]),
+    (r"\b(?P<word>ca)\b", ["ça"]),  # typed without the special letters
+    (r"\b(?P<word>tres)\b", ["très"]),
+    (r"\bfran(?P<word>c)(?=ais|ois)", ["ç"]),
+    (r"\b(?:gar|le|fa|gla|ma|cale)(?P<word>c)(?=ons?\b)", ["ç"]),
+    (r"\b(?:re|aper|con|per)(?P<word>c)(?=ue?s?\b)", ["ç"]),
+    (r"(?<![\w'-])(?P<word>é)(?![\w'-])", ["hé"]),  # espeak reads out its name
+    (r"\b(?P<word>etes)\b", ["êtes"]),
+    (r"\b(?:le|au|du) (?P<word>mans)\b", ["ment"]),
+    (r"\bau cas (?P<word>où)\b", ["où", "hou"]),
+    (r"\w[bcdfghjlmnprstvw]?ou(?P<word>es|ent)\b", ["e"]),  # les roues, ils jouent: espeak forgets the vowel
+    (r"\b(?P<word>ao[uû]t)\b", ["août", "ou"]),
+    (r"\b(?P<word>abbaye)(?=s?\b)", ["abéi", "abaille"]),  # the recogniser always writes /abaj/
+    (r"\b(?P<word>exact)\b", ["exact", "exa"]),
+    (r"\b(?P<word>penta)(?=gon|thl)", ["pinta"]),
+    (r"\b(?P<word>persil)\b", ["persi", "persil"]),
+    (r"\b(?P<word>vingt)(?=\W*$)", ["vingt", "vinte"]),  # Belgium, Switzerland and eastern France
+    (r"\b(?P<word>nombril)\b", ["nombri", "nombril"]),
+    (r"\b(?P<word>ananas)\b", ["ananas", "ananasse"]),
+    (r"\b(?P<word>mœurs)\b", ["mœurse", "mœurs"]),
+    (r"\b(?:un|le|du|au|ce|mon|ton|son|de|en) (?P<word>but)\b", ["bute", "bu"]),
+    (r"\b(?<!un )(?P<word>bon)(?= (?:à|au|aux|en)\b)", ["bon", "bonne"]),  # c'est bon à savoir
+    (r"\bobt(?P<word>e)(?=n(?:ir|u))", ["eu", "e"]),
+    (r"\b(?P<word>tous)(?= (?:ceux|deux|trois|quatre)\b)", ["tou"]),
+    (r"\b(?:v[ao]\w*|p[eo]u\w+|d[oe][iv]\w+|faut|pour|de|sans) (?:le|les) (?P<word>poster)\b", ["poster", "postère"]),
+    (r"\b(?:un|le|du|au|ce|mon|ton|son|des|les|mes) (?P<word>poster)(?=s?\b)", ["postère"]),
+    (r"(?P<word>\b(?-i:M)\.)(?= \w)", ["monsieur"]),
+    (r"\b(?P<word>(?-i:RER))\b", ["èreuère"]),
+    (r"\b(?P<word>je suis)\b", ["je suis", "chuis", "suis"]),
+    (r"\b(?P<word>peut-être)\b", ["peut-être", "ptête", "ptêtre"]),
+    (r"(?P<word>\bp't-être)\b", ["ptête", "ptêtre"]),
+    (r"\b(?P<word>je sais)\b", ["je sais", "chais", "jais", "sais"]),
+    (r"\bj'en peux (?P<word>plus)\b", ["plus"]),
+    (rf"\b(?:va|vas|aime|parle|peux|peut|reste) (?P<word>plus){_END}", ["plus", "plusse"]),  # without "ne"
+    (rf"\b(?P<word>six)(?= (?:plus|moins) {_NUMBER}\b)", ["sisse"]),
+    (rf"\b(?P<word>dix)(?= (?:plus|moins) {_NUMBER}\b)", ["disse"]),
+    (rf"\b(?P<word>huit)(?= (?:plus|moins) {_NUMBER}\b)", ["huite"]),
+    (r"\b(?P<word>vingt)(?= (?:homme|heure|habit|histoire|hôtel|hectare|hiver|huître)s?\b)", ["vinte"]),
+    (
+        r"\b(?:un|le|mon|ton|son|ce|en|des|les|mes|tes|ses|nos|vos|petit|vieux|beau|nouveau|du) (?P<word>(?-i:jean))\b",
+        ["djine"],
+    ),
+    (r"\b(?<!ils )(?<!elles )(?P<word>négligent)\b", ["négligeant"]),
+    # six, dix and huit on their own keep their last sound
+    (rf"\b(?P<word>six){_ALONE}", ["sisse"]),
+    (rf"\b(?P<word>dix){_ALONE}", ["disse"]),
+    (rf"\b(?P<word>huit){_ALONE}", ["huite"]),
+    (r"\b(?P<word>george)\b", ["djordje", "georges"]),
+    (r"\b(?P<word>premier)(?= (?:avril|août|octobre)\b)", ["premier", "premié"]),
+    (rf"\b(?P<word>premier){_NO_NOUN}", ["premié"]),
+    (rf"\b(?P<word>excellent)(?= {_LINKED})", ["excellente", "excellent"]),
+    (r"\b(?P<word>accent)(?= aigu\b)", ["accente", "accent"]),
+    (rf"\b(?P<word>dernier){_NO_NOUN}", ["dernié"]),
+    (r"\b(?:une|la|des|les) (?P<word>vis)\b", ["visse"]),
+    (r"\b(?P<word>ferment)(?=-(?:ils|elles)\b)", ["ferme-t"]),
+    (r"(?<!\bun )(?<!\ble )(?<!\bdu )(?<!\bce )(?<!\bde )\b(?P<word>ferment)\b", ["ferme"]),  # not the noun
+    (r"\b(?P<word>(?-i:CAS))\b", ["ka"]),  # EN CAS D'URGENCE: espeak reads "ça"
+    (r"\b(?P<word>reims)\b", ["rince"]),
+    (r"(?:^|[,;:.!?] )en (?P<word>plus)\b", ["plusse", "plus"]),
+    # Here the recogniser has habits of its own, so what it writes for correct speech is accepted too.
+    (r"\b(?:\w+-)*(?P<word>dix)(?=-huit)", ["dix", "disse"]),
+    (r"\bquatre-(?P<word>vingt-onze)\b", ["vin-onze", "vinte-onze", "vin-nonze"]),
+    (r"\b(?:dans|à|de|vers|pour) (?P<word>l'est)\b", ["leste", "l'est"]),
+    (r"\b(?P<word>jobs?)\b", ["djobe"]),
+    (r"\b(?P<word>week-ends?)\b", ["week-end"]),
+    (rf"\b(?P<word>six){_END}", ["six", "si"]),
+    (rf"\b(?P<word>dix){_END}", ["dix", "di"]),
+    (r"\b(?P<word>cheville)\b", ["cheviille"]),
+    (r"\b(?:un|le|ce|du|au) (?P<word>héros)\b", ["héro"]),
+    (r"\b(?P<word>saint-exupéry)\b", ["saint-tégzupéri", "saint-exupéri"]),
+    (r"\b(?P<word>bruxelles)\b", ["brusselle", "Bruxelles"]),
+    (r"(?P<word>(?-i:BD))\b", ["bédé"]),
+    (r"\b(?:une?|la|les|des|ma|ta|sa|mes|tes|ses|de|en|cette) (?P<word>bd)\b", ["bédé"]),  # alone, "bd" is "boulevard"
+    (r"\b(?P<word>wc)\b", ["vécé", "vècé", "double vécé", "double vècé"]),  # it hears "è" here
+    (r"\b(?P<word>youtube)\b", ["youtube", "youtoube"]),
+    # The voice needs the first spelling, and the recogniser often writes the second.
+    (r"\b(?P<word>marrakech)\b", ["marrakèche", "marrakèque"]),
+    (r"\b(?P<word>copenhague)\b", ["copenague", "copenhague"]),
+    (r"\b(?P<word>damas)\b", ["damasse", "damas"]),
+    (r"\b(?P<word>fès)\b", ["fesse", "fès"]),
+    (r"\b(?P<word>(?-i:CPAM))\b", ["cépame", "cépéaème"]),
+    (r"\b(?P<word>hameau)(?=x?\b)", ["hammeau"]),
+    (r"\b(?P<word>mcdo)\b", ["macdô"]),
+    (r"\b(?P<word>(?-i:Mc))(?=(?-i:[A-Z]))", ["mac"]),
+    (r"e-(?P<word>huitième)(?=s?\b)", ["huitiaime", "huitième"]),
+    (r"\b(?P<word>cayenne)\b", ["caïenne", "cayenne"]),
+    (r"\b(?P<word>mayenne)\b", ["maïenne", "mayenne"]),
+    (r"\b(?P<word>bayonne)\b", ["baïonne", "bayonne"]),
+    (r"\b(?P<word>tkt)\b", ["t'inquiète"]),
+    (r"\b(?P<word>rdv)\b", ["rendez-vous"]),
+    (r"\b(?P<word>bcp)\b", ["beaucoup"]),
+    (r"\b(?P<word>appt)\b", ["appartement"]),
+    (r"(?P<word>\bn°)", ["numéro"]),
+    (r"\b(?P<word>(?-i:CAF))\b", ["caffe"]),
+    (r"\b(?P<word>(?-i:RIB))\b", ["ribe"]),
+    (r"\b(?P<word>(?-i:SIM))\b", ["sime"]),
+    (r"\bcode (?P<word>pin)\b", ["pine"]),
+    (r"\b(?P<word>(?-i:PACS))\b", ["paxe"]),
+    (r"\b(?P<word>(?-i:CROUS))\b", ["crousse"]),
+    (r"\b(?P<word>dites-lui)\b", ["dites-lui", "dittui"]),
+    (r"\b(?P<word>dites-leur)\b", ["dites-leur", "ditteur"]),
+    (r"\b(?P<word>assieds-toi)\b", ["assié-toi", "assé-toi"]),
+    (r"\b(?P<word>donne-moi)\b", ["donne-moi", "d'un-moi", "deu-moi"]),
+    (r"\b(?P<word>y)(?= a-t-)", ["y", "hé"]),
+    (r"\b(?P<word>qui a)\b", ["qui a", "qu'a"]),
+    (r"\b(?P<word>wagon)(?=s?\b)", ["vagon", "wouagon"]),
+    # the link in Saint-Antoine, which the recogniser often does not write
+    (r"\b(?P<word>saint-)(?=(?!ou|exup)h?[aeiouéèêâîôœ])", ["saint-t'", "sein-"]),
+    (r"(?P<word>(?-i:CDI))\b", ["cédéi"]),
+    (r"(?P<word>(?-i:CDD))\b", ["cédédé"]),
+    (r"\b[bcdfghjklmnpqrstvwxyz]+(?P<word>o)(?=ses?\b)", ["ô"]),  # chose, rose
+    # everyday short forms
+    (rf"\b(?P<word>j')(?={_CONSONANT}')", ["je "]),  # j'm'appelle
+    (r"\b(?P<word>j')(?=[bcdfgkpqtv][lr]|tr)", ["j"]),  # j'crois
+    (r"\b(?P<word>d')(?=[bcdfgkpqtv][lr])", ["d"]),  # pas d'problème
+    (r"\b(?P<word>p't)(?=ite?s?\b)", ["pt"]),
+    (r"\b(?P<word>quat')", ["quatte"]),
+    (r"(?P<word>\baut')", ["autte"]),
+    (r"\b(?P<word>(?-i:ben))\b", ["bain"]),
+    (r"^(?P<word>ben)(?= (?:oui|non|si|alors|voilà)\b|,)", ["bain"]),
+    (r"\b(?P<word>qu'hier)\b", ["qu'ière"]),
+    (r"\b(?P<word>qu'hiver)\b", ["qu'ivère"]),
+    (r"\b(?P<word>qu'hélas)\b", ["qu'élasse"]),
+    # espeak reads this h as in "le héros": les hormones, un homicide, c'est hallucinant
+    (
+        r"\b(?P<word>h)(?=al(?:eine|luc|og|t[èé]r)|ebdo|éro[ïi]|erm[aéi]|erp|exag|ibern|ilar|indou|ippi[qs]|iérogly"
+        r"|ispan|olo[cg]|om(?:ici|o|éo)|onor|or(?:mon|od|tens|tic))",
+        ["", "h"],
+    ),
+    (r"\bqu'(?P<word>h)(?=[aeiouyàâéèêîïôûœ])", [""]),  # espeak reads "qu'habite" as English
+    (r"\b(?:qu|d|jusqu)'(?P<word>aujourd'hui)\b", ["aujourdui"]),
+    (r"^(?P<word>l'est)(?= (?:de|du|des)\b)", ["leste", "l'est"]),
+    (rf"\b(?:en|de) (?P<word>plus)(?= (?!en\b){_VOWEL})", ["plusse", "plus"]),
+    (r"\ble (?P<word>plus)(?= est\b)", ["plusse", "plus"]),
+    (rf"\b(?P<word>t'es)(?= {_VOWEL})", ["tè", "t'es"]),
+    (r"(?<=[sxtdzn] )(?P<word>où)\b", ["hou"]),  # t'es où: no link
     (rf"\b{_NUMBER} (?P<word>plus)(?= {_NUMBER}\b)", ["plusse", "plus"]),  # deux plus deux
-    (r"(?<!\bnon )(?<!\bpas )\b(?P<word>plus)(?=\s*(?:[.,;:!?…]|$))", ["plusse", "plus"]),  # j'en veux plus
+    (
+        r"(?<!\bnon )(?<!\bpas )(?<!\bjamais )\b(?P<word>plus)(?=\s*(?:[.,;:!?…]|$))",
+        ["plusse", "plus"],
+    ),  # j'en veux plus
     (r"\b(?P<word>plus)(?= ou moins\b)", ["pluze", "plus"]),
-    (r"\b(?P<word>plus)(?= (?:que\b|qu'|de\b|d'|des\b))", ["plus", "plusse"]),  # plus de pain
-    (r"\b[ldmtsc]es (?P<word>fils)\b", ["fisse", "fils"]),  # sons, or threads
+    (r"\b(?P<word>plus)(?= (?:que\b|qu'))", ["plusse", "plus"]),  # il travaille plus que moi
+    (r"\b(?P<word>plus)(?= (?:de\b|d'|des\b))", ["plus", "plusse"]),  # plus de pain
+    (r"\b(?:[ldc]es) (?P<word>fils)\b", ["fisse", "fils"]),  # sons, or threads
+    (r"\b(?P<word>fils)\b", ["fisse"]),
+    (rf"\bquatre-(?P<word>vingt-cinq)(?= {_CONSONANT})", ["vin-cinq", "vin-cin", "vinte-cinq"]),
+    (rf"\bquatre-(?P<word>vingt-quatre)(?= {_CONSONANT})", ["vin-quatre", "vin-katte", "vinte-quatre"]),
+    (rf"\b(?P<word>vingt-cinq)(?= {_CONSONANT})", ["vingt-cinq", "vinte-cin"]),
+    (rf"\b(?<!vingt-)(?P<word>cinq)(?= {_CONSONANT})", ["cinq", "cin"]),
+    # quat' livres: in everyday speech the end drops before a consonant
+    (rf"\b(?P<word>vingt-quatre)(?= {_CONSONANT})", ["vingt-quatre", "vinte-katte"]),
+    (rf"\b(?<!vingt-)(?P<word>quatre)(?= {_CONSONANT})", ["quatre", "quatte"]),
+    (r"\b(?P<word>notre)\b", ["nottre"]),
+    (r"\b(?P<word>votre)\b", ["vottre"]),
+    (r"\b(?P<word>e-?mail)(?=s?\b)", ["imèle"]),
+    (r"\b(?P<word>new)(?=[ -]york\b)", ["nou"]),
+    (r"\bnew[ -](?P<word>york)\b", ["yorque"]),
+    (r"\bse (?P<word>fier)\b", ["fié"]),
+    (r"\b(?P<word>porc)(?=s?\b(?!-))", ["por"]),
+    (r"\b(?P<word>j'sais)\b", ["j'sais", "chais", "jais", "sais"]),
+    (r"\b(?P<word>j'suis)\b", ["j'suis", "chuis", "suis"]),
+    # espeak spells out the "y" at the end of a phrase: vas-y, allez-y
+    (r"\w[sz]-(?P<word>y)(?=\s*(?:[^\w\s]|$))", ["zi"]),
+    # no "t" from 81 to 99, but the recogniser often writes one
+    (r"\bquatre-(?P<word>vingt)(?=-\w)", ["vin", "vinte"]),
+    # no liaison after a turned question: voulez-vous un café
+    (rf"\w-(?P<word>vous)(?= {_VOWEL})", ["vou", "vous"]),
+    (rf"\w-(?P<word>nous)(?= {_VOWEL})", ["nou", "nous"]),
+    (rf"\w-(?P<word>ils)(?= {_VOWEL})", ["il", "ils"]),
+    (rf"\w-(?P<word>elles)(?= {_VOWEL})", ["elle", "elles"]),
+    # un bon ami sounds like une bonne amie
+    (
+        r"\b(?:un|le|mon|ton|son|notre|votre|leur|quel|ce|du|au|en|aucun) (?:(?:très|si|aussi) )?"
+        rf"(?P<word>bon)(?= (?:{_LINKED}|à rien))",
+        ["bonne", "bon"],
+    ),
+    (rf"\b(?P<word>vilain)(?= {_LINKED})", ["vilaine", "vilain"]),
+    (rf"\b(?P<word>divin)(?= {_LINKED})", ["divine", "divin"]),
+    (
+        rf"(?:^|[,;:.!?] |\b(?:et|souhaite|alors) )(?P<word>bon)(?= (?!(?:ils?|elles?|on|allez|écoute\w*)\b){_LINKED})",
+        ["bonne", "bon"],
+    ),
+    (rf"\ben (?P<word>plein)(?= {_LINKED})", ["pleine", "plein"]),
+    (rf"\b(?P<word>ancien)(?= {_LINKED})", ["ancienne", "ancien"]),
+    (rf"\b(?:le|un|au|du|mon|ton|son|notre|votre|leur|ce) (?P<word>prochain)(?= {_LINKED})", ["prochaine", "prochain"]),
+    (rf"\b(?P<word>certain)(?= {_LINKED})", ["certaine", "certain"]),
+    (r"\b(?P<word>moyen)(?=[ -](?:âge|orient)\b)", ["moyenne", "moyen"]),
+    (r"\b(?:au|du|de ce) (?P<word>fait)\b", ["fait", "faite"]),
+    (r"(?:^|[,;:.!?] |\b(?:est|mais|et|car|que) )en (?P<word>fait)\b", ["faite", "fait"]),
+    (r"\b(?<!il )(?<!elle )(?<!on )(?<!qui )(?<!ça )(?<!')en (?P<word>fait)\b", ["fait", "faite"]),
+    (r"\bchamps-(?P<word>élysées)\b", ["zélysées", "élysées"]),
+    (rf"\b(?P<word>mais)(?= {_LINKED})", ["mais", "maize"]),
+    (r"\b(?P<word>avant-hier)\b", ["avan-tière", "avant-hier"]),
+    (r"\bmieux (?P<word>en)(?= mieux\b)", ["zan", "en"]),
+    (r"\b(?P<word>comment)(?= allez\b)", ["commente", "comment"]),
+    (r"\b(?P<word>quand)(?= (?!est-ce)\w+-)", ["quan", "quand"]),  # quand arrives-tu
+    # bones: the s is silent in the plural
+    (r"\b(?:un|le|ce|du|au|mon|ton|son) (?:très )?(?:gros|vieux) (?P<word>os)\b", ["osse"]),
+    (r"\b(?:quatre|cinq|sept|huit|neuf|beaucoup d') ?(?P<word>os)\b", ["eaux"]),
+    (r"\b(?:[ldmtscnv][eo]s|leurs|aux|deux|trois|six|dix|petits|gros|vieux) (?P<word>os)\b", ["eaux"]),
+    (r"(?:\btu |\bt')(?P<word>as)\b", ["a", "as"]),  # tu as un vélo: few people link it
+    # cent ans, but cent un and dix pour cent
+    (rf"(?<!\bpour )\b(?P<word>cent)(?= {_LINKED})", ["cente"]),
+    (r"\bpour (?P<word>cent)(?= (?:ans|années|euros)\b)", ["cente"]),
 ]
-_NEGATIVE = re.compile(r"\b(?:ne\b|n')", re.IGNORECASE)  # "ne ... plus" never has the s
+# "ne ... plus" never has the s, but "rien de plus" does
+_NEGATIVE = re.compile(r"\b(?:ne\b|n')[^,.;:!?]*(?<!\bde )(?<!\ben )(?<!\ble )(?<!\bpas )$", re.IGNORECASE)
+
+
+# No link after a singular noun: le repas | est prêt
+_SINGULAR = re.compile(
+    r"\b((?:(?:un|le|la|du|au|ce|cet|mon|ton|son|notre|votre) |l')"
+    r"(?!(?:des|aux|petit|grand|gros|mauvais|excellent|long|second|vieux|deux|trois|six|dix|vingt|tout|plus|moins|très|mieux"
+    r"|faux|parfait|doux|bas|épais|fort|haut|cas|temps|sept|huit|\w+eux(?! (?:est|et|ou|a|à|en|avait|était)\b))\b)"
+    rf"\w+[sxztd]) (?={_VOWEL})",
+    re.IGNORECASE,
+)
+
+
+# After these words espeak expects a verb ("il content", "vous le bus": "ils content", "je bus") or a noun ("le son"),
+# and says the next word wrongly or without its link. A "(" makes it start afresh.
+_AFRESH = re.compile(
+    rf"-(?:je|tu|ils?|elles?|on(?! {_VOWEL}| h)|nous|vous|lui) "  # êtes-vous content, prends-tu le bus
+    r"|\b(?:c'est|est|sont|pour|avec|chez|sur|à|sans|entre|comme|de) (?:lui|elle|nous|vous|elles|eux) (?=l(?:es?|a) |l')"
+    rf"|\bde (?=son {_LINKED})",  # la voiture de son ami
+    re.IGNORECASE,
+)
+
+
+# For the voice only, because the recogniser often writes this n: j'en veux un | aussi, bon | et pas cher
+_NO_N = re.compile(
+    r"\b(un|bon|bien|rien|plein|certain|chacun|aucun) (?=(?:et|est|ou)\b)"
+    r"|(\w-on|\bThomas|\bNicolas|\bLucas|\bFrançois|\bDubois|\bDupont|\bBordeaux|\bCalais|\bOrléans|\bVersailles)"
+    rf" (?={_VOWEL}|h)"
+    rf"|\b(un) (?=(?:à|au|aux|ici|avec)\b|aussi{_END})"
+    r"|\b(\w+(?:ais|ois)) (?=et\b)"
+    r"|(?<!le )(?<!un )(?<!au )(?<!du )(?<!mon )(?<!ton )(?<!son )(?<!ce )(?<!notre )(?<!votre )(?<!leur )"
+    rf"\b(prochain) (?={_VOWEL})"
+    r"|\b(?:grand|gros|mauvais|petit|vieux)s? (?=(?:aujourd'hui|en|encore|hier)\b)",  # il est grand | en photo
+    re.IGNORECASE,
+)
 
 
 def spellings(text: str) -> list[str]:
     """Every accepted reading of the text, spelled for espeak. The first is the usual one."""
     choices = {}
+
+    def add(match: re.Match, options: list[str]) -> None:
+        start, end = match.span("word")
+        if all(end <= other_start or start >= other_end for other_start, other_end in choices):
+            choices[start, end] = options
+
     for pattern, options in _RESPELL:
-        if "fils" not in options and _NEGATIVE.search(text):
-            continue
         for match in re.finditer(pattern, text, re.IGNORECASE):
-            choices.setdefault(match.span("word"), options)
+            if "plus" in options and _NEGATIVE.search(text[: match.start("word")]):
+                continue
+            add(match, options)
+    for match in re.finditer(_MISREAD, text, re.IGNORECASE):
+        add(match, [_READINGS.get(match["word"].lower(), match["word"])])
+    if text.isupper():  # espeak spells out short capital words next to small letters
+        choices = {span: [option.upper() for option in options] for span, options in choices.items()}
     readings = []
     for picks in itertools.islice(itertools.product(*choices.values()), 16):
         reading = text
         for (start, end), word in sorted(zip(choices, picks), reverse=True):
             reading = reading[:start] + word + reading[end:]
-        readings.append(reading)
-    return readings
+        reading = _SINGULAR.sub(r"\1 (", reading)  # espeak never links across a "("
+        reading = _AFRESH.sub(lambda match: match[0] + "(", reading)
+        # The recogniser often writes these links when nobody said them, so both readings are accepted.
+        readings += [_drop_rare_links(reading), _drop_rare_links(reading, only_doubled=True)]
+    return list(dict.fromkeys(readings))
+
+
+def _drop_rare_links(text: str, only_doubled: bool = False) -> str:
+    """'ils parlent anglais' -> 'ils parle anglais': espeak links these endings, but hardly anyone does.
+
+    In "ils partent à midi" that link would be a second "t", and hide a missing first one: only_doubled drops those."""
+    # Without its "s", espeak would say the "f" of "neuf heures et quart".
+    text = re.sub(rf"\b(neuf heures) (?={_VOWEL}|h)", r"\1 (", text, flags=re.IGNORECASE)
+    if not re.search(rf"(?:ent|es) {_VOWEL}", text, re.IGNORECASE):
+        return text
+    words = text_to_words(text, text)
+    for i, word in enumerate(words):
+        phones, plain = word["phones"], _letters(word["text"])
+        silent = plain.endswith(("ent", "es")) and len(phones) > 1 and not _is_vowel(phones[-2])
+        if only_doubled and silent:
+            silent = phones[-1] == phones[-2]
+        if silent and phones[-1] in ("t", "z") and _link(words, i, len(phones) - 1) == "optional":
+            cut = 2 if plain.endswith("nt") else 1  # in the same letters: "ILS attende ICI" is spelled out
+            text = re.sub(
+                rf"\b{re.escape(plain)}(?= {_VOWEL})", lambda match: match[0][:-cut], text, flags=re.IGNORECASE
+            )
+    return text
+
+
+def for_voice(text: str) -> str:
+    """The usual reading, spelled so that the voice says every sound clearly."""
+    reading = _NO_N.sub(lambda match: match[0] + "(", spellings(text)[0])
+    reading = re.sub(r"\b(il|elle|on) y a\b", r"\1 ya", reading, flags=re.IGNORECASE)
+    return re.sub(r"\b(tu|qui|j'y|y) a (?=(?:une?|en)\b)", r"\1 ah ", reading, flags=re.IGNORECASE)
+
+
+@lru_cache(maxsize=1000)
+def _sounds(word: str) -> list[str]:
+    with _espeak_lock:
+        return split_phones("".join("".join(sentence) for sentence in _espeak.phonemize("fr", word)))
+
+
+@lru_cache(maxsize=20_000)
+def _distance(phones: tuple[str, ...], others: tuple[str, ...]) -> int:
+    return sum(a != b for a, b in align(phones, others))
+
+
+def _match(words: list[str], groups: list[list[str]]) -> list[tuple[str, list[str]]]:
+    """The sounds of each word. espeak joins some words ("parce que") and splits others ("celle-ci")."""
+    best = {(0, 0): (0, [])}  # (words used, groups used): (cost, pairs)
+    for i, j in itertools.product(range(len(words)), range(len(groups))):
+        if (i, j) not in best:
+            continue
+        cost, pairs = best[i, j]
+        for more_words, more_groups in [(1, 1), (2, 1), (3, 1), (4, 1), (1, 2), (1, 3), (1, 4)]:
+            end = (i + more_words, j + more_groups)
+            if end[0] > len(words) or end[1] > len(groups):
+                continue
+            part, phones = words[i : end[0]], sum(groups[j : end[1]], [])
+            alone = [phone for word in part for phone in _sounds(word)]
+            total = cost + _distance(tuple(phones), tuple(alone)) + 0.1 * (more_words + more_groups - 2)
+            if end not in best or total < best[end][0]:
+                best[end] = (total, [*pairs, (" ".join(part), phones)])
+    everything = (0, [(" ".join(words), sum(groups, []))])
+    return best.get((len(words), len(groups)), everything)[1]
 
 
 def text_to_words(text: str, spelling: str | None = None) -> list[dict]:
@@ -126,9 +472,14 @@ def text_to_words(text: str, spelling: str | None = None) -> list[dict]:
     ipa = " ".join("".join(sentence) for sentence in sentences)
     groups = [phones for phones in map(split_phones, ipa.split()) if phones]
     words = [w for w in text.split() if re.search(r"\w", w)]
-    if len(words) != len(groups):  # espeak occasionally joins or splits words
-        words = [""] * len(groups)
-    return [{"text": w, "phones": p} for w, p in zip(words, groups)]
+    pairs = zip(words, groups)
+    if len(words) != len(groups) or "-" in text:
+        pairs = _match(words, groups)
+    result = [{"text": word, "phones": phones} for word, phones in pairs]
+    for word in result:
+        if word["phones"][-1:] == ["ɲ"] and re.search("ings?$", _letters(word["text"])):
+            word["phones"] = [*word["phones"][:-1], "ŋ"]  # parking
+    return result
 
 
 def _same(phone: str) -> str:
@@ -146,18 +497,30 @@ def _is_vowel(phone: str) -> bool:
     return _same(phone)[0] in VOWELS
 
 
+def _makes_a_syllable(phone: str) -> bool:
+    """Not the y sound at the end of "soleil"."""
+    return phone[0] in VOWELS or phone[0] in "œə"
+
+
+@lru_cache(maxsize=5_000)
 def _swap_cost(expected: str, heard: str) -> float:
     status = _status(expected, heard)
+    if {_same(expected), _same(heard)} == {"y", "u"}:
+        return 0.8  # the most common mistake of all
+    if {expected, heard} == {"i", "j"}:
+        return 0.05  # "fi" for "fille": the "i" was said, and the "y" is missing
     if status == "wrong":
         # Pair vowels with vowels first, so that mistakes line up sensibly.
         if _is_vowel(expected) != _is_vowel(heard):
             return 1.6
+        if _BUZZ.get(expected) == heard or _BUZZ.get(heard) == expected:
+            return 0.9  # "bends" for "prends": the "b" stands for the "p", not for the lost "r"
         return 0.9 if _is_vowel(expected) else 1
     return {"good": 0, "close": 0.5}[status]
 
 
-def _skip_cost(phone: str) -> float:
-    return 0.1 if phone == "ə" else 1  # a silent e may be said or dropped
+def _skip_cost(phone: str, silent_e: float = 0.1) -> float:
+    return silent_e if phone == "ə" else 1  # a silent e may be said or dropped
 
 
 def align(expected: list[str], heard: list[str]) -> list[tuple[str | None, str | None]]:
@@ -167,13 +530,13 @@ def align(expected: list[str], heard: list[str]) -> list[tuple[str | None, str |
     for i in range(1, rows + 1):
         cost[i][0] = cost[i - 1][0] + _skip_cost(expected[i - 1])
     for j in range(1, cols + 1):
-        cost[0][j] = cost[0][j - 1] + _skip_cost(heard[j - 1])
+        cost[0][j] = cost[0][j - 1] + _skip_cost(heard[j - 1], 0.2)
     for i in range(1, rows + 1):
         for j in range(1, cols + 1):
             cost[i][j] = min(
                 cost[i - 1][j - 1] + _swap_cost(expected[i - 1], heard[j - 1]),
                 cost[i - 1][j] + _skip_cost(expected[i - 1]),
-                cost[i][j - 1] + _skip_cost(heard[j - 1]),
+                cost[i][j - 1] + _skip_cost(heard[j - 1], 0.2),
             )
     pairs: list[tuple[str | None, str | None]] = []
     i, j = rows, cols
@@ -193,55 +556,703 @@ def align(expected: list[str], heard: list[str]) -> list[tuple[str | None, str |
 def assess(text: str, heard_ipa: str) -> dict:
     """Compare an attempt with every accepted reading of the text and keep the best."""
     results = [compare(text_to_words(text, spelling), heard_ipa) for spelling in spellings(text)]
-    return max(results, key=lambda result: result["score"])
+    best = max(results, key=lambda result: result["score"])
+    phones = sum(len(word["phones"]) for word in best["words"])
+    best["too_long"] = len(best["extras"]) >= max(2, 0.75 * phones)  # said twice, or with other words
+    if best["too_long"]:
+        best["tips"] = [
+            {"phone": "", "what": "I heard more than the phrase.", "advice": "Say it once.", "unsure": False}
+        ]
+    return best
 
 
-# Sounds the recogniser marks wrongly more often than others: 7 to 17% of the time on
-# 124 recordings of French volunteers, against 4% for all sounds together.
-UNSURE = {"v", "z", "o", "y", "œ", "ɛ̃", "œ̃"}
+# When a lesson has several mistakes to choose from, these sounds come last: the recogniser
+# marked them more often than others on 904 recordings of French volunteers.
+UNSURE = {"y", "ø", "ɔ", "ɛ̃", "œ̃", "ɑ̃", "ʃ", "ɲ"}
+
+
+_UNHEARD = re.compile(  # the recogniser cannot write these well, such as the "é" of the letter names
+    r"\b(?:jobs?|week-ends?|foot(?:ball)?|managers?|brunchs?|reims|(?:sept|non)ante|(?-i:SNCF|CDI|CV|RER|SMS|DRH|GSM))\b",
+    re.IGNORECASE,
+)
+
+
+def is_foreign(word: dict) -> bool:
+    """espeak read this word as English, or the recogniser cannot write it, so its sounds cannot be judged."""
+    return bool(_UNHEARD.search(word["text"])) or any(phone not in TIPS for phone in word["phones"])
 
 
 def compare(words: list[dict], heard_ipa: str) -> dict:
-    """Score an attempt, mark every expected sound, and explain the main mistakes."""
-    expected = [phone for word in words for phone in word["phones"]]
+    """Score an attempt, mark every expected sound, and explain the main mistake."""
+    expected = [(phone, word, i) for word, w in enumerate(words) for i, phone in enumerate(w["phones"])]
     heard = split_phones(heard_ipa)
 
     marks, extras = [], []
     position = 0  # in the heard sounds
-    for want, got in align(expected, heard):
+    pairs = align([phone for phone, _, _ in expected], heard)
+    belongs = [want is not None for want, got in pairs if got is not None]  # for every heard sound
+    for number, (want, got) in enumerate(pairs):
         if got is not None:
             position += 1
         if want is None:
             # A sound heard twice in a row was only held longer.
-            held = got in heard[max(0, position - 2) : position - 1] + heard[position : position + 1]
-            if got != "ə" and not held:
-                extras.append(got)
-        elif got is None:
-            marks.append({"phone": want, "heard": None, "status": "good" if want == "ə" else "missing"})
-        else:
-            marks.append({"phone": want, "heard": got, "status": _status(want, got)})
+            around = [i for i in (position - 2, position) if 0 <= i < len(heard) and belongs[i]]
+            neighbours = [heard[i] for i in around]
+            # crier: /kʁie/ or /kʁije/, neuf ans: /nœfvɑ̃/
+            held = any(got == other or {got, other} in GLIDES or (got, other) == ("f", "v") for other in neighbours)
+            here = len(marks)
+            near = {expected[i][1] for i in (here - 1, here) if 0 <= i < len(expected)}
+            if (
+                any(is_foreign(words[word]) for word in near)
+                or (got == "e" and any("-t-" in words[word]["text"] for word in near))  # où va-t-on
+                or _adds_own_link(words, expected, here, got)
+                or _fills_a_gap(words, expected, here, got)
+            ):
+                continue
+            followed_by_vowel = position < len(heard) and _is_vowel(heard[position])
+            if got in ("ø", "œ") and _is_a_silent_e(words, expected, here):
+                continue  # samedi, said with its "e"
+            if _puts_it_back(words, expected, here, got):
+                continue
+            if held or (got == "ə" and not (followed_by_vowel and _breaks_elision(words, expected, here))):
+                continue
+            extras.append({"phone": got, **_explain_extra(words, expected, here, got)})
+            continue
+        _, word, i = expected[len(marks)]
+        status = _status(want, got) if got else "missing"
+        skipped = want == "ə" or (want == "i" and _swallows_its_y(words, word))
+        following = expected[len(marks) + 1][0] if len(marks) + 1 < len(expected) else None
+        # The recogniser writes "eu une" with a single "u", and "roses sont" with a single "s".
+        if following and len(marks) + 2 < len(expected) and pairs[number + 1][1] is None:
+            if following == "ə" or _link(words, *expected[len(marks) + 1][1:]) == "optional":
+                following = expected[len(marks) + 2][0]  # c'soir: a single "s", grand | en photo: a single "an"
+        if want == "ə" and following and _is_vowel(following) and _needs_its_e(words, word):
+            skipped = False  # le hasard, not l'hasard
+        merged = (
+            (want, following) == ("a", "ɑ̃")
+            or want in (following, _BUZZ.get(following))
+            or (marks and marks[-1]["heard"] and want == marks[-1]["phone"])
+        )
+        if not got and (merged or skipped or _link(words, word, i) == "optional"):
+            status = "good"
+        if is_foreign(words[word]):
+            marks.append({"phone": want, "heard": got, "status": "", "unsure": False})
+            continue
+        if got and _BUZZ.get(want) == got and position < len(heard) and heard[position] in _BUZZ.values():
+            status = "good"  # Nantes vendredi: the "t" takes the voice of the "v"
+        if _BUZZ.get(got) == want and position < len(heard) and heard[position] in _BUZZ:
+            status = "good"  # absent: "apsent", tout de suite: "toutsuite"
+        if got in ("l", "ʁ") and _link(words, word, i) == "optional" and words[word]["text"].lower() != "cent":
+            status = "good"  # c'est | une amie: the recogniser fills the gap, as in _fills_a_gap()
+        if (want, got) == ("z", "t") and _link(words, word, i) == "optional":
+            status = "good"  # pris | une: another way to fill the gap
+        if (
+            want == "ə"
+            and i == len(words[word]["phones"]) - 1
+            and word + 1 < len(words)
+            and is_foreign(words[word + 1])
+        ):
+            status = "good"  # ce week-end
+        if (want, got) == ("e", "ə") and _letters(words[word]["text"]) == "café":
+            if i == len(words[word]["phones"]) - 1:
+                status = "good"  # je bois un café: the recogniser often writes the last "é" as "e"
+        if (
+            got is None
+            and _is_vowel(want)
+            and words[word]["phones"][i + 1 :] in ([], ["z"])
+            and _next_word(words, word) == "un"
+            and sum(map(_makes_a_syllable, words[word]["phones"])) == 1  # but not "il a donne un livre"
+        ):
+            after = next((g for w, g in pairs[number + 1 :] if w and _is_nasal(w)), None)
+            if after and _is_nasal(after):
+                status = "good"  # j'ai un frère: the recogniser joins the two vowels
+        if (want, got) == ("u", "o") and word == len(words) - 1 and _letters(words[word]["text"]) == "où":
+            status = "good"  # tu habites où ?: the recogniser often writes "o" at the end
+        if (want, got) == ("w", "ɥ") and _letters(words[word]["text"]) == "oui":
+            status = "good"
+        if (want, got) == ("n", "ɲ") and _letters(words[word]["text"]).replace("’", "'") == "n'y":
+            status = "good"  # il n'y a: "il nya"
+        if (want, got) == ("s", "z") and _letters(words[word]["text"]).endswith(("sme", "smes")):
+            status = "good"  # tourisme
+        if want == "j" and got is None and marks and marks[-1]["heard"] == "i":
+            before_consonant = following is not None and not _is_vowel(following)
+            if before_consonant or _letters(words[word]["text"]).startswith("gentille"):
+                status = "good"  # ma fille travaille: the recogniser often loses this y
+        if want == "ŋ" and got == "n":
+            status = "good"  # the recogniser hardly knows this sound
+        if want == "l" and got is None and following and (not _is_vowel(following) or _next_word(words, word) == "y"):
+            if _letters(words[word]["text"]) in ("il", "ils", "qu'il", "qu'ils", "s'il"):
+                status = "good"  # i' fait froid
+        if got is None and _drops_its_end(words, word, i):
+            status = "good"  # une aut' table
+        after = pairs[number + 1 : number + 3]
+        if got is None and len(after) == 2 and after[0] in (("ʁ", None), ("l", None)) and after[1][1]:
+            if after[1][0] in (want, _BUZZ.get(want)) and _drops_its_end(words, word, i + 1):
+                status = "good"  # aut' table, with a single "t"
+        if status == "close" and _both_are_french(_letters(words[word]["text"]), words[word]["phones"], i, got):
+            status = "good"
+        said_e = pairs[number + 1 : number + 2] and pairs[number + 1][0] == "ə" and pairs[number + 1][1]
+        if (want, got) == ("ʒ", "ʃ") and not said_e and _loses_its_voice(words, word):
+            status = "good"
+        said = "".join(g or "" for w, g in pairs[max(0, number - 4) : number + 1])
+        if want == "s" and not got and i == 0 and said.endswith("ʃ") and _follows_je_ne(words, word):
+            status = "good"  # chuis pas, chais pas: only the "ne" is missing
+        mark = {
+            "phone": want,
+            "heard": got,
+            "status": status,
+            "unsure": want in UNSURE and (want, got) != ("y", "u"),
+            "name": _is_name(words, word),
+        }
+        marks.append(mark if status == "good" else mark | _explain(words, word, i, got))
 
-    for mark in marks:
-        mark["unsure"] = mark["phone"] in UNSURE
-
+    foreign = [_plain(word) for word in words if is_foreign(word)]
+    judged = sum(m["status"] != "" for m in marks)
     points = sum({"good": 1, "close": 0.5}.get(m["status"], 0) for m in marks)
     remaining = iter(marks)
     return {
-        "score": round(100 * points / max(1, len(marks) + len(extras))),
+        "score": round(100 * points / max(1, judged + len(extras))),
+        "unchecked": foreign,  # words that the app cannot judge
         "heard": "".join(heard),
         "extras": extras,
         "words": [{"text": w["text"], "phones": [next(remaining) for _ in w["phones"]]} for w in words],
-        "tips": _tips(marks),
+        "tips": _tips(marks, extras),
     }
 
 
-def _tips(marks: list[dict], limit: int = 1) -> list[dict]:
-    """The sound to work on first: clear mistakes come before near misses."""
-    tips: dict[str, dict] = {}
-    for mark in sorted(marks, key=lambda m: m["status"] == "close"):
-        phone = mark["phone"]
-        if mark["status"] == "good" or phone in tips or phone not in TIPS:
-            continue
-        example, advice = TIPS[phone]
-        tips[phone] = {k: mark[k] for k in ("phone", "heard", "unsure")} | {"example": example, "advice": advice}
-    return list(tips.values())[:limit]
+# Feedback in plain words. "what" says what was heard, "advice" says what to do next,
+# and "special" means that this advice fits better than the general one of a lesson.
+
+_BUZZ = {"p": "b", "t": "d", "k": "ɡ", "f": "v", "s": "z", "ʃ": "ʒ"}  # without voice, with voice
+_BETTER = {  # advice for one particular mistake: (expected, heard)
+    **{
+        (quiet, loud): "Use only air for this one letter. Your throat should not buzz here."
+        for quiet, loud in _BUZZ.items()
+    },
+    **{
+        (loud, quiet): "Keep humming through this sound. Your throat should buzz all the time."
+        for quiet, loud in _BUZZ.items()
+    },
+    ("v", "w"): "Put your top teeth on your bottom lip. Do not round your lips.",
+    ("v", "b"): "Put your top teeth on your bottom lip and let the air pass. Your lips must not close.",
+    ("b", "v"): "Close both lips fully, then open them. Your teeth do not touch your lip.",
+    ("b", "m"): "Close your lips and keep the air out of your nose, with no “m” first.",
+    ("d", "n"): "Keep the air out of your nose, with no “n” first.",
+    ("ʒ", "z"): "Pull your tongue back and push your lips forward. Keep your voice on.",
+    ("ʒ", "s"): "Pull your tongue back and push your lips forward. Keep your voice on.",
+    ("ʃ", "s"): "Pull your tongue back and push your lips forward.",
+    ("s", "ʃ"): "Bring your tongue forward, behind your teeth, and do not push your lips out.",
+    ("u", "y"): "Your lips are right. Pull your tongue back.",
+    ("p", "f"): "Close both lips, then open them. Your teeth do not touch your lip.",
+    ("ɡ", "ʁ"): "Stop the air fully with the back of your tongue, then open.",
+    ("e", "i"): "Open your mouth a little more than for “i”, and do not move it.",
+    ("o", "u"): "Keep your lips round, but open your mouth a little more than for “ou”, and do not move it.",
+    ("ɔ", "u"): "Keep your lips round, but open your mouth clearly more than for “ou”.",
+    ("ɛ", "a"): "Close your mouth a little.",
+    ("ɛ", "i"): "Open your mouth more, as for the “e” in “bed”.",
+    ("d", "ʒ"): "Say a clean “d”, with no “j” after it. Go straight to the next sound.",
+    ("t", "ʃ"): "Say a clean “t”, with no “ch” after it. Go straight to the next sound.",
+}
+_LETTERS = {"k": "k", "w": "w"}  # where the example of TIPS is spelled differently
+_SILENT = {"t": "td", "d": "d", "s": "sxz", "z": "sxz", "p": "p", "ʁ": "r", "k": "cgk", "ɡ": "g", "l": "l", "f": "f"}
+_STARTS_WITH_VOWEL = re.compile("[aeiouyhàâäéèêëîïôöûüœæ]", re.IGNORECASE)
+# After these words the link is a must. After others, such as "est" or "pas", French speakers may leave it out.
+_ADJECTIVES = set(  # before a noun
+    "autres petit petits petites grand grands grandes gros bons bonnes beaux belles vieux jeunes jœunes nouveaux nouvelles "
+    "premiers premières derniers dernières mauvais mauvaises chers chères mêmes différents différentes".split()
+)
+_MUST_LINK = _ADJECTIVES | set(
+    "les des ces mes tes ses nos vos leurs aux nous vous ils elles deux trois six dix vingt quelques plusieurs "
+    "certains quels quelles chez dans sans sous en très quand tout certaines toutes".split()
+)
+_NO_LINK_NEEDED = set("et ou à au aux aussi ici avec".split())  # beaux et grands, chez nous à Paris
+_ONE_THING = set("un le mon ton son ce du au".split())
+_NOT_COUNTED = set("avril août octobre encore aujourd'hui en après avant hier".split())
+_PREPOSITIONS = set("avec chez pour sans entre de à contre sur devant derrière".split())
+_AFTER_LE = set("aime arrive attend écoute entend essaie habite oublie est a avait était".split())
+_NUMBERS_WITHOUT_Z = set("quatre cinq sept huit neuf vingt cent mille".split())  # quatre-z-enfants
+_VERBS_IN_T = set(  # ce serait une bonne idée, Marie le fait encore
+    "sont serait seraient était étaient doit doivent peut pourrait fait faisait met dit disait prend voit veut".split()
+)
+_BEFORE_NOUNS = set(  # un court instant
+    "brillant charmant court important puissant saint étonnant méchant récent différent éminent fort".split()
+)
+_VERBS = set("est ont a avait avaient était étaient".split())  # les autres ont faim
+
+
+def _letters(word: str) -> str:
+    return re.sub(r"[^\w'’-]", "", word).lower()
+
+
+def _plain(word: dict) -> str:
+    return word["text"].strip(' .,;:!?…«»"()')
+
+
+def _letter(phone: str) -> str:
+    return _LETTERS.get(phone) or TIPS.get(phone, (phone,))[0].split(" in ")[0]
+
+
+def _sound(phone: str, text: str) -> str:
+    """'“ou” as in “vous”', but only '“ou”' when the word itself is "vous"."""
+    letters, example = TIPS[phone][0].split(" in ")
+    if example == f"“{text.lower()}”":
+        return f"“{letters}”"
+    return f"“{letters}” as in {example}"
+
+
+def _is_nasal(phone: str) -> bool:
+    return phone.endswith("\u0303")
+
+
+def _next_word(words: list[dict], word: int) -> str:
+    return _letters(words[word + 1]["text"]) if word + 1 < len(words) else ""
+
+
+def _drops_its_end(words: list[dict], word: int, i: int) -> bool:
+    """Whether this is the "r" or "l" of "autre jour" or "table ronde", which people often leave out."""
+    phones = words[word]["phones"]
+    if (
+        not 0 < i < len(phones)
+        or phones[i] not in ("l", "ʁ")
+        or phones[i + 1 :] not in ([], ["ə"])
+        or word + 1 == len(words)
+    ):
+        return False
+    ends = re.search("(?:[bcdfgptv]|ch|qu)[lr]e(?:s|nt)?$", _letters(words[word]["text"]))
+    return bool(ends) and not _is_vowel(phones[i - 1]) and not _is_vowel(words[word + 1]["phones"][0])
+
+
+def _link(words: list[dict], word: int, i: int) -> str | None:
+    """Whether this sound is a liaison: the z of "les amis" is a "must", that of "pas encore" is "optional"."""
+    phones, text = words[word]["phones"], re.split("['’]", _letters(words[word]["text"]))[-1]  # qu'elles: elles
+    if i < len(phones) - 1 or i == 0 or word == len(words) - 1:
+        return None
+    following = _letters(words[word + 1]["text"])
+    if not _STARTS_WITH_VOWEL.match(following) or text in ("sept", "huit"):  # their "t" is always said
+        return None
+    if phones[i] != phones[i - 1] and _sounds(text)[-1:] == [phones[i]] and text not in ("six", "dix"):
+        return None  # ils partent à midi: this "t" belongs to the word
+    if text in ("un", "aucun") and following in _NO_LINK_NEEDED | _NOT_COUNTED | {"est", "a"}:
+        return "optional"  # j'en veux un aussi, le vingt et un avril
+    if phones[i] == "n" and text.endswith("n") and _is_nasal(phones[i - 1]):
+        return "must" if text in ("un", "mon", "ton", "son", "on", "en", "aucun") else "optional"
+    if text in ("beaucoup", "trop") and phones[i] == "p":
+        return "optional"
+    if phones[i] == "z" and following in ("euro", "euros"):
+        return "optional"  # the recogniser often misses this one
+    if text in _ADJECTIVES | {"deux", "trois", "six", "dix"} and following in _NOT_COUNTED:
+        return "optional"  # le deux avril, j'en veux deux encore, il fait mauvais aujourd'hui
+    if not (phones[i] == "z" and text.endswith(("s", "x", "z")) or phones[i] == "t" and text.endswith(("t", "d"))):
+        return None
+    before = _letters(words[word - 1]["text"]) if word else ""
+    if text in ("nous", "vous") and before in _PREPOSITIONS:
+        return "optional"  # chez nous aussi
+    if text == "chez" and following not in ("eux", "elle", "elles", "un", "une"):
+        return "optional"  # chez Anna
+    if text == "quand" and not re.match("(ils?|elles?|on|une?|est-ce)( |-|$)", words[word + 1]["text"].lower()):
+        return "optional"  # quand arrives-tu
+    if before == "le" and following in _AFTER_LE:
+        return "optional"  # le petit aime sa mère
+    before_verb = text in ("nous", "vous", "ils", "elles")
+    verb = following in _VERBS or following.endswith("ent") and text.endswith(("s", "x"))  # les jeunes aiment
+    if following in _NO_LINK_NEEDED or (verb and not before_verb):
+        return "optional"
+    return "must" if text in _MUST_LINK else "optional"
+
+
+def _blocks_the_link(word: str) -> bool:
+    """Whether this word starts like "haricot", and not like "habiter"."""
+    word = _letters(word)
+    return word.startswith("h") and _sounds(spellings(f"les {word}")[0])[2:3] != ["z"]
+
+
+def _needs_its_e(words: list[dict], word: int) -> bool:
+    """The "e" of "le" in "le haricot" and "le onze": it is never dropped before a vowel sound."""
+    text, following = _letters(words[word]["text"]), "".join(w["text"] for w in words[word + 1 : word + 2])
+    return text in ("le", "ce", "de", "que") and re.match("h(?!ui)|onz", following) is not None
+
+
+def _adds_own_link(words: list[dict], expected: list[tuple], here: int, heard: str) -> bool:
+    """Whether the "t" of "il doit arriver" was said: a link that is optional, so espeak leaves it out."""
+    if not 0 < here < len(expected) or expected[here - 1][1] == expected[here][1]:
+        return False
+    text, following = _letters(words[expected[here - 1][1]]["text"]), _letters(words[expected[here][1]]["text"])
+    first = max(0, expected[here - 1][1] - 2)
+    *subject, before = [""] + [_letters(word["text"]) for word in words[first : expected[here - 1][1]]]
+    if heard == "z" and following in ("et", "ont") and before not in _ONE_THING and text.endswith(("s", "x")):
+        return True  # les gens ont peur, amis et ennemis
+    if heard == "z" and before in _ONE_THING and text.endswith(("s", "x")):
+        return True  # le repas est: the recogniser writes this "z" when nobody said it
+    if (
+        before in _ONE_THING
+        and text not in _VERBS_IN_T | _BEFORE_NOUNS
+        and subject[-1:]
+        not in (
+            ["je"],
+            ["tu"],
+            ["il"],
+            ["elle"],
+            ["on"],
+            ["nous"],
+            ["vous"],
+            ["ne"],
+        )
+    ):
+        return False  # never after a singular noun, as in "le chat aime", but after a verb, as in "je le dis à"
+    ending = {"z": ("s", "x", "z"), "t": ("t", "d", "s")}.get(heard)
+    linked = re.match(_LINKED, following) or following in (_NO_LINK_NEEDED | {"un", "une", "en", "y"}) - {"et", "ou"}
+    linked = linked or f"{text} {following}" in ("tout ou", "deux ou", "trois ou", "tôt ou", "nuit et")
+    return bool(ending and text.endswith(ending) and text != "et" and linked)
+
+
+def _fills_a_gap(words: list[dict], expected: list[tuple], here: int, heard: str) -> bool:
+    """The recogniser often writes a consonant between two vowels that meet: "vie est" as "ville est"."""
+    if not 0 < here < len(expected) or expected[here - 1][1] == expected[here][1]:
+        return False
+    before, after = expected[here - 1][0], expected[here][0]
+    previous = _letters(words[expected[here - 1][1]]["text"])
+    if heard == "z" and _is_vowel(after) and previous[-1] not in "sxz" and previous not in _NUMBERS_WITHOUT_Z:
+        return True  # it writes "lire une" as "lire-z-une"
+    if not (_makes_a_syllable(before) and _makes_a_syllable(after)) or _is_nasal(before):
+        return False
+    noise = ("l", "ʁ", "z") if before == "i" else ("l", "ʁ")
+    return heard in noise and previous[-1] in "aeiouyàâéèêîôùû"
+
+
+def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
+    """What went wrong with an expected sound."""
+    phones, text = words[word]["phones"], _plain(words[word])
+    phone, special, first = phones[i], None, False
+    heard = heard if heard in TIPS else SAME.get(heard, heard)  # the recogniser sometimes writes ɑ or ʊ
+    if (
+        heard
+        and (heard not in TIPS or _is_vowel(heard) != _is_vowel(phone) and heard not in "nmw")
+        or (phone == "j" and heard and _makes_a_syllable(heard) and heard not in "iyue")
+    ):
+        heard = None  # a vowel for a consonant only means that the sound was not recognised
+    place = f"In “{text}”"
+    what = f"{place} I did not hear {_sound(phone, text)}."
+    if heard:
+        what = f"{place} I heard {_sound(heard, text)}. It should be {_sound(phone, text)}."
+    if text.lower() == "un" and heard == "y":
+        what, special, first = "This sounded like “une”. Here it is “un”.", TIPS[phone][1], True
+    elif (
+        _is_nasal(phone)
+        and heard
+        and not _is_nasal(heard)
+        and phones[i + 1 : i + 2] == ["n"]
+        and _link(words, word, i + 1)
+    ):
+        what = f"{place} I did not hear {_sound(phone, text)}. It sounded like a normal vowel."
+        following = _plain(words[word + 1])
+        special = f"Let the air go through your nose during the vowel, then start “{following}” with the “n”."
+    elif _is_nasal(phone) and heard and not _is_nasal(heard):
+        what = f"{place} I did not hear {_sound(phone, text)}. It sounded like a normal vowel or an “n”."
+        special = "Hold the sound and let air out through your nose. Do not close your tongue or lips at the end."
+    elif heard and _is_nasal(heard) and phones[i + 1 : i + 2] in (["n"], ["m"]) and not _is_nasal(phone):
+        special = f"Keep the air out of your nose during the vowel, and say the “{phones[i + 1]}” clearly after it."
+    elif phone == "ə" and text.lower() == "monsieur":
+        special = "It is not said as it is written: say “meu-sieu”, with no “n” and no “r”."
+    elif (
+        (phone, heard) == ("s", "z")
+        and i == 0
+        and text.lower() == "sont"
+        and word
+        and _letters(words[word - 1]["text"]) in ("ils", "elles")
+    ):
+        they = _letters(words[word - 1]["text"])
+        what = f"This sounded like “{they} ont” (they have). Here it is “{they} sont” (they are)."
+        special = "Say a clean “sss”, with no buzz in your throat."
+    elif (phone, heard) == ("z", "s") and text.lower() in ("ils", "elles") and _next_word(words, word) == "ont":
+        they = text.lower()
+        what = f"This sounded like “{they} sont” (they are). Here it is “{they} ont” (they have)."
+        special = "Say “z”, with a buzz in your throat."
+    elif phone in ("ø", "ə") and heard == "y":
+        special = "Almost. Keep your lips round and open your mouth a little more."
+    elif phone in ("ø", "ə") and heard in ("u", "o", "ɔ"):
+        special = "Say “é” and hold it. Then only round your lips."
+    elif phone == "œ" and heard in ("u", "o", "ɔ"):
+        special = "Say “è” and hold it. Then only round your lips."
+    elif phone == "ə" and not heard:
+        what = f"I did not hear the “e” of “{text}”."
+        special = f"Do not shorten “{text}” here. Say the “e”, then start “{_plain(words[word + 1])}”."
+    elif phone == "n" and _link(words, word, i) and _letters(words[word + 1]["text"]).startswith("h"):
+        following = _plain(words[word + 1])
+        what = f"I did not hear the link between “{text}” and “{following}”."
+        special = f"The “h” is never said. Start “{following}” with the “n”."
+    elif (phone, heard) == ("z", "s") and _link(words, word, i) == "optional":
+        silent = "Here it is “z”" if text.lower().endswith(("six", "dix")) else "This letter is usually silent"
+        what = f"I heard “s” at the end of “{text}”. {silent}."
+        special = f"If you link it to “{_plain(words[word + 1])}”, say “z”."
+        if text.lower() == "plus":
+            what = "I heard “s” at the end of “plus”. Before a vowel it is “z”."
+            special = f"Say “{_plain(words[word + 1])}” as if it started with “z”."
+    elif _BUZZ.get(heard) == phone and i == len(phones) - 1:
+        special = "Keep your voice on until the end of the sound. You should feel your throat buzz."
+    elif not heard and _link(words, word, i):
+        following = _plain(words[word + 1])
+        what = f"I did not hear the link between “{text}” and “{following}”."
+        special = f"Say them together, with no pause: “{_letter(phone)}” starts the second word."
+    elif not heard and i == len(phones) - 1 and i > 1 and not _is_vowel(phone) and not _letters(text).endswith("ent"):
+        what = f"I did not hear {_sound(phone, text)} at the end of “{text}”."
+        if re.search("[^aeiouyéèêœ]es?$", _letters(text)):
+            special = f"The “e” at the end is there to make you say the “{_letter(phone)}”. {TIPS[phone][1]}"
+    elif not heard and phone in "il" and _letters(text) in ("il", "ils") and _next_word(words, word) in ("y", "n'y"):
+        what = "I did not hear “il”."
+        special = "In everyday speech many people say “y a”, but this phrase has the full form."
+    elif not heard and phone == "y" and text.lower() == "tu" and _STARTS_WITH_VOWEL.match(_next_word(words, word)):
+        what = "I did not hear the “u” of “tu”."
+        special = (
+            f"In everyday speech many people say “t'{_next_word(words, word)}”, but this phrase has the full form."
+        )
+    elif not heard and phone == "n" and i == 0 and re.match(r"(ne$|n'(?!importe|est-ce))", _letters(text)):
+        what = "I did not hear “ne”."
+        special = "In everyday speech many people leave it out, but it is part of this phrase."
+    elif not heard and phone == "k" and i > 1 and text.lower().endswith("st-ce que"):
+        what = f"I did not hear the “que” of “{text}”."
+        special = "In everyday speech some people leave it out, but it is part of this phrase."
+    elif (phone, heard) == ("ɛ", "e") and re.search("ai(?:s|t|ent)$", _letters(text)):
+        special = (
+            "Open your mouth a little more. In the south of France many people say “é” here, and that is correct there."
+        )
+    elif not heard and _letters(text).endswith("ent") and i == len(phones) - 1 and not _is_vowel(phone):
+        what = f"I did not hear “{_letter(phone)}” at the end of “{text}”."
+        special = "Say this consonant clearly. The “-ent” after it is silent."
+        first = True  # "ils prennent" said as "il prend" also has another vowel, but this is the point
+    return {
+        "what": what,
+        "advice": special or _BETTER.get((phone, heard)) or TIPS[phone][1],
+        "special": bool(special) or (phone, heard) in _BETTER,
+        "first": first,
+    }
+
+
+def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
+    """Before the last syllable, French speakers say "joli" with either "o", and "dessert" with "é" or "è"."""
+    if re.match("(?:[ld]['’])?(?:pays|abbaye)", text) and {phones[i], heard} == {"e", "ɛ"}:
+        return True
+    if not any(map(_makes_a_syllable, phones[i + 1 :])):
+        if re.search("(oque|ogue)s?$|^[nv]otre$", text) and {phones[i], heard} == {"o", "ɔ"}:
+            return True  # the recogniser mixes them up here
+        if i == len(phones) - 1 and (phones[i], heard) == ("o", "ɔ"):
+            return True  # no French word ends in "ɔ", so the recogniser is wrong here
+        if phones[i + 1 : i + 2] in (["l"], ["m"], ["n"]) and {phones[i], heard} == {"o", "ɔ"}:
+            return True  # the recogniser writes "ɔ" for a correct "contrôle" or "fantôme"
+        if text in (
+            "les",
+            "des",
+            "dès",
+            "ces",
+            "mes",
+            "tes",
+            "ses",
+            "est",
+            "c'est",
+            "t'es",
+            "es",
+            "sais",
+            "vais",
+            "j'sais",
+            "jesais",
+            "j'vais",
+            "eh",
+        ):
+            return {phones[i], heard} == {"e", "ɛ"}
+        if text.endswith("ai") and i == len(phones) - 1:
+            return {phones[i], heard} == {"e", "ɛ"}  # je serai, le quai
+        if text in ("premier", "dernier"):
+            return heard == "ɛ"  # premier étage
+        if (phones[i], heard) == ("o", "ɔ") and not re.search("au|ô", text):
+            return True  # notes: espeak expects a closed "o" in many plurals
+        return phones[i + 1 : i + 2] == ["z"] and {phones[i], heard} == {"o", "ɔ"}  # rose
+    after = phones[i + 1 : i + 3]
+    if (phones[i], heard) == ("e", "ɛ") and (
+        len(after) == 2 and not any(map(_makes_a_syllable, after)) or "ə" in after
+    ):
+        return True  # médecin, événement
+    if (
+        (phones[i], heard) == ("e", "ɛ")
+        and text.startswith("ess")
+        or (phones[i], heard) == ("ɛ", "e")
+        and after[0] in "sktɡ"
+    ):
+        return True  # essayer, destin, section, maîtrise
+    return {phones[i], heard} == {"o", "ɔ"} or (
+        (phones[i], heard) == ("ɛ", "e") and _is_vowel("".join(phones[i + 2 : i + 3]) or "-")
+    )
+
+
+def _loses_its_voice(words: list[dict], word: int) -> bool:
+    """In everyday speech, the "j" of "j'peux" or "je sais" sounds like "ch"."""
+    text, phones = _letters(words[word]["text"]).replace("’", "'"), words[word]["phones"]
+    if text == "je" and word + 1 < len(words):
+        verb = word + 2 if _next_word(words, word) == "ne" and word + 2 < len(words) else word + 1
+        phones = [phones[0], *words[verb]["phones"]]
+    return text.startswith(("j'", "je")) and len(phones) > 1 and phones[1] in "ptksf"
+
+
+def _follows_je_ne(words: list[dict], word: int) -> bool:
+    return [_letters(w["text"]) for w in words[max(0, word - 2) : word]] == ["je", "ne"]
+
+
+_SPELLED = {"k": "[cqku]", "ɡ": "[gu]", "f": "[fh]", "s": "[sçcx]", "z": "[zs]", "ʃ": "[ch]", "ʒ": "[gj]", "ʁ": "r"}
+
+
+def _is_a_silent_e(words: list[dict], expected: list[tuple], here: int) -> bool:
+    """Whether the spelling has an "e" at this place, as in "samedi" and "porte"."""
+    if not 0 < here:
+        return False
+    before, word, _ = expected[here - 1]
+    after = expected[here] if here < len(expected) and expected[here][1] == word else None
+    if _is_vowel(before) or (after and _is_vowel(after[0])):
+        return False
+    then = _SPELLED.get(after[0], after[0]) if after else "s?$"
+    return bool(re.search(f"{_SPELLED.get(before, before)}e{then}", _letters(words[word]["text"])))
+
+
+def _puts_it_back(words: list[dict], expected: list[tuple], here: int, heard: str) -> bool:
+    """The recogniser writes the "r" of "quat' cousins" and the "l" of "i' fait" when nobody said them."""
+    if not here or (here < len(expected) and expected[here][1] == expected[here - 1][1]):
+        return False
+    text = _letters(words[expected[here - 1][1]]["text"]).replace("’", "'")
+    return (heard == "ʁ" and re.search("[tdpbv]'$", text) is not None) or (heard == "l" and text == "i'")
+
+
+def _is_name(words: list[dict], word: int) -> bool:
+    """A capital letter inside a sentence."""
+    text, before = _plain(words[word]), words[word - 1]["text"][-1:] if word else "."
+    return text.istitle() and before not in ".!?…:"
+
+
+def _swallows_its_y(words: list[dict], word: int) -> bool:
+    """In everyday speech, "il y a" sounds like "ya", and "il n'y a" like "il nya"."""
+    text, before = (_letters(words[i]["text"]).replace("’", "'") if i >= 0 else "" for i in (word, word - 1))
+    following = _letters(words[word + 1]["text"]) if word + 1 < len(words) else ""
+    return (
+        text in ("y", "n'y")
+        and re.search(r"(^|il|elle|on|ça)$", before)
+        and re.match(r"(a|av.*|aur.*|ait|e[uû]t|en)$", following)
+    )
+
+
+def _starts_with_two_consonants(word: dict) -> bool:
+    return len(word["phones"]) > 2 and not any(map(_is_vowel, word["phones"][:2]))
+
+
+def _breaks_elision(words: list[dict], expected: list[tuple], here: int) -> bool:
+    """Whether an "e" was said at this place of "l'heure", as if it were "le heure"."""
+    if here == len(expected) or expected[here][2] != 1:
+        return False
+    return bool(re.match(r"(?:[ldjnmtsc]|qu)'[aeiouyhàâéèêîïôûœ]", _letters(words[expected[here][1]]["text"])))
+
+
+_LEAVE_IT_OUT = "Listen again and leave it out."
+_PULL_TOGETHER = "Say the consonants close together, with no extra vowel."
+_VAGUE = (_LEAVE_IT_OUT, _PULL_TOGETHER)
+
+
+def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: str) -> dict:
+    """What to say about a sound that was heard before expected sound number `here`, but does not belong there."""
+    before = expected[here - 1] if here else None
+    after = expected[here] if here < len(expected) else None
+    phone, word, _ = before or after
+    text = _plain(words[word])
+    letter, ends = _letter(heard), after is None or after[1] != word
+    what, advice = f"I heard an extra “{letter}” in “{text}”.", _LEAVE_IT_OUT
+    tail = re.search(r"[^aeiouyàâäéèêëîïôöûüœæ]*(?:es)?$", _letters(text)).group()
+    if heard == "ə":
+        start, rest = re.split("['’]", _plain(words[after[1]]), maxsplit=1)
+        what, advice = (
+            f"I heard “{start.lower()}e {rest}”.",
+            f"There is no vowel here: say “{start}'{rest}” as one word.",
+        )
+    elif phone == "e" and before and ends and heard in ("i", "j"):
+        advice = "Keep your mouth still to the end. There is no “y” there."
+    elif before and ends and heard == "n" and after and _blocks_the_link(words[after[1]]["text"]):
+        following = _plain(words[after[1]])
+        what = f"I heard a link between “{text}” and “{following}”."
+        advice = f"The “h” of “{following}” blocks it. Start “{following}” with its vowel."
+    elif before and _is_nasal(phone) and heard in ("n", "m", "ɲ", "ŋ"):
+        what = f"I heard “{letter}” after the “{_letter(phone)}” of “{text}”."
+        advice = "Stop before your tongue or lips close."
+    elif after and (heard, after[0]) in {("m", "b"), ("n", "d"), ("ŋ", "ɡ"), ("n", "ɡ"), ("ɲ", "ɡ")}:
+        what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{_plain(words[after[1]])}”."
+        advice = "Keep the air out of your nose before this sound."
+    elif before and ends and after and (heard, after[0]) in {("d", "ʒ"), ("t", "ʃ")}:
+        following = _plain(words[after[1]])
+        what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{following}”."
+        advice = f"Let the air flow from the start, without a “{letter}”."
+        if set(tail) & set(_SILENT[heard]) and "'" not in text.replace("’", "'"):
+            what = f"I heard “{letter}” between “{text}” and “{following}”."
+            advice = f"The end of “{text}” is silent, and “{following}” starts without a “{letter}”."
+    elif (
+        before
+        and ends
+        and _letters(text).endswith("ent")
+        and heard in ("ɑ̃", "t", "n", "e", "ɛ")
+        and not _is_nasal(phone)
+    ):
+        what, advice = f"I heard the ending of “{text}”.", "“-ent” is silent here."
+    elif before and ends and heard in ("z", "n", "t") and after and _is_vowel(after[0]):
+        following = _plain(words[after[1]])
+        what, advice = f"I heard “{letter}” between “{text}” and “{following}”.", "Say them without it here."
+    elif before and ends and set(tail) & set(_SILENT.get(heard, "")):
+        what, advice = f"I heard “{letter}” at the end of “{text}”.", "That consonant is silent here."
+    elif heard == "d" and "d-ch" in _letters(text):
+        what, advice = f"I heard “d” in “{text}”.", "The “d” is silent here."  # grand-chose
+    elif after and (heard, after[0]) in {("d", "ʒ"), ("t", "ʃ"), ("d", "ʃ"), ("t", "ʒ")}:
+        what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{_plain(words[after[1]])}”."
+        advice = f"Let the air flow from the start, without a “{letter}”."
+    elif _is_vowel(heard) and after and ends and _starts_with_two_consonants(words[after[1]]):
+        what = f"I heard “{letter}” before “{_plain(words[after[1]])}”."
+        advice = "Start with its first letter, with nothing before it."
+    elif _is_vowel(heard) and before and after and not _is_vowel(after[0]) and not _is_vowel(phone):
+        advice = _PULL_TOGETHER
+    if heard in ("e", "ɛ") and before and ends and re.search("[^aeiouyé]e$", _letters(text)) and advice in _VAGUE:
+        what = f"I heard “é” at the end of “{text}”."
+        advice = "If the word is written with “é”, as in “café”, type the accent. If not, the “e” is silent."
+    return {"what": what, "advice": advice}
+
+
+def _is_a_small_e(problem: dict) -> bool:
+    """ "dé" for "de" is a mistake, but another word is worth more. Not in "le", which would become "les"."""
+    small = problem["phone"] == "ə" and problem.get("heard") in ("e", "ɛ")
+    return small and not problem["what"].lower().startswith("in “le”")
+
+
+def _is_often_imagined(problem: dict) -> bool:
+    """French volunteers get these as often as foreigners do: 16 and 12 times in 100 sentences.
+
+    They are an added sound, a lost consonant, and a consonant that nobody mixes up with the right one.
+    Other mistakes are marked 22 times in 100 sentences for the volunteers, and 60 times for foreigners.
+    """
+    phone, heard = problem["phone"], problem.get("heard")
+    if problem["status"] == "extra":
+        return True
+    if phone == "a" and not problem["special"]:
+        return True
+    return not _is_vowel(phone) and phone not in "jwɥʁ" and (phone, heard) not in _BETTER
+
+
+def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
+    """The one thing to work on first: a clear mistake before a near miss, then the one made most often."""
+    problems = [m for m in marks if m["status"] not in ("good", "")] + [e | {"status": "extra"} for e in extras]
+    if not problems:
+        return []
+    often = Counter(p["advice"] for p in problems)
+    first = min(
+        problems,
+        key=lambda p: (
+            not p.get("first"),
+            (p["phone"], p.get("heard")) != ("ʃ", "s"),  # "sa" for "chat" is another word
+            p.get("name", False),  # espeak often guesses how a name is said
+            {p["phone"], p.get("heard")} != {"y", "u"},  # native speakers hardly ever get this one
+            p["status"] == "close",
+            _is_a_small_e(p),
+            _is_often_imagined(p),
+            p["advice"] == _LEAVE_IT_OUT,
+            -often[p["advice"]],
+            p.get("unsure", False),
+        ),
+    )
+    return [{key: first[key] for key in ("phone", "what", "advice")} | {"unsure": _is_often_imagined(first)}]

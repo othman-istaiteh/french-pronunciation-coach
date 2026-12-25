@@ -2,7 +2,9 @@ services:
   coach:
     build: .
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${PORT:-8000}:8000"
+    environment:
+      - HF_HUB_DISABLE_XET # passed on when it is set
     volumes:
       - models:/models # keeps the downloaded speech models between runs
 
