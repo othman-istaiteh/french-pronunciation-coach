@@ -2,15 +2,15 @@
   {
     "id": "hello",
     "title": "Saying hello and goodbye",
-    "note": "A man writes “Enchanté”, and a woman writes “Enchantée”. Both sound the same. To someone you do not know, say “Vous vous appelez comment ?”. To practise your own name, type “Je m'appelle” and your name in Check a phrase.",
+    "note": "A man writes “Enchanté”, and a woman writes “Enchantée”. Both sound the same. To someone you do not know, say “Vous allez bien ?” and “Vous vous appelez comment ?”. Friends also say “Ça va ?”. To practise your own name, type “Je m'appelle” and your name in Check a phrase.",
     "say": [
-      ["Bonjour, ça va ?", "Hello, how are you? (to someone you know)"],
+      ["Bonjour madame", "Hello (to a woman)"],
       ["Bonsoir", "Good evening"],
+      ["Tu vas bien ?", "How are you? (to someone you know)"],
       ["Ça va bien, merci", "I am fine, thank you"],
       ["Comment tu t'appelles ?", "What is your name? (to a child or someone your age)"],
       ["Je m'appelle Marie", "My name is Marie"],
       ["Enchantée, moi c'est Marie", "Nice to meet you, I am Marie"],
-      ["J'habite à Paris", "I live in Paris"],
       ["Bonne journée", "Have a good day"],
       ["À bientôt", "See you soon"],
       ["Au revoir", "Goodbye"]
@@ -44,7 +44,7 @@
       ["Qu'est-ce que ça veut dire ?", "What does that mean?"],
       ["Comment ça se dit en français ?", "How do you say that in French?"],
       ["Je parle un peu français", "I speak a little French"],
-      ["Vous pouvez l'écrire ?", "Can you write it down? (polite)"],
+      ["Vous pouvez me l'écrire ?", "Can you write it down for me? (polite)"],
       ["Vous parlez anglais ?", "Do you speak English? (polite)"],
       ["Je ne sais pas", "I do not know"],
       ["D'accord, j'ai compris", "OK, I understand"]
@@ -64,7 +64,7 @@
       ["Je ne mange pas de viande", "I do not eat meat"],
       ["C'est pour emporter", "It is to take away"],
       ["L'addition, s'il vous plaît", "The bill, please"],
-      ["Je peux payer par carte ?", "Can I pay by card?"]
+      ["Je voudrais payer par carte", "I would like to pay by card"]
     ]
   },
   {
@@ -93,12 +93,12 @@
       ["Où est la gare ?", "Where is the station?"],
       ["Où sont les toilettes ?", "Where are the toilets?"],
       ["C'est loin d'ici ?", "Is it far from here?"],
-      ["C'est tout droit ?", "Is it straight on?"],
+      ["C'est par ici ?", "Is it this way?"],
       ["À gauche ou à droite ?", "Left or right?"],
       ["Un billet pour Lyon, s'il vous plaît", "A ticket to Lyon, please"],
       ["Le train part à quelle heure ?", "What time does the train leave?"],
       ["C'est quel quai ?", "Which platform is it?"],
-      ["Cette place est libre ?", "Is this seat free?"]
+      ["Je peux m'asseoir ici ?", "Can I sit here?"]
     ]
   },
   {
@@ -107,7 +107,7 @@
     "note": "In France, “le premier étage” is one floor above the street.",
     "say": [
       ["J'ai réservé une chambre", "I have booked a room"],
-      ["Vous avez une chambre libre ?", "Do you have a room available?"],
+      ["Vous avez une chambre pour deux nuits ?", "Do you have a room for two nights?"],
       ["C'est pour deux nuits", "It is for two nights"],
       ["C'est combien la nuit ?", "How much is it per night?"],
       ["C'est à quel étage ?", "Which floor is it on?"],

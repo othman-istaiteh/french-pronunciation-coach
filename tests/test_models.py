@@ -129,17 +129,42 @@ def test_typical_accents(models):
     assert wrongly_marked <= 0.1 * total
 
 
+def everyday_phrases():
+    return [pair for situation in json.loads(EVERYDAY.read_text(encoding="utf-8")) for pair in situation["say"]]
+
+
 def test_the_everyday_phrases(models):
     recogniser, voice = models
     failed = []
-    for phrase, _ in [
-        pair for situation in json.loads(EVERYDAY.read_text(encoding="utf-8")) for pair in situation["say"]
-    ]:
+    for phrase, _ in everyday_phrases():
         result = assess(phrase, recogniser.transcribe(say(voice, for_voice(phrase), LISTEN)))
         left_out = [w for w in result["words"] if w["phones"] and all(p["status"] == "missing" for p in w["phones"])]
         if result["score"] < 85 or result["extras"] or left_out:
             failed.append((phrase, result["heard"], result["score"]))
     assert failed == []
+
+
+def test_the_voice_goes_up_at_the_end_of_yes_no_questions(models):
+    """For some questions it goes down, as in a statement, and learners would copy that."""
+    _, voice = models
+    lines = [text for text, _ in everyday_phrases()]
+    lines += [text for lesson in json.loads(LESSONS.read_text(encoding="utf-8")) for text in lesson["say"]]
+    other_questions = re.compile(r"\b(où|quel|quelle|combien|comment|ou)\b|qu'est-ce", re.IGNORECASE)
+    questions = [text for text in lines if text.endswith("?") and not other_questions.search(text)]
+    assert len(questions) > 15
+    moves = {text: move_at_the_end(say(voice, for_voice(text), LISTEN)) for text in questions}
+    assert {text: move for text, move in moves.items() if move < 0.5} == {}
+
+
+def move_at_the_end(audio):
+    """How far the pitch of the last moments is above the rest of the phrase, in semitones."""
+    size, step, lags = 1024, 160, np.arange(16_000 // 450, 16_000 // 90)
+    frames = np.stack([audio[i : i + size] for i in range(0, len(audio) - size, step)]) * np.hanning(size)
+    echo = np.fft.irfft(abs(np.fft.rfft(frames, 2 * size)) ** 2)  # how much a frame repeats itself after each lag
+    clear = echo[:, lags].max(axis=1) / (echo[:, 0] + 1e-9) > 0.5
+    loud = echo[:, 0] > 0.002 * echo[:, 0].max()
+    pitch = 12 * np.log2(16_000 / lags[echo[:, lags].argmax(axis=1)])[clear & loud]
+    return np.median(pitch[-8:]) - np.median(pitch[:-12])
 
 
 def test_mistakes_in_the_lesson_phrases(models):
