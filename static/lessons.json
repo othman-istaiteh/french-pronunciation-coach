@@ -74,7 +74,7 @@
       "It is written “è” or “ê”: mère, tête.",
       "“ai” and “ei” often sound the same: aime, neige. But “j'ai” is usually said with “é”, and in faisait and nous faisons “ai” is the relaxed “e” of le.",
       "“e” before two consonants is also said “è”, most of the time: elle, terre, merci, cette. But not in dessus, dessous and ressembler (relaxed “e”), in “femme”, said “fam”, in “-emment”, said “aman” (récemment), or before “n” or “m” and a different consonant: vent, temps, trente (said through the nose, see “an”).",
-      "“e” before a final consonant that you hear, and “-et” at the end of a word, sound like this too: avec, mer, billet. The lesson “Silent letters” says which ones you hear. Before “ch”, or a group such as “cr”, “vr”, “tr” or “pl”, “e” is usually relaxed: recherche, secret, devrais, retrouver, replacer.",
+      "“e” before a final consonant that you hear, and “-et” at the end of a word, sound like this too: avec, mer, billet. The lesson “Silent letters” says which ones you hear. Before “ch” said “sh”, or a group such as “cr”, “vr”, “tr” or “pl”, “e” is usually relaxed: recherche, secret, devrais, retrouver, replacer.",
       "“est” (is) is said “è”. “et” (and) is said “é”. In the south of France, many people say “é” for both."
     ],
     "note": "The app can miss “é” said instead of “è”, so compare your recording with Listen as well."
@@ -211,7 +211,7 @@
     "remember": [
       "It is written “an”, “am”, “en” or “em”: blanc, chambre, vent, temps, client. But “-ien”, “-yen” and “-éen” usually have the vowel of “vin”: bien, vient, moyen, européen. The “-ent” of ils parlent is silent.",
       "The “n” or “m” is not said.",
-      "Before a vowel, or when doubled, it is normally not nasal: ananas, année. But emmener and ennuyer start with “an”."
+      "Inside a word, before a vowel or when doubled, it is normally not nasal: ananas, année. But emmener and ennuyer start with “an”."
     ]
   },
   {
@@ -258,7 +258,7 @@
     "say": ["le train", "un jardin", "demain matin", "un petit cousin"],
     "remember": [
       "It has many spellings: vin, simple, pain, faim, plein, sympa.",
-      "“ien” usually has this sound too: bien, chien, viens, vient. So do “-yen” and “-éen”, as in moyen and lycéen, and examen. But client, patient, science and expérience have “an”. Before a vowel, or when doubled, “in” and “im” are not nasal: cuisine, immeuble. In English words such as parking and camping, “-ing” is said almost as in English.",
+      "“ien” usually has this sound too: bien, chien, viens, vient. So do “-yen” and “-éen”, as in moyen and lycéen, and examen. But client, patient, science and expérience have “an”. Inside a word, before a vowel or when doubled, “in” and “im” are not nasal: cuisine, immeuble. In English words such as parking and camping, “-ing” is said almost as in English.",
       "“un” has rounder lips in Belgium, Switzerland, Quebec and the south of France. Many others say it like “in”, and both are right.",
       "In the south of France, many people add a small “ng” after these vowels. That is correct there, but this app asks for the vowel alone."
     ]
@@ -284,7 +284,7 @@
     "say": ["Jean et Jeanne", "mon grand cousin", "Jean vient demain", "une bonne semaine"],
     "remember": [
       "A vowel plus “n” or “m” is usually nasal at the end of a word or before a consonant: bon, grand.",
-      "It is usually not nasal before a vowel or a double “n” or “m”: bonne, année, une, bonheur.",
+      "Inside a word, it is usually not nasal before a vowel or a double “n” or “m”: bonne, année, une, bonheur.",
       "The verb ending “-ent” for “they” is silent, not nasal: ils viennent, ils parlent. In automne, the “m” is silent."
     ],
     "note": "The app can miss a small “n” after a nasal vowel, and “in” and “an” mixed up, so compare your recording with Listen as well."
@@ -639,7 +639,7 @@
       "“s”, “x” and “z” become “z”: les amis, deux ans, chez eux.",
       "“n” is said “n”, and un, mon, on and en are still said through the nose: un ami. But bon ami sounds like bonne amie. The “r” of premier is said too: le premier étage. “t” and “d” are both said “t”: c'est ici, un grand homme.",
       "Always link un, les, des, mes or an adjective to the noun: les amis, un grand homme. Link nous, vous, ils or elles to the verb: vous avez. Link on and en to the next word: on a, en avion.",
-      "Also after short words such as très, sans and dans: très utile. “quand” links with a “t” before il, elle and on: quand il pleut. After est, suis, pas or a plural noun it is your choice, and more formal: c'est ici.",
+      "Also after short words such as très, sans and dans: très utile. “quand” links with a “t” before il, elle and on: quand il pleut. After verbs such as est or prend, after pas or a plural noun, it is your choice, and more formal: c'est ici.",
       "Never link after “et”, after a singular noun, or after a pronoun that follows its verb in a question: un client important, voulez-vous un café ? Some fixed phrases always link: peut-être, comment allez-vous, de temps en temps."
     ],
     "note": "The app often misses a link that you left out or added, so compare your recording with Listen as well."
@@ -691,7 +691,7 @@
     "say": ["Tu as froid", "Il va au marché", "Il a été malade", "J'ai eu une idée"],
     "remember": [
       "The French name is “enchaînement vocalique”.",
-      "The same happens inside a word: théâtre.",
+      "The same happens inside some words: théâtre.",
       "Between two words, do not put a “w” or a “y”.",
       "Two dots tell you to say the vowels separately: Noël, maïs."
     ]
@@ -710,7 +710,7 @@
       "A rule for je, me, te, se, le, la, de, ne and que before a vowel, or before most words with “h”: j'ai, l'hôtel. But le haricot, le onze, and after a verb with a hyphen: donne-le à Marie.",
       "“si” only does it before il and ils: s'il vous plaît.",
       "Everyday only: t'as, t'es, y a, and “i' fait” for “il fait”. Understand them. In an exam, at work or in formal writing, use the full forms and keep “ne”.",
-      "“ce” does it before “est” and “était”: c'est, c'était. Before a noun that starts with a vowel sound, it becomes “cet” or “cette”: cet ami, cette idée. But ce livre."
+      "“ce” does it before “est” and “était”: c'est, c'était. Before a masculine noun that starts with a vowel sound, it becomes “cet”: cet ami. With feminine nouns it is always “cette”: cette idée, cette voiture."
     ],
     "note": "The app can miss a sound that should be dropped, such as “je ai” for “j'ai”, so compare your recording with Listen as well."
   },
