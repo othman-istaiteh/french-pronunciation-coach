@@ -16,7 +16,7 @@ dependencies = [
 [dependency-groups]
 dev = ["pytest", "httpx", "playwright>=1.63,<1.64", { include-group = "format" }]
 format = ["ruff"]
-android = ["onnx"]       # to make the smaller recogniser, see android/prepare.py
+android = ["onnx", "onnx-ir"] # to make the smaller recogniser, see android/prepare.py
 
 [tool.ruff]
 line-length = 120
