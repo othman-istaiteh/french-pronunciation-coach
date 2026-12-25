@@ -19,8 +19,8 @@ class FakeRecogniser:
 
 
 class FakeVoice:
-    def speak(self, text, slow):
-        return tone(1 if slow else 0.5)
+    def speak(self, text, speed):
+        return tone(1 if speed == "slow" else 0.5)
 
 
 @pytest.fixture
@@ -62,7 +62,7 @@ def test_speak(client):
     response = client.get("/api/speak", params={"text": "bonjour"})
     assert response.headers["content-type"] == "audio/wav"
     assert response.content == tone(0.5)
-    slowly = client.get("/api/speak", params={"text": "bonjour", "slow": True})
+    slowly = client.get("/api/speak", params={"text": "bonjour", "speed": "slow"})
     assert slowly.content == tone(1)
 
 
@@ -104,7 +104,7 @@ def test_one_request_at_a_time_uses_the_voice(client, monkeypatch):
     """Many at once would fill the memory."""
     running, most = 0, 0
 
-    def speak(text, slow):
+    def speak(text, speed):
         nonlocal running, most
         running += 1
         most = max(most, running)
@@ -274,7 +274,7 @@ def as_wav(audio, rate=server.SAMPLE_RATE):
 @pytest.fixture
 def ask(client, monkeypatch):
     server.speak.cache_clear()
-    monkeypatch.setattr(server.coach.voice, "speak", lambda text, slow: as_wav(hum(RISE)), raising=False)
+    monkeypatch.setattr(server.coach.voice, "speak", lambda text, speed: as_wav(hum(RISE)), raising=False)
 
     def ask(heights, sounds="tyvjɛ\u0303", **params):
         monkeypatch.setattr(server.coach, "recogniser", Listener(sounds=sounds))

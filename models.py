@@ -175,10 +175,13 @@ class Voice:
         model, config = download(self.REPO, self.REVISION, self.FILES)
         self.voice = PiperVoice.load(model, config_path=config)
 
-    def speak(self, text: str, slow: bool = False) -> bytes:
-        """Returns a WAV file. The voice's own speed, 1, is too fast for learners."""
-        speed = SynthesisConfig(length_scale=1.8 if slow else 1.35)
+    # How much longer than the voice's own speed, which is too fast for learners.
+    SPEEDS = {"slow": 1.8, "normal": 1.35, "fast": 1}
+
+    def speak(self, text: str, speed: str = "normal") -> bytes:
+        """Returns a WAV file."""
+        config = SynthesisConfig(length_scale=self.SPEEDS[speed])
         out = io.BytesIO()
         with wave.open(out, "wb") as wav:
-            self.voice.synthesize_wav(text, wav, syn_config=speed)
+            self.voice.synthesize_wav(text, wav, syn_config=config)
         return out.getvalue()
