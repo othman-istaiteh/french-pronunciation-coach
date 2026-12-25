@@ -70,6 +70,17 @@ docker compose up --build
 
 Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Always use `localhost`, because your progress is saved for that address.
 
+### On an Android phone (test version)
+
+The Android app has the same lessons and checks, and works without internet. It needs Android 8 or newer, about 600 MB of free space and a phone with at least 3 GB of memory. It is not in the Play Store.
+
+1. Sign in to GitHub in the browser of your phone, and open the **Actions** page of this project.
+2. Choose **Android** in the list of workflows, and open the newest run with a green tick.
+3. Under **Artifacts**, download **phone** (about 250 MB) and unpack it.
+4. Open `phone.apk`, and allow the installation when Android asks.
+
+Android may refuse a newer test version. Then remove the old one first, but this also deletes your stars. [android/README.md](android/README.md) explains how to build the app yourself.
+
 ### Stop it and update it
 
 Press Ctrl+C in the terminal to stop the app. Closing the page in the browser does not stop it.
