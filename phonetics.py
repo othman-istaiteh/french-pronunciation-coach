@@ -76,7 +76,7 @@ TIPS = {
     "p": ("p in “pain”", "Close your lips and open them softly, without strong air or buzz."),
     "t": ("t in “temps”", "Touch the back of your top teeth, without strong air."),
     "k": ("c in “café”", "Like an English “k” without the strong air."),
-    "b": ("b in “beau”", "Let your voice buzz before your lips open."),
+    "b": ("b in “beau”", "Use your voice: your throat should buzz just before your lips open."),
     "d": ("d in “dame”", "Touch the back of your top teeth and let your voice buzz."),
     "ɡ": ("g in “gare”", "Like “g” in “go”, with your voice buzzing."),
     "f": ("f in “faim”", "Put your top teeth on your bottom lip and let the air pass, with no buzz in the throat."),
@@ -658,7 +658,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
 _BUZZ = {"p": "b", "t": "d", "k": "ɡ", "f": "v", "s": "z", "ʃ": "ʒ"}  # without voice, with voice
 _BETTER = {  # advice for one particular mistake: (expected, heard)
     **{
-        (quiet, loud): "Say this sound without your voice. Your throat should not buzz here."
+        (quiet, loud): "Use only air for this one letter. Your throat should not buzz here."
         for quiet, loud in _BUZZ.items()
     },
     **{
@@ -868,15 +868,15 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         special = f"Let the air go through your nose during the vowel, then start “{following}” with the “n”."
     elif _is_nasal(phone) and heard and not _is_nasal(heard):
         what = f"{place} I did not hear {_sound(phone, text)}. It sounded like a normal vowel or an “n”."
-        special = "Let the air go through your nose during the vowel, and stop before your tongue or lips close."
+        special = "Hold the sound and let air out through your nose. Do not close your tongue or lips at the end."
     elif heard and _is_nasal(heard) and phones[i + 1 : i + 2] in (["n"], ["m"]) and not _is_nasal(phone):
         special = f"Keep the air out of your nose during the vowel, and say the “{phones[i + 1]}” clearly after it."
     elif phone in ("ø", "ə") and heard == "y":
         special = "Almost. Keep your lips round and open your mouth a little more."
     elif phone in ("ø", "ə") and heard in ("u", "o", "ɔ"):
-        special = "Your lips are right. Move your tongue forward, as for “é”."
+        special = "Say “é” and hold it. Then only round your lips."
     elif phone == "œ" and heard in ("u", "o", "ɔ"):
-        special = "Move your tongue forward, as for “è”, and open your lips a little."
+        special = "Say “è” and hold it. Then only round your lips."
     elif phone == "ə" and not heard:
         what = f"I did not hear the “e” of “{text}”."
         special = f"Do not shorten “{text}” here. Say the “e”, then start “{_plain(words[word + 1])}”."
@@ -1064,7 +1064,7 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
             f"There is no vowel here: say “{start}'{rest}” as one word.",
         )
     elif phone == "e" and before and ends and heard in ("i", "j"):
-        advice = "Do not change the vowel. There is no “y” at the end."
+        advice = "Keep your mouth still to the end. There is no “y” there."
     elif before and _is_nasal(phone) and heard in ("n", "m", "ɲ", "ŋ"):
         what = f"I heard “{letter}” after the “{_letter(phone)}” of “{text}”."
         advice = "Stop before your tongue or lips close."
@@ -1095,7 +1095,7 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
         advice = f"Let the air flow from the start, without a “{letter}”."
     elif _is_vowel(heard) and after and ends and _starts_with_two_consonants(words[after[1]]):
         what = f"I heard “{letter}” before “{_plain(words[after[1]])}”."
-        advice = "Start with the consonant itself, with no vowel before it."
+        advice = "Start with its first letter, with nothing before it."
     elif _is_vowel(heard) and before and after and not _is_vowel(after[0]) and not _is_vowel(phone):
         advice = _PULL_TOGETHER
     if heard in ("e", "ɛ") and before and ends and re.search("[^aeiouyé]e$", _letters(text)) and advice in _VAGUE:

@@ -4,7 +4,7 @@
     "title": "The relaxed “e”, as in le",
     "hard_for": ["Arabic", "English", "Spanish"],
     "learn": [
-      "Say “les”, like a short English “lay”, but do not change the vowel. Your lips are spread, almost smiling.",
+      "Say “les”, like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling.",
       "Keep your tongue where it is and round your lips a little. You are now saying “le”.",
       "Make it short and light. This one sound shows if you mean one book, “le livre”, or more, “les livres”."
     ],
@@ -322,8 +322,8 @@
     "group": "Consonants",
     "title": "Silent letters, as in petit",
     "learn": [
-      "Most final consonants are not said: petit, grand, trop, beaucoup.",
-      "Add an “e” and the consonant comes back: petite, grande.",
+      "Many letters at the end of a word are not said: petit, grand, trop, beaucoup.",
+      "Add an “e” and the letter comes back: petite, grande.",
       "“h” is never said: l'hôtel, l'homme."
     ],
     "pairs": [["français", "française"], ["ouvert", "ouverte"], ["froid", "froide"]],
@@ -343,7 +343,7 @@
     "title": "“r”, as in rue",
     "hard_for": ["Arabic", "English", "Spanish"],
     "learn": [
-      "Put the tip of your tongue down, behind your bottom teeth, and leave it there.",
+      "You make the French “r” at the back of your mouth. Leave the tip of your tongue down, behind your bottom teeth.",
       "Raise the back of your tongue, as if to say “k”, but let the air pass.",
       "Use your voice, so your throat buzzes. To check, put two fingers on your neck: it shakes with “zzz”, not with “sss”. Make a light, soft sound at the back, weaker than when you wash your throat with water.",
       "If you speak Arabic, use a light غ and not ر. If you speak Spanish, start from the “j” of “jota” and add your voice. If your “j” is soft, like an English “h”, start from “k” instead."
@@ -589,7 +589,7 @@
     "pairs": [["la cuisine", "la cousine"], ["la muette", "la mouette"], ["la buée", "la bouée"]],
     "real": [["lui", "Louis"]],
     "sounds": {
-      "y": {"said": "u", "fix": "Start from the “u” of “tu”, with your tongue at the front."},
+      "y": {"said": "u", "fix": "Say “ee” with your lips in a small circle, then smile."},
       "i": {"said": "e", "fix": "Say a clear “i”, with your lips spread."}
     },
     "extras": {"t": "", "e": "Leave out this “é”. It is not said here."},
@@ -625,8 +625,8 @@
     "group": "Putting it together",
     "title": "Liaison, as in les amis",
     "learn": [
-      "You say some silent final letters when the next word starts with a vowel.",
-      "Alone, “les” has no “s” sound, but “les amis” is said “lé-zami”.",
+      "You say some silent final letters when the next word starts with the sound of a, e, i, o or u: “les amis” is said “lé-zami”.",
+      "Alone, “les” has no “s” sound. Before “amis” it gets a “z”.",
       "The sound belongs to the next word. There is no pause before it."
     ],
     "pairs": [["ils ont", "ils sont"], ["ils aiment", "ils s'aiment"], ["nous avons", "nous savons"]],
@@ -737,7 +737,7 @@
     "group": "Putting it together",
     "title": "Rhythm and questions, as in Tu viens ?",
     "learn": [
-      "Give every syllable, that is every beat, about the same length and force. English makes some long and makes the others short.",
+      "Give every syllable, that is every beat, about the same length and force. “Madame” has two beats: ma-dame. English makes some long and makes the others short.",
       "Only the last syllable of a group is a little longer: “je NAGE”, but “je nage à la MER”.",
       "In a normal sentence, the note of your voice falls at the end. Do not whisper the last syllable. In a yes or no question, the note rises.",
       "In a longer sentence, it usually goes up a little at the end of each group, and down only at the last one: “Je fais du ski (up) dans les Alpes (down).”"
@@ -752,7 +752,7 @@
     "remember": [
       "In speech, the rising voice is often the only sign of a question: “Tu viens ?”.",
       "Questions with a question word, such as “où” or “quand”, can fall or rise at the end. Both are common.",
-      "French speaks a group of words as if it were one long word, so the stress moves to its new last syllable.",
+      "French speaks a group of words as if it were one long word, so only the last beat of the whole group is longer.",
       "“est-ce que” starts a question and is said “ess-ke”. “qu'est-ce que” is said “kess-ke”. The “ke” has the “e” of “le”."
     ],
     "hard_for": ["English"],

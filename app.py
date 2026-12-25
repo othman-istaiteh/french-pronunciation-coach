@@ -179,7 +179,10 @@ def assess(text: str, audio: np.ndarray) -> dict:
     if len(audio) < SAMPLE_RATE * 0.2:
         raise HTTPException(422, "That was too short. Record again and speak after pressing the button.")
     if np.abs(audio).max() < SILENCE:
-        raise HTTPException(422, "The recording is silent. The microphone may be muted, or the wrong one.")
+        raise HTTPException(
+            422,
+            "The recording is silent. Check that the right microphone is chosen and switched on, then record again.",
+        )
     words = phonetics.text_to_words(text, phonetics.spellings(text)[0])
     if not any(word["phones"] for word in words):
         raise HTTPException(400, "Type a French word or phrase first.")
