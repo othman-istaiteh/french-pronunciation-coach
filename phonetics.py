@@ -150,6 +150,8 @@ _RESPELL = [
     (r"(?P<word>\b(?-i:M)\.)(?= \w)", ["monsieur"]),
     (r"\b(?P<word>(?-i:RER))\b", ["èreuère"]),
     (r"\b(?P<word>je suis)\b", ["je suis", "chuis", "suis"]),
+    (r"\b(?P<word>peut-être)\b", ["peut-être", "ptête", "ptêtre"]),
+    (r"(?P<word>\bp't-être)\b", ["ptête", "ptêtre"]),
     (r"\b(?P<word>je sais)\b", ["je sais", "chais"]),
     (r"\bj'en peux (?P<word>plus)\b", ["plus"]),
     (rf"\b(?:va|vas|aime|parle|peux|peut|reste) (?P<word>plus){_END}", ["plus", "plusse"]),  # without "ne"
@@ -533,6 +535,10 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             ):
                 continue
             followed_by_vowel = position < len(heard) and _is_vowel(heard[position])
+            if got in ("ø", "œ") and _is_a_silent_e(words, expected, here):
+                continue  # samedi, said with its "e"
+            if _puts_it_back(words, expected, here, got):
+                continue
             if held or (got == "ə" and not (followed_by_vowel and _breaks_elision(words, expected, here))):
                 continue
             extras.append({"phone": got, **_explain_extra(words, expected, here, got)})
@@ -597,6 +603,9 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         said_e = pairs[number + 1 : number + 2] and pairs[number + 1][0] == "ə" and pairs[number + 1][1]
         if (want, got) == ("ʒ", "ʃ") and not said_e and _loses_its_voice(words, word):
             status = "good"
+        said = "".join(g or "" for w, g in pairs[max(0, number - 4) : number + 1])
+        if want == "s" and not got and i == 0 and said.endswith("ʃ") and _follows_je_ne(words, word):
+            status = "good"  # chuis pas, chais pas: only the "ne" is missing
         mark = {
             "phone": want,
             "heard": got,
@@ -640,6 +649,8 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
     ("d", "n"): "Keep the air out of your nose, with no “n” first.",
     ("ʒ", "z"): "Pull your tongue back and push your lips forward. Keep your voice on.",
     ("ʒ", "s"): "Pull your tongue back and push your lips forward. Keep your voice on.",
+    ("ʃ", "s"): "Pull your tongue back and push your lips forward.",
+    ("s", "ʃ"): "Bring your tongue forward, behind your teeth, and do not push your lips out.",
     ("u", "y"): "Your lips are right. Pull your tongue back.",
     ("p", "f"): "Close both lips, then open them. Your teeth do not touch your lip.",
     ("ɡ", "ʁ"): "Stop the air fully with the back of your tongue, then open.",
@@ -862,9 +873,9 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         special = f"Say them together, with no pause: “{_letter(phone)}” starts the second word."
     elif not heard and i == len(phones) - 1 and i > 1 and not _is_vowel(phone) and not _letters(text).endswith("ent"):
         what = f"I did not hear {_sound(phone, text)} at the end of “{text}”."
-    elif not heard and phone in "il" and _letters(text) in ("il", "ils") and _next_word(words, word) == "y":
+    elif not heard and phone in "il" and _letters(text) in ("il", "ils") and _next_word(words, word) in ("y", "n'y"):
         what = "I did not hear “il”."
-        special = "In everyday speech many people say “y a”, but this phrase has “il y a”."
+        special = "In everyday speech many people say “y a”, but this phrase has the full form."
     elif not heard and phone == "y" and text.lower() == "tu" and _STARTS_WITH_VOWEL.match(_next_word(words, word)):
         what = "I did not hear the “u” of “tu”."
         special = (
@@ -873,6 +884,13 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     elif not heard and phone == "n" and i == 0 and re.match(r"(ne$|n'(?!importe|est-ce))", _letters(text)):
         what = "I did not hear “ne”."
         special = "In everyday speech many people leave it out, but it is part of this phrase."
+    elif not heard and phone == "k" and i > 1 and text.lower().endswith("st-ce que"):
+        what = f"I did not hear the “que” of “{text}”."
+        special = "In everyday speech some people leave it out, but it is part of this phrase."
+    elif (phone, heard) == ("ɛ", "e") and re.search("ai(?:s|t|ent)$", _letters(text)):
+        special = (
+            "Open your mouth a little more. In the south of France many people say “é” here, and that is correct there."
+        )
     elif not heard and _letters(text).endswith("ent") and i == len(phones) - 1 and not _is_vowel(phone):
         what = f"I did not hear “{_letter(phone)}” at the end of “{text}”."
         special = "Say this consonant clearly. The “-ent” after it is silent."
@@ -942,8 +960,36 @@ def _loses_its_voice(words: list[dict], word: int) -> bool:
     """In everyday speech, the "j" of "j'peux" or "je sais" sounds like "ch"."""
     text, phones = _letters(words[word]["text"]).replace("’", "'"), words[word]["phones"]
     if text == "je" and word + 1 < len(words):
-        phones = [phones[0], *words[word + 1]["phones"]]
+        verb = word + 2 if _next_word(words, word) == "ne" and word + 2 < len(words) else word + 1
+        phones = [phones[0], *words[verb]["phones"]]
     return text.startswith(("j'", "je")) and len(phones) > 1 and phones[1] in "ptksf"
+
+
+def _follows_je_ne(words: list[dict], word: int) -> bool:
+    return [_letters(w["text"]) for w in words[max(0, word - 2) : word]] == ["je", "ne"]
+
+
+_SPELLED = {"k": "[cqku]", "ɡ": "[gu]", "f": "[fh]", "s": "[sçcx]", "z": "[zs]", "ʃ": "[ch]", "ʒ": "[gj]", "ʁ": "r"}
+
+
+def _is_a_silent_e(words: list[dict], expected: list[tuple], here: int) -> bool:
+    """Whether the spelling has an "e" at this place, as in "samedi" and "porte"."""
+    if not 0 < here:
+        return False
+    before, word, _ = expected[here - 1]
+    after = expected[here] if here < len(expected) and expected[here][1] == word else None
+    if _is_vowel(before) or (after and _is_vowel(after[0])):
+        return False
+    then = _SPELLED.get(after[0], after[0]) if after else "s?$"
+    return bool(re.search(f"{_SPELLED.get(before, before)}e{then}", _letters(words[word]["text"])))
+
+
+def _puts_it_back(words: list[dict], expected: list[tuple], here: int, heard: str) -> bool:
+    """The recogniser writes the "r" of "quat' cousins" and the "l" of "i' fait" when nobody said them."""
+    if not here or (here < len(expected) and expected[here][1] == expected[here - 1][1]):
+        return False
+    text = _letters(words[expected[here - 1][1]]["text"]).replace("’", "'")
+    return (heard == "ʁ" and re.search("[tdpbv]'$", text) is not None) or (heard == "l" and text == "i'")
 
 
 def _is_name(words: list[dict], word: int) -> bool:
