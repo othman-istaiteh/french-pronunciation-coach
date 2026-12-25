@@ -557,8 +557,9 @@ def assess(text: str, heard_ipa: str) -> dict:
     """Compare an attempt with every accepted reading of the text and keep the best."""
     results = [compare(text_to_words(text, spelling), heard_ipa) for spelling in spellings(text)]
     best = max(results, key=lambda result: result["score"])
-    phones = sum(len(word["phones"]) for word in best["words"])
-    best["too_long"] = len(best["extras"]) >= max(2, 0.75 * phones)  # said twice, or with other words
+    marks = [mark for word in best["words"] for mark in word["phones"]]
+    is_said = best["score"] >= 25 or all(mark["status"] == "good" for mark in marks)  # and not another phrase
+    best["too_long"] = is_said and len(best["extras"]) >= max(2, 0.75 * len(marks))  # said twice, or with other words
     if best["too_long"]:
         best["tips"] = [
             {"phone": "", "what": "I heard more than the phrase.", "advice": "Say it once.", "unsure": False}

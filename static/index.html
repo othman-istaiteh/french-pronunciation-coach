@@ -19,7 +19,8 @@
 
   <main>
     <section id="home" hidden>
-      <h1 tabindex="-1">Learn the sounds of French</h1>
+      <h1 tabindex="-1">Learn to pronounce French</h1>
+      <p id="lead">Short lessons teach you the sounds of French, one at a time. You listen, you say a phrase, and the app tells you which sound to work on.</p>
       <div id="start">
         <div>
           <label for="tongue">My first language</label>
@@ -36,6 +37,34 @@
         <a id="continue" class="main button" href="#/"></a>
       </div>
       <p id="total"></p>
+      <details id="about">
+        <summary>How it works</summary>
+        <ol>
+          <li>
+            <span id="see" class="demo" aria-hidden="true"></span>
+            <strong>See and hear a sound</strong>
+            Pictures show what the lips and the tongue do. Press a word to hear it.
+          </li>
+          <li>
+            <span class="demo" lang="fr" aria-hidden="true"><span class="choice">rue</span><span class="choice">roue</span></span>
+            <strong>Guess the word</strong>
+            Two words differ in one sound. Which one do you hear?
+          </li>
+          <li>
+            <span class="demo" lang="fr" aria-hidden="true"><span class="said-word"><span class="good">r</span><span class="wrong">ue</span></span></span>
+            <strong>Say it</strong>
+            Record a phrase. If a sound is not right yet, the app tells you what to change.
+          </li>
+        </ol>
+        <p>Each lesson has up to three stars: for guessing well, for your first good phrase and for all the phrases. You never lose a star.</p>
+        <h2>Good to know</h2>
+        <ul>
+          <li>It is for beginners and for people who already speak some French. Choose your first language, and the lessons that help its speakers most come first.</li>
+          <li>You need a microphone and a quiet room. Your recordings stay on this computer and are never saved or sent anywhere.</li>
+          <li>It is free, without an account or adverts.</li>
+          <li>The app helps you, but it can miss a mistake or correct a sound that was right. So always compare your voice with the French voice.</li>
+        </ul>
+      </details>
       <a id="play-game" class="card" href="#/game">
         <strong>Which word do you hear?</strong>
         <span id="best" class="muted"></span>

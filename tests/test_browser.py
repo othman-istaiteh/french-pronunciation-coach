@@ -787,6 +787,68 @@ def test_another_phrase_is_not_called_too_long(page, recogniser):
     expect(page.locator("#lesson-result")).to_contain_text("too different from the phrase")
 
 
+def test_a_phrase_said_many_times_is_not_called_another_one(page, recogniser):
+    page.fill("#text", "Bonjour madame")
+    recogniser.hears = "bɔ̃ʒuʁmadam" * 6
+    record(page)
+    expect(page.locator("#tips")).to_have_text("I heard more than the phrase. Say it once.")
+    open_lesson(page, "u-ou", "say")
+    recogniser.hears = "laʁy" * 6
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text("I heard more than the phrase. Say it once.")
+
+
+def test_no_praise_for_a_phrase_with_an_unchecked_word(page, recogniser):
+    page.fill("#text", "Bon week-end")
+    recogniser.hears = "bɔ̃vwajaʒ"
+    record(page)
+    expect(page.locator("#score")).not_to_contain_text("Well done")
+    expect(page.locator("#tips")).to_contain_text("I did not check “week-end”")
+
+
+@pytest.mark.parametrize(
+    "text, problem",
+    [("Bonjour 你好", "Please type French letters."), ("Oh" + " !" * 26, "Please use fewer punctuation marks.")],
+)
+def test_a_text_that_cannot_be_checked_is_refused_before_recording(page, text, problem):
+    page.fill("#text", text)
+    page.click("#record")
+    expect(page.locator("#message")).to_have_text(problem)
+    expect(page.locator("#record")).to_have_text("Record")
+
+
+def test_the_first_page_explains_the_app_to_new_visitors(page):
+    page.click("header >> text=Lessons")
+    expect(page.locator("#lead")).to_contain_text("tells you which sound to work on")
+    expect(page.locator("#about ol li")).to_have_count(3)
+    expect(page.locator("#about")).to_contain_text("never saved or sent anywhere")
+    expect(page.locator("#see svg")).to_have_count(2)
+    page.click("#continue")
+    expect(page.locator("#lesson")).to_be_visible()
+    page.click("header >> text=Lessons")
+    expect(page.locator("#lead")).to_be_visible()
+    expect(page.locator("#about ol")).to_be_hidden()  # folded away, but still there
+    page.click("#about summary")
+    expect(page.locator("#about ol")).to_be_visible()
+
+
+def test_the_language_changes_in_every_tab(page):
+    page.click("header >> text=Lessons")
+    other = page.context.new_page()
+    other.goto(page.url)
+    other.select_option("#tongue", "Arabic")
+    expect(page.locator("#map h2").first).to_have_text("First lessons for Arabic speakers")
+    other.close()
+
+
+@pytest.mark.parametrize("lessons", ['{"u-ou": {"said": 5}, "gn": null}', "[]"])
+def test_damaged_progress_does_not_empty_the_page(page, lessons):
+    page.evaluate("(text) => localStorage.setItem('progress', text)", f'{{"lessons": {lessons}}}')
+    page.goto(page.url.split("#")[0] + "#/")
+    page.reload()
+    expect(page.locator("#continue")).to_contain_text("Start: ")
+
+
 def test_a_slow_second_press_on_stop_keeps_the_result(page):
     record(page)
     expect(page.locator("#result")).to_be_visible()

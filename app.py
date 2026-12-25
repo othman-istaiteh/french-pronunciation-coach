@@ -58,7 +58,7 @@ class Coach:
             self.recogniser = Recogniser()
             self.voice = Voice()
             self.state, self.message = "ready", ""
-            log.info("Speech models are ready.")
+            print("  The speech models are ready.", flush=True)
         except Exception as error:
             log.exception("Could not load the speech models")
             self.state = "error"
@@ -247,7 +247,8 @@ def main():
                 "Otherwise close the other program, or set PORT to another number, such as 8001."
             )
     print(f"\n  Open http://localhost:{port} in your browser. Press Ctrl+C to stop.\n", flush=True)
-    uvicorn.run(app, host=host, port=port, access_log=False)
+    # At the address 127.0.0.1, which uvicorn would print, the browser does not find the progress of localhost.
+    uvicorn.run(app, host=host, port=port, access_log=False, log_level="warning")
 
 
 if __name__ == "__main__":

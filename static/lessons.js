@@ -109,7 +109,10 @@ function load() {
     const saved = JSON.parse(localStorage.getItem("progress"));
     if (saved && typeof saved === "object" && !Array.isArray(saved)) progress = saved;
   } catch { /* no storage: the progress is lost when the page closes */ }
-  if (typeof progress.lessons !== "object" || !progress.lessons) progress.lessons = {};
+  if (typeof progress.lessons !== "object" || !progress.lessons || Array.isArray(progress.lessons)) progress.lessons = {};
+  for (const [id, mine] of Object.entries(progress.lessons)) { // something else may have damaged it
+    if (!mine || typeof mine !== "object" || (mine.said && !Array.isArray(mine.said))) delete progress.lessons[id];
+  }
 }
 
 function save(change) {
@@ -213,7 +216,8 @@ function drawHome() {
   if (steps[at] === "Say" && next.say.every((text) => saidWell(next, text))) at += 1;
   $("continue").textContent = `${!last && !count(all) ? "Start" : starsOf(next).includes(false) || goOn ? "Continue" : "Practise again"}: ${next.title}`;
   $("continue").href = address(next, steps[at]);
-  $("total").textContent = count(all) ? `You have ${count(all) === all.length ? "all" : `${count(all)} of`} ${all.length} stars${count(all) === all.length ? ". Well done!" : "."}` : "Win up to three stars in each lesson: for guessing well, for your first good phrase and for all the phrases.";
+  $("total").textContent = count(all) ? `You have ${count(all) === all.length ? "all" : `${count(all)} of`} ${all.length} stars${count(all) === all.length ? ". Well done!" : "."}` : "";
+  $("about").open = !last && !count(all); // for new visitors, and folded away later
   $("best").textContent = progress.best ? `Your best: ${progress.best} of ${GAME_ROUNDS}` : `${GAME_ROUNDS} rounds with real voices`;
 }
 
@@ -476,7 +480,7 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
   const extra = extras.find(({ phone }) => phone in (lesson.extras || {}));
   // "janvier" with its "r" also has another vowel, but the "r" is the mistake to correct.
   const readsTheR = missed?.phone === "e" && extra?.phone === "ʁ";
-  if (tooLong && score >= 25) return [`${tips[0].what} ${tips[0].advice}`, false];
+  if (tooLong) return [`${tips[0].what} ${tips[0].advice}`, false];
   // With a strong accent the whole phrase scores low, but the sound of the lesson may still be clear.
   if (missed && !readsTheR && (score >= 45 || (score >= 25 && missed.heard))) {
     const { said, also, fix } = lesson.sounds[missed.phone];
@@ -639,6 +643,12 @@ function openPage() {
   opened = now;
 }
 
+function showTongue() {
+  load();
+  $("tongue").value = progress.tongue || "";
+  if ($("tongue").selectedIndex < 0) $("tongue").value = ""; // a language that is no longer offered
+}
+
 async function start() {
   try {
     let book;
@@ -650,10 +660,13 @@ async function start() {
     setTimeout(start, 1500);
     return;
   }
-  load();
-  $("tongue").value = progress.tongue || "";
-  if ($("tongue").selectedIndex < 0) $("tongue").value = ""; // a language that is no longer offered
+  showTongue();
+  $("see").innerHTML = frontView(MOUTHS.y.lips) + sideView(MOUTHS.y);
   addEventListener("hashchange", openPage);
+  addEventListener("storage", () => { // changed in another tab
+    showTongue();
+    if (opened === "home") drawHome();
+  });
   openPage();
 }
 start();
