@@ -210,6 +210,13 @@ _RESPELL = [
     (r"\bcode (?P<word>pin)\b", ["pine"]),
     (r"\b(?P<word>(?-i:PACS))\b", ["paxe"]),
     (r"\b(?P<word>(?-i:CROUS))\b", ["crousse"]),
+    (r"\b(?P<word>dites-lui)\b", ["dites-lui", "dittui"]),
+    (r"\b(?P<word>dites-leur)\b", ["dites-leur", "ditteur"]),
+    (r"\b(?P<word>assieds-toi)\b", ["assié-toi", "assé-toi"]),
+    (r"\b(?P<word>donne-moi)\b", ["donne-moi", "d'un-moi", "deu-moi"]),
+    (r"\b(?P<word>y)(?= a-t-)", ["y", "hé"]),
+    (r"\b(?P<word>qui a)\b", ["qui a", "qu'a"]),
+    (r"\b(?P<word>wagon)(?=s?\b)", ["vagon", "wouagon"]),
     # the link in Saint-Antoine, which the recogniser often does not write
     (r"\b(?P<word>saint-)(?=(?!ou|exup)h?[aeiouéèêâîôœ])", ["saint-t'", "sein-"]),
     (r"(?P<word>(?-i:CDI))\b", ["cédéi"]),
@@ -535,8 +542,9 @@ def assess(text: str, heard_ipa: str) -> dict:
 UNSURE = {"y", "ø", "ɔ", "ɛ̃", "œ̃", "ɑ̃", "ʃ", "ɲ"}
 
 
-_UNHEARD = re.compile(  # the recogniser often writes "è" for the "é" of the letter names
-    r"\b(?:jobs?|week-ends?|foot(?:ball)?|managers?|brunchs?|reims|(?-i:SNCF|CDI|CV|RER|SMS|DRH))\b", re.IGNORECASE
+_UNHEARD = re.compile(  # the recogniser cannot write these well, such as the "é" of the letter names
+    r"\b(?:jobs?|week-ends?|foot(?:ball)?|managers?|brunchs?|reims|(?:sept|non)ante|(?-i:SNCF|CDI|CV|RER|SMS|DRH|GSM))\b",
+    re.IGNORECASE,
 )
 
 
@@ -911,6 +919,8 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         special = f"Say them together, with no pause: “{_letter(phone)}” starts the second word."
     elif not heard and i == len(phones) - 1 and i > 1 and not _is_vowel(phone) and not _letters(text).endswith("ent"):
         what = f"I did not hear {_sound(phone, text)} at the end of “{text}”."
+        if re.search("[^aeiouyéèêœ]es?$", _letters(text)):
+            special = f"The “e” at the end is there to make you say the “{_letter(phone)}”. {TIPS[phone][1]}"
     elif not heard and phone in "il" and _letters(text) in ("il", "ils") and _next_word(words, word) in ("y", "n'y"):
         what = "I did not hear “il”."
         special = "In everyday speech many people say “y a”, but this phrase has the full form."
@@ -1147,6 +1157,7 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
         problems,
         key=lambda p: (
             not p.get("first"),
+            (p["phone"], p.get("heard")) != ("ʃ", "s"),  # "sa" for "chat" is another word
             p.get("name", False),  # espeak often guesses how a name is said
             {p["phone"], p.get("heard")} != {"y", "u"},  # native speakers hardly ever get this one
             p["status"] == "close",
