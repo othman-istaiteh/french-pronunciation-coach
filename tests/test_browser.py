@@ -770,7 +770,7 @@ def test_a_lesson_names_the_r_that_was_read_aloud(page, recogniser):
 def test_the_mouth_pictures_show_the_tongue_in_every_lesson_that_has_them(page):
     lessons = json.loads((Path(__file__).parent.parent / "static/lessons.json").read_text(encoding="utf-8"))
     with_pictures = [lesson for lesson in lessons if "mouths" in lesson]
-    assert len(with_pictures) == 16
+    assert len(with_pictures) == 18
     for lesson in with_pictures:
         page.goto(f"{page.url.split('#')[0]}#/lesson/{lesson['id']}/learn")
         expect(page.locator("#lesson h1")).to_have_text(lesson["title"])

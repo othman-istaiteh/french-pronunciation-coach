@@ -310,6 +310,7 @@
       "In “Jeanne”, the vowel is normal and you do say the “n”.",
       "This often shows if it is a man or a woman, one person or more."
     ],
+    "mouths": [["Jean", "ɑ̃"], ["Jeanne", "a"]],
     "pairs": [["Jean", "Jeanne"], ["certain", "certaine"], ["il vient", "ils viennent"]],
     "real": [["bon", "bonne"], ["vient", "viennent"]],
     "sounds": {
@@ -671,6 +672,7 @@
       "For the “u”, say “ee” and make a small circle with your lips.",
       "Do not move your tongue. If it goes back, “lui” turns into “Louis”."
     ],
+    "mouths": [["tu", "y"], ["si", "i"]],
     "pairs": [["la cuisine", "la cousine"], ["la muette", "la mouette"], ["la buée", "la bouée"]],
     "real": [["lui", "Louis"]],
     "sounds": {

@@ -78,6 +78,7 @@ button:disabled { opacity: .45; cursor: default; }
 .word-button { white-space: normal; padding: 0 1px; font-weight: 600; border: 0; border-radius: 3px; text-decoration: underline dotted; text-underline-offset: 4px; }
 .mouths, .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
 .mouths { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+.mouths figure:nth-child(3):last-child { grid-column: -2; } /* under the second one, which it is close to */
 figure { margin: 0; padding: 12px; text-align: center; border: 1px solid var(--line); border-radius: 8px; }
 figure svg { display: block; width: 100%; max-width: 120px; margin: 0 auto 8px; }
 figure .side { max-width: 220px; border-radius: 8px; background: light-dark(#e3ebf3, #2b323a); }
