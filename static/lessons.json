@@ -781,12 +781,12 @@
   },
   {
     "id": "long-words",
-    "sign": "restaurant",
+    "sign": "li·ber·té",
     "topic": "Long words",
     "group": "Rhythm and melody",
-    "title": "Long words, as in restaurant",
+    "title": "Long words, as in liberté",
     "learn": [
-      "Many long words look like English words, but the beats are different. “restaurant” has three equal beats: res-tau-rant.",
+      "Many long words look like English words, but the beats are different. “liberté” has three equal beats: li-ber-té. So has “restaurant”: res-tau-rant.",
       "Every beat has a clear vowel. English often turns a weak vowel into “uh”. French does not do this.",
       "Build a long word from its end: “té”, “si-té”, “ver-si-té”, “ni-ver-si-té”, “u-ni-ver-si-té”."
     ],
@@ -807,8 +807,8 @@
     "group": "Rhythm and melody",
     "title": "Melody and questions, as in Tu viens ?",
     "learn": [
-      "In a normal sentence, the note of your voice falls at the end. Do not whisper the last syllable.",
-      "In a yes or no question, the note rises at the end: “Tu viens ?”.",
+      "In a normal sentence, your voice goes down at the end. Do not whisper the last syllable.",
+      "In a yes or no question, your voice goes up at the end: “Tu viens ?”.",
       "In a longer sentence, it usually goes up a little at the end of each group, and down only at the last one: “Je fais du ski (up) dans les Alpes (down).”",
       "A list works the same way: “du pain (up), du lait (up) et du fromage (down)”."
     ],
@@ -863,10 +863,11 @@
     "title": "No liaison, as in un café et une bière",
     "learn": [
       "Some last letters stay silent, even before a vowel. After “et”, never link: “un café et | une bière”.",
-      "After a name or a noun that means only one, do not link: “Thomas | arrive”, “un restaurant | italien”, “un client | important”.",
+      "After a name, or a word for one person or one thing, do not link: “Thomas | arrive”, “un restaurant | italien”, “un client | important”.",
       "Do not stop there either. Go straight from one vowel to the next."
     ],
     "note": "The app does not always notice a link that you added, so compare your recording with the French voice.",
+    "praise": "The sounds are right. I often miss a wrong link, so play your recording and listen: is there a “t” or a “z” between the words?",
     "say": ["un café et une bière", "un homme et une femme", "un restaurant italien", "un client important"],
     "remember": [
       "Never link after “et”, or before “onze”, “oui” and some words with “h”: les | onze, les | haricots.",
@@ -1119,12 +1120,19 @@
   },
   {
     "id": "alphabet",
+    "letters": {"A": "a", "B": "bé", "C": "cé", "D": "dé", "E": "e", "F": "effe", "G": "jé", "H": "a-ch", "I": "i", "J": "ji", "K": "ka", "L": "elle", "M": "emme", "N": "enne", "O": "eau", "P": "pé", "Q": "ku", "R": "erre", "S": "esse", "T": "té", "U": "u", "V": "vé", "W": "double vé", "X": "iks", "Y": "i grec", "Z": "zède"},
+    "mixed": {
+      "J": {"ʒe": "G", "ʒɛ": "G", "i": "I"},
+      "K": {"ky": "Q", "kə": "Q", "se": "C", "sɛ": "C"},
+      "H": {"a": "A"},
+      "T": {"de": "D", "dɛ": "D", "pe": "P", "pɛ": "P"}
+    },
     "sign": "a · b · c",
     "topic": "The alphabet",
     "group": "Numbers and names",
     "title": "The alphabet, as in G and J",
     "learn": [
-      "“G” is said “jé” and “J” is said “ji”, with the soft “j” of “je”. For English speakers they seem to change places.",
+      "“G” is said “jé” and “J” is said “ji”, with the soft “j” of “je”. English does it the other way round.",
       "“E” is the “e” of “le”, “I” is the “i” of “vie”, and “U” is the “u” of “tu”.",
       "“K” is “ka”, “Q” is “ku” with the “u” of “tu”, “H” is “a” plus the “ch” of “chat”, “W” is “double vé” and “Y” is “i grec”.",
       "For a double letter, say “deux”: “Anna” is “A, deux N, A”. You can link “deux” and “N” with a “z”."
@@ -1135,7 +1143,7 @@
       ["la lettre K", "la lettre Q"],
       ["la lettre A", "la lettre R"]
     ],
-    "note": "The app often gets a single letter wrong, so here you say it in a sentence. To practise your own name, spell it aloud and check each letter with the French voice.",
+    "note": "The app often gets a single letter wrong, so here you say it in a phrase. To practise your own name, type it in Check a phrase with commas, such as “S, A, R, A, H”.",
     "say": ["Ça s'écrit avec un J", "Ça s'écrit avec un K", "la lettre H", "Ça s'écrit avec deux T"],
     "remember": [
       "B, C, D, G, P, T and V end in “é”: bé, cé, dé. F, L, M, N, R and S start with “è”: effe, elle, emme. “O” is “eau”, “X” is “iks” and “Z” is “zède”.",
@@ -1170,6 +1178,13 @@
   },
   {
     "id": "prices",
+    "mixed": {
+      "vingt": {"sɑ̃": "cent", "sɑ̃t": "cent", "sɛ̃": "cinq"},
+      "soixante-dix": {"swasɑ̃t": "soixante", "swasɑ̃": "soixante", "swasɑ̃tsiz": "soixante-six", "swasɑ̃tsis": "soixante-six"},
+      "quatorze": {"katʁ": "quatre", "kat": "quatre"},
+      "trente": {"tʁɛz": "treize"},
+      "huit": {"sɛt": "sept"}
+    },
     "sign": "12 €",
     "topic": "Prices and times",
     "group": "Numbers and names",
@@ -1212,13 +1227,13 @@
       "“-ing” ends as in English: parking, camping. But “shampoing” is said “chan-poin”, with two nasal vowels.",
       "Names of cities follow their own rules. The “s” of “Paris” is silent, but you say it in “Reims”, which sounds like “rinss”, with the “in” of “vin”."
     ],
-    "note": "The app cannot check most borrowed words, such as “parking”, so compare your recording with the French voice.",
+    "note": "The app does not notice “ks” said in “Bruxelles” or a missing “ng” in “parking”, so compare your recording with the French voice.",
     "say": ["Je viens de Paris", "Je vais à Bruxelles", "Je regarde un film", "Je cherche le parking"],
     "remember": [
       "“x” is said “ss” in Bruxelles, and “tz” is said “ss” in Metz. “Caen” sounds like “quand”.",
       "“w” is “v” in wagon, but as in English in week-end and sandwich. “wifi” is said “oui-fi”.",
       "“mail” sounds like “mêle”, and “jean” like the English word. “pull” has the “u” of “tu”.",
-      "“foot” has the “ou” of “vous”, and it means the game with the round ball.",
+      "“foot” has the “ou” of “vous”.",
       "Most first names follow the normal rules: the “s” of Thomas and Nicolas is silent, but you say it in Agnès and Inès. Michel has the “ch” of “chat”."
     ]
   },
@@ -1245,6 +1260,7 @@
   },
   {
     "id": "fast-french",
+    "fast": true,
     "sign": "chais pas",
     "topic": "Fast French",
     "group": "Everyday French",
