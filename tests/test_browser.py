@@ -803,12 +803,47 @@ def test_a_lesson_names_the_r_that_was_read_aloud(page, recogniser):
 def test_the_mouth_pictures_show_the_tongue_in_every_lesson_that_has_them(page):
     lessons = json.loads(LESSONS.read_text(encoding="utf-8"))
     with_pictures = [lesson for lesson in lessons if "mouths" in lesson]
-    assert len(with_pictures) == 21
+    assert len(with_pictures) == 26
     for lesson in with_pictures:
         page.goto(f"{page.url.split('#')[0]}#/lesson/{lesson['id']}/learn")
         expect(page.locator("#lesson h1")).to_have_text(lesson["title"])
         expect(page.locator("figure .side")).to_have_count(len(lesson["mouths"]))
         expect(page.locator("figcaption").first).to_contain_text("Tongue:")
+        for (marked, _), caption in zip(lesson["mouths"], page.locator("figcaption").all_inner_texts()):
+            letters = re.search(r"\[(.+)\]", marked)[1]
+            assert f"“{letters}” in {re.sub(r'[][]', '', marked)}" in caption
+        assert "undefined" not in page.locator(".mouths").inner_html()
+        assert "NaN" not in page.locator(".mouths").inner_html()
+
+
+@pytest.mark.parametrize("lesson, buzzing", [("s-z", 1), ("d-t", 0), ("p-b", 1), ("v-f", 0), ("k-g", 1), ("j-ch", 1)])
+def test_the_pictures_show_which_consonant_buzzes(page, lesson, buzzing):
+    open_lesson(page, lesson)
+    for index in (0, 1):
+        figure = page.locator("figure").nth(index)
+        expect(figure).to_contain_text("Throat: buzzes" if index == buzzing else "Throat: no buzz")
+        expect(figure.locator(".buzz")).to_have_count(int(index == buzzing))
+        expect(figure.locator(".ring")).to_have_count(1)
+        expect(figure.locator("figcaption .ringed")).to_have_count(1)  # the line that the ring belongs to
+
+
+def test_the_pictures_show_the_ways_out_for_the_air(page):
+    open_lesson(page, "nasal-or-not")
+    for index, (text, arrows) in enumerate([("nose and the mouth", 2), ("only through the mouth", 1), ("the nose", 1)]):
+        expect(page.locator("figure").nth(index)).to_contain_text(text)
+        expect(page.locator("figure").nth(index).locator(".air-tip")).to_have_count(arrows)
+
+
+@pytest.mark.parametrize("lesson", ["oi", "ui", "ill", "clusters"])
+def test_two_pictures_show_a_movement(page, lesson):
+    open_lesson(page, lesson)
+    first, then = page.locator("figure").all()
+    expect(first).to_contain_text("First “")
+    expect(first.locator(".before, .arrow")).to_have_count(0)
+    expect(then).to_contain_text("Then “")
+    expect(then).to_contain_text("Move:")
+    expect(then.locator(".side .before")).to_have_count(1)  # where the tongue was
+    expect(then.locator(".arrow").first).to_be_visible()
 
 
 def test_a_silent_letter_that_is_said_wins_no_star(page, recogniser):
