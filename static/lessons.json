@@ -255,7 +255,7 @@
     },
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
     "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”. The app may not notice “on” or “in” said instead of “an”, and a small “n” at the end, so compare your recording with the French voice.",
-    "say": ["les enfants", "une orange", "Maman attend", "les parents"],
+    "say": ["les enfants", "une orange", "Maman chante", "les parents"],
     "remember": [
       "It is written “an”, “am”, “en” or “em”: blanc, chambre, vent, temps, client. But “-ien”, “-yen” and “-éen” usually have the vowel of “vin”: bien, vient, moyen, européen. The “-ent” of ils parlent is silent.",
       "The “n” or “m” is not said.",
@@ -1027,7 +1027,7 @@
     ],
     "pairs": [["français", "française"], ["ouvert", "ouverte"], ["froid", "froide"]],
     "real": [["petit", "petite"], ["ouvert", "ouverte"], ["grand", "grande"]],
-    "say": ["Il est trop tard", "L'homme est grand", "le petit chat", "Les enfants parlent"],
+    "say": ["Il est trop tard", "L'homme est petit", "le petit chat", "Il fait froid"],
     "remember": [
       "The plural “s” is silent: chat and chats sound the same.",
       "The verb ending “-ent” is silent too: “ils parlent” sounds like “il parle”.",
@@ -1038,7 +1038,7 @@
       "You also say the last letter of cinq, sept, huit, bus, mars, gaz, sud and maïs, of le sens (but not je sens), and of many words from English, such as foot and test. “fils” (son) is said “fiss”. “pied” is said “pié”.",
       "The end of “-ct” is said in direct and correct, but silent in respect and aspect."
     ],
-    "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”, with the “an” of “blanc” twice. The app may not notice the last letters of “trop”, “tard” and “petit” said aloud, so compare your recording with the French voice."
+    "note": "The app may not notice the last letters of “trop”, “tard” and “petit” said aloud, so compare your recording with the French voice."
   },
   {
     "id": "verb-endings",
@@ -1061,6 +1061,10 @@
       "“tu es” is different: you hear the vowel.",
       "“-ons” and “-ont” end with the vowel of “bon”: nous parlons, ils sont, ils font."
     ],
+    "needs": {
+      "allez": {"e": "The “-ez” sounds like “é”, never like “ee”: “vou-za-lé”."},
+      "manger": {"e": "The “-er” sounds like “é”, never like “ee”: “man-jé”."}
+    },
     "note": "The app may not notice if you say the silent “z” of “allez”, the silent “s” of “français” or an “e” at the end of “parlent”. It may also not notice “è” said for “-er” and “-ez”, so compare your recording with the French voice."
   },
   {
