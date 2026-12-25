@@ -219,7 +219,7 @@ def progress(page):
 
 def test_a_lesson(page, recogniser):
     page.click("header >> text=Lessons")
-    expect(page.locator("#continue")).to_have_text("Start: The relaxed “e”, as in le")
+    expect(page.locator("#continue")).to_have_text("Start the first lesson")
     page.click("#continue")
     expect(page.locator("#step figure")).to_have_count(2)
     expect(page.locator("#actions")).to_be_hidden()
@@ -511,7 +511,7 @@ def test_the_listening_game(page):
         ),
         ("days-months", "C'est mercredi", "sɛ maʁdi", "I heard “mardi”, but the phrase has “mercredi”."),
         ("days-months", "Il part en juillet", "il paʁ ɑ̃ ʒɥɛ̃", "I heard “juin”, but the phrase has “juillet”."),
-        ("no-liaison", "un restaurant italien", "œ̃ ʁɛstoʁɑ̃t italjɛ̃", "No star for this one yet."),
+        ("no-liaison", "un restaurant italien", "œ̃ ʁɛstoʁɑ̃t italjɛ̃", "Listen to it, then record it again."),
     ],
 )
 def test_no_star_for_another_letter_or_number(page, recogniser, lesson, phrase, heard, tip):
@@ -855,6 +855,41 @@ def test_the_first_page_explains_the_app_to_new_visitors(page):
     expect(page.locator("#about ol")).to_be_visible()
 
 
+def test_a_changed_phrase_does_not_take_a_star_away(page):
+    page.evaluate(
+        "save(({ lessons: saved }) => { saved.clusters = { guess: true, said: [...byId('clusters').say.slice(1), 'une station de ski'] }; })"
+    )
+    page.click("header >> text=Lessons")
+    assert page.evaluate("starsOf(byId('clusters'))") == [True, True, True]
+
+
+def test_every_drawing_of_a_mouth_has_its_own_parts(page):
+    """Two drawings with the same id share their clip paths, and the lips are gone when the first one is hidden."""
+    for lesson in ("u-ou", "un-une", "oi", "ui"):
+        open_lesson(page, lesson, "learn")
+        ids = page.evaluate("[...document.querySelectorAll('clipPath')].map(({ id }) => id)")
+        assert len(ids) == len(set(ids)) > 4
+
+
+def test_a_letter_said_aloud_is_corrected_first(page, recogniser):
+    recogniser.hears = "lepətitʃat"
+    open_lesson(page, "silent-letters", "say")
+    page.get_by_role("button", name="le petit chat").click()
+    record(page, 0.5)
+    expect(page.locator("#score")).to_have_text("Nearly there, but no star yet")
+    expect(page.locator("#lesson-result")).to_contain_text("I heard “t” between “petit” and “chat”.")
+    expect(page.locator("#tips li")).to_have_count(0)
+
+
+def test_another_language(page):
+    page.click("header >> text=Lessons")
+    usual = page.evaluate("inOrder().map(({ id }) => id)")
+    page.select_option("#tongue", label="Another language")
+    assert page.evaluate("inOrder().map(({ id }) => id)") == usual
+    page.reload()
+    expect(page.locator("#tongue")).to_have_value("other")
+
+
 def test_the_language_changes_in_every_tab(page):
     page.click("header >> text=Lessons")
     other = page.context.new_page()
@@ -869,7 +904,7 @@ def test_damaged_progress_does_not_empty_the_page(page, lessons):
     page.evaluate("(text) => localStorage.setItem('progress', text)", f'{{"lessons": {lessons}}}')
     page.goto(page.url.split("#")[0] + "#/")
     page.reload()
-    expect(page.locator("#continue")).to_contain_text("Start: ")
+    expect(page.locator("#continue")).to_have_text("Start the first lesson")
 
 
 def test_a_slow_second_press_on_stop_keeps_the_result(page):
@@ -982,7 +1017,7 @@ def test_a_silent_letter_that_is_said_wins_no_star(page, recogniser):
     open_lesson(page, "silent-letters", "say")
     recogniser.hears = "ilɛtʁotaʁd"
     record(page, 0.5)
-    expect(page.locator("#tips")).to_contain_text("silent here")
+    expect(page.locator("#lesson-result")).to_contain_text("silent here")
     expect(page.locator("#star")).to_be_hidden()
     expect(page.locator("#stars")).to_have_attribute("aria-label", "0 of 3 stars")
     recogniser.hears = "ilɛtʁotaʁ"
@@ -1011,7 +1046,7 @@ def test_first_lessons_exist_for_every_language(page):
     for language in page.locator("#tongue option").evaluate_all("(all) => all.map((node) => node.value)"):
         page.select_option("#tongue", language)
         expect(page.locator("#map h2").first).to_have_text(
-            f"First lessons for {language} speakers" if language else "First lessons"
+            f"First lessons for {language} speakers" if language not in ("", "other") else "First lessons"
         )
         expect(page.locator("#map ul").first.locator("li")).to_have_count(6)
         # A liaison is a letter that comes back and is then linked, so linking comes first.
@@ -1075,8 +1110,8 @@ def test_a_lesson_does_not_ask_to_type_an_accent(page, recogniser):
     page.click("text=L'homme est grand")
     recogniser.hears = unicodedata.normalize("NFD", "lɔme ɛ ɡʁɑ̃")
     record(page, 0.5)
-    expect(page.locator("#tips")).to_contain_text("The “e” is silent.")
-    expect(page.locator("#tips")).not_to_contain_text("type the accent")
+    expect(page.locator("#lesson-result")).to_contain_text("The “e” is silent.")
+    expect(page.locator("#result")).not_to_contain_text("type the accent")
 
 
 CONTRAST = """(id) => {
@@ -1262,7 +1297,7 @@ def test_every_situation_opens_on_a_small_screen(page):
     [
         ("linking", "Il parle avec elle", "il paʁl ave ɛl", "start “elle” with it: “a-vè-kèl”"),
         ("linking", "Il habite ici", "il abi isi", "start “ici” with it: “a-bi-ti-ci”"),
-        ("days-months", "C'est aujourd'hui", "sɛtoʒuʁdi", "Say “dui” at the end, not “di”."),
+        ("days-months", "C'est aujourd'hui", "sɛtoʒuʁdi", "Say “dui” at the end."),
         ("days-months", "Il part en juillet", "il paʁ ɑ̃ ʒulje", "Start with the “u” of “tu”"),
         ("fast-french", "Chais pas quoi faire", "ʒə sɛ pa kwa fɛʁ", "That was the full form, and it is correct too."),
     ],
@@ -1290,6 +1325,28 @@ def test_fast_french_is_played_fast(page):
     with page.expect_request("**/api/speak?*") as request:
         page.locator(".pair button").last.click()
     assert request.value.url.endswith("&speed=fast")
+
+    open_lesson(page, "fast-french", "guess")
+    page.get_by_role("button", name="Play", exact=True).click()
+    page.locator("#step .pair button").first.click()
+    with page.expect_request("**/api/speak?*") as request:  # to compare them after the answer
+        page.locator("#step .pair button").last.click()
+    assert request.value.url.endswith("&speed=fast")
+
+
+def test_no_pair_comes_twice_in_the_game(page):
+    page.click("header >> text=Lessons")
+    page.click("#play-game")
+    pairs = page.evaluate(
+        "lessons.filter(hasGuess).flatMap(({ real }) => real || []).map((pair) => [...pair].sort().join())"
+    )
+    assert len(set(pairs)) < len(pairs)  # some are in two lessons
+    page.evaluate(
+        "() => { quiz = (box, rounds) => { window.asked = rounds.map(({ pair }) => [...pair].sort().join()); }; }"
+    )
+    for _ in range(40):
+        asked = page.evaluate("() => { openGame(); return window.asked; }")
+        assert len(asked) == len(set(asked)) == 10
 
 
 def test_the_app_doubts_only_once(page, recogniser):

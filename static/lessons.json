@@ -7,7 +7,7 @@
     "title": "The relaxed “e”, as in le",
     "hard_for": ["Arabic", "Chinese", "English", "Portuguese", "Spanish"],
     "learn": [
-      "To say “le”, start from “les” and round your lips. First say “les”, like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling. (“e”, “a”, “i”, “o” and “u” make vowels, the open sounds. The other letters make consonants.)",
+      "Start from “les”. Say it like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling.",
       "Keep your tongue where it is and round your lips. You are now saying “le”.",
       "Make it short and light. This one sound shows if you mean one book, “le livre”, or more, “les livres”."
     ],
@@ -24,7 +24,7 @@
     "say": ["le livre", "ce matin", "le petit frère", "Je te vois demain"],
     "remember": [
       "These little words have the relaxed sound: je, me, te, se, le, de, ce, ne, que.",
-      "Inside a word, “e” before one consonant and a vowel is usually relaxed too: petit, demain, venir.",
+      "Inside a word, “e” before one consonant and a vowel is usually relaxed too: petit, demain, venir. (“a”, “e”, “i”, “o” and “u” make vowels, the open sounds. The other letters make consonants.)",
       "Les, des, ces, mes, tes and ses have the “é” sound. Many people say it a little more open, like “è”. In other words “-es” is usually silent: livres.",
       "“é” with an accent is never relaxed: café.",
       "At the end of almost all other words, “e” is silent: une, rue, livre, porte. In the south of France, many people say it, and that is correct there.",
@@ -485,7 +485,8 @@
       "For “t”, open softly, without strong air. Hold a hand in front of your mouth to check.",
       "For “d”, your throat buzzes just before you open. No air goes through your nose, or it becomes “nd”.",
       "Between two vowels, as in “la date”, still touch your teeth fully. Do not let it become the “th” of “this”.",
-      "If you speak German, keep your voice on at the end of a word: the “d” of “vide” must not sound like the “t” of “vite”."
+      "If you speak German, keep your voice on at the end of a word: the “d” of “vide” must not sound like the “t” of “vite”.",
+      "If you speak Portuguese, say a clean “d” and “t” before “i”: “dire” does not start like “djire”."
     ],
     "mouths": [["[d]ans", "d"], ["[t]emps", "t"]],
     "pairs": [["dans", "temps"], ["des doigts", "des toits"], ["la douche", "la touche"]],
@@ -497,7 +498,7 @@
       "With an “e” after it, you say it: grande, petite.",
       "“th” is just “t”: thé."
     ],
-    "hard_for": ["Chinese", "English", "German", "Spanish"],
+    "hard_for": ["Chinese", "English", "German", "Portuguese", "Spanish"],
     "note": "The app cannot hear strong air after a consonant, and it may not notice a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because only your voice makes these sounds different.",
     "extras": {
       "n": "",
@@ -889,7 +890,7 @@
       "avec": {"k": "Say the “c” of “avec” and start “elle” with it: “a-vè-kèl”."},
       "une": {"n": "Say the “n” of “une” and start “amie” with it: “u-na-mie”."},
       "habite": {"t": "Say the “t” of “habite” and start “ici” with it: “a-bi-ti-ci”."},
-      "Il": {"l": "Say the “l” of “il” and start the next word with it: “i-la-bite”."}
+      "Il": {"l": "Say the “l” of “il” clearly, with the tip of your tongue behind your top teeth."}
     },
     "praise": "The sounds are right. Did you stop between the words? Play your recording and listen.",
     "note": "The app cannot hear a small pause between words, or a small “e” that you add there, so listen for it in your own recording.",
@@ -1016,6 +1017,7 @@
     "id": "silent-letters",
     "sign": "peti(t)",
     "topic": "Silent letters",
+    "silent": true,
     "group": "Reading French",
     "title": "Silent letters, as in petit",
     "learn": [
@@ -1273,7 +1275,7 @@
   {
     "id": "days-months",
     "needs": {
-      "aujourd'hui": {"y": "Say “dui” at the end, not “di”. It ends like “nuit”."},
+      "aujourd'hui": {"y": "Say “dui” at the end. It ends like “nuit”."},
       "juillet": {"y": "Start with the “u” of “tu”, and say the “ll” like the “y” in “yes”: “jui-yè”."}
     },
     "words": [
