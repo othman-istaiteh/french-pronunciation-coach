@@ -55,7 +55,7 @@ class Coach:
             self.state = "error"
             self.message = (
                 "The speech models could not be loaded. On the first start, check your internet connection and "
-                "restart the app. If it worked before, see “If something goes wrong” in the README. "
+                "that 3 GB of disk space is free, and restart the app. If it worked before, see “If something goes wrong” in the README. "
                 f"({type(error).__name__})"
             )
 
@@ -186,7 +186,8 @@ def main():
     with socket.socket() as probe:
         if probe.connect_ex(("127.0.0.1", port)) == 0:
             sys.exit(
-                f"Port {port} is already in use. Close the other program, or set PORT to another number, such as 8001."
+                f"Port {port} is already in use. If the app is already running, just open http://localhost:{port}. "
+                "Otherwise close the other program, or set PORT to another number, such as 8001."
             )
     print(f"\n  Open http://localhost:{port} in your browser. Press Ctrl+C to stop.\n", flush=True)
     uvicorn.run(app, host=host, port=port, access_log=False)
