@@ -5,10 +5,11 @@
 // In lessons.json, "hard_for" names the first languages whose speakers find the lesson hard.
 // Lessons without "pairs" have nothing to compare, and those without "sounds" check the whole phrase.
 // The situations in phrases.json are shown like the "Say" step of a lesson that checks the whole phrase.
+// "melody": true draws the line of the voice, without judging it.
 // "guess": false is for pairs that another word gives away, and "praise" is for what the app cannot judge.
 // "mixed" says which other word it is when these sounds are heard, and "fast" plays the pairs at normal speed.
 
-// Where to begin. The other lessons follow in the order of the file.
+// Where to begin. Then come SECOND, the lessons that are hard for this first language, and the others in the order of the file.
 const FIRST = {
   "": ["relaxed-e", "silent-letters", "u-ou", "an", "rhythm", "liaison"],
   Arabic: ["silent-letters", "u-ou", "p-b", "e-acute", "an", "rhythm"],
@@ -18,6 +19,7 @@ const FIRST = {
   Portuguese: ["silent-letters", "relaxed-e", "u-ou", "r", "d-t", "in"],
   Spanish: ["silent-letters", "relaxed-e", "u-ou", "v-f", "s-z", "j-ch"],
 };
+const SECOND = ["rhythm", "liaison", "melody"]; // they matter in every phrase
 const SPEAKERS = 4; // recordings of each word in "real"
 const FEWER_SPEAKERS = { // not enough good ones
   douce: 2, loi: 2, monde: 2, plomb: 2, pont: 2, roi: 2, règne: 2, teinte: 2, vent: 2,
@@ -113,7 +115,10 @@ function load() {
     const saved = JSON.parse(localStorage.getItem("progress"));
     if (saved && typeof saved === "object" && !Array.isArray(saved)) progress = saved;
   } catch { /* no storage: the progress is lost when the page closes */ }
-  if (typeof progress.lessons !== "object" || !progress.lessons) progress.lessons = {};
+  if (typeof progress.lessons !== "object" || !progress.lessons || Array.isArray(progress.lessons)) progress.lessons = {};
+  for (const [id, mine] of Object.entries(progress.lessons)) { // something else may have damaged it
+    if (!mine || typeof mine !== "object" || (mine.said && !Array.isArray(mine.said))) delete progress.lessons[id];
+  }
 }
 
 function save(change) {
@@ -160,7 +165,8 @@ function drawNewStar(node, stars, text = "") {
 
 const byId = (id) => lessons.find((item) => item.id === id);
 const firstLessons = () => FIRST[$("tongue").value].map(byId);
-const inOrder = () => [...new Set([...firstLessons(), ...lessons])];
+const isHardFor = (item, tongue) => Boolean(item.hard_for?.includes(tongue));
+const inOrder = () => [...new Set([...firstLessons(), ...SECOND.map(byId), ...lessons.filter((item) => isHardFor(item, $("tongue").value)), ...lessons])];
 const following = (item) => inOrder()[inOrder().indexOf(item) + 1];
 const address = (item, name = "Learn") => `#/lesson/${item.id}/${name.toLowerCase()}`;
 
@@ -172,7 +178,7 @@ function drawPlate(node, item) {
 function drawHome() {
   const tongue = $("tongue").value;
   const first = firstLessons();
-  const isHard = (item) => !first.includes(item) && item.hard_for?.includes(tongue);
+  const isHard = (item) => !first.includes(item) && isHardFor(item, tongue);
   const hardText = `also often hard for ${tongue} speakers`;
   $("key").textContent = hardText;
   $("key").hidden = !lessons.some(isHard);
@@ -216,7 +222,8 @@ function drawHome() {
   if (steps[at] === "Say" && next.say.every((text) => saidWell(next, text))) at += 1;
   $("continue").textContent = `${!last && !count(all) ? "Start" : starsOf(next).includes(false) || goOn ? "Continue" : "Practise again"}: ${next.title}`;
   $("continue").href = address(next, steps[at]);
-  $("total").textContent = count(all) ? `You have ${count(all) === all.length ? "all" : `${count(all)} of`} ${all.length} stars${count(all) === all.length ? ". Well done!" : "."}` : "Win up to three stars in each lesson: for guessing well, for your first good phrase and for all the phrases.";
+  $("total").textContent = count(all) ? `You have ${count(all) === all.length ? "all" : `${count(all)} of`} ${all.length} stars${count(all) === all.length ? ". Well done!" : "."}` : "";
+  $("about").open = !last && !count(all); // for new visitors, and folded away later
   $("best").textContent = progress.best ? `Your best: ${progress.best} of ${GAME_ROUNDS}` : `${GAME_ROUNDS} rounds with real voices`;
 }
 
@@ -356,8 +363,8 @@ function drawNext() {
   const next = !lesson.situation && steps[steps.indexOf(step) + 1];
   const nextSituation = situations[situations.indexOf(lesson) + 1];
   const at = lesson.say.indexOf(lessonPhrase);
-  const others = lesson.situation ? [...lesson.say.slice(at + 1), ...lesson.say.slice(0, at)] : lesson.say;
-  const unsaid = step === "Say" && (good || lesson.situation) && others.find((text) => !saidWell(lesson, text));
+  const others = lesson.situation ? [...lesson.say.slice(at + 1), ...lesson.say.slice(0, at)] : good ? lesson.say : lesson.say.slice(at + 1);
+  const unsaid = step === "Say" && (lesson.situation || !$("result").hidden) && others.find((text) => !saidWell(lesson, text));
   const go = (text, action) => {
     $("next").textContent = text;
     $("next").onclick = (event) => { if (event.detail < 2) action(); }; // a double click would skip a step
@@ -479,7 +486,7 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
   const extra = extras.find(({ phone }) => phone in (lesson.extras || {}));
   // "janvier" with its "r" also has another vowel, but the "r" is the mistake to correct.
   const readsTheR = missed?.phone === "e" && extra?.phone === "ʁ";
-  if (tooLong && score >= 25) return [`${tips[0].what} ${tips[0].advice}`, false];
+  if (tooLong) return [`${tips[0].what} ${tips[0].advice}`, false];
   // With a strong accent the whole phrase scores low, but the sound of the lesson may still be clear.
   if (missed && !readsTheR && (score >= 45 || (score >= 25 && missed.heard))) {
     const { said, also, fix } = lesson.sounds[missed.phone];
@@ -515,8 +522,42 @@ function lessonAbout({ what, advice, phone: extra }, phones) {
   return lessons.find(({ id, sounds }) => id !== "liaison" && sounds && phone in sounds);
 }
 
+// The learner's voice above the French voice, with the words underneath. There is nothing when one of them could not be measured.
+function drawMelody({ melody, words }) {
+  $("melody").hidden = !melody;
+  if (!melody) return;
+  const { learner, french } = melody;
+  const went = ({ end }) => (end ? `went ${end} at the end` : "did not clearly go up or down at the end");
+  $("melody-text").textContent = `Your voice ${went(learner)}. The French voice ${learner.end === french.end ? (learner.end ? `went ${french.end} too` : "did not either") : went(french)}.`;
+
+  const top = Math.max(6, ...[learner, french].flatMap((voice) => voice.words.flat()).map(Math.abs)) + 1;
+  const drawing = (heights, isLast) => {
+    let pen = "M";
+    const line = heights.map((height, x) => {
+      const point = height === null ? "" : `${pen} ${x} ${-height}`;
+      pen = height === null ? "M" : "L";
+      return point;
+    }).join(" ");
+    const dot = isLast ? `<path class="tip" d="M ${heights.length - 1} ${-heights.at(-1)} h 0"/>` : "";
+    return `<svg viewBox="0 ${-top} ${heights.length - 1 || 1} ${2 * top}" preserveAspectRatio="none"><path class="middle" d="M 0 0 H ${heights.length - 1 || 1}"/><path d="${line}"/>${dot}</svg>`;
+  };
+  const row = (className, name, voice) => [element("span", "name", name), ...voice.words.map((heights, i) => {
+    const cell = element("span", className);
+    cell.innerHTML = drawing(heights, i === words.length - 1);
+    return cell;
+  })];
+  const question = lessonPhrase.endsWith("?") ? "\u00a0?" : "";
+  $("lines").style.gridTemplateColumns = `repeat(${words.length}, auto)`;
+  $("lines").replaceChildren(...row("mine", "Your voice", learner), ...row("theirs", "French voice", french), ...words.map(({ text }, i) => {
+    const word = element("span", "", text + (i === words.length - 1 ? question : ""));
+    word.lang = "fr";
+    return word;
+  }));
+}
+
 function renderLesson(result) {
   $("lesson-result").hidden = $("star").hidden = true;
+  drawMelody(result);
   $("practise").hidden = true;
   if (!lesson || lesson.situation) {
     const [tip] = result.tips;
@@ -529,6 +570,11 @@ function renderLesson(result) {
   if (!lesson) return;
   let text;
   [text, good] = judge(result);
+  const { learner, french } = result.melody || {};
+  if (text === lesson.praise && lessonPhrase.endsWith("?") && learner?.end === "down" && french.end === "up") {
+    $("score").textContent = "The sounds are right";
+    text = "Now the melody. This question goes up at the end, and your voice went down. Listen, then try it once more.";
+  }
   if (text && !good && result.starts_in_speech) text += CUT_NOTE;
   $("lesson-result").textContent = text;
   $("lesson-result").hidden = !text;
@@ -603,6 +649,12 @@ function openPage() {
   opened = now;
 }
 
+function showTongue() {
+  load();
+  $("tongue").value = progress.tongue || "";
+  if ($("tongue").selectedIndex < 0) $("tongue").value = ""; // a language that is no longer offered
+}
+
 async function start() {
   try {
     let book;
@@ -614,10 +666,13 @@ async function start() {
     setTimeout(start, 1500);
     return;
   }
-  load();
-  $("tongue").value = progress.tongue || "";
-  if ($("tongue").selectedIndex < 0) $("tongue").value = ""; // a language that is no longer offered
+  showTongue();
+  $("see").innerHTML = frontView(MOUTHS.y.lips) + sideView(MOUTHS.y);
   addEventListener("hashchange", openPage);
+  addEventListener("storage", () => { // changed in another tab
+    showTongue();
+    if (opened === "home") drawHome();
+  });
   openPage();
 }
 start();

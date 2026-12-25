@@ -14,7 +14,7 @@ The app is free for private and other non-commercial use. The speech recogniser 
 
 ## Run it
 
-You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14 or newer.
+You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14.5 or newer with an up-to-date browser.
 
 First get the code. On GitHub, press **Code**, then **Download ZIP**, and unpack the file (on Windows, right-click it and choose **Extract All**). Then open a terminal in the folder that contains `app.py` (Windows may show it as `app`), because the commands below are typed there:
 
@@ -80,7 +80,7 @@ To update it, run `git pull`, or unpack a new ZIP file into a new folder and del
 
 - **It says ``Failed to spawn: `app.py` ``:** the terminal is in the wrong folder. Close it, open the folder that contains `app.py`, and open the terminal there. After you unpack a ZIP file, this is often a folder inside a folder of the same name.
 - **uv shows an error about `pyproject.toml` or `uv.lock`:** your uv is too old. Install it again as in step 1.
-- **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, use `PORT=8001 docker compose up` or `$env:PORT=8001; docker compose up`, and open that port in the browser, whatever the app prints.
+- **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, use `PORT=8001 docker compose up` or `$env:PORT=8001; docker compose up`, and open that port in the browser, whatever the app prints. Your progress is saved for each port, so use the same one every time.
 - **Windows says that a DLL is missing or could not be loaded:** install the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) and try again.
 - **The models do not download:** some school and work networks block part of Hugging Face. Start the app with `HF_HUB_DISABLE_XET=1 uv run app.py` (macOS, Linux) or `$env:HF_HUB_DISABLE_XET=1; uv run app.py` (Windows PowerShell). With Docker, write `docker compose up` instead of `uv run app.py`.
 - **The app worked before, but now the speech models do not load:** a file may be damaged, or the disk full. Delete the folders `models--Cnam-LMSSC--wav2vec2-french-phonemizer-v2` and `models--rhasspy--piper-voices` in the `.cache/huggingface/hub` folder of your home folder, and start the app again with an internet connection. With Docker, run `docker compose down -v` instead.
@@ -101,6 +101,7 @@ The score is a guide and not an exam. The recogniser makes mistakes too, especia
 | --- | --- |
 | `app.py` | Web server |
 | `phonetics.py` | Text to sounds, scoring and tips |
+| `melody.py` | Draws the line of your voice in the lesson about melody, without judging it |
 | `models.py` | Speech recognition and the French voice |
 | `readings.json` | Words that espeak-ng reads wrongly, and a spelling that it reads correctly |
 | `second_look.npz` | The small checks for the second look, made by `tools/train_second_look.py` |
