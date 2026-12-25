@@ -13,6 +13,7 @@ _environment.setTelemetry(False)
 
 class SessionOptions:
     intra_op_num_threads = 2
+    enable_cpu_mem_arena = True
 
 
 class RunOptions:
@@ -21,8 +22,9 @@ class RunOptions:
 
 class InferenceSession:
     def __init__(self, path, sess_options=None, providers=None):
-        options = OrtSession.SessionOptions()
-        options.setIntraOpNumThreads((sess_options or SessionOptions()).intra_op_num_threads)
+        wanted, options = sess_options or SessionOptions(), OrtSession.SessionOptions()
+        options.setIntraOpNumThreads(wanted.intra_op_num_threads)
+        options.setCPUArenaAllocator(wanted.enable_cpu_mem_arena)
         self._session = _environment.createSession(str(path), options)
 
     def get_providers(self):

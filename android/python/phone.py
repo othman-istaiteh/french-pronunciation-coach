@@ -24,6 +24,7 @@ class Recogniser(models.Recogniser):
     def __init__(self, folder: Path, second_look: Path = models.SECOND_LOOK):
         options = onnxruntime.SessionOptions()
         options.intra_op_num_threads = THREADS
+        options.enable_cpu_mem_arena = False  # it would keep up to 600 MB after a long recording
         self.session = onnxruntime.InferenceSession(
             str(folder / "recogniser.onnx"), options, providers=["CPUExecutionProvider"]
         )
