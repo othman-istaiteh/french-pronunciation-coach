@@ -1021,7 +1021,7 @@
     ],
     "pairs": [["français", "française"], ["ouvert", "ouverte"], ["froid", "froide"]],
     "real": [["petit", "petite"], ["ouvert", "ouverte"], ["grand", "grande"]],
-    "say": ["Il est trop tard", "L'homme est petit", "le petit chat", "Il fait froid"],
+    "say": ["C'est trop petit", "Il est content", "Je suis français", "Je ne veux pas"],
     "remember": [
       "The plural “s” is silent: chat and chats sound the same.",
       "The verb ending “-ent” is silent too: “ils parlent” sounds like “il parle”.",

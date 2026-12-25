@@ -498,7 +498,7 @@ function judge({ score, words, extras, tips, heard: sounds, too_long: tooLong })
       const other = lesson.mixed?.[text]?.[heard.map((phone) => phone.heard || "").join("").normalize("NFC")];
       if (other) return [`I heard “${other}”, but the phrase has “${text}”. Listen to it, then record it again.`, false, true];
     }
-    if (lesson.silent && extras.length && score >= 45) return [`${extras[0].what} ${inLesson(extras[0].advice)}${UNSURE_NOTE}`, false, true];
+    if (lesson.silent && extras.length && score >= 45) return [`${extras[0].what} ${inLesson(extras[0].advice)}`, false, true];
     if (lesson.full?.[lessonPhrase] && RegExp(`^${lesson.full[lessonPhrase]}`).test(sounds)) {
       return ["That was the full form, and it is correct too. For the star, say the fast form.", false, true];
     }

@@ -972,12 +972,11 @@ def test_every_drawing_of_a_mouth_has_its_own_parts(page):
 
 
 def test_a_letter_said_aloud_is_corrected_first(page, recogniser):
-    recogniser.hears = "lepətitʃat"
+    recogniser.hears = "sətʁopətit"
     open_lesson(page, "silent-letters", "say")
-    page.get_by_role("button", name="le petit chat").click()
     record(page, 0.5)
     expect(page.locator("#score")).to_have_text("Nearly there, but no star yet")
-    expect(page.locator("#lesson-result")).to_contain_text("I heard “t” between “petit” and “chat”.")
+    expect(page.locator("#lesson-result")).to_contain_text("I heard “t” at the end of “petit”.")
     expect(page.locator("#tips li")).to_have_count(0)
 
 
@@ -1115,12 +1114,12 @@ def test_two_pictures_show_a_movement(page, lesson):
 
 def test_a_silent_letter_that_is_said_wins_no_star(page, recogniser):
     open_lesson(page, "silent-letters", "say")
-    recogniser.hears = "ilɛtʁotaʁd"
+    recogniser.hears = "sɛtʁopətit"
     record(page, 0.5)
     expect(page.locator("#lesson-result")).to_contain_text("silent here")
     expect(page.locator("#star")).to_be_hidden()
     expect(page.locator("#stars")).to_have_attribute("aria-label", "0 of 3 stars")
-    recogniser.hears = "ilɛtʁotaʁ"
+    recogniser.hears = "sɛtʁopəti"
     record(page, 0.5)
     expect(page.locator("#star")).to_contain_text("A new star! You missed it before")
 
@@ -1210,11 +1209,11 @@ def test_advice_for_another_language_is_not_shown(page):
 
 
 def test_a_lesson_does_not_ask_to_type_an_accent(page, recogniser):
-    open_lesson(page, "silent-letters", "say")
-    page.click("text=L'homme est petit")
-    recogniser.hears = "lɔme ɛ pəti"
+    open_lesson(page, "linking", "say")
+    page.click("text=Il habite ici")
+    recogniser.hears = "ilabite isi"
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text("The “e” is silent.")
+    expect(page.locator("#result")).to_contain_text("The “e” is silent.")
     expect(page.locator("#result")).not_to_contain_text("type the accent")
 
 
@@ -1248,7 +1247,7 @@ def test_record_stays_on_the_screen_below_the_score(page, recogniser, size, lett
     page.set_viewport_size({"width": size[0], "height": size[1]})
     page.evaluate("(space) => { document.body.style.letterSpacing = space; }", letters)
     open_lesson(page, "silent-letters", "say")
-    recogniser.hears = "il ɛ tʁɔp taʁ"
+    recogniser.hears = "sɛ tʁɔp pəti"
     record(page, 0.5)
     score, buttons = page.locator("#score").bounding_box(), page.locator("#actions").bounding_box()
     assert 0 <= buttons["y"] and buttons["y"] + buttons["height"] <= size[1] + 1
