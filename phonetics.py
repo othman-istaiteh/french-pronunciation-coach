@@ -573,7 +573,7 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
     ("ɛ", "i"): "Open your mouth more, as for the “e” in “bed”.",
 }
 _LETTERS = {"k": "k", "w": "w"}  # where the example of TIPS is spelled differently
-_SILENT = {"t": "td", "d": "d", "s": "sxzc", "z": "sxz", "p": "p", "ʁ": "r", "k": "cgk", "ɡ": "g", "l": "l", "f": "f"}
+_SILENT = {"t": "td", "d": "d", "s": "sxz", "z": "sxz", "p": "p", "ʁ": "r", "k": "cgk", "ɡ": "g", "l": "l", "f": "f"}
 _STARTS_WITH_VOWEL = re.compile("[aeiouyhàâäéèêëîïôöûüœæ]", re.IGNORECASE)
 # After these words the link is a must. After others, such as "est" or "pas", French speakers may leave it out.
 _MUST_LINK = set(
