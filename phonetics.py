@@ -726,7 +726,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
 _BUZZ = {"p": "b", "t": "d", "k": "ɡ", "f": "v", "s": "z", "ʃ": "ʒ"}  # without voice, with voice
 _BETTER = {  # advice for one particular mistake: (expected, heard)
     **{
-        (quiet, loud): "Use only air for this one letter. Your throat should not buzz here."
+        (quiet, loud): "Do not use your voice for this one letter. Your throat should not buzz here."
         for quiet, loud in _BUZZ.items()
     },
     **{
@@ -1000,6 +1000,9 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     elif not heard and phone in "il" and _letters(text) in ("il", "ils") and _next_word(words, word) in ("y", "n'y"):
         what = "I did not hear “il”."
         special = "In everyday speech many people say “y a”, but this phrase has the full form."
+    elif not heard and phone in "il" and _letters(text) == "il" and _next_word(words, word) == "faut":
+        what = "I did not hear “il”."
+        special = "In everyday speech many people say only “faut”, but this phrase has the full form."
     elif not heard and phone == "y" and text.lower() == "tu" and _STARTS_WITH_VOWEL.match(_next_word(words, word)):
         what = "I did not hear the “u” of “tu”."
         special = (

@@ -1,10 +1,14 @@
 # French Pronunciation Coach
 
-Type a French phrase, listen to it, say it, and see which sounds to work on.
+Learn the sounds of French with 39 short lessons, from single sounds to liaison, rhythm and reading. It is for beginners and intermediate learners, and the explanations are in English.
 
-The **Tutorial** tab has short lessons on sounds that learners often find hard. Most of them show how to make a sound, let you hear and guess the difference between two words, check you when you say it, and explain how it is written. There are 39, from single sounds to liaison, rhythm and reading, in `static/lessons.json`. Choose your first language (Arabic, English or Spanish) to start with the sounds that are often hard for its speakers.
+- **A lesson** shows how to make a sound, with pictures of the lips and the tongue for many sounds. Most lessons also let you hear and guess the difference between two words. Then the app checks you when you say a phrase, and the lesson explains how the sound is written. Choose your first language to begin with the lessons that help its speakers most.
+- **Stars** show what you have done: one for guessing well, one for the first phrase you say well, and one for saying them all. You never lose a star.
+- **Which word do you hear?** is a quick game with the voices of real people.
+- **Phrases** has 100 everyday phrases for ten situations, such as the café, the train and the doctor. You can listen to each one and say it.
+- **Check a phrase** lets you type any French phrase and say it. It shows which sounds to work on.
 
-Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your last lesson and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
+Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your progress (stars, phrases said well, best score, last lesson) and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
 
 The app is free for private and other non-commercial use. The speech recogniser does not allow commercial use, so a school that charges fees should first ask its makers. You need no account, and there are no adverts or purchases. The [License](#license) section has the details.
 
@@ -64,7 +68,7 @@ Install [Docker Desktop](https://docs.docker.com/get-started/get-docker/) and st
 docker compose up --build
 ```
 
-Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Use `localhost` and not an IP address, because browsers only allow the microphone there.
+Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Always use `localhost`, because your progress is saved for that address.
 
 ### Stop it and update it
 
@@ -83,7 +87,7 @@ To update it, run `git pull`, or unpack a new ZIP file into a new folder and del
 
 ### Remove it
 
-Stop the app with Ctrl+C, then delete this folder. To make the browser forget your last lesson and your first language, clear its data for `localhost`, and remove the microphone permission in the site settings. uv keeps a copy of the packages, which `uv cache clean` removes, but do not run it if you use uv for other projects. The same goes for `uv python uninstall 3.12`, which removes the Python that uv installed. The speech models stay in `~/.cache/huggingface` (on Windows `%USERPROFILE%\.cache\huggingface`), which other programs may use too, so delete that folder only if you do not need it for anything else. To remove uv as well, follow [its own steps](https://docs.astral.sh/uv/getting-started/installation/#uninstallation). With Docker, run `docker compose down -v --rmi local` before you delete the folder. Then `docker builder prune` frees the space that the build used, also for your other projects.
+Stop the app with Ctrl+C, then delete this folder. To make the browser forget your progress and your first language, clear its data for `localhost`, and remove the microphone permission in the site settings. uv keeps a copy of the packages, which `uv cache clean` removes, but do not run it if you use uv for other projects. The same goes for `uv python uninstall 3.12`, which removes the Python that uv installed. The speech models stay in `~/.cache/huggingface` (on Windows `%USERPROFILE%\.cache\huggingface`), which other programs may use too, so delete that folder only if you do not need it for anything else. To remove uv as well, follow [its own steps](https://docs.astral.sh/uv/getting-started/installation/#uninstallation). With Docker, run `docker compose down -v --rmi local` before you delete the folder. Then `docker builder prune` frees the space that the build used, also for your other projects.
 
 ## How it works
 
@@ -100,7 +104,7 @@ The score is a guide and not an exam. The recogniser makes mistakes too, especia
 | `models.py` | Speech recognition and the French voice |
 | `readings.json` | Words that espeak-ng reads wrongly, and a spelling that it reads correctly |
 | `second_look.npz` | The small checks for the second look, made by `tools/train_second_look.py` |
-| `static/` | The web page, with the lessons in `lessons.json` and real voices in `voices/` |
+| `static/` | The web page, with the lessons in `lessons.json`, the everyday phrases in `phrases.json`, the English meanings in `meanings.json` and real voices in `voices/` |
 
 ## Tests
 
@@ -115,7 +119,7 @@ The browser tests need `uv run playwright install chromium` once. To use another
 
 GitHub runs all of these on every pull request.
 
-The phrases for the second command are in `tests/phrases.csv`, and typical mistakes of English, Arabic and Spanish speakers are in `tests/accents.csv`. To add a case to the first file, add a line with the phrase. To test a mistake, also give a spelling that makes the voice say it wrong, and the sound the app should mark.
+The phrases for the second command are in `tests/phrases.csv`, and typical mistakes of English, Arabic and Spanish speakers are in `tests/accents.csv`. Mistakes in the phrases of the lessons are in `tests/mistakes.csv`. To add a case to the first file, add a line with the phrase. To test a mistake, also give a spelling that makes the voice say it wrong, and the sound the app should mark.
 
 ## License
 

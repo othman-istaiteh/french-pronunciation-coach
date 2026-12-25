@@ -1,17 +1,20 @@
 [
   {
+    "id": "relaxed-e",
+    "sign": "e",
+    "example": "le",
     "group": "Vowels",
     "title": "The relaxed “e”, as in le",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "English", "Portuguese", "Spanish"],
     "learn": [
-      "To say “le”, start from “les” and round your lips a little. First say “les”, like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling. (“e”, “a”, “i”, “o” and “u” make vowels, the open sounds. The other letters make consonants.)",
-      "Keep your tongue where it is and round your lips a little. You are now saying “le”.",
+      "To say “le”, start from “les” and round your lips. First say “les”, like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling. (“e”, “a”, “i”, “o” and “u” make vowels, the open sounds. The other letters make consonants.)",
+      "Keep your tongue where it is and round your lips. You are now saying “le”.",
       "Make it short and light. This one sound shows if you mean one book, “le livre”, or more, “les livres”."
     ],
-    "mouths": [["le", "round"], ["les", "spread"]],
+    "mouths": [["les", "e"], ["le", "ø"]],
     "pairs": [["le livre", "les livres"], ["je finis", "j'ai fini"], ["ce chat", "ces chats"]],
-    "sounds": {"ə": {"said": "e", "fix": "Keep the tongue of “les” and round your lips a little.", "also": "ɛ"}},
-    "note": "The app may not notice “o”, “ou”, “é” or an English “uh” said instead of the relaxed “e”, so compare your recording with Listen as well.",
+    "sounds": {"ə": {"said": "e", "fix": "Keep the tongue of “les” and round your lips.", "also": "ɛ"}},
+    "note": "The app may not notice “o”, “ou”, “é” or an English “uh” said instead of the relaxed “e”, so compare your recording with the French voice.",
     "say": ["le livre", "ce matin", "le petit frère", "Je te vois demain"],
     "remember": [
       "These little words have the relaxed sound: je, me, te, se, le, de, ce, ne, que.",
@@ -23,6 +26,9 @@
     ]
   },
   {
+    "id": "e-acute",
+    "sign": "é",
+    "example": "café",
     "group": "Vowels",
     "title": "“é”, as in café",
     "hard_for": ["Arabic", "English"],
@@ -31,7 +37,7 @@
       "The mouth is almost closed, but a little more open than for “ee” in “see”.",
       "Do not let it change. In English, “ay” slides at the end. The French “é” does not."
     ],
-    "mouths": [["é", "spread"], ["è", "half-open"]],
+    "mouths": [["pré", "e"], ["mère", "ɛ"]],
     "pairs": [["les prés", "les prix"], ["un pré", "un prêt"], ["été", "était"]],
     "real": [["pré", "prêt"]],
     "sounds": {
@@ -41,7 +47,7 @@
         "also": "ɛ"
       }
     },
-    "note": "“est” (is) is said “è”. The app may not notice “è” said instead of “é”, or “i” at the end of “premier”, so compare your recording with Listen as well.",
+    "note": "“est” (is) is said “è”. The app may not notice “è” said instead of “é”, or “i” at the end of “premier”, so compare your recording with the French voice.",
     "say": ["la clé", "la télé", "le premier janvier", "Le café est fermé"],
     "remember": [
       "“é” almost always has this sound: été, télé.",
@@ -54,18 +60,21 @@
       "j": "",
       "i": ""
     },
-    "praise": "Well done, I heard “é”! I cannot always tell if it slid at the end, so play your recording and Listen one after the other."
+    "praise": "Well done, I heard “é”! I cannot always tell if it slid at the end, so play your recording and the French voice one after the other."
   },
   {
+    "id": "e-grave",
+    "sign": "è",
+    "example": "mère",
     "group": "Vowels",
     "title": "“è”, as in mère",
-    "hard_for": ["Arabic", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "Spanish"],
     "learn": [
       "Say “é”, the vowel of “les”, and open your mouth a little more.",
       "It is close to the “e” in English “bed”.",
       "Your tongue stays at the front and nothing slides."
     ],
-    "mouths": [["è", "half-open"], ["é", "spread"]],
+    "mouths": [["pré", "e"], ["mère", "ɛ"]],
     "pairs": [["le père", "le pire"], ["la mère", "la mire"], ["elle mange", "il mange"], ["été", "était"]],
     "real": [["père", "pire"]],
     "sounds": {"ɛ": {"said": "i", "fix": "Open your mouth a little more, as in “bed”."}},
@@ -77,18 +86,21 @@
       "“e” before a final consonant that you hear, and “-et” at the end of a word, sound like this too: avec, mer, billet. The lesson “Silent letters” says which ones you hear. Before “ch” said “sh”, or a group such as “cr”, “vr”, “tr” or “pl”, “e” is usually relaxed: recherche, secret, devrais, retrouver, replacer.",
       "“est” (is) is said “è”. “et” (and) is said “é”. In the south of France, many people say “é” for both."
     ],
-    "note": "The app may not notice “é” said instead of “è”, or “i” said for “est”, so compare your recording with Listen as well."
+    "note": "The app may not notice “é” said instead of “è”, or “i” said for “est”, so compare your recording with the French voice."
   },
   {
+    "id": "u-ou",
+    "sign": "u · ou",
+    "example": "tu, tout",
     "group": "Vowels",
     "title": "“u” and “ou”, as in tu and tout",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "English", "Portuguese", "Spanish"],
     "learn": [
       "For “tu”, say “ee” as in “see”, then make a small circle with your lips. First hold the “ee”, and feel your tongue high at the front.",
       "Without moving your tongue, make a small circle with your lips, as for “oo” in “food”. That is the French “u”.",
       "For “ou”, the lips are just as round, but the tongue moves to the back, as in “food”."
     ],
-    "mouths": [["tu", "round"], ["si", "spread"]],
+    "mouths": [["vie", "i"], ["tu", "y"], ["tout", "u"]],
     "pairs": [
       ["dans la rue", "dans la roue"],
       ["c'est sûr", "c'est sourd"],
@@ -100,7 +112,7 @@
       "y": {"said": "u", "fix": "Say “ee”, keep your tongue there, and only round your lips."},
       "u": {"said": "y", "fix": "Pull your tongue back and keep your lips round, as for “oo” in “food”."}
     },
-    "note": "The app may not notice “ou” or “you” said instead of “u” here, so compare your recording with Listen as well.",
+    "note": "The app may not notice “ou” or “you” said instead of “u” here, so compare your recording with the French voice.",
     "say": ["la rue", "la musique", "La lune est belle", "la soupe"],
     "remember": [
       "“u” is usually the “tu” sound: rue, lune, salut. But “au”, “eau” and “eu” are other sounds: beau, deux. After “q” it is almost always silent: qui, musique. But “un” is usually nasal, said through the nose, at the end of a word or before a consonant: un, lundi. So is the “um” of parfum. In album and forum it is said “omme”.",
@@ -109,15 +121,18 @@
     ]
   },
   {
+    "id": "eu",
+    "sign": "eu",
+    "example": "deux, fleur",
     "group": "Vowels",
     "title": "“eu”, as in deux and fleur",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "English", "Portuguese", "Spanish"],
     "learn": [
       "Say “des” and hold the vowel. Now round your lips without moving your tongue: “deux”.",
       "For “fleur”, start from the “e” in “bed” and round your lips. The mouth is a little more open.",
       "Keep the sound the same to the end. It must not slide into another vowel."
     ],
-    "mouths": [["deux", "round"], ["des", "spread"]],
+    "mouths": [["des", "e"], ["deux", "ø"], ["fleur", "œ"]],
     "pairs": [["deux", "des"], ["il pleut", "il plaît"], ["la peur", "la paire"], ["deux", "doux"]],
     "real": [["sœur", "serre"], ["peur", "paire"]],
     "sounds": {
@@ -135,6 +150,9 @@
     ]
   },
   {
+    "id": "o",
+    "sign": "o",
+    "example": "beau, porte",
     "group": "Vowels",
     "title": "“o”, as in beau and porte",
     "hard_for": ["Arabic", "English"],
@@ -143,9 +161,9 @@
       "In English, “oh” slides into “oo”. The French one does not move.",
       "For “porte”, open the circle but keep your lips round, and make the sound short."
     ],
-    "mouths": [["beau", "round"], ["porte", "open, round"]],
+    "mouths": [["beau", "o"], ["porte", "ɔ"]],
     "pairs": [["le pot", "le pou"], ["la folle", "la foule"]],
-    "note": "The app checks the whole phrase here, because it does not hear the difference between the two “o” sounds well. It may also not notice “ou” said instead of “o”, and the slide at the end of an English “oh”, so compare your recording with Listen as well.",
+    "note": "The app checks the whole phrase here, because it does not hear the difference between the two “o” sounds well. It may also not notice “ou” said instead of “o”, and the slide at the end of an English “oh”, so compare your recording with the French voice.",
     "say": ["à gauche", "L'eau est bonne", "Il dort encore", "Il fait trop chaud"],
     "remember": [
       "“eau” is closed, with a small opening of the mouth, and “ô” and “au” usually are: beau, drôle, chaud. But Paul and restaurant are open.",
@@ -155,6 +173,9 @@
     ]
   },
   {
+    "id": "i",
+    "sign": "i",
+    "example": "vie",
     "group": "Vowels",
     "title": "“i”, as in vie",
     "learn": [
@@ -162,12 +183,12 @@
       "Keep the tip of your tongue behind your bottom teeth, and raise the middle close to the top of your mouth.",
       "Keep it short and always the same. It is not the relaxed “i” of “sit”, which you may hear in Quebec."
     ],
-    "mouths": [["vie", "spread"]],
+    "mouths": [["vie", "i"]],
     "pairs": [["le lit", "le lait"], ["le nid", "le nez"], ["assis", "assez"]],
     "real": [["assis", "assez"], ["nid", "nez"]],
     "sounds": {"i": {"said": "e", "fix": "Smile more and raise the middle of your tongue, not the tip."}},
     "extras": {"a": "Leave out this “a”. It is not said here.", "ɛ": "Leave out this “è”. It is not said here.", "e": "Leave out this “é”. It is not said here."},
-    "note": "The app cannot tell a relaxed “i”, as in “sit”, from the French one, so compare your recording with Listen as well.",
+    "note": "The app cannot tell a relaxed “i”, as in “sit”, from the French one, so compare your recording with the French voice.",
     "say": ["la vie", "C'est petit", "Il part samedi", "un taxi"],
     "remember": [
       "It is written “i”, “î” or “y”: vie, île, stylo.",
@@ -175,6 +196,9 @@
     ]
   },
   {
+    "id": "a",
+    "sign": "a",
+    "example": "chat",
     "group": "Vowels",
     "title": "“a”, as in chat",
     "learn": [
@@ -182,11 +206,11 @@
       "Keep the lips relaxed, neither round nor spread.",
       "Say every “a” clearly, even in long words. It never becomes “uh”. In août, the “a” is silent."
     ],
-    "mouths": [["chat", "open"]],
+    "mouths": [["chat", "a"]],
     "pairs": [["la balle", "la belle"], ["la salle", "la selle"], ["la mare", "la mère"]],
     "real": [["salle", "selle"]],
     "sounds": {"a": {"said": "ɛ", "fix": "Open your mouth wider."}},
-    "note": "“ç” is said “s”. The app may not hear one of two “a” in a row, as in “va à”, or notice an open “o” in “pas”, so compare your recording with Listen as well.",
+    "note": "“ç” is said “s”. The app may not hear one of two “a” in a row, as in “va à”, or notice an open “o” in “pas”, so compare your recording with the French voice.",
     "say": ["ma cravate", "Ça ne va pas", "Ça va mal", "Il va à la gare"],
     "remember": [
       "It is written “a”, “à” or “â”: chat, là, pâte.",
@@ -195,20 +219,23 @@
     ]
   },
   {
+    "id": "an",
+    "sign": "an",
+    "example": "blanc",
     "group": "Nasal vowels",
     "title": "“an”, as in blanc",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
     "learn": [
       "“an” is “ah” said through your nose, with no “n”. Open your mouth, with your tongue low and a little back, and your throat relaxed.",
       "Let the air go through your mouth and your nose. To check, hold your nose closed: the sound should change.",
       "Stop before you reach an “n”. Your tongue must not touch the top of your mouth."
     ],
-    "mouths": [["blanc", "open"], ["blond", "round"]],
+    "mouths": [["banc", "ɑ̃"], ["bon", "ɔ̃"]],
     "pairs": [["il est blanc", "il est blond"], ["sans toi", "son toit"], ["sans sel", "son sel"]],
     "real": [["sang", "son"], ["banc", "bon"]],
     "sounds": {"ɑ̃": {"said": "ɔ̃", "fix": "Let the air go through your nose, and open your mouth more, with your lips relaxed."}},
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
-    "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”. The app may not notice “on” or “in” said instead of “an”, and a small “n” at the end, so compare your recording with Listen as well.",
+    "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”. The app may not notice “on” or “in” said instead of “an”, and a small “n” at the end, so compare your recording with the French voice.",
     "say": ["les enfants", "une orange", "Maman attend", "les parents"],
     "remember": [
       "It is written “an”, “am”, “en” or “em”: blanc, chambre, vent, temps, client. But “-ien”, “-yen” and “-éen” usually have the vowel of “vin”: bien, vient, moyen, européen. The “-ent” of ils parlent is silent.",
@@ -217,15 +244,18 @@
     ]
   },
   {
+    "id": "on",
+    "sign": "on",
+    "example": "bon",
     "group": "Nasal vowels",
     "title": "“on”, as in bon",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
     "learn": [
       "“on” is the “eau” of “beau” said through your nose, with no “n”. Make your lips small and round.",
       "Let the air go through your nose as well.",
       "Keep your lips round until the end, and do not finish with an “n”."
     ],
-    "mouths": [["bon", "round"], ["banc", "open"]],
+    "mouths": [["bon", "ɔ̃"], ["banc", "ɑ̃"]],
     "pairs": [["le son", "le sang"], ["c'est long", "c'est lent"], ["son café", "sans café"]],
     "real": [["son", "sans"]],
     "sounds": {"ɔ̃": {"said": "ɑ̃", "fix": "Make the opening of your lips smaller and rounder."}},
@@ -237,18 +267,21 @@
       "Inside a word, before a vowel or when doubled, it is not nasal: téléphone, bonne, pomme.",
       "“Monsieur” is an exception. It is said “meu-sieu”."
     ],
-    "note": "The app may not notice “an” said instead of “on”, and a small “n” or “g” at the end, so compare your recording with Listen as well."
+    "note": "The app may not notice “an” said instead of “on”, and a small “n” or “g” at the end, so compare your recording with the French voice."
   },
   {
+    "id": "in",
+    "sign": "in · un",
+    "example": "vin",
     "group": "Nasal vowels",
     "title": "“in” and “un”, as in vin",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Portuguese", "Spanish"],
     "learn": [
       "“in” is “è” said through your nose, with no “n”. Say “è” like the “e” in “bed”, with your lips slightly spread.",
       "Let the air go through your nose as well.",
       "Do not finish with an “n”."
     ],
-    "mouths": [["vin", "spread"], ["vent", "open"]],
+    "mouths": [["vin", "ɛ̃"], ["vent", "ɑ̃"]],
     "pairs": [["le bain", "le banc"], ["éteindre", "étendre"]],
     "real": [["vin", "vent"], ["teinte", "tente"]],
     "sounds": {
@@ -256,7 +289,7 @@
       "œ̃": {"said": "ɑ̃", "fix": "Close your mouth a little."}
     },
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
-    "note": "The app may not notice “an” said instead of “in”, and a small “n” at the end, so compare your recording with Listen as well.",
+    "note": "The app may not notice “an” said instead of “in”, and a small “n” at the end, so compare your recording with the French voice.",
     "say": ["le train", "un jardin", "demain matin", "un petit cousin"],
     "remember": [
       "It has many spellings: vin, simple, pain, faim, plein, sympa.",
@@ -266,14 +299,18 @@
     ]
   },
   {
+    "id": "nasal-or-not",
+    "sign": "Jean·ne",
+    "topic": "Nasal or not",
     "group": "Nasal vowels",
     "title": "Nasal or not, as in Jean and Jeanne",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Portuguese", "Spanish"],
     "learn": [
       "In “Jean”, the vowel goes through the nose and there is no “n”.",
       "In “Jeanne”, the vowel is normal and you do say the “n”.",
       "This often shows if it is a man or a woman, one person or more."
     ],
+    "mouths": [["Jean", "ɑ̃"], ["Jeanne", "a"]],
     "pairs": [["Jean", "Jeanne"], ["certain", "certaine"], ["il vient", "ils viennent"]],
     "real": [["bon", "bonne"], ["vient", "viennent"]],
     "sounds": {
@@ -289,9 +326,12 @@
       "Inside a word, it is usually not nasal before a vowel or a double “n” or “m”: bonne, année, une, bonheur.",
       "The verb ending “-ent” for “they” is silent, not nasal: ils viennent, ils parlent. In automne, the “m” is silent."
     ],
-    "note": "The app may not notice a small “n” after a nasal vowel, and “in” and “an” mixed up, so compare your recording with Listen as well."
+    "note": "The app may not notice a small “n” after a nasal vowel, and “in” and “an” mixed up, so compare your recording with the French voice."
   },
   {
+    "id": "all-nasals",
+    "sign": "un bon vin",
+    "topic": "All together",
     "group": "Nasal vowels",
     "title": "All together, as in un bon vin blanc",
     "learn": [
@@ -299,7 +339,7 @@
       "“vin”: spread lips. “blanc”: open mouth, relaxed lips. “bon”: small, round lips.",
       "Air goes through your nose every time, and your tongue does not touch the top of your mouth at the end of the vowel."
     ],
-    "mouths": [["vin", "spread"], ["blanc", "open"], ["bon", "round"]],
+    "mouths": [["vin", "ɛ̃"], ["blanc", "ɑ̃"], ["bon", "ɔ̃"]],
     "pairs": [["le bain", "le bon"], ["les bancs", "les bons"], ["le pain", "le pont"]],
     "real": [["vin", "vent"], ["bon", "banc"], ["son", "sans"]],
     "sounds": {
@@ -316,43 +356,53 @@
       "“-ien”, “-yen” and “-éen” are said with “in”: bien, vient, moyen, européen. But client has “an”."
     ],
     "extras": {"d": "", "t": "", "s": "", "k": "", "n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
-    "hard_for": ["Arabic", "English", "Spanish"],
-    "note": "The app may not notice a small “n” after a nasal vowel, and “in” and “an” mixed up, so compare your recording with Listen as well."
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
+    "note": "The app may not notice a small “n” after a nasal vowel, and “in” and “an” mixed up, so compare your recording with the French voice."
   },
   {
+    "id": "silent-letters",
+    "sign": "peti(t)",
+    "topic": "Silent letters",
     "group": "Consonants",
     "title": "Silent letters, as in petit",
     "learn": [
-      "Many letters at the end of a word are not said: petit, grand, trop, beaucoup.",
-      "Add an “e” and the letter comes back: petite, grande.",
+      "Many letters at the end of a word are not said, as in “petit”, “grand” and “trop”.",
+      "Add an “e” and the letter comes back: “petite”, “grande”.",
       "“h” is never said: l'hôtel, l'homme."
     ],
     "pairs": [["français", "française"], ["ouvert", "ouverte"], ["froid", "froide"]],
     "real": [["petit", "petite"], ["ouvert", "ouverte"]],
     "say": ["Il est trop tard", "L'homme est grand", "le petit chat", "Les enfants parlent"],
     "remember": [
-      "The final letters most often said are c, r, f and l, the consonants of “careful”: avec, jour, neuf, il. But not in blanc, banc, tabac, gars, monsieur, gentil, fusil, most longer words in “-er” (parler, premier), or words in “-ail”, “-eil” and “-euil” (travail).",
-      "The plural “s” is silent: chat and chats sound the same. A few words change: you say the “f” in un œuf, but des œufs is “dé-zeu”. “tous” has no “s” sound before words such as les, mes, nos, ces or ceux: tous les jours, tous nos amis. When it stands alone, you usually say it: ils sont tous là.",
-      "The verb ending “-ent” is silent too: ils parlent sounds like il parle.",
+      "The plural “s” is silent: chat and chats sound the same.",
+      "The verb ending “-ent” is silent too: “ils parlent” sounds like “il parle”.",
+      "The letters c, r, f and l, the consonants of “careful”, are often said at the end: avec, jour, neuf, il.",
+      "But c, r, f and l are silent in blanc, banc, tabac, gars, monsieur, gentil, fusil, most longer words in “-er” (parler, premier), and words in “-ail”, “-eil” and “-euil” (travail).",
+      "A few words change: you say the “f” in un œuf, but des œufs is “dé-zeu”. “tous” has no “s” sound before words such as les, mes, nos, ces or ceux: tous les jours, tous nos amis. When it stands alone, you usually say it: ils sont tous là.",
       "“est” (is) is said “è”: the “s” and the “t” are silent. “et” (and) is said “é”.",
       "You also say the last letter of cinq, sept, huit, bus, mars, gaz, sud and maïs, of le sens (but not je sens), and of many words from English, such as foot and test. “fils” (son) is said “fiss”. “pied” is said “pié”."
     ],
-    "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”, with the “an” of “blanc” twice. The app may not notice the last letters of “trop”, “tard” and “petit” said aloud, so compare your recording with Listen as well."
+    "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”, with the “an” of “blanc” twice. The app may not notice the last letters of “trop”, “tard” and “petit” said aloud, so compare your recording with the French voice."
   },
   {
+    "id": "r",
+    "sign": "r",
+    "example": "rue",
     "group": "Consonants",
     "title": "“r”, as in rue",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "Portuguese", "Spanish"],
     "learn": [
       "You make the French “r” at the back of your mouth. Leave the tip of your tongue down, behind your bottom teeth.",
       "Raise the back of your tongue, as if to say “k”, but let the air pass.",
       "Use your voice, so your throat buzzes. To check, put two fingers on your neck: it shakes with “zzz”, not with “sss”. Make a light, soft sound at the back, weaker than when you wash your throat with water. After p, t, k or f, as in “très”, it is mostly air, and that is normal.",
-      "If you speak Arabic, use a light غ and not ر. If you speak Spanish, start from the “j” of “jota” and add your voice. If your “j” is soft, like an English “h”, start from “k” instead."
+      "If you speak Arabic, use a light غ and not ر.",
+      "If you speak Spanish, start from the “j” of “jota” and add your voice. If your “j” is soft, like an English “h”, start from “k” instead."
     ],
+    "mouths": [["roi", "ʁ"]],
     "pairs": [["le riz", "le lit"], ["les rois", "les lois"], ["la mare", "la malle"], ["pour", "pou"]],
     "real": [["roi", "loi"]],
     "sounds": {"ʁ": {"said": "l", "fix": "Keep the tip of your tongue down and use the back."}},
-    "note": "The app may accept an English “r”, a rolled one, or a very weak one at the end, so compare your recording with Listen as well.",
+    "note": "The app may accept an English “r”, a rolled one, or a very weak one at the end, so compare your recording with the French voice.",
     "say": ["la mer", "au revoir", "se reposer", "Je préfère le noir"],
     "extras": {"ʁ": ""},
     "remember": [
@@ -360,17 +410,21 @@
       "It is said at the end of most words that do not end in “-er”: jour, noir, pour.",
       "It is silent at the end of “-er” verbs, such as parler, and of many longer words in “-er”, such as premier and boulanger. It is also silent in monsieur. But you say it in mer, cher, hier, vers, fier, hiver, enfer and super."
     ],
-    "praise": "I heard an “r” in the right place. I cannot tell a French one from an English one, so play your recording and Listen one after the other."
+    "praise": "I heard an “r” in the right place. I cannot tell a French one from an English one, so play your recording and the French voice one after the other."
   },
   {
+    "id": "j-ch",
+    "sign": "j · ch",
+    "example": "Jean, chant",
     "group": "Consonants",
     "title": "“j” and “ch”, as in Jean and chant",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
     "learn": [
       "For “ch”, say “sh”, or start from “s” and pull your tongue back. Push your lips forward.",
       "For “j”, do the same and add your voice, like the “s” in “television”.",
       "Do not start with a “t” or a “d”. The air flows from the beginning."
     ],
+    "mouths": [["chant", "ʃ"]],
     "pairs": [["Jean", "chant"], ["la cage", "la cache"], ["la marge", "la marche"], ["cacher", "casser"]],
     "real": [["Jean", "chant"]],
     "sounds": {"ʒ": {"said": "ʃ"}, "ʃ": {"said": "s", "fix": "Pull your tongue back and push your lips forward."}},
@@ -381,9 +435,12 @@
       "“g” has it before e, i and y: manger, girafe.",
       "“ch” is usually “sh”: chat, dimanche. In a few words it is “k”: orchestre, technique."
     ],
-    "note": "The app may not notice a small “d” before “j” or “t” before “ch”, so compare your recording with Listen as well. Do not whisper, because your voice makes the difference between these sounds and the app may not notice."
+    "note": "The app may not notice a small “d” before “j” or “t” before “ch”, so compare your recording with the French voice. Do not whisper, because only your voice makes these sounds different."
   },
   {
+    "id": "d-t",
+    "sign": "d · t",
+    "example": "dans, temps",
     "group": "Consonants",
     "title": "“d” and “t”, as in dans and temps",
     "learn": [
@@ -392,6 +449,7 @@
       "For “d”, your throat buzzes just before you open. No air goes through your nose, or it becomes “nd”.",
       "Between two vowels, as in “la date”, still touch your teeth fully. Do not let it become the “th” of “this”."
     ],
+    "mouths": [["temps", "t"]],
     "pairs": [["dans", "temps"], ["des doigts", "des toits"], ["la douche", "la touche"]],
     "real": [["vide", "vite"], ["monde", "monte"]],
     "sounds": {"d": {"said": "t"}, "t": {"said": "d"}},
@@ -401,21 +459,25 @@
       "With an “e” after it, you say it: grande, petite.",
       "“th” is just “t”: thé."
     ],
-    "hard_for": ["English", "Spanish"],
-    "note": "The app cannot hear strong air after a consonant, and it may not notice a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice.",
+    "hard_for": ["Chinese", "English", "German", "Spanish"],
+    "note": "The app cannot hear strong air after a consonant, and it may not notice a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because only your voice makes these sounds different.",
     "extras": {
       "n": "",
       "m": "","d": "", "t": "", "i": "Stop on the consonant. There is no “i” after it.", "ʃ": "Say a clean “t” or “d”, with no “ch” or “j” after it.", "ʒ": "Say a clean “t” or “d”, with no “ch” or “j” after it."}
   },
   {
+    "id": "v-f",
+    "sign": "v · f",
+    "example": "vous, fou",
     "group": "Consonants",
     "title": "“v” and “f”, as in vous and fou",
-    "hard_for": ["Arabic", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "Spanish"],
     "learn": [
       "For both, your top teeth touch your bottom lip.",
       "For “f”, only air comes out.",
       "For “v”, your throat buzzes. The lips never touch each other, or it becomes a “b”."
     ],
+    "mouths": [["fer", "f"]],
     "pairs": [
       ["c'est vous", "c'est fou"],
       ["le verre", "le fer"],
@@ -431,7 +493,7 @@
       },
       "f": {"said": "v"}
     },
-    "note": "The app may not notice a “w” said instead of “v”, so compare your recording with Listen as well. Do not whisper, because your voice makes the difference between these sounds and the app may not notice.",
+    "note": "The app may not notice a “w” said instead of “v”, so compare your recording with the French voice. Do not whisper, because only your voice makes these sounds different.",
     "extras": {"i": "Stop on the consonant. There is no “i” after it."},
     "say": ["la vache", "Je vais bien", "Il faut venir", "Deux verres de vin"],
     "remember": [
@@ -441,9 +503,12 @@
     ]
   },
   {
+    "id": "s-z",
+    "sign": "s · z",
+    "example": "poisson, poison",
     "group": "Consonants",
     "title": "“s” and “z”, as in poisson and poison",
-    "hard_for": ["Spanish"],
+    "hard_for": ["Chinese", "German", "Spanish"],
     "learn": [
       "One “s” between two vowels is “z”, as in “maison”. “ss” is “s”, as in “tasse”. For “s”, say a long “sss”. Your throat does not buzz.",
       "For “z”, add your voice, as in “zoo”.",
@@ -452,7 +517,7 @@
     "pairs": [["le poisson", "le poison"], ["ils sont", "ils ont"], ["le dessert", "le désert"]],
     "real": [["poisson", "poison"], ["basse", "base"]],
     "sounds": {"s": {"said": "z"}, "z": {"said": "s"}},
-    "note": "The app may not notice “s” said instead of “z”, or “ch” instead of “s”, so compare your recording with Listen as well. Do not whisper, because your voice makes the difference between these sounds and the app may not notice.",
+    "note": "The app may not notice “s” said instead of “z”, or “ch” instead of “s”, so compare your recording with the French voice. Do not whisper, because only your voice makes these sounds different.",
     "extras": {"i": "Stop on the consonant. There is no “i” after it.", "t": ""},
     "say": ["la maison", "merci", "une tasse", "Le poisson est dans la cuisine"],
     "remember": [
@@ -462,15 +527,19 @@
     ]
   },
   {
+    "id": "p-b",
+    "sign": "p · b",
+    "example": "pain, bain",
     "group": "Consonants",
     "title": "“p” and “b”, as in pain and bain",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
     "learn": [
       "Close your lips for both.",
       "For “p”, your throat does not buzz, and no strong air comes out. A sheet of paper in front of your mouth should hardly move.",
       "For “b”, your throat buzzes just before your lips open. No air goes through your nose, or it becomes “mb”.",
       "Between two vowels, as in “la bouche”, still close your lips fully for “b”."
     ],
+    "mouths": [["bon", "p"]],
     "pairs": [["le pain", "le bain"], ["la poule", "la boule"], ["la pierre", "la bière"]],
     "sounds": {"p": {"said": "b"}, "b": {"said": "p"}},
     "say": ["la bouche", "Je peux payer", "Le bus est parti", "Il part à Paris"],
@@ -479,18 +548,22 @@
       "Before s or t, “b” sounds like “p”: absent, obtenir."
     ],
     "extras": {"n": "", "m": ""},
-    "note": "The app cannot hear strong air after a consonant, and it may not notice a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice."
+    "note": "The app cannot hear strong air after a consonant, and it may not notice a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because only your voice makes these sounds different."
   },
   {
+    "id": "k-g",
+    "sign": "k · g",
+    "example": "classe, glace",
     "group": "Consonants",
     "title": "“k” and “g”, as in classe and glace",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
     "learn": [
       "The back of your tongue touches the top of your mouth for both.",
       "For “k”, open without strong air.",
       "For “g”, your throat buzzes just before you open. No air goes through your nose, or it becomes “ng”.",
       "Between two vowels, as in “la gare”, still stop the air fully for “g”. If the air passes, it sounds like a French “r”."
     ],
+    "mouths": [["classe", "k"]],
     "pairs": [["la classe", "la glace"], ["le camp", "le gant"], ["les coûts", "les goûts"]],
     "real": [["classe", "glace"]],
     "sounds": {"k": {"said": "ɡ"}, "ɡ": {"said": "k"}},
@@ -501,17 +574,21 @@
       "“g” before a, o and u is like the “g” in “go”: gare. Before e and i, you need “gu”: guerre, guitare."
     ],
     "extras": {"i": "Stop on the consonant. There is no “i” after it.", "n": "", "m": "", "ŋ": "", "ɲ": ""},
-    "note": "The app cannot hear strong air after a consonant, and it may not notice a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice."
+    "note": "The app cannot hear strong air after a consonant, and it may not notice a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because only your voice makes these sounds different."
   },
   {
+    "id": "gn",
+    "sign": "gn",
+    "example": "montagne",
     "group": "Consonants",
     "title": "“gn”, as in montagne",
-    "hard_for": ["Arabic"],
+    "hard_for": ["Arabic", "German"],
     "learn": [
       "Press the middle of your tongue against the top of your mouth and let your voice out through your nose.",
       "Let go into the next vowel, or without a vowel at the end of a word, as in “montagne”. It is like the “ny” in “canyon”.",
       "Say it as one sound, not as “g” and then “n”."
     ],
+    "mouths": [["montagne", "ɲ"]],
     "pairs": [["l'agneau", "l'anneau"], ["les règnes", "les reines"], ["peigner", "peiner"]],
     "real": [["règne", "reine"]],
     "sounds": {"ɲ": {"said": "n", "fix": "Press the middle of your tongue against the top of your mouth and let your voice out through your nose."}},
@@ -521,11 +598,15 @@
       "It is written “gn”: Espagne, gagner, champignon.",
       "The “i” of “oignon” is not said: “o-nyon”, with the vowel of “bon” at the end."
     ],
-    "note": "The app may not notice an “n” said instead of “gn”, or a “g” before it, so compare your recording with Listen as well."
+    "note": "The app may not notice an “n” said instead of “gn”, or a “g” before it, so compare your recording with the French voice."
   },
   {
+    "id": "l-m-n",
+    "sign": "l · m · n",
+    "example": "elle, pomme, bonne",
     "group": "Consonants",
     "title": "“l”, “m” and “n”, as in elle, pomme and bonne",
+    "hard_for": ["English", "Portuguese"],
     "learn": [
       "For “l”, the tip of your tongue touches behind your top teeth, even at the end of a word. Do not say it like the “l” in “full”.",
       "For “m”, close your lips and say “mmm”.",
@@ -541,12 +622,15 @@
       "After a vowel, “n” and “m” often only make it nasal: bon, blanc."
     ],
     "sounds": {"l": {"said": "ʁ"}, "m": {"said": "n"}, "n": {"said": "l"}},
-    "note": "The app may not notice “m” and “n” mixed up at the end of a word, so compare your recording with Listen as well."
+    "note": "The app may not notice “m” and “n” mixed up at the end of a word, so compare your recording with the French voice."
   },
   {
+    "id": "clusters",
+    "sign": "tr · pr",
+    "topic": "Two consonants",
     "group": "Consonants",
     "title": "Two consonants together, as in trois and propre",
-    "hard_for": ["Arabic", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "Portuguese", "Spanish"],
     "learn": [
       "Say the two consonants together, with no vowel between them: “trois”, not “te-rois”.",
       "Do not add a vowel at the start either: “station”, not “estation”.",
@@ -558,9 +642,12 @@
       "In everyday speech, this “-re” or “-le” often drops: “quatre livres” becomes “quat' livres”.",
       "The “r” stays at the back of your mouth, even after “t” or “d”: très, prendre."
     ],
-    "note": "The app may not notice a tiny vowel between two consonants, or before “station”, so compare your recording with Listen as well. At the end of a phrase, it asks for the full “-re” or “-le”."
+    "note": "The app may not notice a tiny vowel between two consonants, or before “station”, so compare your recording with the French voice. At the end of a phrase, it asks for the full “-re” or “-le”."
   },
   {
+    "id": "oi",
+    "sign": "oi",
+    "example": "trois",
     "group": "Half-vowels",
     "title": "“oi”, as in trois",
     "learn": [
@@ -572,7 +659,7 @@
     "real": [["toit", "tas"], ["bois", "bas"]],
     "sounds": {"a": {"said": "i", "also": "u", "fix": "Slide from “ou” into a clear “a”."}, "w": {"said": "v", "also": "e", "fix": "Start with tightly round lips, as for “ou”, then slide into a clear “a”."}},
     "extras": {"v": "There is no “v” in “oi”. Slide straight from “ou” into “a”, in one beat."},
-    "note": "The app may not notice an “è” or “o” said instead of the “a” sound of “oi”, or an extra “y” in “soir”, and it does not check “oui” or “Louis” here, so compare your recording with Listen as well.",
+    "note": "The app may not notice an “è” or “o” said instead of the “a” sound of “oi”, or an extra “y” in “soir”, and it does not check “oui” or “Louis” here, so compare your recording with the French voice.",
     "say": ["ce soir", "toi et moi", "C'est pour moi", "Cette voiture est noire"],
     "remember": [
       "“oi” is almost always “wa”: moi, voiture.",
@@ -581,14 +668,18 @@
     ]
   },
   {
+    "id": "ui",
+    "sign": "ui",
+    "example": "nuit",
     "group": "Half-vowels",
     "title": "“ui”, as in nuit",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "English", "German", "Portuguese", "Spanish"],
     "learn": [
       "Say the “u” of “tu”, then slide quickly into “ee” by spreading your lips.",
       "For the “u”, say “ee” and make a small circle with your lips.",
       "Do not move your tongue. If it goes back, “lui” turns into “Louis”."
     ],
+    "mouths": [["tu", "y"], ["vie", "i"]],
     "pairs": [["la cuisine", "la cousine"], ["la muette", "la mouette"], ["la buée", "la bouée"]],
     "real": [["lui", "Louis"]],
     "sounds": {
@@ -602,9 +693,12 @@
       "After “q”, and between “g” and “e” or “i”, the “u” is usually silent: qui, guitare. In juin, it slides into the vowel of “vin”. In Belgium, many people say “ui” with a “w”, but this app asks for the “u”.",
       "Inside a word, “u” before another vowel sound usually slides too: nuage, muette. But not in rue, where the “e” is silent."
     ],
-    "note": "The app may not notice “ou” or “v” said instead of “u” here, so compare your recording with Listen as well."
+    "note": "The app may not notice “ou” or “v” said instead of “u” here, so compare your recording with the French voice."
   },
   {
+    "id": "ill",
+    "sign": "ill",
+    "example": "fille",
     "group": "Half-vowels",
     "title": "“ill”, as in fille",
     "learn": [
@@ -617,7 +711,7 @@
     "sounds": {"j": {"said": "", "also": "l", "fix": "Make a clear “y” here, as in “yes”, and no “l”."},
       "i": {"said": "a", "fix": "Say “ee” here, as in “see”. It does not sound like “eye”."}},
     "extras": {"l": "There is no “l” sound here."},
-    "note": "The app may not notice an “l” said instead of the “y” sound, or a wrong vowel before it, as in “feuilles” and “vieille”, so compare your recording with Listen as well.",
+    "note": "The app may not notice an “l” said instead of the “y” sound, or a wrong vowel before it, as in “feuilles” and “vieille”, so compare your recording with the French voice.",
     "say": ["C'est ma fille", "les feuilles", "la vieille dame", "Elle travaille bien"],
     "remember": [
       "“ill” is usually this sound: fille, famille, billet.",
@@ -626,6 +720,9 @@
     ]
   },
   {
+    "id": "liaison",
+    "sign": "les‿amis",
+    "topic": "Liaison",
     "group": "Putting it together",
     "title": "Liaison, as in les amis",
     "learn": [
@@ -647,28 +744,36 @@
       "Also after short words such as très, sans and dans: très utile. “quand” links with a “t” before il, elle, on and est-ce que: quand il pleut. After verbs such as est or prend, after pas or a plural noun, it is your choice, and more formal: c'est ici. But always link a verb to the pronoun after it: est-il, prend-on, vas-y.",
       "Never link after “et”, after a singular noun, or after a pronoun that follows its verb in a question: un client important, voulez-vous un café ? Some fixed phrases always link: peut-être, comment allez-vous, de temps en temps."
     ],
-    "note": "The app often does not notice a link that you left out or added, so compare your recording with Listen as well."
+    "note": "The app often does not notice a link that you left out or added, so compare your recording with the French voice."
   },
   {
+    "id": "h",
+    "sign": "h",
+    "topic": "The silent “h”",
     "group": "Putting it together",
     "title": "The silent “h”, as in hôtel and haricot",
+    "hard_for": ["German"],
     "learn": [
       "The French “h” is never said. Start directly with the vowel.",
       "Most words link as if the “h” were not there: “l'hôtel”, “les hôtels” with a “z”.",
       "Some words block the link: “les haricots” with no “z”, and “en haut” with no “n” before “haut”. With a “z”, “les héros” (heroes) would become “les zéros”."
     ],
     "pairs": [["les eaux", "les hauts"], ["l'auteur", "la hauteur"]],
-    "say": ["C'est l'hiver", "un homme et une femme", "Les hôtels sont grands", "en haut de la tour"],
+    "say": ["C'est l'hiver", "un homme et une femme", "Les hôtels sont grands", "J'aime les haricots"],
     "remember": [
       "Common words that block the link: haricot, héros, haut, huit, honte, hasard, Hollande. So do onze, oui and yaourt. In dix-huit and vingt-huit, “huit” still links.",
       "Dictionaries mark these words, often with * or ' .",
       "“ch” and “ph” are different: chat, photo."
     ],
-    "note": "The app cannot hear an “h” that you say aloud, and it may not notice a link that you left out or added. Compare your recording with Listen as well."
+    "note": "The app cannot hear an “h” that you say aloud, and it may not notice a link that you left out or added. Compare your recording with the French voice."
   },
   {
+    "id": "linking",
+    "sign": "il‿a",
+    "topic": "Linking a consonant",
     "group": "Putting it together",
     "title": "Linking a consonant, as in il a",
+    "hard_for": ["German"],
     "learn": [
       "When a word ends with a consonant you can hear, it moves to the next vowel.",
       "“il a” is said “i-la”, and “avec elle” is said “a-vè-kèl”.",
@@ -685,14 +790,18 @@
     "guess": false
   },
   {
+    "id": "joining-vowels",
+    "sign": "tu‿as",
+    "topic": "Joining two vowels",
     "group": "Putting it together",
     "title": "Joining two vowels, as in tu as",
+    "hard_for": ["German"],
     "learn": [
       "When one word ends with a vowel sound and the next starts with one, say both without a pause. A silent “e” does not count.",
       "Your voice goes on without stopping: “tu as”, “à Orléans”.",
       "Each vowel keeps its own sound and its own beat."
     ],
-    "note": "The app cannot hear a small pause between words. It may also not notice a consonant that you add between the vowels, or hear one that you did not say, and it may not notice that you left out “eu”. Your own ear decides: your recording should sound like Listen.",
+    "note": "The app cannot hear a small pause between words. It may also not notice a consonant that you add between the vowels, or hear one that you did not say, and it may not notice that you left out “eu”. Your own ear decides: your recording should sound like the French voice.",
     "say": ["Tu as froid", "Il va au marché", "Il a été malade", "J'ai eu mal"],
     "remember": [
       "The French name is “enchaînement vocalique”.",
@@ -702,6 +811,9 @@
     ]
   },
   {
+    "id": "dropped-sounds",
+    "sign": "j’ai",
+    "topic": "Dropped sounds",
     "group": "Putting it together",
     "title": "Dropped sounds, as in j'ai and t'as",
     "learn": [
@@ -717,9 +829,12 @@
       "Everyday only: t'as, t'es, y a, and “i' fait” for “il fait”. Understand them. In an exam, a job interview or formal writing, use the full forms and keep “ne”.",
       "“ce” does it before “est” and “était”: c'est, c'était. Before a masculine noun that starts with a vowel sound, it becomes “cet”: cet ami. With feminine nouns it is always “cette”: cette idée, cette voiture."
     ],
-    "note": "The app may not notice a sound that should be dropped, such as “je ai” for “j'ai”, so compare your recording with Listen as well."
+    "note": "The app may not notice a sound that should be dropped, such as “je ai” for “j'ai”, so compare your recording with the French voice."
   },
   {
+    "id": "dropped-e",
+    "sign": "sam(e)di",
+    "topic": "Dropping the “e”",
     "group": "Putting it together",
     "title": "Dropping the relaxed “e”, as in samedi",
     "learn": [
@@ -738,6 +853,9 @@
     "note": "The app accepts these phrases with or without the “e”. It may not notice “é” said for the “e” of “fenêtre”."
   },
   {
+    "id": "rhythm",
+    "sign": "tu viens ?",
+    "topic": "Rhythm and questions",
     "group": "Putting it together",
     "title": "Rhythm and questions, as in Tu viens ?",
     "learn": [
@@ -751,7 +869,7 @@
       ["Tu pars demain.", "Tu pars demain ?"],
       ["Vous aimez le café.", "Vous aimez le café ?"]
     ],
-    "note": "The app checks the sounds but not the melody or the length of the beats, so compare your recording with Listen.",
+    "note": "The app checks the sounds but not the melody or the length of the beats, so compare your recording with the French voice.",
     "say": ["Je nage", "Tu viens ?", "Je nage à la mer", "Je fais du ski dans les Alpes"],
     "remember": [
       "In speech, the rising voice is often the only sign of a question: “Tu viens ?”.",
@@ -760,9 +878,12 @@
       "“est-ce que” starts a question and is said “ess-ke”. “qu'est-ce que” is said “kess-ke”. The “ke” has the “e” of “le”."
     ],
     "hard_for": ["English"],
-    "praise": "The sounds are right. Now the rhythm and the melody, which I cannot check: play your recording and Listen one after the other."
+    "praise": "The sounds are right. Now the rhythm and the melody, which I cannot check: play your recording and the French voice one after the other."
   },
   {
+    "id": "numbers",
+    "sign": "six, dix",
+    "topic": "Numbers",
     "group": "Reading French",
     "title": "Numbers, as in six, dix and huit",
     "learn": [
@@ -780,9 +901,12 @@
       "In 17, 18 and 19 you hear the “x”: “s” in dix-sept, “z” in dix-huit and dix-neuf.",
       "In sept, the “p” is silent but you say the “t”. In septante, you say the “p” too. In cinq, the “q” is said “k”, but before a consonant many people drop it: cinq minutes."
     ],
-    "note": "The app may not notice an extra sound here, such as the “t” of “huit” said in “huit jours”. It may not hear the “s” of “six” and “dix” at the end of a phrase, and it may not notice “s” said instead of “z” in “dix ans”, or “f” instead of “v” in “neuf ans”. It may also not notice “oui” said for “huit”. Compare your recording with Listen as well."
+    "note": "The app may not notice an extra sound here, such as the “t” of “huit” said in “huit jours”. It may not hear the “s” of “six” and “dix” at the end of a phrase, and it may not notice “s” said instead of “z” in “dix ans”, or “f” instead of “v” in “neuf ans”. It may also not notice “oui” said for “huit”. Compare your recording with the French voice."
   },
   {
+    "id": "plus",
+    "sign": "plus",
+    "topic": "When to say the “s”",
     "group": "Reading French",
     "title": "“plus”: when to say the “s”",
     "learn": [
@@ -803,10 +927,13 @@
       "In everyday speech “ne” is often dropped, so the “s” may be the only difference. “Non plus” has no “s” sound.",
       "After a verb, “plus que” usually has the “s”: il travaille plus que moi. In “de plus en plus”, the first “plus” has a “z”, and the last one can be said with or without the “s”."
     ],
-    "note": "The app often does not hear the “s” at the end of “plus”, so compare your recording with Listen.",
+    "note": "The app often does not hear the “s” at the end of “plus”, so compare your recording with the French voice.",
     "guess": false
   },
   {
+    "id": "x",
+    "sign": "x",
+    "example": "taxi, examen",
     "group": "Reading French",
     "title": "The letter “x”, as in taxi and examen",
     "learn": [
@@ -821,9 +948,12 @@
       "In deux ans, six ans and dix ans, the “x” becomes “z”.",
       "“xc” before “e” or “i” is said “ks”: excellent."
     ],
-    "note": "The app can mix up “ks”, “gz”, “s” and “z” here, so compare your recording with Listen as well."
+    "note": "The app can mix up “ks”, “gz”, “s” and “z” here, so compare your recording with the French voice."
   },
   {
+    "id": "c-g",
+    "sign": "c · g",
+    "example": "cent, gare",
     "group": "Reading French",
     "title": "“c” and “g”, as in cent and gare",
     "learn": [
@@ -839,7 +969,7 @@
       "ʒ": {"said": "ɡ", "fix": "Here “g” is said like the “j” of “je”."},
       "ɡ": {"said": "ʒ", "fix": "Here “g” is said as in “gare”."}
     },
-    "note": "The app may not notice the silent “e” of “pigeon” said aloud, or a small “d” before its “g”, so compare your recording with Listen as well.",
+    "note": "The app may not notice the silent “e” of “pigeon” said aloud, or a small “d” before its “g”, so compare your recording with the French voice.",
     "say": ["La leçon commence", "le pigeon", "C'est un garçon", "Elle mange un gâteau"],
     "remember": [
       "“gu” before “e” or “i” is said like the “g” in “go”, and the “u” is usually silent: guitare, guerre. But you hear it in aiguille.",
@@ -856,6 +986,9 @@
     }
   },
   {
+    "id": "verb-endings",
+    "sign": "-ent",
+    "topic": "Verb endings",
     "group": "Reading French",
     "title": "Verb endings, as in ils parlent",
     "learn": [
@@ -873,6 +1006,6 @@
       "“tu es” is different: you hear the vowel.",
       "“-ons” and “-ont” end with the vowel of “bon”: nous parlons, ils sont, ils font."
     ],
-    "note": "The app may not notice if you say the silent “z” of “allez”, the silent “s” of “français” or an “e” at the end of “parlent”. It may also not notice “è” said for “-er” and “-ez”, so compare your recording with Listen as well."
+    "note": "The app may not notice if you say the silent “z” of “allez”, the silent “s” of “français” or an “e” at the end of “parlent”. It may also not notice “è” said for “-er” and “-ez”, so compare your recording with the French voice."
   }
 ]

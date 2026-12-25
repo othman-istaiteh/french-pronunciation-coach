@@ -118,7 +118,8 @@ def test_wrong_vowel_is_marked_and_explained():
         ("la gare", "langaʁ", "“n” before the “g” of “gare”", "out of your nose"),
         ("le bus", "ləmys", "“bus”", "with no “m” first"),
         ("le pain est bon", "ləpɛ̃nɛbɔ̃", "after the “in” of “pain”", "tongue or lips"),
-        ("Je prends du pain", "ʒəbɑ̃dypɛ̃", "“prends”", "Use only air"),
+        ("Il faut partir", "fopaʁtiʁ", "I did not hear “il”", "only “faut”"),
+        ("Je prends du pain", "ʒəbɑ̃dypɛ̃", "“prends”", "Do not use your voice"),
         ("une question", "ynkɛstʃɔn", "“question”", ""),
         ("Tu as faim", "tafɛ̃", "the “u” of “tu”", "many people say “t'as”"),
         ("un homme", "œ̃hɔm", "link between “un” and “homme”", "The “h” is never said"),
@@ -533,8 +534,30 @@ def test_every_lesson_sound_is_in_its_phrases():
         assert set(lesson.get("sounds", {})) <= phones, lesson["title"]
 
 
+def test_every_word_of_the_lessons_has_a_meaning():
+    meanings = json.loads((STATIC / "meanings.json").read_text(encoding="utf-8"))
+    for lesson in LESSONS:
+        pairs = lesson.get("pairs", []) + lesson.get("real", [])
+        assert {*lesson["say"], *(word for pair in pairs for word in pair)} <= set(meanings), lesson["title"]
+
+
+def test_the_everyday_phrases():
+    situations = json.loads((STATIC / "phrases.json").read_text(encoding="utf-8"))
+    phrases = [phrase for situation in situations for phrase, meaning in situation["say"] if meaning]
+    assert len(phrases) == len(set(phrases)) == 100
+    # The progress of the lessons and the situations is saved under these names.
+    names = [item["id"] for item in [*LESSONS, *situations]]
+    assert len(names) == len(set(names))
+
+
+def test_every_lesson_has_its_own_sign():
+    for key in ("id", "sign", "title"):
+        assert len({lesson[key] for lesson in LESSONS}) == len(LESSONS)
+    assert all(("example" in lesson) != ("topic" in lesson) for lesson in LESSONS)
+
+
 def test_every_real_word_has_two_recordings():
-    """The files are named the way realVoice() in tutorial.js looks for them."""
+    """The files are named the way realVoice() in lessons.js looks for them."""
     wanted = set()
     for word in {word for lesson in LESSONS for pair in lesson.get("real", []) for word in pair}:
         letters = unicodedata.normalize("NFD", word.lower().replace("œ", "oe"))

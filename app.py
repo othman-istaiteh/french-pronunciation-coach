@@ -181,7 +181,7 @@ async def check(text: str, request: Request):
 
 def assess(text: str, audio: np.ndarray) -> dict:
     if len(audio) < SAMPLE_RATE * 0.2:
-        raise HTTPException(422, "That was too short. Record again and speak after pressing the button.")
+        raise HTTPException(422, "That was too short. Press Record, say the phrase, then press Stop.")
     if np.abs(audio).max() < SILENCE:
         raise HTTPException(
             422,
