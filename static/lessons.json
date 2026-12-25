@@ -182,7 +182,7 @@
     "mouths": [["chat", "open"]],
     "pairs": [["la balle", "la belle"], ["la salle", "la selle"], ["la mare", "la mère"]],
     "real": [["salle", "selle"]],
-    "sounds": {"a": {"said": "ɛ̃", "fix": "Open your mouth wider."}},
+    "sounds": {"a": {"said": "ɛ", "fix": "Open your mouth wider."}},
     "note": "“ç” is said “s”. The app can miss one of two “a” in a row, as in “va à”.",
     "say": ["madame", "C'est ma salade", "Ça va mal", "Il va à la gare"],
     "remember": [
