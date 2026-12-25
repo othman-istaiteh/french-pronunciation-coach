@@ -14,7 +14,7 @@ import melody
 
 
 class FakeRecogniser:
-    def transcribe(self, audio):
+    def transcribe(self, audio, text=""):
         return "bɔ̃ʒuʁ"
 
 
@@ -55,6 +55,11 @@ def test_page_is_served(client):
 
 
 def test_check(client):
+    assert post(client).json()["score"] == 100
+
+
+def test_the_recogniser_knows_the_phrase(client, monkeypatch):
+    monkeypatch.setattr(FakeRecogniser, "transcribe", lambda self, audio, text="": text and "bɔ̃ʒuʁ")
     assert post(client).json()["score"] == 100
 
 
@@ -183,7 +188,7 @@ class Listener(FakeRecogniser):
         self.sounds = [(sound, int(time * 50)) for sound, time in zip(sounds, times)]
         self.heard = sounds
 
-    def transcribe(self, audio):
+    def transcribe(self, audio, text=""):
         return self.heard
 
     def listen(self, audio):

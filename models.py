@@ -19,6 +19,7 @@ if not hasattr(sys, "getandroidapilevel"):  # the Android app brings its models 
     from huggingface_hub import hf_hub_download
     from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 
+from phonetics import doubts, split_phones
 
 # A damaged model can load without an error, and then it hears nothing.
 SHA256 = {
@@ -49,6 +50,9 @@ NASAL = "\u0303"  # the tilde of /ɑ̃/, which the recogniser writes as a symbol
 SILENT = "[PAD]"
 # What the recogniser hears, and what may really have been said.
 SWAPS = [("ɑ̃", "ɔ̃"), ("ɔ̃", "ɑ̃"), ("y", "u")]
+# The sounds that the middle layers are asked about. The first one stands for silence or no change.
+SOUNDS = ["", *"a e ɛ i o ɔ u y ø ɑ̃ ɔ̃ ɛ̃ p b t d k ɡ f v s z ʃ ʒ l ʁ m n j w ɥ h".split()]
+SAME_SOUND = {"œ": "ø", "ə": "ø", "œ̃": "ɛ̃", "ɑ": "a", "ɪ": "i", "ŋ": "n", "r": "ʁ", "g": "ɡ"}
 
 
 class Recogniser:
@@ -81,11 +85,24 @@ class Recogniser:
         self.processor = Wav2Vec2Processor.from_pretrained(folder)
         self.model = Wav2Vec2ForCTC.from_pretrained(folder).eval()
         self.symbols = {token: symbol for symbol, token in self.processor.tokenizer.get_vocab().items()}
-        self.checks = read_checks(second_look) if second_look else {}
+        self.read_checks(second_look)
 
-    def transcribe(self, audio: np.ndarray) -> str:
-        """Takes 16 kHz mono audio."""
-        return "".join(self._look_again(*self.listen(with_silence(audio)))).replace("|", " ").strip()
+    def read_checks(self, second_look: Path | None) -> None:
+        self.checks, self.limits = {}, {}
+        if second_look:
+            with np.load(second_look) as saved:
+                self.checks = {name: saved[name] for name in saved.files}
+            # Saved in half the size, but numpy is slow with that.
+            self.checks |= {name: self.checks[name].astype("f4") for name in ("hidden", "sounds")}
+            self.limits = dict(zip(self.checks["doubts"].tolist(), self.checks["limits"].tolist()))
+
+    def transcribe(self, audio: np.ndarray, text: str = "") -> str:
+        """Takes 16 kHz mono audio. With the phrase that should be said, it finds more mistakes and imagines fewer."""
+        sounds, frames = self.listen(with_silence(audio))
+        heard = "".join(self._look_again(sounds, frames)).replace("|", " ").strip()
+        if not (text and heard and self.limits):
+            return heard
+        return " ".join(self._settle_doubts(text, split_phones(heard), frames))
 
     def listen(self, audio: np.ndarray) -> tuple[list[tuple[str, int]], np.ndarray]:
         """The symbols heard, each with the frame where it starts, and what the middle layers hold for each frame."""
@@ -128,16 +145,36 @@ class Recogniser:
                 heard.insert(place, "s")
         return heard
 
+    def _settle_doubts(self, text: str, heard: list[str], frames: np.ndarray) -> list[str]:
+        """Change what was heard where the middle layers clearly hold something else.
+
+        This works in both directions: it finds mistakes that were written as the right sound, and
+        right sounds that were written as a mistake.
+        """
+        found = [doubt for doubt in doubts(text, heard) if doubt[0] in self.limits]
+        lines = [heard] + [heard[:start] + said + heard[end:] for _, start, end, said in found]
+        first, *others = how_well_they_fit(self.sounds_in(frames), [sound_numbers(line) for line in lines])
+        sure = [(fit - first - self.limits[doubt[0]], doubt) for fit, doubt in zip(others, found)]
+        changes = []
+        for margin, (_, start, end, said) in sorted(sure, key=lambda one: -one[0]):
+            if margin > 0 and all(end < other_start or start > other_end for other_start, other_end, _ in changes):
+                changes.append((start, end, said))
+        for start, end, said in sorted(changes, reverse=True):
+            heard = heard[:start] + said + heard[end:]
+        return heard
+
+    def sounds_in(self, frames: np.ndarray) -> np.ndarray:
+        """How likely each of SOUNDS is in each frame."""
+        hidden = np.maximum(frames @ self.checks["hidden"] + self.checks["hidden bias"], 0)
+        scores = hidden @ self.checks["sounds"] + self.checks["sounds bias"]
+        scores = np.exp(scores - scores.max(axis=1, keepdims=True))
+        return scores / scores.sum(axis=1, keepdims=True)
+
     def _check(self, name: str, frames: np.ndarray, limit: int) -> bool:
         if name not in self.checks:
             return False
         bias, weights = self.checks[name][0], self.checks[name][1:]
         return bool((frames @ weights + bias).max() > limit)
-
-
-def read_checks(path: Path) -> dict[str, np.ndarray]:
-    with np.load(path) as saved:
-        return {name: saved[name] for name in saved.files}
 
 
 def with_silence(audio: np.ndarray) -> np.ndarray:
@@ -151,6 +188,37 @@ def speech_at_edges(audio: np.ndarray) -> tuple[bool, bool]:
     loudness = np.sqrt((frames**2).mean(axis=1))
     speech = loudness > 0.06 * loudness.max(initial=0)
     return bool(speech[:2].any()), bool(speech[-2:].any())
+
+
+def sound_numbers(phones: list[str]) -> list[int]:
+    """Places in SOUNDS. Sounds that are not in it are left out."""
+    phones = [part for phone in phones for part in (["n", "j"] if phone == "ɲ" else [SAME_SOUND.get(phone, phone)])]
+    return [SOUNDS.index(phone) for phone in phones if phone in SOUNDS]
+
+
+def how_well_they_fit(sounds_in: np.ndarray, lines: list[list[int]]) -> list[float]:
+    """The logarithm of how likely each line of sounds is, summed over every way to spread it over the frames (CTC)."""
+    longest = max(map(len, lines))
+    # Each line becomes: nothing, first sound, nothing, second sound, nothing...
+    states = np.zeros((len(lines), 2 * longest + 1), dtype=int)
+    for state, line in zip(states, lines):
+        state[1 : 2 * len(line) : 2] = line
+    may_skip = np.zeros(states.shape, dtype=bool)  # the "nothing" between two sounds, unless they are the same
+    may_skip[:, 3::2] = states[:, 3::2] != states[:, 1:-2:2]
+    now = np.zeros(states.shape)
+    now[:, :2] = 1
+    total = np.zeros(len(lines))
+    for frame, likely in enumerate(sounds_in[:, states]):
+        if frame:
+            before = now.copy()
+            now[:, 1:] += before[:, :-1]
+            now[:, 2:] += before[:, :-2] * may_skip[:, 2:]
+        now *= likely
+        size = now.sum(axis=1, keepdims=True) + 1e-300
+        now /= size
+        total += np.log(size[:, 0])
+    ends = [now[i, max(0, 2 * len(line) - 1) : 2 * len(line) + 1].sum() for i, line in enumerate(lines)]
+    return list(total + np.log(np.array(ends) + 1e-300))
 
 
 def around(frames: np.ndarray, frame: int) -> np.ndarray:

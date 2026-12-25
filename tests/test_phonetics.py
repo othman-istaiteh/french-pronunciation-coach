@@ -14,6 +14,7 @@ from phonetics import (
     align,
     assess,
     compare,
+    doubts,
     for_voice,
     spellings,
     split_phones,
@@ -857,3 +858,32 @@ def test_only_some_h_block_a_link(text, blocks):
     said = "".join(sum((word["phones"] for word in text_to_words(text)), []))
     said = said.replace("tʁɛ̃", "tʁɛ̃n")
     assert ("blocks it" in str(assess(text, said))) == blocks
+
+
+@pytest.mark.parametrize(
+    "text, heard, name, changed",
+    [
+        ("un restaurant italien", "œ̃ʁɛstoʁɑ̃italjɛ̃", "+t vowel", "œ̃ʁɛstoʁɑ̃titaljɛ̃"),
+        ("un café et une bière", "œ̃kafeynbjɛʁ", "+t vowel", "œ̃kafetynbjɛʁ"),  # one "é" for the two that meet
+        ("Ça fait vingt euros", "safɛvɛ̃tøʁo", "-t vowel", "safɛvɛ̃øʁo"),
+        ("T'as compris ?", "takɔ̃pʁi", "+s end", "takɔ̃pʁis"),
+        ("les amis", "lezami", "z>s", "lesami"),
+        ("C'est important", "sɛtɛ̃pɔʁtɑ̃", "ɛ̃>im", "sɛtimpɔʁtɑ̃"),
+        ("la rue", "laʁu", "another sound", "laʁy"),
+        ("le soir", "ləswa", "missing or extra", "ləswaʁ"),
+    ],
+)
+def test_what_else_may_have_been_said(text, heard, name, changed):
+    heard = split_phones(heard)
+    found = ["".join(heard[:start] + said + heard[end:]) for n, start, end, said in doubts(text, heard) if n == name]
+    assert unicodedata.normalize("NFD", changed) in found
+
+
+def test_no_likely_mistakes_where_much_was_different():
+    names = {name for name, *_ in doubts("un restaurant italien", split_phones("œ̃ʁɛstlibjɛ̃"))}
+    assert names == {"another sound", "missing or extra"}
+
+
+def test_the_last_letter_of_a_name_may_be_said():
+    names = {name for name, *_ in doubts("Je vais à Saint-Tropez", split_phones("ʒəvɛasɛ̃tʁope"))}
+    assert "+z end" not in names

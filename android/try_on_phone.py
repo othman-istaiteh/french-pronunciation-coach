@@ -84,7 +84,7 @@ def say_and_check():
             flush=True,
         )
         scores.append(result["score"])
-        assert result["heard"].replace(" ", "") == phonemes(here.transcribe(read_wav(wav)))
+        assert result["heard"].replace(" ", "") == phonemes(here.transcribe(read_wav(wav), phrase))
     assert sum(scores) / len(scores) >= 85
 
 

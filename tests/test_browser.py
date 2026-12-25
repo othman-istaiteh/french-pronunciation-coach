@@ -57,7 +57,7 @@ class FakeRecogniser:
         self.recordings = []
         self.hears = PERFECT
 
-    def transcribe(self, audio):
+    def transcribe(self, audio, text=""):
         self.recordings.append(audio)
         return self.hears
 

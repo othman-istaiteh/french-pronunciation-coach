@@ -29,7 +29,7 @@ class Recogniser(models.Recogniser):
             str(folder / "recogniser.onnx"), options, providers=["CPUExecutionProvider"]
         )
         self.symbols = json.loads((folder / "symbols.json").read_text(encoding="utf-8"))
-        self.checks = models.read_checks(second_look)
+        self.read_checks(second_look)
 
     def _run(self, audio: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         audio = (audio - audio.mean()) / np.sqrt(audio.var() + 1e-7)  # as in the preprocessor of the full model

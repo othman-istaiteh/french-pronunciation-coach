@@ -60,10 +60,15 @@ def results(models):
     rows = []
     for row in csv.DictReader(PHRASES.open(encoding="utf-8")):
         audio = say(voice, row["said"] or for_voice(row["phrase"]))
-        result = assess(row["phrase"], recogniser.transcribe(audio))
+        result = check_recording(recogniser, row["phrase"], audio)
         marked = {p["phone"] for w in result["words"] for p in w["phones"] if p["status"] != "good"}
         rows.append({**row, **result, "marked": marked})
     return rows
+
+
+def check_recording(recogniser, phrase, audio):
+    """As the app does it."""
+    return assess(phrase, recogniser.transcribe(audio, phrase))
 
 
 def say(voice, text, length=1):
@@ -99,7 +104,7 @@ def test_typical_accents(models):
 
     def check(phrase, ipa):
         if ipa not in checked:  # [[...]] makes the voice say exactly these sounds
-            checked[ipa] = assess(phrase, recogniser.transcribe(say(voice, f"[[{ipa}]]")))
+            checked[ipa] = check_recording(recogniser, phrase, say(voice, f"[[{ipa}]]"))
         return checked[ipa]
 
     def marked(result, sound):
@@ -135,7 +140,7 @@ def test_the_everyday_phrases(models):
     recogniser, voice = models
     failed = []
     for phrase, _ in everyday_phrases():
-        result = assess(phrase, recogniser.transcribe(say(voice, for_voice(phrase), LISTEN)))
+        result = check_recording(recogniser, phrase, say(voice, for_voice(phrase), LISTEN))
         left_out = [w for w in result["words"] if w["phones"] and all(p["status"] == "missing" for p in w["phones"])]
         if result["score"] < 85 or result["extras"] or left_out:
             failed.append((phrase, result["heard"], result["score"]))
@@ -183,13 +188,13 @@ def test_mistakes_in_the_lesson_phrases(models):
     rows = list(csv.DictReader(MISTAKES.open(encoding="utf-8")))
     missed = []
     for row in rows:
-        result = assess(row["phrase"], recogniser.transcribe(say(voice, f"[[{row['said']}]]", LISTEN)))
+        result = check_recording(recogniser, row["phrase"], say(voice, f"[[{row['said']}]]", LISTEN))
         phones = [p for word in result["words"] for p in word["phones"]]
         if not result["extras"] and all(p["status"] == "good" for p in phones):
             missed.append(row)
             print(f"MISSED {row['mistake']}  {row['phrase']}  said /{row['said']}/  heard /{result['heard']}/")
     print(f"{len(rows) - len(missed)} of {len(rows)} mistakes in the lesson phrases were marked")
-    assert len(missed) <= 0.2 * len(rows)
+    assert len(missed) <= 0.13 * len(rows)
 
 
 @pytest.mark.parametrize("phrase", ["Il ne travaille plus ici", "Je ne mange plus de pain", "Il n'y a plus de lait"])
@@ -198,7 +203,7 @@ def test_the_s_of_plus_is_heard(models, phrase):
     silent = "".join("".join(s) for s in voice.voice.phonemize(for_voice(phrase)))
     silent = re.sub(r"(pl[ˈˌ]?y)[sz]?", r"\1", silent)
     spoken = re.sub(r"(pl[ˈˌ]?y)", r"\1s", silent)
-    extras = [assess(phrase, recogniser.transcribe(say(voice, f"[[{ipa}]]")))["extras"] for ipa in (silent, spoken)]
+    extras = [check_recording(recogniser, phrase, say(voice, f"[[{ipa}]]"))["extras"] for ipa in (silent, spoken)]
     assert [[extra["phone"] for extra in found] for found in extras] == [[], ["s"]]
 
 
@@ -218,7 +223,7 @@ def test_lesson_phrases(models, lesson):
         sound_by_sound = right.replace("nj", "ɲ") if "ɲ" in sounds else right
         for sound in ["", *(sound for sound in sounds if sound in sound_by_sound)]:
             ipa = sound_by_sound.replace(sound, sounds[sound]["said"]) if sound else right
-            result = assess(phrase, recogniser.transcribe(say(voice, f"[[{ipa}]]", LISTEN)))
+            result = check_recording(recogniser, phrase, say(voice, f"[[{ipa}]]", LISTEN))
             phones = [p for word in result["words"] for p in word["phones"]]
             marked = {p["phone"] for p in phones if p["phone"] in sounds and p["status"] != "good"}
             assert marked == ({sound} if sound else set()), f"{phrase}: heard /{result['heard']}/"
@@ -234,11 +239,12 @@ def test_lesson_pairs(models, lesson):
         if pair[0].strip(".") == pair[1].strip(" ?"):
             continue  # a statement and a question: only the melody differs
         for word, other in (pair, pair[::-1]):
-            heard = recogniser.transcribe(say(voice, for_voice(word), LISTEN))
+            audio = say(voice, for_voice(word), LISTEN)
             if lesson["id"] == "fast-french":  # "chais pas" is also accepted for "je sais pas"
-                assert heard != recogniser.transcribe(say(voice, for_voice(other), LISTEN)), pair
+                assert recogniser.transcribe(audio) != recogniser.transcribe(say(voice, for_voice(other), LISTEN)), pair
             else:
-                assert assess(word, heard)["score"] > assess(other, heard)["score"], f"{word}: heard /{heard}/"
+                right, wrong = (check_recording(recogniser, text, audio) for text in (word, other))
+                assert right["score"] > wrong["score"], f"{word}: heard /{right['heard']}/"
 
 
 def test_nothing_is_reported_to_the_makers_of_the_libraries(tmp_path):
