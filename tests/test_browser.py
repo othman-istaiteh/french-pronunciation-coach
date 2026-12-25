@@ -609,7 +609,7 @@ def test_real_people_say_the_words(page):
             word.click()
         assert answer.value.ok
         heard.add(answer.value.url.rsplit("/", 1)[1])
-        page.wait_for_function("!busy")  # a press while a sound starts does nothing
+        expect(page.locator("#next")).to_be_enabled()  # a press while a sound starts does nothing
         expect(page.locator("#message")).to_be_empty()  # the browser can play it
     assert heard == {f"sang-{number}.mp3" for number in range(1, 5)}
 
@@ -618,7 +618,7 @@ def test_real_people_say_the_words(page):
         with page.expect_response(lambda response: "/voices/" in response.url) as answer:
             page.get_by_role("button", name=name, exact=True).click()
         assert answer.value.ok and f"/{file}" in answer.value.url
-        page.wait_for_function("!busy")
+        expect(page.locator("#next")).to_be_enabled()
 
     open_lesson(page, "in", "hear")  # a word with fewer recordings than the others
     word = page.get_by_role("button", name="vent wind", exact=True)
@@ -628,7 +628,7 @@ def test_real_people_say_the_words(page):
             word.click()
         assert answer.value.status in (200, 304)  # Firefox asks again for a file it has: "not modified"
         heard.append(answer.value.url.rsplit("/", 1)[1])
-        page.wait_for_function("!busy")  # a press while a sound starts does nothing
+        expect(page.locator("#next")).to_be_enabled()  # a press while a sound starts does nothing
         expect(page.locator("#message")).to_be_empty()
     assert sorted(heard) == ["vent-1.mp3", "vent-1.mp3", "vent-2.mp3", "vent-2.mp3"]
 
