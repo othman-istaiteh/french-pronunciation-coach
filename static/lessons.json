@@ -592,7 +592,7 @@
       "i": {"said": "e", "fix": "Say a clear “i”, with your lips spread."}
     },
     "extras": {"t": "", "e": "Leave out this “é”. It is not said here."},
-    "say": ["ta cuisine", "C'est lui", "Il est minuit", "Je suis en Suisse"],
+    "say": ["ta cuisine", "C'est lui", "Il fait nuit", "Je suis en Suisse"],
     "remember": [
       "It is written “ui”: huit, cuisine, depuis.",
       "After “q”, and between “g” and “e” or “i”, the “u” is usually silent: qui, guitare. In juin, it slides into the vowel of “vin”. In Belgium, many people say “ui” with a “w”, but this app asks for the “u”.",
