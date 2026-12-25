@@ -446,8 +446,8 @@ def assess(text: str, heard_ipa: str) -> dict:
     return best
 
 
-# Sounds the recogniser marks wrongly more often than others: 7 to 10% of the time on
-# 904 recordings of French volunteers, against 4% for all sounds together.
+# When a lesson has several mistakes to choose from, these sounds come last: the recogniser
+# marked them more often than others on 904 recordings of French volunteers.
 UNSURE = {"y", "ø", "ɔ", "ɛ̃", "œ̃", "ɑ̃", "ʃ", "ɲ"}
 
 
@@ -898,7 +898,9 @@ def _swallows_its_y(words: list[dict], word: int) -> bool:
     text, before = (_letters(words[i]["text"]).replace("’", "'") if i >= 0 else "" for i in (word, word - 1))
     following = _letters(words[word + 1]["text"]) if word + 1 < len(words) else ""
     return (
-        text in ("y", "n'y") and re.search(r"(^|il|elle|on|ça)$", before) and re.match(r"(a|av.*|aur.*|en)$", following)
+        text in ("y", "n'y")
+        and re.search(r"(^|il|elle|on|ça)$", before)
+        and re.match(r"(a|av.*|aur.*|ait|e[uû]t|en)$", following)
     )
 
 
@@ -972,12 +974,21 @@ def _is_a_small_e(problem: dict) -> bool:
     return small and not problem["what"].lower().startswith("in “le”")
 
 
+def _is_often_imagined(problem: dict) -> bool:
+    """French volunteers get these as often as foreigners do: 16 and 12 times in 100 sentences.
+
+    They are an added sound, a lost consonant, and a consonant that nobody mixes up with the right one.
+    Other mistakes are marked 22 times in 100 sentences for the volunteers, and 60 times for foreigners.
+    """
+    phone, heard = problem["phone"], problem.get("heard")
+    if problem["status"] == "extra":
+        return True
+    return not _is_vowel(phone) and phone not in "jwɥʁ" and (phone, heard) not in _BETTER
+
+
 def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
     """The one thing to work on first: a clear mistake before a near miss, then the one made most often."""
-    problems = [m for m in marks if m["status"] not in ("good", "")] + [
-        e | {"status": "extra", "unsure": e["phone"] in ("l", "ʁ") or "Say them without it" in e["advice"]}
-        for e in extras  # these two are often not real
-    ]
+    problems = [m for m in marks if m["status"] not in ("good", "")] + [e | {"status": "extra"} for e in extras]
     if not problems:
         return []
     often = Counter(p["advice"] for p in problems)
@@ -989,9 +1000,10 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
             {p["phone"], p.get("heard")} != {"y", "u"},  # native speakers hardly ever get this one
             p["status"] == "close",
             _is_a_small_e(p),
+            _is_often_imagined(p),
             p["advice"] == _LEAVE_IT_OUT,
             -often[p["advice"]],
-            p["unsure"],
+            p.get("unsure", False),
         ),
     )
-    return [{key: first[key] for key in ("phone", "what", "advice", "unsure")}]
+    return [{key: first[key] for key in ("phone", "what", "advice")} | {"unsure": _is_often_imagined(first)}]

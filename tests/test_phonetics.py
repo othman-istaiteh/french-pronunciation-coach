@@ -71,7 +71,7 @@ def test_wrong_vowel_is_marked_and_explained():
         ("Maman chante", "mamaʃɑ̃t", "a normal vowel or an “n”", "through your nose"),
         ("Il est blanc", "ilɛblɔ̃", "I heard “on”", "through your nose"),
         ("Ils disent bonjour", "ildizebɔ̃ʒuʁ", "ending of “disent”", "silent"),
-        ("C'est un taxi", "sɛtœtasi", "In “taxi”", "“k”"),
+        ("C'est un taxi", "sɛtœ̃tasi", "In “taxi”", "“k”"),
         ("la ville", "labil", "It should be “v”", "Your lips must not close"),
         ("je mange", "dʒəmɑ̃ʒ", "“d” before the “j”", "from the start"),
         ("Ils prennent", "ilpʁɛ", "“n” at the end of “prennent”", "Only the letters “-ent”"),
@@ -622,3 +622,16 @@ def test_any_symbol_of_the_recogniser_gives_an_answer():
         for i, symbol in itertools.product(range(len(sounds)), symbols):
             assess(text, "".join([*sounds[:i], symbol, *sounds[i + 1 :]]))
             assess(text, "".join([*sounds[:i], symbol, *sounds[i:]]))
+
+
+@pytest.mark.parametrize(
+    ("text", "heard", "unsure"),
+    [
+        ("Tu as raison", "tuaʁɛzɔ̃", False),  # "ou" for "u": French speakers hardly ever get this one
+        ("le chat est là", "ləʃatɛla", True),  # an added consonant
+        ("C'est ma sœur", "sɛmaœʁ", True),  # a lost consonant
+        ("un beau livre", "œ̃volivʁ", False),  # "v" for "b", which many learners mix up
+    ],
+)
+def test_a_tip_that_is_often_wrong_says_so(text, heard, unsure):
+    assert assess(text, heard)["tips"][0]["unsure"] is unsure
