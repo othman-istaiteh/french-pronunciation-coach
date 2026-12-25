@@ -185,15 +185,14 @@ function drawHome() {
 
   const all = lessons.flatMap(starsOf);
   const last = byId(progress.last?.id);
-  const goOn = last && progress.last.step !== "Remember";
+  const goOn = last && progress.last.step !== "Remember" && starsOf(last).includes(false);
   const order = inOrder();
   const unfinished = [...order.slice(order.indexOf(last) + 1), ...order].find((item) => starsOf(item).includes(false));
   const next = goOn ? last : unfinished || (last && following(last)) || order[0];
   const steps = stepsOf(next);
   let at = goOn ? steps.indexOf(progress.last.step) : 0;
-  const guessed = steps[at] === "Guess" && progress.lessons[next.id]?.guess;
-  const saidAll = steps[at] === "Say" && next.say.every((text) => saidWell(next, text));
-  if (goOn && (guessed || saidAll)) at += 1; // that step is done
+  if (steps[at] === "Guess" && progress.lessons[next.id]?.guess) at += 1; // that step is done
+  if (steps[at] === "Say" && next.say.every((text) => saidWell(next, text))) at += 1;
   $("continue").textContent = `${!last && !count(all) ? "Start" : starsOf(next).includes(false) || goOn ? "Continue" : "Practise again"}: ${next.title}`;
   $("continue").href = address(next, steps[at]);
   $("total").textContent = count(all) ? `You have ${count(all) === all.length ? "all" : `${count(all)} of`} ${all.length} stars${count(all) === all.length ? ". Well done!" : "."}` : "Win up to three stars in each lesson: for guessing well, for your first good phrase and for all the phrases.";
@@ -471,7 +470,7 @@ function renderLesson(result) {
     if (!good) mine.missed = lessonPhrase;
     else if (missedBefore) delete mine.missed;
   });
-  drawNewStar($("star"), stars, good && missedBefore && (lesson.sounds || !result.tips.length) ? "You missed it before, and this time you got it." : "");
+  drawNewStar($("star"), stars, good && missedBefore && !text.startsWith("Nearly there") && (lesson.sounds || !result.tips.length) ? "You missed it before, and this time you got it." : "");
   if (stars && count(starsOf(lesson)) === stars) { // the first star lights the sign, which may be off the screen
     const sign = $("sign").cloneNode(true);
     sign.removeAttribute("id");

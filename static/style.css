@@ -42,7 +42,7 @@ button, .button { padding: 12px 16px; font: inherit; font-weight: 600; text-alig
 button:disabled { opacity: .45; cursor: default; }
 .phrases button[aria-pressed="true"]:disabled { opacity: 1; } /* it is read aloud now */
 .main { color: var(--on-accent); background: var(--accent); }
-#record.recording { background: var(--bad); border-color: var(--bad); }
+#record.recording { color: var(--on-accent); background: var(--bad); border-color: var(--bad); }
 
 /* The first page */
 #start { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); align-items: end; gap: 16px; }
@@ -107,7 +107,7 @@ figcaption span { display: block; font-size: .9rem; }
 .said .french::after { content: " ✓" / " said well"; color: var(--good); }
 .muted { color: var(--muted); }
 .new-star { margin: 12px 0; font-weight: 600; }
-.new-star .plate { display: inline-grid; min-width: 76px; min-height: 52px; margin: 0 12px 0 0; animation: none; }
+.new-star .plate { display: inline-grid; min-width: 76px; min-height: 52px; margin: 0 12px 0 0; }
 .new-star .plate::before { content: attr(data-sign); }
 .new-star span:not(.plate) { display: inline-block; color: var(--star); font-size: 1.6rem; line-height: 1; animation: pop .5s ease-out; }
 @keyframes pop { from { transform: scale(0) rotate(-90deg); } 70% { transform: scale(1.5); } }
@@ -127,6 +127,7 @@ figcaption span { display: block; font-size: .9rem; }
   #actions { position: sticky; top: 0; bottom: 0; z-index: 1; margin-block: -8px; padding-block: 8px; background: var(--card); }
 }
 #actions button { flex: 1 1 auto; }
+@media (max-width: 26em) { #actions { gap: 8px; } #actions button { padding-inline: 8px; } } /* one row on most phones */
 #message { min-height: 1.5em; margin: 12px 0 0; color: var(--muted); }
 #message.error { color: var(--bad); }
 #home:not([hidden]) ~ #message { order: -1; margin: 0 0 12px; }

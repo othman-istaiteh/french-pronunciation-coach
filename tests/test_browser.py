@@ -21,6 +21,8 @@ from test_app import tone
 
 import app as server
 
+LESSONS = Path(__file__).parent.parent / "static/lessons.json"
+
 pytestmark = pytest.mark.browser
 
 PHRASE = "Demain matin"
@@ -448,24 +450,38 @@ def test_letters_with_accents(page):
     expect(page.locator("#text")).to_be_focused()
 
 
+def plain(word):
+    """The name of its recording."""
+    word = unicodedata.normalize("NFD", word.lower().replace("œ", "oe"))
+    return "".join(letter for letter in word if not unicodedata.combining(letter))
+
+
 def test_the_listening_game(page):
     page.click("header >> text=Lessons")
     page.click("#play-game")
-    names = []
+    missed = []
     for number in range(1, 11):
         expect(page.locator("#round .muted")).to_contain_text(f"{number} of 10")
         with page.expect_response(lambda response: "/voices/" in response.url) as answer:
             page.get_by_role("button", name="Play", exact=True).click()
         assert answer.value.ok
-        names.append(answer.value.url)
-        page.locator("#round .pair button").first.click()
+        pair = page.locator("#round .pair button")
+        words = [pair.nth(i).inner_text().split("\n")[0].strip() for i in (0, 1)]
+        said = re.search(r"/voices/(.+)-\d", answer.value.url)[1]
+        if plain(words[0]) != said:  # the first word is pressed, so this one is wrong
+            missed.append(words)
+        pair.first.click()
         if number < 10:
             page.get_by_role("button", name="Another one").click()
     result = page.locator("#round [role=status]").last
     expect(result).to_contain_text("of 10")
     right = int(re.search(r"You got (\d+)", result.inner_text())[1])
     assert progress(page).get("best", 0) == right
-    expect(result.locator("a")).to_have_count(page.locator("#round li").count())
+    assert right == 10 - len(missed)
+    lessons = {lesson["id"]: lesson.get("real", []) for lesson in json.loads(LESSONS.read_text(encoding="utf-8"))}
+    links = [link.get_attribute("href").split("/")[2] for link in result.locator("a").all()]
+    assert all(any(sorted(words) in map(sorted, lessons[name]) for name in links) for words in missed)
+    assert all(any(sorted(words) in map(sorted, lessons[name]) for words in missed) for name in links)
     page.get_by_role("button", name="Play again").click()
     expect(page.locator("#round .muted")).to_contain_text("1 of 10")
 
@@ -781,7 +797,7 @@ def test_a_lesson_names_the_r_that_was_read_aloud(page, recogniser):
 
 
 def test_the_mouth_pictures_show_the_tongue_in_every_lesson_that_has_them(page):
-    lessons = json.loads((Path(__file__).parent.parent / "static/lessons.json").read_text(encoding="utf-8"))
+    lessons = json.loads(LESSONS.read_text(encoding="utf-8"))
     with_pictures = [lesson for lesson in lessons if "mouths" in lesson]
     assert len(with_pictures) == 21
     for lesson in with_pictures:
@@ -887,3 +903,102 @@ def test_a_lesson_does_not_ask_to_type_an_accent(page, recogniser):
     record(page, 0.5)
     expect(page.locator("#tips")).to_contain_text("The “e” is silent.")
     expect(page.locator("#tips")).not_to_contain_text("type the accent")
+
+
+CONTRAST = """(id) => {
+  const light = (color) => {
+    const [r, g, b] = color.match(/[\\d.]+/g).map((x) => x / 255).map((x) => (x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b + 0.05;
+  };
+  const style = getComputedStyle(document.getElementById(id));
+  const [a, b] = [light(style.color), light(style.backgroundColor)];
+  return Math.max(a, b) / Math.min(a, b);
+}"""
+
+
+@pytest.mark.parametrize("colors", ["light", "dark"])
+def test_stop_can_be_read_after_a_good_try(page, recogniser, colors):
+    page.emulate_media(color_scheme=colors)
+    open_lesson(page, "relaxed-e", "say")
+    recogniser.hears = "lə livʁ"
+    record(page, 0.5)
+    expect(page.locator("#star")).to_contain_text("A new star!")
+    wait_until(page, "performance.now() - answeredAt > 800")
+    page.click("#record")
+    expect(page.locator("#record")).to_have_text("Stop")
+    assert page.evaluate(CONTRAST, "record") >= 4.5
+
+
+@pytest.mark.parametrize("size", [(320, 568), (360, 640), (1280, 560)])
+def test_record_stays_on_the_screen_below_the_score(page, recogniser, size):
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    open_lesson(page, "silent-letters", "say")
+    recogniser.hears = "il ɛ tʁɔp taʁ"
+    record(page, 0.5)
+    score, buttons = page.locator("#score").bounding_box(), page.locator("#actions").bounding_box()
+    assert 0 <= buttons["y"] and buttons["y"] + buttons["height"] <= size[1] + 1
+    assert buttons["height"] < 80  # one row
+    assert score["y"] >= buttons["y"] + buttons["height"] or score["y"] + score["height"] <= buttons["y"]
+
+
+def test_praise_after_a_miss_is_for_the_same_phrase(page, recogniser):
+    again = "You missed it before, and this time you got it."
+    open_lesson(page, "e-acute", "say")
+    page.click("text=la clé")
+    recogniser.hears = "la kli"
+    record(page, 0.5)
+    recogniser.hears = "la klɛ"  # close is good enough, but not worth this praise
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text("Nearly there")
+    expect(page.locator("#star")).not_to_contain_text(again)
+    recogniser.hears = "la kli"
+    record(page, 0.5)
+    recogniser.hears = "la kle"
+    record(page, 0.5)
+    expect(page.locator("#star")).to_contain_text(again)
+    recogniser.hears = "la kli"
+    record(page, 0.5)
+    page.click("text=la télé")
+    recogniser.hears = "la tele"
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_be_visible()
+    expect(page.locator("#star")).not_to_contain_text(again)
+
+
+def test_continue_skips_all_that_is_done(page):
+    phrases = {lesson["id"]: lesson["say"] for lesson in json.loads(LESSONS.read_text(encoding="utf-8"))}
+
+    def offered(last, **mine):
+        saved = {"last": {"id": "relaxed-e", "step": last}, "lessons": {"relaxed-e": mine}}
+        page.evaluate("(progress) => localStorage.setItem('progress', JSON.stringify(progress))", saved)
+        page.goto(page.url.split("#")[0] + "#/")
+        page.reload()
+        return page.get_attribute("#continue", "href")
+
+    everything = phrases["relaxed-e"]
+    assert offered("Say", said=everything) == "#/lesson/relaxed-e/remember"
+    assert offered("Say", said=everything[:1], guess=True) == "#/lesson/relaxed-e/say"
+    assert "relaxed-e" not in offered("Learn", said=everything, guess=True)
+
+
+def test_the_last_page_of_a_lesson(page):
+    open_lesson(page, "silent-letters", "remember")
+    left = page.locator("#step .muted", has_text="You can still win stars in")
+    expect(left.locator("a")).to_have_text(["Guess", "Say"])
+    more = page.locator("#step details li").first
+    expect(more).to_be_hidden()
+    page.click("text=More rules")
+    expect(more).to_be_visible()
+
+
+def test_only_the_first_star_shows_the_lit_sign(page, recogniser):
+    open_lesson(page, "relaxed-e", "say")
+    recogniser.hears = "lə livʁ"
+    record(page, 0.5)
+    expect(page.locator("#star .plate")).to_be_visible()
+    page.evaluate("localStorage.setItem('progress', JSON.stringify({ lessons: { 'relaxed-e': { guess: true } } }))")
+    page.reload()
+    page.evaluate(MICROPHONE, 0.3)
+    record(page, 0.5)
+    expect(page.locator("#star")).to_contain_text("A new star!")
+    expect(page.locator("#star .plate")).to_have_count(0)
