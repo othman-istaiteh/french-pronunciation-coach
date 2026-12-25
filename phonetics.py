@@ -109,7 +109,8 @@ _CONSONANT = "[bcdfgjklmnpqrstvwxz]"
 _VOWEL = "[aeiouyàéèêâîôœ]"
 _LINKED = (
     r"(?:(?!une?\b|oui\b|unième|onz|et\b|ou\b|à\b|est\b|ont\b|en\b|avec\b|aussi\b|alors\b)[aeiouéèêâîôœ]"
-    r"|yeux|hier|homme|heure|heureu|habit|honn|humain|humid|humeur|humour|hôpita|horaire|horrib|histor|huile|hésit|hérit|harmon|histoire|hôtel|hectare|herbe|hiver|huître)"
+    r"|yeux|hier|homme|heure|heureu|habit|honn|humain|humid|humeur|humour|hôpita|horaire|horrib|histor|huile|hésit|hérit|harmon|histoire|hôtel|hectare|herbe|hiver|huître"
+    r"|h(?:al(?:eine|luc|t[èé]r)|ebdo|éroï|ermé|ilar|indou|ispan|om(?:ici|o|éo)|or(?:mon|tens)))"
 )
 _END = r"(?=\s*(?:[.,;:!?…]|$))"
 # Words that espeak reads wrongly, and a spelling that it reads correctly.
@@ -159,7 +160,11 @@ _RESPELL = [
     (rf"\b(?P<word>six){_ALONE}", ["sisse"]),
     (rf"\b(?P<word>dix){_ALONE}", ["disse"]),
     (rf"\b(?P<word>huit){_ALONE}", ["huite"]),
+    (r"\b(?P<word>george)\b", ["djordje", "georges"]),
+    (r"\b(?P<word>premier)(?= (?:avril|août|octobre)\b)", ["premier", "premié"]),
     (rf"\b(?P<word>premier){_NO_NOUN}", ["premié"]),
+    (rf"\b(?P<word>excellent)(?= {_LINKED})", ["excellente", "excellent"]),
+    (r"\b(?P<word>accent)(?= aigu\b)", ["accente", "accent"]),
     (rf"\b(?P<word>dernier){_NO_NOUN}", ["dernié"]),
     (r"\b(?:une|la|des|les) (?P<word>vis)\b", ["visse"]),
     (r"\b(?:ils|elles|qui|les \w+s) (?:se |ne |les? |la )?(?P<word>ferment)\b", ["ferme"]),
@@ -192,6 +197,12 @@ _RESPELL = [
     (r"\b(?P<word>qu'hier)\b", ["qu'ière"]),
     (r"\b(?P<word>qu'hiver)\b", ["qu'ivère"]),
     (r"\b(?P<word>qu'hélas)\b", ["qu'élasse"]),
+    # espeak reads this h as in "le héros": les hormones, un homicide, c'est hallucinant
+    (
+        r"\b(?P<word>h)(?=al(?:eine|luc|og|t[èé]r)|ebdo|éro[ïi]|erm[aéi]|erp|exag|ibern|ilar|indou|ippi[qs]|iérogly"
+        r"|ispan|olo[cg]|om(?:ici|o|éo)|onor|or(?:mon|od|tens|tic))",
+        ["", "h"],
+    ),
     (r"\bqu'(?P<word>h)(?=[aeiouyàâéèêîïôûœ])", [""]),  # espeak reads "qu'habite" as English
     (r"\b(?:qu|d|jusqu)'(?P<word>aujourd'hui)\b", ["aujourdui"]),
     (r"^(?P<word>l'est)(?= (?:de|du|des)\b)", ["leste"]),
@@ -232,13 +243,19 @@ _RESPELL = [
     (rf"\w-(?P<word>ils)(?= {_VOWEL})", ["il", "ils"]),
     (rf"\w-(?P<word>elles)(?= {_VOWEL})", ["elle", "elles"]),
     # un bon ami sounds like une bonne amie
-    (rf"\b(?:un|le|mon|ton|son|ce|du|au|en|aucun) (?P<word>bon)(?= {_LINKED})", ["bonne", "bon"]),
+    (
+        r"\b(?:un|le|mon|ton|son|notre|votre|leur|quel|ce|du|au|en|aucun) (?:(?:très|si|aussi) )?"
+        rf"(?P<word>bon)(?= (?:{_LINKED}|à rien))",
+        ["bonne", "bon"],
+    ),
+    (rf"\b(?P<word>vilain)(?= {_LINKED})", ["vilaine", "vilain"]),
+    (rf"\b(?P<word>divin)(?= {_LINKED})", ["divine", "divin"]),
     (r"^(?P<word>bon)(?= (?:appétit|anniversaire|après-midi)\b)", ["bonne", "bon"]),
     (rf"\ben (?P<word>plein)(?= {_LINKED})", ["pleine", "plein"]),
     (rf"\b(?P<word>ancien)(?= {_LINKED})", ["ancienne", "ancien"]),
-    (rf"\b(?:le|un|au|du|mon|ton|son|ce) (?P<word>prochain)(?= {_LINKED})", ["prochaine", "prochain"]),
+    (rf"\b(?:le|un|au|du|mon|ton|son|notre|votre|leur|ce) (?P<word>prochain)(?= {_LINKED})", ["prochaine", "prochain"]),
     (rf"\b(?P<word>certain)(?= {_LINKED})", ["certaine", "certain"]),
-    (r"\b(?P<word>moyen)(?= âge\b)", ["moyenne", "moyen"]),
+    (r"\b(?P<word>moyen)(?=[ -](?:âge|orient)\b)", ["moyenne", "moyen"]),
     (r"(?:^|[,;:.!?] |\b(?:est|mais|et|car|que) )en (?P<word>fait)\b", ["faite", "fait"]),
     (r"\b(?<!il )(?<!elle )(?<!on )(?<!qui )(?<!ça )(?<!')en (?P<word>fait)\b", ["fait", "faite"]),
     (r"\bchamps-(?P<word>élysées)\b", ["zélysées", "élysées"]),
@@ -273,8 +290,11 @@ _SINGULAR = re.compile(
 # For the voice only, because the recogniser often writes this n: j'en veux un | aussi, bon | et pas cher
 _NO_N = re.compile(
     r"\b(un|bon|bien|rien|plein|certain|chacun|aucun) (?=(?:et|est|ou)\b)"
+    r"|(\w-on|\bThomas|\bNicolas|\bLucas|\bFrançois|\bDubois|\bDupont|\bBordeaux|\bCalais|\bOrléans|\bVersailles)"
+    rf" (?={_VOWEL}|h)"
     rf"|\b(un) (?=(?:à|au|aux|ici|avec)\b|aussi{_END})"
-    rf"|(?<!le )(?<!un )(?<!au )(?<!du )(?<!mon )(?<!ton )(?<!son )(?<!ce )\b(prochain) (?={_VOWEL})",
+    r"|(?<!le )(?<!un )(?<!au )(?<!du )(?<!mon )(?<!ton )(?<!son )(?<!ce )(?<!notre )(?<!votre )(?<!leur )"
+    rf"\b(prochain) (?={_VOWEL})",
     re.IGNORECASE,
 )
 
@@ -642,7 +662,9 @@ _NUMBERS_WITHOUT_Z = set("quatre cinq sept huit neuf vingt cent mille".split()) 
 _VERBS_IN_T = set(  # ce serait une bonne idée, Marie le fait encore
     "sont serait seraient était étaient doit doivent peut pourrait fait faisait met dit disait prend voit veut".split()
 )
-_BEFORE_NOUNS = set("brillant charmant court important puissant saint étonnant".split())  # un court instant
+_BEFORE_NOUNS = set(  # un court instant
+    "brillant charmant court important puissant saint étonnant méchant récent différent éminent fort".split()
+)
 _VERBS = set("est ont a avait avaient était étaient".split())  # les autres ont faim
 
 

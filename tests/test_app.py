@@ -139,6 +139,7 @@ def test_copied_text_is_cleaned():
     assert server.clean_text("J' ai faim") == "J'ai faim"
     assert server.clean_text("c est l ecole qu il a") == "c'est l'ecole qu'il a"
     assert server.clean_text("J aime la vitamine C aussi") == "J'aime la vitamine C aussi"
+    assert server.clean_text("le t est muet") == "le t est muet"
 
 
 def test_it_notices_a_recording_that_starts_in_the_middle_of_speech(client):
