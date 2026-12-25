@@ -132,7 +132,7 @@ def record(page, seconds=1.0):
 
 def test_recording_a_perfect_try(page, recogniser):
     record(page)
-    expect(page.locator("#score")).to_have_text("100% · Excellent")
+    expect(page.locator("#score")).to_have_text("100% · Well done, I found no mistake")
     expect(page.locator("#tips li")).to_have_count(0)
     # The recording can be played back.
     wait_until(page, "document.querySelector('#playback').duration > 0.5")
@@ -255,7 +255,7 @@ def test_a_lesson(page, recogniser):
     expect(page.locator("#text")).to_have_value(PHRASE)
     recogniser.hears = PERFECT
     record(page, 0.5)
-    expect(page.locator("#score")).to_have_text("100% · Excellent")
+    expect(page.locator("#score")).to_have_text("100% · Well done, I found no mistake")
     expect(page.locator("#lesson-result")).to_be_hidden()
 
 
@@ -351,8 +351,8 @@ def test_the_keyboard_can_stop_a_recording(page):
     expect(page.locator("#record")).to_be_focused()
     time.sleep(0.5)
     page.keyboard.press("Space")
-    expect(page.locator("#score")).to_have_text("100% · Excellent")
-    expect(page.locator("#spoken")).to_have_text("100% · Excellent")
+    expect(page.locator("#score")).to_have_text("100% · Well done, I found no mistake")
+    expect(page.locator("#spoken")).to_have_text("100% · Well done, I found no mistake")
 
 
 def test_guess_needs_listening_first(page):
@@ -542,7 +542,7 @@ def test_a_double_click_on_record_starts_and_keeps_recording(page):
     page.wait_for_timeout(600)
     expect(page.locator("#record")).to_have_text("Stop")
     page.click("#record")
-    expect(page.locator("#score")).to_have_text("100% · Excellent")
+    expect(page.locator("#score")).to_have_text("100% · Well done, I found no mistake")
 
 
 def test_a_microphone_that_stops_by_itself(page):

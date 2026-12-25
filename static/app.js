@@ -295,7 +295,7 @@ const UNSURE_NOTE = " The app is sometimes wrong about this sound, so compare yo
 function verdict({ score, words, extras, tips }) {
   // One wrong sound can change the meaning (dessus, dessous), whatever the score.
   const mistake = extras.length > 0 || words.some((word) => word.phones.some((p) => p.status === "wrong" || p.status === "missing"));
-  if (score >= 90 && !mistake) return tips.length ? "Very good" : "Excellent";
+  if (score >= 90 && !mistake) return tips.length ? "Very good" : "Well done, I found no mistake";
   if (score >= 70) return "Good, nearly there";
   if (score >= 45) return "Partly right";
   return "Listen and try again";

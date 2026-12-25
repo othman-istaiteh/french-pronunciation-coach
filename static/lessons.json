@@ -124,7 +124,8 @@
       "ø": {"said": "e", "fix": "Say “des”, then round your lips."},
       "œ": {"said": "ɛ", "fix": "Say “è”, then round your lips."}
     },
-    "note": "The app accepts both the closed and the open “eu”.",
+    "extras": {"ʁ": "Stop on the vowel. There is no “r” after it, as in English “blur”."},
+    "note": "The app accepts both the closed and the open “eu”. It may not notice an English “er” said instead of “eu”.",
     "say": ["J'ai peur", "ma sœur", "Il pleut beaucoup", "des fleurs bleues"],
     "remember": [
       "It is written “eu” or “œu”: deux, sœur.",
@@ -186,7 +187,7 @@
     "real": [["salle", "selle"]],
     "sounds": {"a": {"said": "ɛ", "fix": "Open your mouth wider."}},
     "note": "“ç” is said “s”. The app may not hear one of two “a” in a row, as in “va à”.",
-    "say": ["madame", "C'est ma salade", "Ça va mal", "Il va à la gare"],
+    "say": ["ma cravate", "C'est ma salade", "Ça va mal", "Il va à la gare"],
     "remember": [
       "It is written “a”, “à” or “â”: chat, là, pâte.",
       "“oi” is usually said “wa”: moi, trois.",
@@ -569,6 +570,7 @@
     "pairs": [["le bois", "le bas"], ["le roi", "le rat"], ["le toit", "le tas"]],
     "real": [["toit", "tas"], ["bois", "bas"]],
     "sounds": {"a": {"said": "i", "also": "u", "fix": "Slide from “ou” into a clear “a”."}, "w": {"said": "v", "also": "e", "fix": "Start with tightly round lips, as for “ou”, then slide into a clear “a”."}},
+    "extras": {"v": "There is no “v” in “oi”. Slide straight from “ou” into “a”, in one beat."},
     "note": "The app may not notice an “è” or “o” said instead of the “a” sound of “oi”, and it does not check “oui” or “Louis” here, so compare your recording with Listen as well.",
     "say": ["ce soir", "toi et moi", "le roi et moi", "Cette voiture est noire"],
     "remember": [
@@ -592,7 +594,7 @@
       "y": {"said": "u", "fix": "Say “ee” with your lips in a small circle, then smile."},
       "i": {"said": "e", "fix": "Say a clear “i”, with your lips spread."}
     },
-    "extras": {"t": "", "e": "Leave out this “é”. It is not said here."},
+    "extras": {"t": "", "v": "There is no “v” in “ui”. Slide straight from “u” into “i”, in one beat.", "e": "Leave out this “é”. It is not said here."},
     "say": ["ta cuisine", "C'est lui", "Il fait nuit", "Je suis en Suisse"],
     "remember": [
       "It is written “ui”: huit, cuisine, depuis.",
@@ -614,6 +616,7 @@
     "real": [["fille", "fil"]],
     "sounds": {"j": {"said": "", "also": "l", "fix": "Make a clear “y” here, as in “yes”, and no “l”."}},
     "extras": {"l": "There is no “l” sound here."},
+    "note": "The app may not notice an “l” said instead of the “y” sound, so compare your recording with Listen as well.",
     "say": ["C'est ma fille", "les feuilles", "la vieille dame", "Hier il a payé"],
     "remember": [
       "“ill” is usually this sound: fille, famille, billet.",

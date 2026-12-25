@@ -131,6 +131,9 @@ _RESPELL = [
     (r"\b(?P<word>bronzer)\b", ["bronzé"]),
     (r"\b(?P<word>ca)\b", ["ça"]),  # typed without the special letters
     (r"\b(?P<word>tres)\b", ["très"]),
+    (r"\bfran(?P<word>c)(?=ais|ois)", ["ç"]),
+    (r"\b(?:gar|le|fa|gla|ma|cale)(?P<word>c)(?=ons?\b)", ["ç"]),
+    (r"\b(?:re|aper|con|per)(?P<word>c)(?=ue?s?\b)", ["ç"]),
     (r"(?<![\w'-])(?P<word>é)(?![\w'-])", ["hé"]),  # espeak reads out its name
     (r"\b(?P<word>etes)(?=-vous\b)", ["êtes"]),
     (r"\b(?:le|au|du) (?P<word>mans)\b", ["ment"]),
@@ -826,6 +829,8 @@ def _adds_own_link(words: list[dict], expected: list[tuple], here: int, heard: s
     *subject, before = [""] + [_letters(word["text"]) for word in words[first : expected[here - 1][1]]]
     if heard == "z" and following in ("et", "ont") and before not in _ONE_THING and text.endswith(("s", "x")):
         return True  # les gens ont peur, amis et ennemis
+    if heard == "z" and before in _ONE_THING and text.endswith(("s", "x")):
+        return True  # le repas est: the recogniser writes this "z" when nobody said it
     if (
         before in _ONE_THING
         and text not in _VERBS_IN_T | _BEFORE_NOUNS
@@ -911,6 +916,9 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         silent = "Here it is “z”" if text.lower().endswith(("six", "dix")) else "This letter is usually silent"
         what = f"I heard “s” at the end of “{text}”. {silent}."
         special = f"If you link it to “{_plain(words[word + 1])}”, say “z”."
+        if text.lower() == "plus":
+            what = "I heard “s” at the end of “plus”. Before a vowel it is “z”."
+            special = f"Say “{_plain(words[word + 1])}” as if it started with “z”."
     elif _BUZZ.get(heard) == phone and i == len(phones) - 1:
         special = "Keep your voice on until the end of the sound. You should feel your throat buzz."
     elif not heard and _link(words, word, i):
@@ -1090,6 +1098,10 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
         )
     elif phone == "e" and before and ends and heard in ("i", "j"):
         advice = "Keep your mouth still to the end. There is no “y” there."
+    elif before and ends and heard == "n" and after and _letters(words[after[1]]["text"]).startswith("h"):
+        following = _plain(words[after[1]])
+        what = f"I heard a link between “{text}” and “{following}”."
+        advice = f"The “h” of “{following}” blocks it. Start “{following}” with its vowel."
     elif before and _is_nasal(phone) and heard in ("n", "m", "ɲ", "ŋ"):
         what = f"I heard “{letter}” after the “{_letter(phone)}” of “{text}”."
         advice = "Stop before your tongue or lips close."
@@ -1100,6 +1112,9 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
         following = _plain(words[after[1]])
         what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{following}”."
         advice = f"Let the air flow from the start, without a “{letter}”."
+        if set(tail) & set(_SILENT[heard]) and "'" not in text.replace("’", "'"):
+            what = f"I heard “{letter}” between “{text}” and “{following}”."
+            advice = f"The end of “{text}” is silent, and “{following}” starts without a “{letter}”."
     elif (
         before
         and ends
