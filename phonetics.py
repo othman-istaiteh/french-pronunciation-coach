@@ -601,6 +601,10 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
     ("v", "w"): "Put your top teeth on your bottom lip. Do not round your lips.",
     ("v", "b"): "Put your top teeth on your bottom lip and let the air pass. Your lips must not close.",
     ("b", "v"): "Close both lips fully, then open them. Your teeth do not touch your lip.",
+    ("b", "m"): "Close your lips and keep the air out of your nose, with no “m” first.",
+    ("d", "n"): "Keep the air out of your nose, with no “n” first.",
+    ("ʒ", "z"): "Pull your tongue back and push your lips forward. Keep your voice on.",
+    ("ʒ", "s"): "Pull your tongue back and push your lips forward. Keep your voice on.",
     ("u", "y"): "Your lips are right. Pull your tongue back.",
     ("p", "f"): "Close both lips, then open them. Your teeth do not touch your lip.",
     ("ɡ", "ʁ"): "Stop the air fully with the back of your tongue, then open.",
@@ -951,6 +955,9 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
     elif before and _is_nasal(phone) and heard in ("n", "m", "ɲ", "ŋ"):
         what = f"I heard “{letter}” after the “{_letter(phone)}” of “{text}”."
         advice = "Stop before your tongue or lips close."
+    elif after and (heard, after[0]) in {("m", "b"), ("n", "d"), ("ŋ", "ɡ"), ("n", "ɡ"), ("ɲ", "ɡ")}:
+        what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{_plain(words[after[1]])}”."
+        advice = "Keep the air out of your nose before this sound."
     elif before and ends and after and (heard, after[0]) in {("d", "ʒ"), ("t", "ʃ")}:
         following = _plain(words[after[1]])
         what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{following}”."
