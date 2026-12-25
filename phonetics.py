@@ -613,6 +613,8 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             followed_by_vowel = position < len(heard) and _is_vowel(heard[position])
             if got in ("ø", "œ") and _is_a_silent_e(words, expected, here):
                 continue  # samedi, said with its "e"
+            if got == "s" and any(_letters(words[word]["text"]) == "chais" for word in near):
+                continue  # ch'sais pas
             if _puts_it_back(words, expected, here, got):
                 continue
             if held or (got == "ə" and not (followed_by_vowel and _breaks_elision(words, expected, here))):
@@ -677,7 +679,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             status = "good"  # j'sais
         if (want, got) == ("ʃ", "s") and _letters(words[word]["text"]) == "chais":
             status = "close"  # "ch" and "s" have become one sound here, and correct voices were corrected
-        if (want, got) == ("y", "w") and _letters(words[word]["text"]) == "juillet":
+        if (want, got) == ("y", "w") and _letters(words[word]["text"]).replace("’", "'") in ("juillet", "aujourd'hui"):
             status = "close"
         if (want, got) == ("n", "ɲ") and _letters(words[word]["text"]).replace("’", "'") == "n'y":
             status = "good"  # il n'y a: "il nya"
@@ -945,9 +947,10 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         what = f"{place} I heard {_sound(heard, text)}. It should be {_sound(phone, text)}."
     if text.lower() == "un" and heard == "y":
         what, special, first = "This sounded like “une”. Here it is “un”.", TIPS[phone][1], True
-        if phones[i + 1 : i + 2] == ["n"] and _link(words, word, i + 1):
+        if phones[i + 1 : i + 2] == ["n"] and _link(words, word, i + 1) == "must":  # but not "un | aussi"
             following = _plain(words[word + 1])
-            special = f"Say it like the “in” of “vin”, then start “{following}” with the “n”: “un n{following}”."
+            linked = re.sub("^h", "", following, flags=re.I)
+            special = f"Say it like the “in” of “vin”, then start “{following}” with the “n”: “un n{linked}”."
     elif (
         _is_nasal(phone)
         and heard

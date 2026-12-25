@@ -543,7 +543,11 @@ def test_every_word_of_the_lessons_has_a_meaning():
 
 
 def test_everyday_forms_are_not_corrected():
-    for text, heard in [("Chais pas quoi faire", "ʒe pa kwa fɛʁ"), ("en juin", "ɑ̃ ʒwɛ̃")]:
+    for text, heard in [
+        ("Chais pas quoi faire", "ʒe pa kwa fɛʁ"),
+        ("Chais pas quoi faire", "ʃsɛ pa kwa fɛʁ"),
+        ("en juin", "ɑ̃ ʒwɛ̃"),
+    ]:
         assert assess(text, heard)["score"] == 100
     assert assess("Chais pas quoi faire", "sɛ pa kwa fɛʁ")["tips"][0]["unsure"]
     assert assess("Il habite ici", "il abite tisi")["tips"][0]["phone"] == "e"  # not the "t"
@@ -552,7 +556,9 @@ def test_everyday_forms_are_not_corrected():
 def test_un_keeps_its_n_before_a_vowel():
     """The advice for "un garçon", "with no n", would cost the learner the link."""
     assert "“un nami”" in assess("C'est un ami", "sɛtynami")["tips"][0]["advice"]
+    assert "“un nôtel”" in assess("un hôtel", "yn otɛl")["tips"][0]["advice"]
     assert "with no “n”" in assess("un garçon", "ynɡaʁsɔ̃")["tips"][0]["advice"]
+    assert "with no “n”" in assess("J'en veux un aussi", "ʒɑ̃vøynosi")["tips"][0]["advice"]
 
 
 def test_the_everyday_phrases():

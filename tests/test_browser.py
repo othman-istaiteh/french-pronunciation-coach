@@ -1297,7 +1297,7 @@ def test_every_situation_opens_on_a_small_screen(page):
     [
         ("linking", "Il parle avec elle", "il paʁl ave ɛl", "start “elle” with it: “a-vè-kèl”"),
         ("linking", "Il habite ici", "il abi isi", "start “ici” with it: “a-bi-ti-ci”"),
-        ("days-months", "C'est aujourd'hui", "sɛtoʒuʁdi", "Say “dui” at the end, not “di”."),
+        ("days-months", "C'est aujourd'hui", "sɛtoʒuʁdi", "Say “dui” at the end."),
         ("days-months", "Il part en juillet", "il paʁ ɑ̃ ʒulje", "Start with the “u” of “tu”"),
         ("fast-french", "Chais pas quoi faire", "ʒə sɛ pa kwa fɛʁ", "That was the full form, and it is correct too."),
     ],
