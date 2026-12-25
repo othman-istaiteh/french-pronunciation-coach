@@ -506,3 +506,36 @@ def test_the_keyboard_keeps_its_place_when_the_models_load_again(page):
     expect(page.locator("#listen")).to_be_disabled()
     expect(page.locator("#listen")).to_be_enabled()
     expect(page.locator("#listen")).to_be_focused()
+
+
+def test_a_double_click_on_record_starts_and_keeps_recording(page):
+    page.dblclick("#record")
+    expect(page.locator("#record")).to_have_text("Stop")
+    page.wait_for_timeout(600)
+    expect(page.locator("#record")).to_have_text("Stop")
+    page.click("#record")
+    expect(page.locator("#score")).to_have_text("100% · Excellent")
+
+
+def test_a_microphone_that_stops_by_itself(page):
+    page.evaluate(
+        """() => {
+  const ask = MediaDevices.prototype.getUserMedia;
+  MediaDevices.prototype.getUserMedia = async () => window.stream = await ask();
+}"""
+    )
+    page.click("#record")
+    expect(page.locator("#record")).to_have_text("Stop")
+    page.wait_for_timeout(800)
+    page.evaluate("window.stream.getAudioTracks()[0].dispatchEvent(new Event('ended'))")
+    expect(page.locator("#message")).to_contain_text("The microphone stopped by itself")
+    expect(page.locator("#record")).to_have_text("Record")
+
+
+def test_another_phrase_is_not_called_too_long(page, recogniser):
+    page.click("#mode-tutorial")
+    page.select_option("#lessons", label="“i”, as in vie")
+    page.get_by_role("button", name="Say", exact=True).click()
+    recogniser.hears = "bɔ̃ʒuʁmadam"
+    record(page)
+    expect(page.locator("#lesson-result")).to_contain_text("too far from the phrase")

@@ -127,7 +127,8 @@ $("listen-slowly").onclick = () => say(phrase(), true);
 
 // --- Recording ---------------------------------------------------------------
 
-$("record").onclick = () => {
+$("record").onclick = (event) => {
+  if (event.detail > 1) return; // the second click of a double click would stop the recording at once
   if (recorder) recorder.stop();
   else run("", startRecording).then(() => {
     if (!recorder) return;
@@ -158,6 +159,7 @@ async function askForMicrophone() {
 async function startRecording() {
   if (!phrase().trim()) throw new Error("Type a French word or phrase first.");
   if (/\d|\b[IVX]{2,}e?\b/.test(phrase())) throw new Error("Please write numbers as words, for example “vingt”.");
+  if (!/\p{L}/u.test(phrase())) throw new Error("Type a French word or phrase first.");
   if (!/\p{Script=Latin}/u.test(phrase())) throw new Error("Please type French letters.");
   if (!navigator.mediaDevices) throw new Error("The microphone only works on the computer that runs the app, at http://localhost.");
   quiet();
@@ -176,8 +178,20 @@ async function startRecording() {
   hideResult();
 
   const chunks = [];
-  const current = new MediaRecorder(stream);
+  let current;
+  try {
+    current = new MediaRecorder(stream);
+    current.start();
+  } catch {
+    stream.getTracks().forEach((track) => track.stop());
+    throw new Error("The microphone does not start. Another program may be using it.");
+  }
   let cut = false;
+  let lost = false;
+  stream.getAudioTracks()[0].onended = () => { // unplugged, or no longer allowed
+    lost = true;
+    if (current.state !== "inactive") current.stop();
+  };
   const timer = setTimeout(() => {
     cut = true;
     current.stop();
@@ -195,10 +209,10 @@ async function startRecording() {
         throw error.unclear ? new Error(`${error.message} (Microphone used: ${microphone})`) : error;
       }
     }).then((worked) => {
-      if (worked && cut) show(`The recording stopped after ${MAX_SECONDS} seconds, so the end may be missing.`);
+      if (worked && lost) show("The microphone stopped by itself, so the end may be missing.", true);
+      else if (worked && cut) show(`The recording stopped after ${MAX_SECONDS} seconds, so the end may be missing.`);
     });
   };
-  current.start();
   recorder = current;
 }
 
