@@ -93,6 +93,7 @@ button:disabled { opacity: .45; cursor: default; }
 .mouths figure:nth-child(3):last-child { grid-column: -2; } /* under the second one, which it is close to */
 .alphabet { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-bottom: 12px; }
 .alphabet button { padding: 6px 4px; }
+.alphabet.words { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
 figure { margin: 0; padding: 12px; text-align: center; border: 1px solid var(--line); border-radius: 8px; }
 figure svg { display: block; width: 100%; max-width: 120px; margin: 0 auto 8px; }
 figure .side { max-width: 220px; border-radius: 8px; background: light-dark(#e3ebf3, #2b323a); }

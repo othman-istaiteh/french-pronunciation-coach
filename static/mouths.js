@@ -79,7 +79,7 @@ function mouth(marked, sounds) {
   figure.innerHTML = (lips && frontView(lips, move?.lips && MOUTHS[from].lips, move?.lips)) + sideView(MOUTHS[to], move && MOUTHS[from], move?.arrows);
   const caption = element("figcaption");
   const real = lessons.some((item) => item.real?.flat().includes(word));
-  const name = button(word, () => (real ? realVoice(word) : say(word, true)), `word-button ${real ? "clip" : "sound"}`);
+  const name = button(word, () => (real ? realVoice(word) : say(word, "slow")), `word-button ${real ? "clip" : "sound"}`);
   name.lang = "fr";
   const line = (label, text, marked) => (text ? [element("span", marked ? "ringed" : "", `${label}: ${text}`)] : []);
   caption.append(move ? "Then " : sounds.endsWith("…") ? "First " : "", `“${letters}” in `, name,

@@ -140,7 +140,7 @@ function quiet() {
 
 // --- Listening ---------------------------------------------------------------
 
-const say = (text, slow) => play("/api/speak" + query(text) + "&slow=" + slow);
+const say = (text, speed) => play("/api/speak" + query(text) + "&speed=" + speed);
 const play = (path) => run("", async () => {
   quiet();
   const here = place;
@@ -151,11 +151,11 @@ const play = (path) => run("", async () => {
   voice.src = URL.createObjectURL(blob);
   await voice.play().catch(() => { throw new Error("The voice did not play. Please try again."); });
 });
-$("listen").onclick = () => say(phrase(), false);
+$("listen").onclick = () => say(phrase(), "normal");
 $("text").onkeydown = (event) => {
   if (event.key === "Enter" && !event.repeat && !event.isComposing) $("listen").click();
 };
-$("listen-slowly").onclick = () => say(phrase(), true);
+$("listen-slowly").onclick = () => say(phrase(), "slow");
 
 // --- Recording ---------------------------------------------------------------
 
@@ -380,7 +380,7 @@ function render(result) {
   }));
   if (!lesson?.sounds && result.score < 25 && !result.too_long) $("tips").replaceChildren(element("li", "", "That was too different from the phrase."));
   $("caution").textContent = (lesson?.note && !lesson.situation ? "" : "The app may not notice a mistake, such as a missing link between two words, so compare your recording with the French voice.") // the note says it
-    + (result.tips.length && !lesson?.sounds ? " The app can also be wrong about a correct sound. Even French speakers are often corrected." : "")
+    + (result.tips.length && !lesson?.sounds && !result.tips[0].unsure ? " The app can also be wrong about a correct sound. Even French speakers are often corrected." : "")
     + (result.tips.length && !lesson?.sounds && result.starts_in_speech ? CUT_NOTE : "");
   $("caution").hidden = !$("caution").textContent;
   if (result.unchecked.length) {

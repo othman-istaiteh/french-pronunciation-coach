@@ -63,8 +63,8 @@ class FakeRecogniser:
 
 
 class FakeVoice:
-    def speak(self, text, slow):
-        return tone(1 if slow else 0.5)
+    def speak(self, text, speed):
+        return tone(1 if speed == "slow" else 0.5)
 
 
 @pytest.fixture(scope="module")
@@ -180,10 +180,10 @@ def test_a_screen_reader_gets_the_whole_result(page, recogniser):
 
 
 def test_listen(page):
-    for button, slow in [("#listen", "false"), ("#listen-slowly", "true")]:
+    for button, speed in [("#listen", "normal"), ("#listen-slowly", "slow")]:
         with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
             page.click(button)
-        assert answer.value.ok and answer.value.url.endswith(f"&slow={slow}")
+        assert answer.value.ok and answer.value.url.endswith(f"&speed={speed}")
         expect(page.locator(button)).to_be_enabled()
         expect(page.locator("#message")).to_have_text("")
 
@@ -228,7 +228,7 @@ def test_a_lesson(page, recogniser):
     page.click("#next")
     with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
         page.get_by_role("button", name="les livres").click()
-    assert answer.value.ok and answer.value.url.endswith("&slow=true")
+    assert answer.value.ok and answer.value.url.endswith("&speed=slow")
 
     # Guess every pair right: the test looks at which one was really played.
     page.click("#next")
@@ -905,7 +905,7 @@ def test_a_lesson_names_the_r_that_was_read_aloud(page, recogniser):
 def test_the_mouth_pictures_show_the_tongue_in_every_lesson_that_has_them(page):
     lessons = json.loads(LESSONS.read_text(encoding="utf-8"))
     with_pictures = [lesson for lesson in lessons if "mouths" in lesson]
-    assert len(with_pictures) == 26
+    assert len(with_pictures) == 27
     for lesson in with_pictures:
         page.goto(f"{page.url.split('#')[0]}#/lesson/{lesson['id']}/learn")
         expect(page.locator("#lesson h1")).to_have_text(lesson["title"])
@@ -1242,6 +1242,8 @@ def test_every_situation_opens_on_a_small_screen(page):
         ("linking", "Il parle avec elle", "il paʁl ave ɛl", "start “elle” with it: “a-vè-kèl”"),
         ("linking", "Il habite ici", "il abi isi", "start “ici” with it: “a-bi-ti-ci”"),
         ("days-months", "C'est aujourd'hui", "sɛtoʒuʁdi", "Say “dui” at the end, not “di”."),
+        ("days-months", "Il part en juillet", "il paʁ ɑ̃ ʒulje", "Start with the “u” of “tu”"),
+        ("fast-french", "Chais pas quoi faire", "ʒə sɛ pa kwa fɛʁ", "That was the full form, and it is correct too."),
     ],
 )
 def test_no_star_without_the_sound_that_the_lesson_is_about(page, recogniser, name, phrase, heard, advice):
@@ -1251,6 +1253,31 @@ def test_no_star_without_the_sound_that_the_lesson_is_about(page, recogniser, na
     record(page, 0.5)
     expect(page.locator("#lesson-result")).to_contain_text(advice)
     expect(page.locator("#star")).to_be_hidden()
+    expect(page.locator("#tips li")).to_have_count(0)  # one advice, not two
+
+
+def test_the_days_and_months_can_be_heard(page):
+    open_lesson(page, "days-months", "learn")
+    expect(page.locator(".alphabet button")).to_have_count(19)
+    with page.expect_request("**/api/speak?*") as request:
+        page.locator(".alphabet button", has_text="en août").click()
+    assert request.value.url.endswith("&speed=slow")
+
+
+def test_fast_french_is_played_fast(page):
+    open_lesson(page, "fast-french", "hear")
+    with page.expect_request("**/api/speak?*") as request:
+        page.locator(".pair button").last.click()
+    assert request.value.url.endswith("&speed=fast")
+
+
+def test_the_app_doubts_only_once(page, recogniser):
+    recogniser.hears = "il abite isi"
+    open_lesson(page, "linking", "say")
+    page.get_by_role("button", name="Il habite ici").click()
+    record(page, 0.5)
+    expect(page.locator("#tips")).to_contain_text("The app is sometimes wrong about this sound.")
+    expect(page.locator("#caution")).not_to_contain_text("can also be wrong")
 
 
 def test_the_app_does_not_expect_a_rising_voice_in_every_question(page, recogniser, monkeypatch):
@@ -1327,6 +1354,7 @@ def test_the_melody_is_drawn_and_said_in_words(page, recogniser, monkeypatch, le
     fell = learner is DOWN
     expect(page.locator("#score")).to_have_text("The sounds are right" if fell else "Well done, I found no mistake")
     expect(page.locator("#lesson-result")).to_contain_text("your voice went down" if fell else "I do not judge")
+    expect(page.locator("#star")).to_contain_text("A new star for the sounds!" if fell else "A new star!")
     expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")
 
 
