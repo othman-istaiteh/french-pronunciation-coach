@@ -1,5 +1,8 @@
 [
   {
+    "id": "relaxed-e",
+    "sign": "e",
+    "example": "le",
     "group": "Vowels",
     "title": "The relaxed “e”, as in le",
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -23,6 +26,9 @@
     ]
   },
   {
+    "id": "e-acute",
+    "sign": "é",
+    "example": "café",
     "group": "Vowels",
     "title": "“é”, as in café",
     "hard_for": ["Arabic", "English"],
@@ -57,6 +63,9 @@
     "praise": "Well done, I heard “é”! I cannot always tell if it slid at the end, so play your recording and Listen one after the other."
   },
   {
+    "id": "e-grave",
+    "sign": "è",
+    "example": "mère",
     "group": "Vowels",
     "title": "“è”, as in mère",
     "hard_for": ["Arabic", "Spanish"],
@@ -80,6 +89,9 @@
     "note": "The app may not notice “é” said instead of “è”, or “i” said for “est”, so compare your recording with Listen as well."
   },
   {
+    "id": "u-ou",
+    "sign": "u · ou",
+    "example": "tu, tout",
     "group": "Vowels",
     "title": "“u” and “ou”, as in tu and tout",
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -109,6 +121,9 @@
     ]
   },
   {
+    "id": "eu",
+    "sign": "eu",
+    "example": "deux, fleur",
     "group": "Vowels",
     "title": "“eu”, as in deux and fleur",
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -135,6 +150,9 @@
     ]
   },
   {
+    "id": "o",
+    "sign": "o",
+    "example": "beau, porte",
     "group": "Vowels",
     "title": "“o”, as in beau and porte",
     "hard_for": ["Arabic", "English"],
@@ -155,6 +173,9 @@
     ]
   },
   {
+    "id": "i",
+    "sign": "i",
+    "example": "vie",
     "group": "Vowels",
     "title": "“i”, as in vie",
     "learn": [
@@ -175,6 +196,9 @@
     ]
   },
   {
+    "id": "a",
+    "sign": "a",
+    "example": "chat",
     "group": "Vowels",
     "title": "“a”, as in chat",
     "learn": [
@@ -195,6 +219,9 @@
     ]
   },
   {
+    "id": "an",
+    "sign": "an",
+    "example": "blanc",
     "group": "Nasal vowels",
     "title": "“an”, as in blanc",
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -217,6 +244,9 @@
     ]
   },
   {
+    "id": "on",
+    "sign": "on",
+    "example": "bon",
     "group": "Nasal vowels",
     "title": "“on”, as in bon",
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -240,6 +270,9 @@
     "note": "The app may not notice “an” said instead of “on”, and a small “n” or “g” at the end, so compare your recording with Listen as well."
   },
   {
+    "id": "in",
+    "sign": "in · un",
+    "example": "vin",
     "group": "Nasal vowels",
     "title": "“in” and “un”, as in vin",
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -266,6 +299,9 @@
     ]
   },
   {
+    "id": "nasal-or-not",
+    "sign": "Jean·ne",
+    "topic": "Nasal or not",
     "group": "Nasal vowels",
     "title": "Nasal or not, as in Jean and Jeanne",
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -292,6 +328,9 @@
     "note": "The app may not notice a small “n” after a nasal vowel, and “in” and “an” mixed up, so compare your recording with Listen as well."
   },
   {
+    "id": "all-nasals",
+    "sign": "un bon vin",
+    "topic": "All together",
     "group": "Nasal vowels",
     "title": "All together, as in un bon vin blanc",
     "learn": [
@@ -320,6 +359,9 @@
     "note": "The app may not notice a small “n” after a nasal vowel, and “in” and “an” mixed up, so compare your recording with Listen as well."
   },
   {
+    "id": "silent-letters",
+    "sign": "peti(t)",
+    "topic": "Silent letters",
     "group": "Consonants",
     "title": "Silent letters, as in petit",
     "learn": [
@@ -340,6 +382,9 @@
     "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”, with the “an” of “blanc” twice. The app may not notice the last letters of “trop”, “tard” and “petit” said aloud, so compare your recording with Listen as well."
   },
   {
+    "id": "r",
+    "sign": "r",
+    "example": "rue",
     "group": "Consonants",
     "title": "“r”, as in rue",
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -363,6 +408,9 @@
     "praise": "I heard an “r” in the right place. I cannot tell a French one from an English one, so play your recording and Listen one after the other."
   },
   {
+    "id": "j-ch",
+    "sign": "j · ch",
+    "example": "Jean, chant",
     "group": "Consonants",
     "title": "“j” and “ch”, as in Jean and chant",
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -384,6 +432,9 @@
     "note": "The app may not notice a small “d” before “j” or “t” before “ch”, so compare your recording with Listen as well. Do not whisper, because your voice makes the difference between these sounds and the app may not notice."
   },
   {
+    "id": "d-t",
+    "sign": "d · t",
+    "example": "dans, temps",
     "group": "Consonants",
     "title": "“d” and “t”, as in dans and temps",
     "learn": [
@@ -408,6 +459,9 @@
       "m": "","d": "", "t": "", "i": "Stop on the consonant. There is no “i” after it.", "ʃ": "Say a clean “t” or “d”, with no “ch” or “j” after it.", "ʒ": "Say a clean “t” or “d”, with no “ch” or “j” after it."}
   },
   {
+    "id": "v-f",
+    "sign": "v · f",
+    "example": "vous, fou",
     "group": "Consonants",
     "title": "“v” and “f”, as in vous and fou",
     "hard_for": ["Arabic", "Spanish"],
@@ -441,6 +495,9 @@
     ]
   },
   {
+    "id": "s-z",
+    "sign": "s · z",
+    "example": "poisson, poison",
     "group": "Consonants",
     "title": "“s” and “z”, as in poisson and poison",
     "hard_for": ["Spanish"],
@@ -462,6 +519,9 @@
     ]
   },
   {
+    "id": "p-b",
+    "sign": "p · b",
+    "example": "pain, bain",
     "group": "Consonants",
     "title": "“p” and “b”, as in pain and bain",
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -482,6 +542,9 @@
     "note": "The app cannot hear strong air after a consonant, and it may not notice a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice."
   },
   {
+    "id": "k-g",
+    "sign": "k · g",
+    "example": "classe, glace",
     "group": "Consonants",
     "title": "“k” and “g”, as in classe and glace",
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -504,6 +567,9 @@
     "note": "The app cannot hear strong air after a consonant, and it may not notice a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice."
   },
   {
+    "id": "gn",
+    "sign": "gn",
+    "example": "montagne",
     "group": "Consonants",
     "title": "“gn”, as in montagne",
     "hard_for": ["Arabic"],
@@ -524,6 +590,9 @@
     "note": "The app may not notice an “n” said instead of “gn”, or a “g” before it, so compare your recording with Listen as well."
   },
   {
+    "id": "l-m-n",
+    "sign": "l · m · n",
+    "example": "elle, pomme, bonne",
     "group": "Consonants",
     "title": "“l”, “m” and “n”, as in elle, pomme and bonne",
     "learn": [
@@ -544,6 +613,9 @@
     "note": "The app may not notice “m” and “n” mixed up at the end of a word, so compare your recording with Listen as well."
   },
   {
+    "id": "clusters",
+    "sign": "tr · pr",
+    "topic": "Two consonants",
     "group": "Consonants",
     "title": "Two consonants together, as in trois and propre",
     "hard_for": ["Arabic", "Spanish"],
@@ -561,6 +633,9 @@
     "note": "The app may not notice a tiny vowel between two consonants, or before “station”, so compare your recording with Listen as well. At the end of a phrase, it asks for the full “-re” or “-le”."
   },
   {
+    "id": "oi",
+    "sign": "oi",
+    "example": "trois",
     "group": "Half-vowels",
     "title": "“oi”, as in trois",
     "learn": [
@@ -581,6 +656,9 @@
     ]
   },
   {
+    "id": "ui",
+    "sign": "ui",
+    "example": "nuit",
     "group": "Half-vowels",
     "title": "“ui”, as in nuit",
     "hard_for": ["Arabic", "English", "Spanish"],
@@ -605,6 +683,9 @@
     "note": "The app may not notice “ou” or “v” said instead of “u” here, so compare your recording with Listen as well."
   },
   {
+    "id": "ill",
+    "sign": "ill",
+    "example": "fille",
     "group": "Half-vowels",
     "title": "“ill”, as in fille",
     "learn": [
@@ -626,6 +707,9 @@
     ]
   },
   {
+    "id": "liaison",
+    "sign": "les‿amis",
+    "topic": "Liaison",
     "group": "Putting it together",
     "title": "Liaison, as in les amis",
     "learn": [
@@ -650,6 +734,9 @@
     "note": "The app often does not notice a link that you left out or added, so compare your recording with Listen as well."
   },
   {
+    "id": "h",
+    "sign": "h",
+    "topic": "The silent “h”",
     "group": "Putting it together",
     "title": "The silent “h”, as in hôtel and haricot",
     "learn": [
@@ -667,6 +754,9 @@
     "note": "The app cannot hear an “h” that you say aloud, and it may not notice a link that you left out or added. Compare your recording with Listen as well."
   },
   {
+    "id": "linking",
+    "sign": "il‿a",
+    "topic": "Linking a consonant",
     "group": "Putting it together",
     "title": "Linking a consonant, as in il a",
     "learn": [
@@ -685,6 +775,9 @@
     "guess": false
   },
   {
+    "id": "joining-vowels",
+    "sign": "tu‿as",
+    "topic": "Joining two vowels",
     "group": "Putting it together",
     "title": "Joining two vowels, as in tu as",
     "learn": [
@@ -702,6 +795,9 @@
     ]
   },
   {
+    "id": "dropped-sounds",
+    "sign": "j’ai",
+    "topic": "Dropped sounds",
     "group": "Putting it together",
     "title": "Dropped sounds, as in j'ai and t'as",
     "learn": [
@@ -720,6 +816,9 @@
     "note": "The app may not notice a sound that should be dropped, such as “je ai” for “j'ai”, so compare your recording with Listen as well."
   },
   {
+    "id": "dropped-e",
+    "sign": "sam(e)di",
+    "topic": "Dropping the “e”",
     "group": "Putting it together",
     "title": "Dropping the relaxed “e”, as in samedi",
     "learn": [
@@ -738,6 +837,9 @@
     "note": "The app accepts these phrases with or without the “e”. It may not notice “é” said for the “e” of “fenêtre”."
   },
   {
+    "id": "rhythm",
+    "sign": "tu viens ?",
+    "topic": "Rhythm and questions",
     "group": "Putting it together",
     "title": "Rhythm and questions, as in Tu viens ?",
     "learn": [
@@ -763,6 +865,9 @@
     "praise": "The sounds are right. Now the rhythm and the melody, which I cannot check: play your recording and Listen one after the other."
   },
   {
+    "id": "numbers",
+    "sign": "six, dix",
+    "topic": "Numbers",
     "group": "Reading French",
     "title": "Numbers, as in six, dix and huit",
     "learn": [
@@ -783,6 +888,9 @@
     "note": "The app may not notice an extra sound here, such as the “t” of “huit” said in “huit jours”. It may not hear the “s” of “six” and “dix” at the end of a phrase, and it may not notice “s” said instead of “z” in “dix ans”, or “f” instead of “v” in “neuf ans”. It may also not notice “oui” said for “huit”. Compare your recording with Listen as well."
   },
   {
+    "id": "plus",
+    "sign": "plus",
+    "topic": "When to say the “s”",
     "group": "Reading French",
     "title": "“plus”: when to say the “s”",
     "learn": [
@@ -807,6 +915,9 @@
     "guess": false
   },
   {
+    "id": "x",
+    "sign": "x",
+    "example": "taxi, examen",
     "group": "Reading French",
     "title": "The letter “x”, as in taxi and examen",
     "learn": [
@@ -824,6 +935,9 @@
     "note": "The app can mix up “ks”, “gz”, “s” and “z” here, so compare your recording with Listen as well."
   },
   {
+    "id": "c-g",
+    "sign": "c · g",
+    "example": "cent, gare",
     "group": "Reading French",
     "title": "“c” and “g”, as in cent and gare",
     "learn": [
@@ -856,6 +970,9 @@
     }
   },
   {
+    "id": "verb-endings",
+    "sign": "-ent",
+    "topic": "Verb endings",
     "group": "Reading French",
     "title": "Verb endings, as in ils parlent",
     "learn": [

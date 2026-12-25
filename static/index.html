@@ -8,44 +8,76 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header>
+    <a id="brand" href="#/">French Pronunciation Coach</a>
+    <nav aria-label="Main">
+      <a href="#/">Lessons</a>
+      <a href="#/check">Check a phrase</a>
+    </nav>
+  </header>
+
   <main>
-    <h1>French Pronunciation Coach</h1>
+    <section id="home" hidden>
+      <h1 tabindex="-1">Learn the sounds of French</h1>
+      <div id="start">
+        <div>
+          <label for="tongue">My first language</label>
+          <select id="tongue">
+            <option value="">Another language</option>
+            <option>Arabic</option>
+            <option>Chinese</option>
+            <option>English</option>
+            <option>German</option>
+            <option>Portuguese</option>
+            <option>Spanish</option>
+          </select>
+        </div>
+        <a id="continue" class="main button" href="#/"></a>
+      </div>
+      <p id="total"></p>
+      <a id="play-game" href="#/game">
+        <strong>Which word do you hear?</strong>
+        <span id="best"></span>
+      </a>
+      <p id="key" class="key count" hidden></p>
+      <div id="map"></div>
+    </section>
 
-    <div id="modes">
-      <button type="button" id="mode-free" aria-pressed="true">Free practice</button>
-      <button type="button" id="mode-tutorial" aria-pressed="false">Tutorial</button>
-    </div>
+    <section id="lesson" hidden>
+      <div id="heading">
+        <span id="sign" class="plate" lang="fr" aria-hidden="true"></span>
+        <div>
+          <h1 tabindex="-1"></h1>
+          <p id="stars" class="stars"></p>
+        </div>
+      </div>
+      <nav id="steps" aria-label="Steps of this lesson"></nav>
+      <div id="step" role="group" tabindex="-1"></div>
+    </section>
 
-    <div id="free">
-      <label for="text">What do you want to say?</label>
-      <p id="accents">Type the accents too: “café”, not “cafe”. Write names as they sound in French: “Youssouf”, not “Yusuf”.</p>
-      <input id="text" lang="fr" maxlength="200" aria-describedby="accents" value="Bonjour madame" autocomplete="off" spellcheck="false">
-      <div id="examples" class="choices" lang="fr">
+    <section id="game" hidden>
+      <h1 tabindex="-1">Which word do you hear?</h1>
+      <div id="round" tabindex="-1"></div>
+    </section>
+
+    <section id="check" hidden>
+      <h1 tabindex="-1">Check a phrase</h1>
+      <label for="text">Type what you want to say in French</label>
+      <input id="text" lang="fr" maxlength="200" value="Bonjour madame" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hint">
+      <div id="letters" role="group" aria-label="Letters with accents" lang="fr"></div>
+      <p id="hint">Type the accents too: “café”, not “cafe”. Write names as they sound in French: “Youssouf”, not “Yusuf”.</p>
+      <div id="examples" class="choices" role="group" aria-label="Examples" lang="fr">
         <button type="button">Je voudrais un café</button>
         <button type="button">Tu as vu la rue ?</button>
         <button type="button">Un bon vin blanc</button>
         <button type="button">Les amis sont arrivés</button>
       </div>
-    </div>
+    </section>
 
-    <div id="tutorial" hidden>
-      <label for="tongue">My first language</label>
-      <select id="tongue">
-        <option value="">Other</option>
-        <option>Arabic</option>
-        <option>English</option>
-        <option>Spanish</option>
-      </select>
-      <label for="lessons">Lesson</label>
-      <select id="lessons"></select>
-      <div id="steps" role="group" aria-label="Steps"></div>
-      <div id="step" role="group" tabindex="-1"></div>
-    </div>
-
-    <div id="actions">
+    <div id="actions" hidden>
       <button type="button" id="listen" disabled>Listen</button>
       <button type="button" id="listen-slowly" disabled>Listen slowly</button>
-      <button type="button" id="record" disabled>Record</button>
+      <button type="button" id="record" class="main" disabled>Record</button>
     </div>
     <p id="message" role="status"></p>
     <p id="spoken" class="visually-hidden" role="status"></p>
@@ -53,20 +85,27 @@
     <section id="result" aria-label="Your result" hidden>
       <p id="score"></p>
       <p id="lesson-result" hidden></p>
-      <div id="words"></div>
-      <p id="legend">
-        <span class="good">good</span> <span class="close">almost</span>
-        <span class="wrong">different</span> <span class="missing">not heard</span>
-      </p>
-      <p id="heard-line">I heard <span id="heard" class="ipa"></span><span id="extras"></span></p>
-      <p id="caution"></p>
-      <audio id="playback" controls aria-label="Your recording"></audio>
+      <p id="star" class="new-star" hidden></p>
       <ul id="tips"></ul>
+      <p id="practise" hidden></p>
+      <audio id="playback" controls aria-label="Your recording"></audio>
+      <details id="sounds">
+        <summary>What I heard, sound by sound</summary>
+        <div id="words"></div>
+        <p id="legend">
+          <span class="good">good</span> <span class="close">almost</span>
+          <span class="wrong">different</span> <span class="missing">not heard</span>
+        </p>
+        <ul id="marks" aria-hidden="true" hidden></ul>
+        <p id="heard-line">I heard <span id="heard" class="ipa"></span><span id="extras"></span></p>
+      </details>
+      <p id="caution"></p>
     </section>
     <button type="button" id="next" hidden>Next</button>
-    <p id="credit" hidden>Some examples are from <a href="https://www.laits.utexas.edu/fi/">Français interactif</a>, University of Texas at Austin (<a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), adapted. The real voices are from <a href="https://huggingface.co/datasets/MLCommons/ml_spoken_words">Multilingual Spoken Words</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), trimmed and levelled.</p>
   </main>
+
+  <footer id="credit">Some examples are from <a target="_blank" rel="noopener" href="https://www.laits.utexas.edu/fi/">Français interactif</a>, University of Texas at Austin (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>), adapted. The real voices are from <a target="_blank" rel="noopener" href="https://huggingface.co/datasets/MLCommons/ml_spoken_words">Multilingual Spoken Words</a> (<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>), trimmed and levelled.</footer>
   <script src="app.js"></script>
-  <script src="tutorial.js"></script>
+  <script src="lessons.js"></script>
 </body>
 </html>

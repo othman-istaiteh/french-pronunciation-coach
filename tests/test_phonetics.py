@@ -533,8 +533,21 @@ def test_every_lesson_sound_is_in_its_phrases():
         assert set(lesson.get("sounds", {})) <= phones, lesson["title"]
 
 
+def test_every_word_of_the_lessons_has_a_meaning():
+    meanings = json.loads((STATIC / "meanings.json").read_text(encoding="utf-8"))
+    for lesson in LESSONS:
+        pairs = lesson.get("pairs", []) + lesson.get("real", [])
+        assert {*lesson["say"], *(word for pair in pairs for word in pair)} <= set(meanings), lesson["title"]
+
+
+def test_every_lesson_has_its_own_sign():
+    for key in ("id", "sign", "title"):
+        assert len({lesson[key] for lesson in LESSONS}) == len(LESSONS)
+    assert all(("example" in lesson) != ("topic" in lesson) for lesson in LESSONS)
+
+
 def test_every_real_word_has_two_recordings():
-    """The files are named the way realVoice() in tutorial.js looks for them."""
+    """The files are named the way realVoice() in lessons.js looks for them."""
     wanted = set()
     for word in {word for lesson in LESSONS for pair in lesson.get("real", []) for word in pair}:
         letters = unicodedata.normalize("NFD", word.lower().replace("œ", "oe"))
