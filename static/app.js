@@ -69,7 +69,8 @@ async function api(path, read, options) {
   let response;
   try {
     response = await fetch(path, { ...options, signal: AbortSignal.timeout(PATIENCE) });
-  } catch {
+  } catch (error) {
+    if (error.name === "TimeoutError") throw new Error("This is taking too long. The computer may be busy. Please try again.");
     throw new Error("The app is not responding. Check that the window where you started it is still open, or start the app again.");
   }
   if (response.ok) {
@@ -84,6 +85,7 @@ async function api(path, read, options) {
     notChecked = path.startsWith("/api/check");
     setTimeout(waitUntilReady, 1500);
   }
+  if (path.startsWith("voices/")) throw new Error("This voice could not be loaded. Please try another word.");
   const body = await response.json().catch(() => ({}));
   const error = new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Please try again.");
   error.unclear = response.status === 422; // the recording cannot be used
@@ -212,11 +214,12 @@ async function startRecording() {
       try {
         await check(new Blob(chunks, { type: current.mimeType }));
       } catch (error) {
+        if (lost && error.unclear) throw new Error("The microphone stopped by itself. Check that it is connected and allowed, then record again.");
         throw error.unclear ? new Error(`${error.message} (Microphone used: ${microphone})`) : error;
       }
     }).then((worked) => {
       if (worked && lost) show("The microphone stopped by itself, so the end may be missing. Check that it is connected, then record again.", true);
-      else if (worked && cut) show(`The recording stopped after ${MAX_SECONDS} seconds, so the end may be missing. Press Stop as soon as you have finished.`);
+      else if (worked && cut) show(`The recording stopped by itself, so the end may be missing. It can be at most ${MAX_SECONDS} seconds long.`);
     });
   };
   recorder = current;
@@ -229,6 +232,7 @@ async function check(recording) {
     headers: { "Content-Type": "audio/wav" },
     body,
   });
+  if (!result?.words) throw new Error("Something went wrong. Please try again.");
   render(result);
   answeredAt = performance.now();
   renderLesson(result);

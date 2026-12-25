@@ -175,7 +175,10 @@ _RESPELL = [
     (r"\b(?P<word>accent)(?= aigu\b)", ["accente", "accent"]),
     (rf"\b(?P<word>dernier){_NO_NOUN}", ["dernié"]),
     (r"\b(?:une|la|des|les) (?P<word>vis)\b", ["visse"]),
-    (r"\b(?:ils|elles|qui|les \w+s) (?:se |ne |les? |la )?(?P<word>ferment)\b", ["ferme"]),
+    (r"\b(?P<word>ferment)(?=-(?:ils|elles)\b)", ["ferme-t"]),
+    (r"(?<!\bun )(?<!\ble )(?<!\bdu )(?<!\bce )(?<!\bde )\b(?P<word>ferment)\b", ["ferme"]),  # not the noun
+    (r"\b(?P<word>(?-i:CAS))\b", ["ka"]),  # EN CAS D'URGENCE: espeak reads "ça"
+    (r"\b(?P<word>reims)\b", ["rince"]),
     (r"(?:^|[,;:.!?] )en (?P<word>plus)\b", ["plusse", "plus"]),
     # Here the recogniser has habits of its own, so what it writes for correct speech is accepted too.
     (r"\b(?:\w+-)*(?P<word>dix)(?=-huit)", ["dix", "disse"]),
@@ -309,9 +312,19 @@ _NEGATIVE = re.compile(r"\b(?:ne\b|n')[^,.;:!?]*(?<!\bde )(?<!\ben )(?<!\ble )(?
 # No link after a singular noun: le repas | est prêt
 _SINGULAR = re.compile(
     r"\b((?:(?:un|le|la|du|au|ce|cet|mon|ton|son|notre|votre) |l')"
-    r"(?!(?:petit|grand|gros|mauvais|excellent|long|second|vieux|deux|trois|six|dix|vingt|tout|plus|moins|très|mieux"
+    r"(?!(?:des|aux|petit|grand|gros|mauvais|excellent|long|second|vieux|deux|trois|six|dix|vingt|tout|plus|moins|très|mieux"
     r"|faux|parfait|doux|bas|épais|fort|haut|cas|temps|sept|huit|\w+eux(?! (?:est|et|ou|a|à|en|avait|était)\b))\b)"
     rf"\w+[sxztd]) (?={_VOWEL})",
+    re.IGNORECASE,
+)
+
+
+# After these words espeak expects a verb ("il content", "vous le bus": "ils content", "je bus") or a noun ("le son"),
+# and says the next word wrongly or without its link. A "(" makes it start afresh.
+_AFRESH = re.compile(
+    rf"-(?:je|tu|ils?|elles?|on(?! {_VOWEL})|nous|vous|lui) "  # êtes-vous content, prends-tu le bus
+    r"|\b(?:c'est|est|sont|pour|avec|chez|sur|à|sans|entre|comme|de) (?:lui|elle|nous|vous|elles|eux) (?=l(?:es?|a) |l')"
+    rf"|\bde (?=son {_LINKED})",  # la voiture de son ami
     re.IGNORECASE,
 )
 
@@ -352,6 +365,7 @@ def spellings(text: str) -> list[str]:
         for (start, end), word in sorted(zip(choices, picks), reverse=True):
             reading = reading[:start] + word + reading[end:]
         reading = _SINGULAR.sub(r"\1 (", reading)  # espeak never links across a "("
+        reading = _AFRESH.sub(lambda match: match[0] + "(", reading)
         # The recogniser often writes these links when nobody said them, so both readings are accepted.
         readings += [_drop_rare_links(reading), _drop_rare_links(reading, only_doubled=True)]
     return list(dict.fromkeys(readings))
@@ -370,8 +384,9 @@ def _drop_rare_links(text: str, only_doubled: bool = False) -> str:
         if only_doubled and silent:
             silent = phones[-1] == phones[-2]
         if silent and phones[-1] in ("t", "z") and _link(words, i, len(phones) - 1) == "optional":
+            cut = 2 if plain.endswith("nt") else 1  # in the same letters: "ILS attende ICI" is spelled out
             text = re.sub(
-                rf"\b{re.escape(plain)}(?= {_VOWEL})", re.sub("(?:nt|s)$", "", plain), text, flags=re.IGNORECASE
+                rf"\b{re.escape(plain)}(?= {_VOWEL})", lambda match: match[0][:-cut], text, flags=re.IGNORECASE
             )
     return text
 

@@ -415,8 +415,29 @@ def test_a_recording_that_is_too_long_says_so(page):
     expect(page.locator("#record")).to_have_text("Stop")
     page.wait_for_timeout(1000)
     page.clock.fast_forward(30_000)
-    expect(page.locator("#message")).to_contain_text("stopped after 29 seconds")
+    expect(page.locator("#message")).to_contain_text("stopped by itself")
     expect(page.locator("#score")).to_be_visible()
+
+
+def test_a_microphone_that_is_lost_before_any_speech(page):
+    page.route("**/api/check*", lambda route: route.fulfill(status=422, json={"detail": "The recording is silent."}))
+    page.click("#record")
+    expect(page.locator("#record")).to_have_text("Stop")
+    page.wait_for_timeout(300)
+    page.evaluate("() => recorder.stream.getAudioTracks()[0].onended()")
+    expect(page.locator("#message.error")).to_contain_text("The microphone stopped by itself")
+
+
+def test_a_slow_computer_is_not_called_dead(page):
+    page.evaluate("() => { AbortSignal.timeout = () => AbortSignal.abort(new DOMException('', 'TimeoutError')); }")
+    page.click("#listen")
+    expect(page.locator("#message.error")).to_contain_text("taking too long")
+
+
+def test_an_answer_without_a_result(page):
+    page.route("**/api/check*", lambda route: route.fulfill(status=200, body="{}"))
+    record(page)
+    expect(page.locator("#message.error")).to_have_text("Something went wrong. Please try again.")
 
 
 def test_a_question_about_the_microphone_that_nobody_answers(page):
