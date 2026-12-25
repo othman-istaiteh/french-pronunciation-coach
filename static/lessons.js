@@ -213,14 +213,14 @@ $("tongue").onchange = () => {
 // --- The everyday phrases ----------------------------------------------------
 
 const saidIn = (situation) => situation.say.filter((text) => saidWell(situation, text)).length;
-const saidOf = (situation) => `${saidIn(situation)} of ${situation.say.length} said well`;
+const saidOf = (situation) => `${saidIn(situation) === situation.say.length ? "✓ " : ""}${saidIn(situation)} of ${situation.say.length} said well`;
 
 function drawPhrases() {
   const all = situations.flatMap(({ say }) => say).length;
   $("phrases-total").textContent = `You have said ${situations.map(saidIn).reduce((a, b) => a + b, 0)} of ${all} phrases well.`;
   $("situations").replaceChildren(...situations.map((situation) => {
-    const row = link("", `#/phrases/${situation.id}`);
-    row.append(element("strong", "", situation.title), " ", element("span", "", saidOf(situation)));
+    const row = link("", `#/phrases/${situation.id}`, "card");
+    row.append(element("strong", "", situation.title), " ", element("span", "muted", saidOf(situation)));
     const item = element("li");
     item.append(row);
     return item;
@@ -337,7 +337,9 @@ function drawNext() {
   const steps = stepsOf(lesson);
   const next = !lesson.situation && steps[steps.indexOf(step) + 1];
   const nextSituation = situations[situations.indexOf(lesson) + 1];
-  const unsaid = step === "Say" && good && lesson.say.find((text) => !saidWell(lesson, text));
+  const at = lesson.say.indexOf(lessonPhrase);
+  const others = lesson.situation ? [...lesson.say.slice(at + 1), ...lesson.say.slice(0, at)] : lesson.say;
+  const unsaid = step === "Say" && (good || lesson.situation) && others.find((text) => !saidWell(lesson, text));
   const go = (text, action) => {
     $("next").textContent = text;
     $("next").onclick = (event) => { if (event.detail < 2) action(); }; // a double click would skip a step
@@ -407,7 +409,9 @@ const draw = {
   },
 
   Say() {
+    if (!lessonPhrase && lesson.at && !saidWell(lesson, lesson.at)) lessonPhrase = lesson.at; // back from another page
     if (!lesson.say.includes(lessonPhrase)) lessonPhrase = lesson.say.find((text) => !saidWell(lesson, text)) || lesson.say[0];
+    if (lesson.situation) lesson.at = lessonPhrase;
     const phrases = element("div", "phrases");
     phrases.append(...lesson.say.map((text) => {
       const node = frenchButton(text, () => choose(text), saidWell(lesson, text) ? "said" : "");
@@ -509,6 +513,11 @@ function renderLesson(result) {
       if (!saidWell(lesson, lessonPhrase)) mine.said = [...(mine.said || []), lessonPhrase];
     });
     $("stars").textContent = saidOf(lesson);
+    const phrase = element("span", "", lessonPhrase); // in the list it may be off the screen
+    phrase.lang = "fr";
+    const tryAgain = `${saidWell(lesson, lessonPhrase) ? ":" : " has no ✓ yet."} Listen, then record it again.`;
+    $("lesson-result").replaceChildren("“", phrase, "”", good ? ` ✓ (${saidOf(lesson)})` : tryAgain);
+    $("lesson-result").hidden = false;
     drawNewStar($("star"), 0, good && isNew && saidIn(lesson) === lesson.say.length ? `You have said all ${lesson.say.length} phrases well!` : "");
     if (good) $("step").querySelector("[aria-pressed=true]").className = "said";
     drawNext();

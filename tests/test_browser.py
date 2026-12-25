@@ -1017,7 +1017,8 @@ def test_only_the_first_star_shows_the_lit_sign(page, recogniser):
 
 
 def test_the_everyday_phrases(page, recogniser):
-    page.click("header >> text=Phrases")
+    page.click("header >> text=Lessons")
+    page.click("#home >> text=Everyday phrases")
     expect(page.locator("#phrases-total")).to_have_text("You have said 0 of 100 phrases well.")
     expect(page.locator("#situations a")).to_have_count(10)
     page.click("text=Shopping")
@@ -1034,8 +1035,16 @@ def test_the_everyday_phrases(page, recogniser):
     expect(page.locator("#tips")).to_contain_text("It should be “ch”")
     expect(page.locator("#practise a")).to_have_text("“j” and “ch”, as in Jean and chant")
     expect(page.locator("#stars")).to_have_text("1 of 10 said well")  # one wrong sound is good enough to go on
-    recogniser.hears = "ʒə ʁəɡaʁd mɛʁsi"
-    page.click("#next")
+    expect(page.locator("#lesson-result")).to_have_text("“C'est trop cher” ✓ (1 of 10 said well)")
+    page.click("text=Next phrase: Je peux l'essayer ?")
+    recogniser.hears = "madam"
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text("“Je peux l'essayer ?” has no ✓ yet.")
+    expect(page.locator("#next")).to_have_text("Next phrase: Vous l'avez en bleu ?")
+    page.click("header >> text=Lessons")
+    page.go_back()
+    expect(page.locator("[aria-pressed=true]")).to_contain_text("Je peux l'essayer ?")
+    recogniser.hears = "ʒə pø lesɛje"
     record(page, 0.5)
     expect(page.locator("#stars")).to_have_text("2 of 10 said well")
     page.click("header >> text=Phrases")
@@ -1056,6 +1065,7 @@ def test_the_last_phrase_of_a_situation(page, recogniser):
     record(page, 0.5)
     expect(page.locator("#star")).to_have_text("You have said all 10 phrases well!")
     page.click("text=All situations")
+    expect(page.locator("#situations a").last).to_contain_text("✓ 10 of 10")
     expect(page.locator("#phrases-total")).to_have_text("You have said 10 of 100 phrases well.")
 
 
