@@ -37,9 +37,14 @@ jobs:
       - name: For the emulator
         working-directory: android
         run: gradle :app:assembleDebug -Pemulator && cp app/build/outputs/apk/debug/app-debug.apk ../emulator.apk
-      - run: ls -l *.apk
-      - uses: actions/upload-artifact@v5
-        with: { name: phone, path: phone.apk, compression-level: 0 }
+      - name: Check that a phone can install it
+        run: |
+          ls -l *.apk
+          tools="$ANDROID_HOME/build-tools/36.0.0"
+          "$tools/apksigner" verify --verbose phone.apk
+          "$tools/zipalign" -c -P 16 4 phone.apk
+      - uses: actions/upload-artifact@v7
+        with: { path: phone.apk, archive: false } # without a zip file, which some phones unpack wrongly
       - uses: actions/upload-artifact@v5
         with: { name: emulator, path: emulator.apk, compression-level: 0 }
 
@@ -83,6 +88,14 @@ jobs:
           echo "The emulator did not start:"; cat emulator.log; df -h .
           exit 1
       - run: uv run --locked --with websockets android/try_on_phone.py emulator.apk ${{ matrix.options }}
+      - uses: actions/download-artifact@v8
+        if: matrix.api == 36
+        with: { name: phone.apk }
+      - name: Install the app for phones, which this emulator can translate
+        if: matrix.api == 36
+        run: |
+          adb shell getprop ro.product.cpu.abilist
+          uv run --locked --with websockets android/try_on_phone.py phone.apk --no-page
       - if: always()
         uses: actions/upload-artifact@v5
         with: { name: "pictures-${{ matrix.api }}", path: "*.png", if-no-files-found: ignore }
