@@ -833,3 +833,15 @@ def test_a_word_left_out_wins_no_star(page, recogniser):
     recogniser.hears = "ʒeymal"
     record(page, 0.5)
     expect(page.locator("#star")).to_contain_text("A new star!")
+
+
+def test_stars_from_another_tab_are_not_new(page, recogniser):
+    open_lesson(page, "relaxed-e", "say")
+    page.evaluate(
+        "localStorage.setItem('progress', JSON.stringify({ lessons: { 'relaxed-e': { said: ['le livre'] } } }))"
+    )
+    recogniser.hears = "le livʁ"
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_be_visible()
+    expect(page.locator("#star")).to_be_hidden()
+    expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")

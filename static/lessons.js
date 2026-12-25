@@ -123,6 +123,7 @@ function drawStars(node, stars) {
 
 // Change the progress of the open lesson. The answer is how many stars that gave.
 function earn(change) {
+  load(); // another tab may have won something
   const before = count(starsOf(lesson));
   save(({ lessons }) => change(lessons[lesson.id] ??= {}));
   drawStars($("stars"), starsOf(lesson));
@@ -246,10 +247,10 @@ function quiz(box, rounds, finish, answers = []) {
 const tally = (answers) => `You got ${answers.filter(({ right }) => right).length} of ${answers.length}.`;
 
 function openGame() {
-  load(); // another tab may have a better score
   const rounds = lessons.filter(hasGuess).flatMap((item) => (item.real || []).map((pair) => ({ pair, item, real: true })));
   quiz($("round"), shuffled(rounds).slice(0, GAME_ROUNDS), (end, answers) => {
     const right = answers.filter((answer) => answer.right).length;
+    load(); // another tab may have a better score
     const record = right > (progress.best || 0);
     if (record) save((saved) => { saved.best = right; });
     const missed = [...new Set(answers.filter((answer) => !answer.right).map(({ item }) => item))];
