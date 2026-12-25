@@ -57,7 +57,7 @@ class Coach:
             self.state = "error"
             self.message = (
                 "The speech models could not be loaded. On the first start, check your internet connection and "
-                "that 3 GB of disk space is free, and restart the app. If it worked before, see “If something goes wrong” in the README. "
+                "that 3 GB of disk space is free, and restart the app. If that does not help, or if it worked before, see “If something goes wrong” in the README. "
                 f"({type(error).__name__})"
             )
 

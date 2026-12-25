@@ -25,7 +25,7 @@ git clone https://github.com/othman-istaiteh/french-pronunciation-coach.git
 cd french-pronunciation-coach
 ```
 
-The first start downloads the packages (up to 400 MB) and the speech models (about 450 MB). Let it finish, because an interrupted download starts again from the beginning. After that the app works offline.
+The first start downloads Python and the packages (up to 450 MB) and the speech models (about 450 MB). Let it finish, because an interrupted download starts again from the beginning. After that the app works offline.
 
 ### With uv (macOS, Windows, Linux)
 
@@ -42,6 +42,8 @@ On an Intel Mac or on Windows on ARM, use Docker instead (see below), because so
    ```bash
    curl -LsSf https://astral.sh/uv/install.sh | sh
    ```
+
+   If Linux does not find `curl`, install it first (on Ubuntu, `sudo apt install curl`).
 
    Then close the terminal and open it again in the folder that contains `app.py`, or it will not find `uv`.
 2. Start the app:
@@ -72,6 +74,8 @@ To update it, run `git pull`, or unpack a new ZIP file into a new folder and del
 
 ### If something goes wrong
 
+- **It says ``Failed to spawn: `app.py` ``:** the terminal is in the wrong folder. Close it, open the folder that contains `app.py`, and open the terminal there. After you unpack a ZIP file, this is often a folder inside a folder of the same name.
+- **uv shows an error about `pyproject.toml` or `uv.lock`:** your uv is too old. Install it again as in step 1.
 - **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, use `PORT=8001 docker compose up` or `$env:PORT=8001; docker compose up`, and open that port in the browser, whatever the app prints.
 - **Windows says that a DLL is missing or could not be loaded:** install the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) and try again.
 - **The models do not download:** some school and work networks block part of Hugging Face. Set `HF_HUB_DISABLE_XET=1` in the same way and try again.
