@@ -23,6 +23,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import ClientDisconnect
 
+import melody
 import phonetics
 
 SAMPLE_RATE = 16_000
@@ -30,6 +31,7 @@ MAX_TEXT = 200  # characters
 MAX_MARKS = 25  # espeak-ng crashes on texts with many dots, and takes the whole app with it
 MAX_SECONDS = 30
 SILENCE = 0.0005  # the recogniser copes with very quiet speech, so only reject a dead microphone
+ENOUGH_FOR_A_LINE = 45  # score: below it, the words cannot be found in the recording
 STATIC = Path(__file__).parent / "static"
 
 log = logging.getLogger("uvicorn.error")
@@ -163,8 +165,8 @@ def get_speech(text: str, slow: bool = False):
 
 
 @app.post("/api/check")
-async def check(text: str, request: Request):
-    """Compare a recording (WAV request body) with the expected text."""
+async def check(text: str, request: Request, lines: bool = False):
+    """Compare a recording (WAV request body) with the expected text, and draw its melody if asked for the lines."""
     text = clean_text(text)
     require_models()
     data = bytearray()
@@ -176,10 +178,10 @@ async def check(text: str, request: Request):
     except ClientDisconnect:
         raise HTTPException(400, "The recording did not arrive completely.") from None
     audio = read_wav(bytes(data))
-    return await run_in_threadpool(assess, text, audio)
+    return await run_in_threadpool(assess, text, audio, lines)
 
 
-def assess(text: str, audio: np.ndarray) -> dict:
+def assess(text: str, audio: np.ndarray, lines: bool = False) -> dict:
     if len(audio) < SAMPLE_RATE * 0.2:
         raise HTTPException(422, "That was too short. Press Record, say the phrase, then press Stop.")
     if np.abs(audio).max() < SILENCE:
@@ -197,7 +199,25 @@ def assess(text: str, audio: np.ndarray) -> dict:
         raise HTTPException(422, "I could not recognise any speech. Try again, a little louder.")
     from models import speech_at_edges  # slow to import
 
-    return phonetics.assess(text, heard) | {"starts_in_speech": speech_at_edges(audio)[0]}
+    result = phonetics.assess(text, heard) | {"starts_in_speech": speech_at_edges(audio)[0]}
+    if lines and result["score"] >= ENOUGH_FOR_A_LINE and not result["too_long"]:
+        try:
+            result["melody"] = compare_melody(text, result["words"], audio)
+        except Exception:  # the result matters more than the drawing
+            log.exception("The melody could not be measured")
+    return result
+
+
+def compare_melody(text: str, words: list[dict], audio: np.ndarray) -> dict | None:
+    """The lines of the learner and of the French voice, only if both can be measured. They are not kept."""
+    sounds = [[mark["phone"] for mark in word["phones"]] for word in words]
+
+    def measure(audio):
+        return model_thread.submit(melody.measure, sounds, audio, coach.recogniser).result()
+
+    learner = measure(audio)
+    french = learner and measure(melody.read_voice(speak(text, False)))
+    return {"learner": learner, "french": french} if french else None
 
 
 class Page(StaticFiles):

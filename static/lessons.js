@@ -5,6 +5,7 @@
 // In lessons.json, "hard_for" names the first languages whose speakers find the lesson hard.
 // Lessons without "pairs" have nothing to compare, and those without "sounds" check the whole phrase.
 // The situations in phrases.json are shown like the "Say" step of a lesson that checks the whole phrase.
+// "melody": true draws the line of the voice, without judging it.
 // "guess": false is for pairs that another word gives away, and "praise" is for what the app cannot judge.
 // "mixed" says which other word it is when these sounds are heard, and "fast" plays the pairs at normal speed.
 
@@ -509,8 +510,42 @@ function lessonAbout({ what, advice, phone: extra }, phones) {
   return lessons.find(({ id, sounds }) => id !== "liaison" && sounds && phone in sounds);
 }
 
+// The learner's voice above the French voice, with the words underneath. There is nothing when one of them could not be measured.
+function drawMelody({ melody, words }) {
+  $("melody").hidden = !melody;
+  if (!melody) return;
+  const { learner, french } = melody;
+  const went = ({ end }) => (end ? `went ${end} at the end` : "did not clearly go up or down at the end");
+  $("melody-text").textContent = `Your voice ${went(learner)}. The French voice ${learner.end === french.end ? (learner.end ? `went ${french.end} too` : "did not either") : went(french)}.`;
+
+  const top = Math.max(6, ...[learner, french].flatMap((voice) => voice.words.flat()).map(Math.abs)) + 1;
+  const drawing = (heights, isLast) => {
+    let pen = "M";
+    const line = heights.map((height, x) => {
+      const point = height === null ? "" : `${pen} ${x} ${-height}`;
+      pen = height === null ? "M" : "L";
+      return point;
+    }).join(" ");
+    const dot = isLast ? `<path class="tip" d="M ${heights.length - 1} ${-heights.at(-1)} h 0"/>` : "";
+    return `<svg viewBox="0 ${-top} ${heights.length - 1 || 1} ${2 * top}" preserveAspectRatio="none"><path class="middle" d="M 0 0 H ${heights.length - 1 || 1}"/><path d="${line}"/>${dot}</svg>`;
+  };
+  const row = (className, name, voice) => [element("span", "name", name), ...voice.words.map((heights, i) => {
+    const cell = element("span", className);
+    cell.innerHTML = drawing(heights, i === words.length - 1);
+    return cell;
+  })];
+  const question = lessonPhrase.endsWith("?") ? "\u00a0?" : "";
+  $("lines").style.gridTemplateColumns = `repeat(${words.length}, auto)`;
+  $("lines").replaceChildren(...row("mine", "Your voice", learner), ...row("theirs", "French voice", french), ...words.map(({ text }, i) => {
+    const word = element("span", "", text + (i === words.length - 1 ? question : ""));
+    word.lang = "fr";
+    return word;
+  }));
+}
+
 function renderLesson(result) {
   $("lesson-result").hidden = $("star").hidden = true;
+  drawMelody(result);
   $("practise").hidden = true;
   if (!lesson || lesson.situation) {
     const [tip] = result.tips;

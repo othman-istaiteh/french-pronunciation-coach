@@ -147,6 +147,19 @@ figcaption span { display: block; font-size: .9rem; }
 .teaching #score, .teaching #tips { display: none; }
 #lesson-result { margin-top: 0; font-weight: 600; }
 #tips { margin: 0 0 12px; padding: 0; list-style: none; }
+#melody { margin-bottom: 16px; }
+#melody p { margin: 0; }
+#melody .muted { font-size: .9rem; }
+#lines { display: grid; margin: 12px -8px; padding: 0 8px; overflow-x: auto; overflow-wrap: normal; text-align: center; } /* room for the dot */
+#lines > span { padding: 0 2px; }
+#lines .name { grid-column: 1 / -1; padding: 0; text-align: left; font-size: .9rem; }
+#lines .mine, #lines .theirs { height: 72px; margin-bottom: 8px; padding: 0; }
+.mine, .name:first-child { color: var(--accent); }
+#lines svg { display: block; width: 100%; height: 100%; overflow: visible; }
+#lines path { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+#lines .middle { stroke: var(--line); stroke-width: 1; }
+#lines .tip { stroke-width: 11; }
+@media (max-width: 26em) { #lines > span { padding: 0 1px; } #lines > [lang] { font-size: .8rem; } }
 audio { width: 100%; }
 summary { padding: 10px 0; color: var(--accent); cursor: pointer; }
 #words { display: flex; flex-wrap: wrap; gap: 12px 24px; }

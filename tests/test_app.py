@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import app as server
+import melody
 
 
 class FakeRecogniser:
@@ -165,3 +166,130 @@ def test_other_websites_cannot_use_the_app(client):
     assert client.get("/api/speak", **ask, headers={"origin": "http://example.com"}).status_code == 403
     assert client.get("/", headers={"host": "another-website.example"}).status_code == 400
     assert "frame-ancestors 'none'" in client.get("/").headers["content-security-policy"]
+
+
+# --- The line of the voice, in the lesson about melody. ---
+
+TU_VIENS = [["t", "y"], ["v", "j", "ɛ̃"]]
+
+
+class Listener(FakeRecogniser):
+    """Hears "tu viens" in a recording that starts at the given second."""
+
+    def __init__(self, start=0.5, sounds="tyvjɛ\u0303", pace=1.0):
+        times = np.array([0, 0.05, 0.4, 0.5, 0.6, 0.62]) * pace + start
+        self.sounds = [(sound, int(time * 50)) for sound, time in zip(sounds, times)]
+        self.heard = sounds
+
+    def transcribe(self, audio):
+        return self.heard
+
+    def listen(self, audio):
+        return self.sounds, None
+
+
+def hum(heights, voice=200, start=0.5, pace=1.0):
+    """A buzz of one second that goes through these semitones, with silence around it."""
+    count = int(server.SAMPLE_RATE * pace)
+    semitones = np.interp(np.linspace(0, 1, count), np.linspace(0, 1, len(heights)), heights)
+    turn = 2 * np.pi * np.cumsum(voice * 2 ** (semitones / 12)) / server.SAMPLE_RATE
+    buzz = sum(np.sin(k * turn) / k for k in range(1, 8)) * 0.2
+    silence = np.zeros(int(start * server.SAMPLE_RATE))
+    return np.concatenate([silence, buzz, silence]).astype(np.float32)
+
+
+RISE, FALL, LEVEL = [0, 0, 0, 0, 6], [0, 0, 0, 0, -6], [0, 0]
+
+
+@pytest.mark.parametrize("voice", [105, 140, 220, 300])
+@pytest.mark.parametrize("heights, end", [(RISE, "up"), (FALL, "down"), (LEVEL, "")])
+def test_the_line_shows_where_a_low_or_a_high_voice_goes(voice, heights, end):
+    line = melody.measure(TU_VIENS, hum(heights, voice), Listener())
+    assert line["end"] == end
+    first, last = line["words"]
+    assert abs(first[0]) < 1 and abs(last[-1] - heights[-1]) < 1.5
+
+
+def test_a_slow_speaker_and_silence_do_not_change_the_line():
+    usual = melody.measure(TU_VIENS, hum(RISE), Listener())
+    slow = melody.measure(TU_VIENS, hum(RISE, start=2, pace=2), Listener(start=2, pace=2))
+    assert slow["end"] == usual["end"] == "up"
+    assert np.abs(np.subtract(slow["words"][1], usual["words"][1])).max() < 1.5
+
+
+def test_the_melody_is_measured_to_a_third_of_a_semitone():
+    for voice in (80, 130, 210, 330, 440):
+        found = melody.follow(hum(LEVEL, voice))
+        assert abs(np.nanmedian(found) - 12 * np.log2(voice / 100)) < 0.34
+
+
+def spoiled(name):
+    """Recordings whose melody cannot be known."""
+    audio, noise = hum(RISE), np.random.default_rng(0).normal(size=2 * server.SAMPLE_RATE).astype(np.float32)
+    after_the_vowel = slice(int(1.1 * server.SAMPLE_RATE), int(1.5 * server.SAMPLE_RATE))
+    if name == "somebody else":
+        return np.concatenate([audio, hum(FALL, 120)])
+    if name == "noise":
+        return audio + 0.1 * noise
+    if name == "whispered end":
+        audio[after_the_vowel] = 0.05 * noise[after_the_vowel]
+    if name == "creaky end":  # it falls by an octave and comes back
+        broken = hum([0, 0], 100)[after_the_vowel]
+        audio[after_the_vowel] = np.where(np.arange(len(broken)) // 1600 % 2, broken, hum([0, 0])[after_the_vowel])
+    return audio * (name != "silence")
+
+
+@pytest.mark.parametrize("name", ["noise", "somebody else", "whispered end", "creaky end", "silence"])
+def test_there_is_no_line_when_the_voice_cannot_be_measured(name):
+    assert melody.measure(TU_VIENS, spoiled(name), Listener()) is None
+
+
+@pytest.mark.parametrize("sounds", ["", "ty", "tyvj"])
+def test_there_is_no_line_when_a_word_or_the_last_vowel_was_not_heard(sounds):
+    assert melody.measure(TU_VIENS, hum(RISE), Listener(sounds=sounds)) is None
+
+
+def as_wav(audio, rate=server.SAMPLE_RATE):
+    out = io.BytesIO()
+    with wave.open(out, "wb") as wav:
+        wav.setparams((1, 2, rate, 0, "NONE", ""))
+        wav.writeframes((audio * 32767).astype("<i2").tobytes())
+    return out.getvalue()
+
+
+@pytest.fixture
+def ask(client, monkeypatch):
+    server.speak.cache_clear()
+    monkeypatch.setattr(server.coach.voice, "speak", lambda text, slow: as_wav(hum(RISE)), raising=False)
+
+    def ask(heights, sounds="tyvjɛ\u0303", **params):
+        monkeypatch.setattr(server.coach, "recogniser", Listener(sounds=sounds))
+        body = as_wav(hum(heights, 110))
+        return client.post("/api/check", params={"text": "Tu viens ?"} | params, content=body).json()
+
+    yield ask
+    server.speak.cache_clear()
+
+
+def test_a_check_can_come_with_both_lines_and_the_score_is_the_same(ask):
+    with_lines = ask(FALL, lines=True)
+    lines = with_lines.pop("melody")
+    assert (lines["learner"]["end"], lines["french"]["end"]) == ("down", "up")
+    assert with_lines == ask(FALL)  # nobody else gets the lines
+
+
+def test_the_result_comes_even_when_the_melody_fails(ask, monkeypatch):
+    monkeypatch.setattr(melody, "measure", lambda *_: 1 / 0)
+    result = ask(RISE, lines=True)
+    assert result["score"] == 100 and "melody" not in result
+
+
+def test_no_lines_for_a_phrase_said_twice_or_another_one(ask):
+    assert ask(RISE, "tyvjɛ\u0303" * 2, lines=True)["too_long"]
+    assert "melody" not in ask(RISE, "tyvjɛ\u0303" * 2, lines=True)
+    assert "melody" not in ask(RISE, "bɔ\u0303", lines=True)
+
+
+def test_the_french_voice_has_another_sample_rate():
+    second = melody.read_voice(as_wav(np.zeros(22_050), 22_050))
+    assert len(second) == server.SAMPLE_RATE
