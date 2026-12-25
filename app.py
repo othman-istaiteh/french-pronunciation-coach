@@ -167,7 +167,7 @@ def assess(text: str, audio: np.ndarray) -> dict:
     with one_at_a_time:
         heard = coach.recogniser.transcribe(audio)
     if not phonetics.split_phones(heard):
-        raise HTTPException(422, "I could not make out any speech. Try again, a little louder.")
+        raise HTTPException(422, "I could not recognise any speech. Try again, a little louder.")
     from models import speech_at_edges  # slow to import
 
     return phonetics.assess(text, heard) | {"starts_in_speech": speech_at_edges(audio)[0]}

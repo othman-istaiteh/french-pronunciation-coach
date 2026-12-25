@@ -539,7 +539,7 @@ def test_another_phrase_is_not_called_too_long(page, recogniser):
     page.get_by_role("button", name="Say", exact=True).click()
     recogniser.hears = "bɔ̃ʒuʁmadam"
     record(page)
-    expect(page.locator("#lesson-result")).to_contain_text("too far from the phrase")
+    expect(page.locator("#lesson-result")).to_contain_text("too different from the phrase")
 
 
 def test_a_slow_second_press_on_stop_keeps_the_result(page):

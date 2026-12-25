@@ -70,7 +70,7 @@ async function api(path, read, options) {
   try {
     response = await fetch(path, { ...options, signal: AbortSignal.timeout(PATIENCE) });
   } catch {
-    throw new Error("The app is not responding. Check that its terminal is still open, or start the app again.");
+    throw new Error("The app is not responding. Check that the window where you started it is still open, or start the app again.");
   }
   if (response.ok) {
     try {
@@ -293,7 +293,7 @@ function verdict({ score, words, extras, tips }) {
   const mistake = extras.length > 0 || words.some((word) => word.phones.some((p) => p.status === "wrong" || p.status === "missing"));
   if (score >= 90 && !mistake) return tips.length ? "Very good" : "Excellent";
   if (score >= 70) return "Good, nearly there";
-  if (score >= 45) return "Getting there";
+  if (score >= 45) return "Partly right";
   return "Listen and try again";
 }
 
@@ -329,8 +329,8 @@ function render(result) {
       tip.unsure ? UNSURE_NOTE : "");
     return item;
   }));
-  if (!lesson?.sounds && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too far from the phrase. Listen and try again."));
-  $("caution").textContent = "The app can miss a mistake, so compare your recording with Listen as well."
+  if (!lesson?.sounds && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too different from the phrase. Listen and try again."));
+  $("caution").textContent = "The app may not notice a mistake, so compare your recording with Listen as well."
     + (result.tips.length ? " It can also be wrong about a correct sound: even French speakers often get a tip." : "")
     + (result.tips.length && result.starts_in_speech ? CUT_NOTE : "");
   if (result.unchecked.length) {

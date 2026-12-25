@@ -229,7 +229,7 @@ function renderLesson({ score, words, extras, tips, too_long: tooLong, starts_in
   const readsTheR = missed?.phone === "e" && extra?.phone === "ʁ";
   // With a strong accent the whole phrase scores low, but the sound of the lesson may still be clear.
   let right = false;
-  let text = "That was too far from the phrase. Listen and try again.";
+  let text = "That was too different from the phrase. Listen and try again.";
   if (tooLong && score >= 25) {
     text = `${tips[0].what} ${tips[0].advice}`;
   } else if (missed && !readsTheR && (score >= 45 || (score >= 25 && missed.heard))) {
