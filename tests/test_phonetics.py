@@ -345,6 +345,7 @@ def test_mistakes_line_up():
         ("les roues", ["le ʁu"], ["le ʁy"]),
         ("Ils jouent au foot", ["il ʒu o fut"], []),
         ("Chut !", ["ʃyt"], []),
+        ("J'en ai vingt", ["ʒɑ̃n e vɛ̃", "ʒɑ̃n e vɛ̃t"], ["ʒɑ̃n e vɛ̃k"]),
         ("en août", ["ɑ̃n ut", "ɑ̃n u"], []),
         ("tous deux", ["tu dø"], []),
         ("le poster", ["lə pɔstɛʁ"], []),

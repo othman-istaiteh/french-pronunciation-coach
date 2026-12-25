@@ -148,7 +148,7 @@
     "say": ["à gauche", "L'eau est bonne", "Il dort encore", "Les roses sont belles"],
     "remember": [
       "“eau” is closed, with a small opening of the mouth, and “ô” and “au” usually are: beau, drôle, chaud. But Paul and restaurant are open.",
-      "“o” is closed when it is the last sound you hear, and before a “z” sound: vélo, mot, gros, rose.",
+      "“o” is usually closed when it is the last sound you hear, and before a “z” sound: vélo, mot, gros, rose.",
       "Before another final consonant that you can hear, it is usually open: porte, école, pomme. But it is closed in grosse and zone."
     ]
   },
@@ -259,7 +259,7 @@
     "remember": [
       "It has many spellings: vin, simple, pain, faim, plein, sympa.",
       "“ien” usually has this sound too: bien, chien, viens, vient. So do “-yen” and “-éen”, as in moyen and lycéen, and examen. But client, patient, science and expérience have “an”. Before a vowel, or when doubled, “in” and “im” are not nasal: cuisine, immeuble. In English words such as parking and camping, “-ing” is said almost as in English.",
-      "“un” has rounder lips in Belgium, Quebec and the south of France. Many others say it like “in”, and both are right."
+      "“un” has rounder lips in Belgium, Switzerland, Quebec and the south of France. Many others say it like “in”, and both are right."
     ]
   },
   {
@@ -544,7 +544,7 @@
     "learn": [
       "Say the two consonants together, with no vowel between them: “trois”, not “te-rois”.",
       "Do not add a vowel at the start either: “station”, not “estation”.",
-      "At the end of a word, “-re” and “-le” after a consonant such as t, d, b or p are weak, and the “e” is silent: “quatre”, “table”."
+      "At the end of a phrase, “-re” and “-le” after a consonant such as t, d, b or p are weak, and the “e” is silent: “quatre”, “table”. Before another consonant, careful speech adds a light “e” (as in le): “quatre livres”."
     ],
     "pairs": [["le train", "le terrain"], ["le pli", "le poli"], ["un prix", "un pli"]],
     "say": ["une autre table", "quatre livres", "trop de bruit", "une station de ski"],
@@ -669,7 +669,7 @@
     ],
     "pairs": [["il ouvre", "il couvre"], ["une heure", "une peur"], ["elle aime", "elle m'aime"]],
     "note": "The app cannot hear a small pause between words, or a small “e” that you add there, so listen for it in your own recording.",
-    "say": ["avec elle", "C'est une amie", "avec un ami", "Il parle avec elle"],
+    "say": ["avec elle", "pour une amie", "avec un ami", "Il parle avec elle"],
     "remember": [
       "The French name is “enchaînement”.",
       "It is not a liaison: here the consonant is always said, even when the word is alone.",
@@ -767,7 +767,7 @@
     "say": ["Il reste huit jours", "J'ai dix ans", "Elle a neuf ans", "Il en reste six"],
     "remember": [
       "“huit” loses its “t” before a consonant: huit jours.",
-      "“vingt” has no “t” sound alone, but it has one in vingt ans and from vingt et un to vingt-neuf. From 81 to 99 there is none.",
+      "“vingt” has a “t” sound in vingt ans and from vingt et un to vingt-neuf, but not from 81 to 99. Alone it usually has none, but some people in Belgium, Switzerland and eastern France say it.",
       "“cent” links to a noun, as in cent ans, but not to a number: cent un. In Belgium and Switzerland, 70 is “septante” and 90 is “nonante”.",
       "In 17, 18 and 19 you hear the “x”: “s” in dix-sept, “z” in dix-huit and dix-neuf.",
       "In sept, the “p” is silent but you say the “t”. In cinq, the “q” is said “k”, but before a consonant many people drop it: cinq minutes."
@@ -853,7 +853,7 @@
     "learn": [
       "The endings “-e”, “-es” and “-ent” (for “they”) are silent, so “il parle” and “ils parlent” sound the same.",
       "“-er”, “-ez” and “-é” all sound like “é”: “parler”, “vous parlez”, “parlé”.",
-      "With some verbs, in the plural you hear one more consonant: “il finit”, but “ils finissent”."
+      "With some verbs, in the plural you hear one more consonant: “il finit”, but “ils finissent”. In “ils prennent” and “ils viennent” the vowel changes too, to “è”."
     ],
     "pairs": [["il finit", "ils finissent"], ["il prend", "ils prennent"], ["il sort", "ils sortent"]],
     "real": [["vient", "viennent"]],

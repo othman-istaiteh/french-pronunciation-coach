@@ -129,6 +129,7 @@ _RESPELL = [
     (r"\b(?P<word>août)\b", ["août", "ou"]),
     (r"\b(?P<word>exact)\b", ["exact", "exa"]),
     (r"\b(?P<word>persil)\b", ["persi", "persil"]),
+    (r"\b(?P<word>vingt)(?=\W*$)", ["vingt", "vinte"]),  # Belgium, Switzerland and eastern France
     (r"\b(?P<word>nombril)\b", ["nombri", "nombril"]),
     (r"\b(?P<word>ananas)\b", ["ananas", "ananasse"]),
     (r"\b(?P<word>mœurs)\b", ["mœurse", "mœurs"]),
