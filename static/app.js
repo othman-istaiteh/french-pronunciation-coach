@@ -274,7 +274,8 @@ async function check(recording) {
     .filter((id) => $(id).checkVisibility()).flatMap((id) => (id === "tips" ? [...$(id).children] : [$(id)]))
     .map((node) => node.textContent).join(". ");
   if (lesson) $("next").scrollIntoView({ block: "nearest" });
-  $("result").scrollIntoView({ block: innerHeight < 500 ? "start" : "nearest" });
+  const fits = $("result").offsetHeight < innerHeight - 170; // Record keeps 84 pixels above or below
+  $("result").scrollIntoView({ block: innerHeight < 500 || !fits ? "start" : "nearest" });
   URL.revokeObjectURL(playbackUrl);
   playbackUrl = URL.createObjectURL(body);
   $("playback").src = playbackUrl;

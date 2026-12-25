@@ -969,9 +969,11 @@ def test_stop_can_be_read_after_a_good_try(page, recogniser, colors):
     assert page.evaluate(CONTRAST, "record") >= 4.5
 
 
+@pytest.mark.parametrize("letters", ["", "0.08em"])  # some systems have wider ones
 @pytest.mark.parametrize("size", [(320, 568), (360, 640), (1280, 560)])
-def test_record_stays_on_the_screen_below_the_score(page, recogniser, size):
+def test_record_stays_on_the_screen_below_the_score(page, recogniser, size, letters):
     page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.evaluate("(space) => { document.body.style.letterSpacing = space; }", letters)
     open_lesson(page, "silent-letters", "say")
     recogniser.hears = "il ɛ tʁɔp taʁ"
     record(page, 0.5)
