@@ -422,6 +422,7 @@ def test_a_late_answer_does_not_appear_on_another_page(page):
         ("C'est petit", "sɛ pətʃi", "d-t"),
         ("le jardin", "lə dʒaʁdɛ̃", "j-ch"),
         ("la station", "la ɛstasjɔ̃", "clusters"),
+        ("Il faut partir", "fo paʁtiʁ", "dropped-sounds"),
     ],
 )
 def test_a_mistake_leads_to_its_lesson(page, recogniser, phrase, heard, lesson):
@@ -782,7 +783,7 @@ def test_a_lesson_names_the_r_that_was_read_aloud(page, recogniser):
 def test_the_mouth_pictures_show_the_tongue_in_every_lesson_that_has_them(page):
     lessons = json.loads((Path(__file__).parent.parent / "static/lessons.json").read_text(encoding="utf-8"))
     with_pictures = [lesson for lesson in lessons if "mouths" in lesson]
-    assert len(with_pictures) == 18
+    assert len(with_pictures) == 21
     for lesson in with_pictures:
         page.goto(f"{page.url.split('#')[0]}#/lesson/{lesson['id']}/learn")
         expect(page.locator("#lesson h1")).to_have_text(lesson["title"])
@@ -869,3 +870,20 @@ def test_continue_after_another_language_or_a_finished_step(page):
     expect(page.locator("#continue")).to_have_attribute("href", "#/lesson/relaxed-e/say")
     page.select_option("#tongue", "Arabic")
     expect(page.locator("#continue")).to_have_text("Continue: Silent letters, as in petit")
+
+
+def test_advice_for_another_language_is_not_shown(page):
+    page.click("header >> text=Lessons")
+    page.select_option("#tongue", "Spanish")
+    open_lesson(page, "r")
+    expect(page.locator("#step")).to_contain_text("If you speak Spanish")
+    expect(page.locator("#step")).not_to_contain_text("If you speak Arabic")
+
+
+def test_a_lesson_does_not_ask_to_type_an_accent(page, recogniser):
+    open_lesson(page, "silent-letters", "say")
+    page.click("text=L'homme est grand")
+    recogniser.hears = unicodedata.normalize("NFD", "lɔme ɛ ɡʁɑ̃")
+    record(page, 0.5)
+    expect(page.locator("#tips")).to_contain_text("The “e” is silent.")
+    expect(page.locator("#tips")).not_to_contain_text("type the accent")

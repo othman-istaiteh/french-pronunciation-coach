@@ -368,9 +368,10 @@ function render(result) {
     ? `, with extra sounds: ${result.extras.map(({ phone }) => `/${phone}/`).join(", ")}`
     : "";
 
+  const inLesson = (advice) => advice.replace(/^If the word is written.* If not, the/, "The"); // nothing can be typed there
   $("tips").replaceChildren(...result.tips.map((tip) => {
     const item = element("li");
-    item.append(element("strong", "", tip.what + " "), tip.advice,
+    item.append(element("strong", "", tip.what + " "), lesson ? inLesson(tip.advice) : tip.advice,
       tip.unsure ? UNSURE_NOTE : "");
     return item;
   }));

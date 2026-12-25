@@ -374,9 +374,11 @@
     "real": [["petit", "petite"], ["ouvert", "ouverte"]],
     "say": ["Il est trop tard", "L'homme est grand", "le petit chat", "Les enfants parlent"],
     "remember": [
-      "The final letters most often said are c, r, f and l, the consonants of “careful”: avec, jour, neuf, il. But not in blanc, banc, tabac, gars, monsieur, gentil, fusil, most longer words in “-er” (parler, premier), or words in “-ail”, “-eil” and “-euil” (travail).",
-      "The plural “s” is silent: chat and chats sound the same. A few words change: you say the “f” in un œuf, but des œufs is “dé-zeu”. “tous” has no “s” sound before words such as les, mes, nos, ces or ceux: tous les jours, tous nos amis. When it stands alone, you usually say it: ils sont tous là.",
-      "The verb ending “-ent” is silent too: ils parlent sounds like il parle.",
+      "The plural “s” is silent: chat and chats sound the same.",
+      "The verb ending “-ent” is silent too: “ils parlent” sounds like “il parle”.",
+      "The letters c, r, f and l, the consonants of “careful”, are often said at the end: avec, jour, neuf, il.",
+      "But c, r, f and l are silent in blanc, banc, tabac, gars, monsieur, gentil, fusil, most longer words in “-er” (parler, premier), and words in “-ail”, “-eil” and “-euil” (travail).",
+      "A few words change: you say the “f” in un œuf, but des œufs is “dé-zeu”. “tous” has no “s” sound before words such as les, mes, nos, ces or ceux: tous les jours, tous nos amis. When it stands alone, you usually say it: ils sont tous là.",
       "“est” (is) is said “è”: the “s” and the “t” are silent. “et” (and) is said “é”.",
       "You also say the last letter of cinq, sept, huit, bus, mars, gaz, sud and maïs, of le sens (but not je sens), and of many words from English, such as foot and test. “fils” (son) is said “fiss”. “pied” is said “pié”."
     ],
@@ -393,7 +395,8 @@
       "You make the French “r” at the back of your mouth. Leave the tip of your tongue down, behind your bottom teeth.",
       "Raise the back of your tongue, as if to say “k”, but let the air pass.",
       "Use your voice, so your throat buzzes. To check, put two fingers on your neck: it shakes with “zzz”, not with “sss”. Make a light, soft sound at the back, weaker than when you wash your throat with water. After p, t, k or f, as in “très”, it is mostly air, and that is normal.",
-      "If you speak Arabic, use a light غ and not ر. If you speak Spanish, start from the “j” of “jota” and add your voice. If your “j” is soft, like an English “h”, start from “k” instead."
+      "If you speak Arabic, use a light غ and not ر.",
+      "If you speak Spanish, start from the “j” of “jota” and add your voice. If your “j” is soft, like an English “h”, start from “k” instead."
     ],
     "mouths": [["roi", "ʁ"]],
     "pairs": [["le riz", "le lit"], ["les rois", "les lois"], ["la mare", "la malle"], ["pour", "pou"]],
@@ -421,6 +424,7 @@
       "For “j”, do the same and add your voice, like the “s” in “television”.",
       "Do not start with a “t” or a “d”. The air flows from the beginning."
     ],
+    "mouths": [["chant", "ʃ"]],
     "pairs": [["Jean", "chant"], ["la cage", "la cache"], ["la marge", "la marche"], ["cacher", "casser"]],
     "real": [["Jean", "chant"]],
     "sounds": {"ʒ": {"said": "ʃ"}, "ʃ": {"said": "s", "fix": "Pull your tongue back and push your lips forward."}},
@@ -473,6 +477,7 @@
       "For “f”, only air comes out.",
       "For “v”, your throat buzzes. The lips never touch each other, or it becomes a “b”."
     ],
+    "mouths": [["fer", "f"]],
     "pairs": [
       ["c'est vous", "c'est fou"],
       ["le verre", "le fer"],
@@ -534,6 +539,7 @@
       "For “b”, your throat buzzes just before your lips open. No air goes through your nose, or it becomes “mb”.",
       "Between two vowels, as in “la bouche”, still close your lips fully for “b”."
     ],
+    "mouths": [["bon", "p"]],
     "pairs": [["le pain", "le bain"], ["la poule", "la boule"], ["la pierre", "la bière"]],
     "sounds": {"p": {"said": "b"}, "b": {"said": "p"}},
     "say": ["la bouche", "Je peux payer", "Le bus est parti", "Il part à Paris"],
