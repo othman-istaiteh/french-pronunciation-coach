@@ -330,6 +330,8 @@ function element(tag, className, text) {
 const CUT_NOTE = " Your recording starts in the middle of speech or noise. Press Record, wait a moment, then speak.";
 const UNSURE_NOTE = " The app is sometimes wrong about this sound.";
 
+const inLesson = (advice) => advice.replace(/^If the word is written.* If not, the/, "The"); // nothing can be typed there
+
 function verdict({ score, words, extras, tips, unchecked }) {
   // One wrong sound can change the meaning (dessus, dessous), whatever the score.
   const mistakes = extras.length + words.flatMap((word) => word.phones).filter((p) => p.status === "wrong" || p.status === "missing").length;
@@ -371,7 +373,6 @@ function render(result) {
     ? `, with extra sounds: ${result.extras.map(({ phone }) => `/${phone}/`).join(", ")}`
     : "";
 
-  const inLesson = (advice) => advice.replace(/^If the word is written.* If not, the/, "The"); // nothing can be typed there
   $("tips").replaceChildren(...result.tips.map((tip) => {
     const item = element("li");
     item.append(element("strong", "", tip.what + " "), lesson ? inLesson(tip.advice) : tip.advice,

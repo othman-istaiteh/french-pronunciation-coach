@@ -7,7 +7,7 @@
     "title": "The relaxed “e”, as in le",
     "hard_for": ["Arabic", "Chinese", "English", "Portuguese", "Spanish"],
     "learn": [
-      "To say “le”, start from “les” and round your lips. First say “les”, like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling. (“e”, “a”, “i”, “o” and “u” make vowels, the open sounds. The other letters make consonants.)",
+      "Start from “les”. Say it like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling.",
       "Keep your tongue where it is and round your lips. You are now saying “le”.",
       "Make it short and light. This one sound shows if you mean one book, “le livre”, or more, “les livres”."
     ],
@@ -24,7 +24,7 @@
     "say": ["le livre", "ce matin", "le petit frère", "Je te vois demain"],
     "remember": [
       "These little words have the relaxed sound: je, me, te, se, le, de, ce, ne, que.",
-      "Inside a word, “e” before one consonant and a vowel is usually relaxed too: petit, demain, venir.",
+      "Inside a word, “e” before one consonant and a vowel is usually relaxed too: petit, demain, venir. (“a”, “e”, “i”, “o” and “u” make vowels, the open sounds. The other letters make consonants.)",
       "Les, des, ces, mes, tes and ses have the “é” sound. Many people say it a little more open, like “è”. In other words “-es” is usually silent: livres.",
       "“é” with an accent is never relaxed: café.",
       "At the end of almost all other words, “e” is silent: une, rue, livre, porte. In the south of France, many people say it, and that is correct there.",
@@ -1016,6 +1016,7 @@
     "id": "silent-letters",
     "sign": "peti(t)",
     "topic": "Silent letters",
+    "silent": true,
     "group": "Reading French",
     "title": "Silent letters, as in petit",
     "learn": [

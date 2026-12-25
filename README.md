@@ -16,7 +16,7 @@ The app is free for private and other non-commercial use. The speech recogniser 
 
 You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14.5 or newer with an up-to-date browser.
 
-First get the code. On GitHub, press **Code**, then **Download ZIP**, and unpack the file (on Windows, right-click it and choose **Extract All**). Then open a terminal in the folder that contains `app.py` (Windows may show it as `app`), because the commands below are typed there:
+First get the code. On GitHub, press **Code**, then **Download ZIP**, and unpack the file (on Windows, right-click it and choose **Extract All**). A terminal is a window where you type commands. You paste one line and press Enter. Open one in the folder that contains `app.py` (Windows may show it as `app`):
 
 - **Windows:** right-click inside the folder and choose **Open in Terminal**. On Windows 10, type `powershell` in the address bar of the folder window and press Enter.
 - **Mac:** right-click the folder and choose **Services**, then **New Terminal at Folder**.
@@ -33,7 +33,7 @@ The first start downloads Python and the packages (up to 450 MB) and the speech 
 
 ### With uv (macOS, Windows, Linux)
 
-On an Intel Mac or on Windows on ARM, use Docker instead (see below), because some of the packages are not available for them.
+On an Intel Mac or on Windows on ARM, use Docker instead (see below), because some of the packages are not available for them. To check, open **About This Mac** in the Apple menu, or **Settings**, **System**, **About** on Windows.
 
 1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python and all the packages for you. On Windows:
 
@@ -56,7 +56,7 @@ On an Intel Mac or on Windows on ARM, use Docker instead (see below), because so
    uv run app.py
    ```
 
-3. Open <http://localhost:8000> and allow the microphone. Keep the terminal open while you use the app. The buttons stay grey until the speech models are loaded. The microphone is only on between Record and Stop, for 29 seconds at most.
+3. Wait until the terminal says "The speech models are ready", then open <http://localhost:8000>. When you press Record for the first time, the browser asks for the microphone. Allow it. Keep the terminal open while you use the app. The microphone is only on between Record and Stop, for 29 seconds at most.
 
 Next time, open a terminal in the folder and type `uv run app.py` again. You can ignore warnings about `HF_TOKEN` and symlinks.
 

@@ -96,13 +96,15 @@ function mouthEdge([w, up, down], corners, bow) {
     C ${w} ${down * corners}, ${w * 0.6} ${down}, 0 ${down} C ${-w * 0.6} ${down}, ${-w} ${down * corners}, ${-w} 0 Z`;
 }
 
+let views = 0; // two drawings with the same id would share their clip paths, also when one of them is hidden
+
 // before: the lips a moment ago, drawn as a dashed line.
 function frontView(shape, before, moves = []) {
   const old = before && mouthEdge(LIPS[before].outer, LIPS[before].corners, 0.28);
   const { outer, inner, corners, bite } = LIPS[shape];
   const [w, up, down] = inner;
   const edge = mouthEdge(outer, corners, 0.28);
-  const id = shape.replace(/\W/g, "");
+  const id = `mouth-${++views}`;
   const shine = (down + outer[2]) / 2;
   const teeth = bite ? down - 2 : 0.18 * (up + down) - up;
   return `<svg viewBox="-60 -32 120 66" aria-hidden="true">
