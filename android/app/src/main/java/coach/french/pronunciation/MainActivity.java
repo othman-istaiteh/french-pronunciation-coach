@@ -154,7 +154,7 @@ public class MainActivity extends Activity {
     private class Microphone extends WebChromeClient {
         @Override
         public void onPermissionRequest(PermissionRequest request) {
-            boolean ours = address != null && address.equals(request.getOrigin().toString());
+            boolean ours = address != null && (request.getOrigin() + "/").startsWith(address);
             boolean audio = Arrays.equals(request.getResources(), new String[] {PermissionRequest.RESOURCE_AUDIO_CAPTURE});
             if (!ours || !audio) {
                 request.deny();
