@@ -1217,6 +1217,35 @@
     ]
   },
   {
+    "id": "days-months",
+    "mixed": {"mercredi": {"maʁdi": "mardi"}, "juillet": {"ʒɥɛ̃": "juin", "ʒyɛ̃": "juin"}},
+    "sign": "août",
+    "topic": "Days and months",
+    "group": "Numbers and names",
+    "title": "Days and months, as in juillet and août",
+    "learn": [
+      "“juillet” is said “jui-yè”: the “u” of “tu” slides into “i”, and the “ll” is like the “y” in “yes”. “juin” starts in the same way and slides into the “in” of “vin”.",
+      "“août” is one beat, said “oute” or “ou”, with the “ou” of “vous”. Both are right. The “a” is silent.",
+      "“mercredi” and “vendredi” have three beats, because you keep the “e” in the middle: “mer-cre-di”. “samedi” usually has two: “sam'di”.",
+      "“aujourd'hui” is said “o-jour-dui”, and it ends like “nuit”."
+    ],
+    "pairs": [
+      ["en juin", "en juillet"],
+      ["C'est mardi", "C'est mercredi"],
+      ["lundi", "jeudi"],
+      ["en décembre", "en septembre"],
+      ["en mars", "en mai"]
+    ],
+    "note": "The app may not notice “ou” said instead of “u” in “aujourd'hui”, or an “i” left out in “juillet”, so compare your recording with the French voice.",
+    "say": ["Il part en juillet", "au mois d'août", "C'est mercredi", "C'est aujourd'hui"],
+    "remember": [
+      "You say the “s” of mars, the “l” of avril and the “p” of septembre.",
+      "septembre, novembre and décembre end with the “an” of “blanc” and “br”, not with “em” as in English.",
+      "dimanche and vendredi have the “an” of “blanc” too, and lundi has the “un” of “un ami”.",
+      "You may also hear “juin” with the “ou” of “vous” at the start. That is common and not a mistake."
+    ]
+  },
+  {
     "id": "names",
     "sign": "parking",
     "topic": "Names and borrowed words",

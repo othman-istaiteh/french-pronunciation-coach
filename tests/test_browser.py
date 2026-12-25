@@ -288,7 +288,7 @@ def test_a_lesson(page, recogniser):
     expect(page.locator("#next")).to_contain_text("Next lesson")
 
     page.click("header >> text=Lessons")
-    expect(page.locator("#total")).to_have_text("You have 3 of 133 stars.")
+    expect(page.locator("#total")).to_have_text("You have 3 of 136 stars.")
     expect(page.locator("#map .lit")).to_have_text(["e"])
     expect(page.locator("#continue")).to_contain_text("Silent letters")
 
@@ -505,6 +505,8 @@ def test_the_listening_game(page):
             "sa fɛ swasɑ̃t øʁo",
             "I heard “soixante”, but the phrase has “soixante-dix”.",
         ),
+        ("days-months", "C'est mercredi", "sɛ maʁdi", "I heard “mardi”, but the phrase has “mercredi”."),
+        ("days-months", "Il part en juillet", "il paʁ ɑ̃ ʒɥɛ̃", "I heard “juin”, but the phrase has “juillet”."),
         ("no-liaison", "un restaurant italien", "œ̃ ʁɛstoʁɑ̃t italjɛ̃", "No star for this one yet."),
     ],
 )
