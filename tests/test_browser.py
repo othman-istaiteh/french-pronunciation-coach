@@ -369,7 +369,7 @@ def test_the_first_language_chooses_where_to_start(page):
     expect(page.locator("#key")).to_be_hidden()
     page.select_option("#tongue", "Spanish")
     expect(page.locator("#map ul").first).to_contain_text("vous, fou")
-    expect(page.locator("#key")).to_have_text("often hard for Spanish speakers")
+    expect(page.locator("#key")).to_have_text("also often hard for Spanish speakers")
     assert sorted(signs.all_inner_texts()) == everything
     page.reload()
     expect(page.locator("#tongue")).to_have_value("Spanish")

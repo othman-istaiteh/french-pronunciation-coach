@@ -152,7 +152,7 @@ function drawHome() {
   const tongue = $("tongue").value;
   const first = firstLessons();
   const isHard = (item) => !first.includes(item) && item.hard_for?.includes(tongue);
-  const hardText = `often hard for ${tongue} speakers`;
+  const hardText = `also often hard for ${tongue} speakers`;
   $("key").textContent = hardText;
   $("key").hidden = !lessons.some(isHard);
   const groups = new Map([[tongue ? `First lessons for ${tongue} speakers` : "First lessons", first]]);
@@ -173,7 +173,7 @@ function drawHome() {
       tile.append(plate, element("span", "visually-hidden", item.title), label, element("br"), stars);
       if (isHard(item)) {
         plate.classList.add("hard");
-        tile.append(element("span", "visually-hidden", `, ${hardText}`));
+        tile.append(element("span", "visually-hidden", ", often hard for you"));
       }
       const cell = element("li");
       cell.append(tile);
@@ -190,7 +190,7 @@ function drawHome() {
   const next = goOn ? last : unfinished || order[0];
   $("continue").textContent = `${!last ? "Start" : starsOf(next).includes(false) || goOn ? "Continue" : "Practise again"}: ${next.title}`;
   $("continue").href = address(next, goOn ? progress.last.step : "Learn");
-  $("total").textContent = count(all) ? `You have ${count(all) === all.length ? "all" : `${count(all)} of`} ${all.length} stars${count(all) === all.length ? ". Well done!" : "."}` : "Each sign lights up with your first star. Win stars for guessing well, for your first good phrase and for all the phrases.";
+  $("total").textContent = count(all) ? `You have ${count(all) === all.length ? "all" : `${count(all)} of`} ${all.length} stars${count(all) === all.length ? ". Well done!" : "."}` : "Win up to three stars in each lesson: for guessing well, for your first good phrase and for all the phrases.";
   $("best").textContent = progress.best ? `Your best: ${progress.best} of ${GAME_ROUNDS}` : `${GAME_ROUNDS} rounds with real voices`;
 }
 
@@ -261,7 +261,7 @@ function openGame() {
     }));
     end.setAttribute("role", "status");
     end.append(
-      element("p", "answer", `${tally(answers)}${record ? " That is your new best!" : ` Your best is ${progress.best || 0}.`}`),
+      element("p", "answer", `${tally(answers)}${record ? " That is your new best!" : progress.best ? ` Your best is ${progress.best}.` : ""}`),
       ...(missed.length ? [element("p", "", "These lessons help with the ones you missed:"), links] : []),
       button("Play again", () => {
         quiet();
@@ -349,7 +349,7 @@ const draw = {
       const star = element("p", "new-star");
       drawNewStar(star, enough ? earn((mine) => { mine.guess = true; }) : 0);
       end.setAttribute("role", "status");
-      const goal = saved || enough ? "" : ` ${Math.ceil(GOOD_GUESSES * rounds.length)} of ${rounds.length} wins the star.`;
+      const goal = saved || enough ? "" : ` You need ${Math.ceil(GOOD_GUESSES * rounds.length)} for the star.`;
       end.append(element("p", "answer", tally(answers) + goal), star, button("Guess again", () => {
         quiet();
         draw.Guess();
@@ -373,7 +373,7 @@ const draw = {
   },
 
   Remember() {
-    const more = element("p", "", "These rules cover most words, not all. To hear a word, type it in ");
+    const more = element("p", "", "These rules cover most words, not all. To hear another word, type it in ");
     more.append(link("Check a phrase", "#/check"), ".");
     const rest = element("details");
     rest.append(element("summary", "", "More rules"), list(lesson.remember.slice(FIRST_RULES)));

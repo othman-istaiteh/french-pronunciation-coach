@@ -1,11 +1,11 @@
 # French Pronunciation Coach
 
-Learn the sounds of French with 39 short lessons, from single sounds to liaison, rhythm and reading.
+Learn the sounds of French with 39 short lessons, from single sounds to liaison, rhythm and reading. It is for beginners and intermediate learners, and the explanations are in English.
 
 - **A lesson** shows how to make a sound, with pictures of the lips and the tongue for many sounds. Most lessons also let you hear and guess the difference between two words. Then the app checks you when you say a phrase, and the lesson explains how the sound is written. Choose your first language to begin with the lessons that help its speakers most.
 - **Stars** show what you have done: one for guessing well, one for the first phrase you say well, and one for saying them all. You never lose a star.
 - **Which word do you hear?** is a quick game with the voices of real people.
-- **Check a phrase** listens to anything you type and say, and shows which sounds to work on.
+- **Check a phrase** lets you type any French phrase and say it. It shows which sounds to work on.
 
 Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your progress (stars, phrases said well, best score, last lesson) and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
 
@@ -67,7 +67,7 @@ Install [Docker Desktop](https://docs.docker.com/get-started/get-docker/) and st
 docker compose up --build
 ```
 
-Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Use `localhost` and not an IP address, because browsers only allow the microphone there.
+Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Always use `localhost`, because your progress is saved for that address.
 
 ### Stop it and update it
 

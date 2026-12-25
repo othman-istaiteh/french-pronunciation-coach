@@ -325,13 +325,13 @@ function element(tag, className, text) {
 }
 
 const CUT_NOTE = " Your recording starts in the middle of speech or noise. Press Record, wait a moment, then speak.";
-const UNSURE_NOTE = " The app is sometimes wrong about this sound, so compare your recording with Listen too.";
+const UNSURE_NOTE = " The app is sometimes wrong about this sound.";
 
 function verdict({ score, words, extras, tips }) {
   // One wrong sound can change the meaning (dessus, dessous), whatever the score.
   const mistakes = extras.length + words.flatMap((word) => word.phones).filter((p) => p.status === "wrong" || p.status === "missing").length;
   if (score >= 90 && !mistakes) return tips.length ? "Very good" : "Well done, I found no mistake";
-  if (score >= 70 && (mistakes < 3 || score >= 85)) return "Good, nearly there";
+  if (score >= 70 && (lesson || mistakes < 3 || score >= 85)) return "Good, nearly there";
   if (score >= 45) return "Partly right";
   return "Listen and try again";
 }
@@ -375,10 +375,10 @@ function render(result) {
     return item;
   }));
   if (!lesson?.sounds && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too different from the phrase."));
-  $("caution").textContent = "The app may not notice a mistake, so compare your recording with Listen as well."
-    + (result.tips.length && !lesson?.sounds ? " It can also be wrong about a correct sound: even French speakers often get a tip." : "")
+  $("caution").textContent = (lesson?.note ? "" : "The app may not notice a mistake, so compare your recording with the French voice.") // the note says it
+    + (result.tips.length && !lesson?.sounds ? " The app can also be wrong about a correct sound. Even French speakers are often corrected." : "")
     + (result.tips.length && !lesson?.sounds && result.starts_in_speech ? CUT_NOTE : "");
-  $("caution").hidden = Boolean(lesson?.sounds && lesson.note); // the note above the phrases says it
+  $("caution").hidden = !$("caution").textContent;
   if (result.unchecked.length) {
     const names = result.unchecked.map((word) => `“${word}”`).join(", ");
     $("tips").append(element("li", "", `I did not check ${names}, because I cannot judge its sounds.`));
