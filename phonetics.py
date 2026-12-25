@@ -106,7 +106,7 @@ _CONSONANT = "[bcdfgjklmnpqrstvwxz]"
 _VOWEL = "[aeiouyàéèêâîôœ]"
 _LINKED = (
     r"(?:(?!une?\b|oui\b|unième|onz|et\b|ou\b|à\b|est\b|ont\b|en\b|avec\b|aussi\b|alors\b)[aeiouéèêâîôœ]"
-    r"|yeux|homme|heure|habit|histoire|hôtel|hectare|herbe|hiver|huître)"
+    r"|yeux|hier|homme|heure|habit|histoire|hôtel|hectare|herbe|hiver|huître)"
 )
 _END = r"(?=\s*(?:[.,;:!?…]|$))"
 # Words that espeak reads wrongly, and a spelling that it reads correctly.
@@ -729,6 +729,10 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     elif phone == "ə" and not heard:
         what = f"I did not hear the “e” of “{text}”."
         special = f"Do not shorten “{text}” here. Say the “e”, then start “{_plain(words[word + 1])}”."
+    elif phone == "n" and _link(words, word, i) and _letters(words[word + 1]["text"]).startswith("h"):
+        following = _plain(words[word + 1])
+        what = f"I did not hear the link between “{text}” and “{following}”."
+        special = f"The “h” is never said. Start “{following}” with the “n”."
     elif not heard and _link(words, word, i):
         following = _plain(words[word + 1])
         what = f"I did not hear the link between “{text}” and “{following}”."
@@ -871,6 +875,10 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
     elif before and ends and heard in ("z", "n", "t") and after and _is_vowel(after[0]):
         following = _plain(words[after[1]])
         what, advice = f"I heard “{letter}” between “{text}” and “{following}”.", "Say them without it here."
+    elif before and ends and after and (heard, after[0]) in {("d", "ʒ"), ("t", "ʃ")}:
+        following = _plain(words[after[1]])
+        what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{following}”."
+        advice = f"Let the air flow from the start, without a “{letter}”."
     elif before and ends and set(tail) & set(_SILENT.get(heard, "")):
         what, advice = f"I heard “{letter}” at the end of “{text}”.", "That consonant is silent here."
     elif heard == "d" and "d-ch" in _letters(text):

@@ -331,6 +331,7 @@ def test_mistakes_line_up():
         ("Le but est clair", ["lə byt ɛ klɛʁ", "lə by ɛ klɛʁ"], []),
         ("Il fait bon", ["il fɛ bɔ̃", "i fɛ bɔ̃"], []),
         ("Il a faim", ["il a fɛ̃"], ["i a fɛ̃"]),
+        ("depuis hier", ["dəpɥijɛʁ", "dəpɥizjɛʁ"], []),
         ("un jardin", ["œ̃ ʒaʁdɛ̃"], ["œ̃ ʒadɛ̃"]),
         ("Je mange du pain", ["ʒə mɑ̃ʒ dy pɛ̃"], ["ʒə mʒ dy pɛ̃"]),
         ("Le repas est prêt", ["lə ʁəpa ɛ pʁɛ"], ["lə ʁəpaz ɛ pʁɛ"]),

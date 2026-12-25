@@ -254,7 +254,7 @@
       "œ̃": {"said": "ɑ̃", "fix": "Close your mouth a little."}
     },
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
-    "note": "The app can miss “an” said instead of “in”, so compare your recording with Listen as well.",
+    "note": "The app can miss “an” said instead of “in”, and a small “n” at the end, so compare your recording with Listen as well.",
     "say": ["le train", "un jardin", "demain matin", "Je prends du café le matin"],
     "remember": [
       "It has many spellings: vin, simple, pain, faim, plein, sympa.",
@@ -401,7 +401,7 @@
     ],
     "hard_for": ["English", "Spanish"],
     "note": "The app cannot hear a puff of air, so listen for it in your own recording. Do not whisper, because these sounds need your voice and the app may not notice.",
-    "extras": {"t": "", "ʃ": "Say a clean “t” or “d”, with no “ch” or “j” after it.", "ʒ": "Say a clean “t” or “d”, with no “ch” or “j” after it."}
+    "extras": {"t": "", "i": "Stop on the consonant. There is no “i” after it.", "ʃ": "Say a clean “t” or “d”, with no “ch” or “j” after it.", "ʒ": "Say a clean “t” or “d”, with no “ch” or “j” after it."}
   },
   {
     "group": "Consonants",
@@ -770,7 +770,7 @@
       "In 17, 18 and 19 you hear the “x”: “s” in dix-sept, “z” in dix-huit and dix-neuf.",
       "In sept, the “p” is silent but you say the “t”. In cinq, the “q” is said “k”, but before a consonant many people drop it: cinq minutes."
     ],
-    "note": "The app can miss an extra sound here, such as the “t” of “huit” said in “huit jours”. It can also miss the “s” of “six” and “dix” at the end of a phrase, and it cannot hear whether “dix-huit” has a “z”. Compare your recording with Listen as well."
+    "note": "The app can miss an extra sound here, such as the “t” of “huit” said in “huit jours”. It can also miss the “s” of “six” and “dix” at the end of a phrase, and it cannot hear whether “dix-huit” has a “z”, or well enough whether “neuf ans” has a “v”. Compare your recording with Listen as well."
   },
   {
     "group": "Reading French",
