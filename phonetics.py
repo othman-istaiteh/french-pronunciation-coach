@@ -579,10 +579,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
 
 _BUZZ = {"p": "b", "t": "d", "k": "ɡ", "f": "v", "s": "z", "ʃ": "ʒ"}  # without voice, with voice
 _BETTER = {  # advice for one particular mistake: (expected, heard)
-    **{
-        (quiet, loud): "Only this sound has no voice, so your throat should not buzz here."
-        for quiet, loud in _BUZZ.items()
-    },
+    **{(quiet, loud): "This sound has no voice, so your throat should not buzz here." for quiet, loud in _BUZZ.items()},
     **{
         (loud, quiet): "Start your voice before the sound. You should feel your throat buzz."
         for quiet, loud in _BUZZ.items()
@@ -816,7 +813,7 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         special = "In everyday speech many people leave it out, but it is part of this phrase."
     elif not heard and _letters(text).endswith("ent") and i == len(phones) - 1 and not _is_vowel(phone):
         what = f"I did not hear “{_letter(phone)}” at the end of “{text}”."
-        special = "Say this consonant clearly. Only the letters “-ent” are silent."
+        special = "Say this consonant clearly. The “-ent” after it is silent."
         first = True  # "ils prennent" said as "il prend" also has another vowel, but this is the point
     return {
         "what": what,
@@ -931,7 +928,7 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
         start, rest = re.split("['’]", _plain(words[after[1]]), maxsplit=1)
         what, advice = (
             f"I heard “{start.lower()}e {rest}”.",
-            f"The “e” disappears here: say “{start}'{rest}” as one word.",
+            f"There is no vowel here: say “{start}'{rest}” as one word.",
         )
     elif phone == "e" and before and ends and heard in ("i", "j"):
         advice = "Do not change the vowel. There is no “y” at the end."

@@ -74,7 +74,7 @@ def test_wrong_vowel_is_marked_and_explained():
         ("C'est un taxi", "sɛtœ̃tasi", "In “taxi”", "“k”"),
         ("la ville", "labil", "It should be “v”", "Your lips must not close"),
         ("je mange", "dʒəmɑ̃ʒ", "“d” before the “j”", "from the start"),
-        ("Ils prennent", "ilpʁɛ", "“n” at the end of “prennent”", "Only the letters “-ent”"),
+        ("Ils prennent", "ilpʁɛ", "“n” at the end of “prennent”", "The “-ent” after it is silent"),
         ("Je ne sais pas", "ʒəsɛpa", "“ne”", "everyday speech"),
         ("Ils prennent", "ilpʁɑ̃n", "In “prennent” I heard “an”", "Keep the air out of your nose"),
         ("Vous avez faim", "vuavefɛ̃", "link between “Vous” and “avez”", "together"),

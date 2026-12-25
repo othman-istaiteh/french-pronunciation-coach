@@ -73,7 +73,7 @@
     "remember": [
       "It is written “è” or “ê”: mère, tête.",
       "“ai” and “ei” often sound the same: aime, neige. But “j'ai” is usually said with “é”, and in faisait and nous faisons “ai” is the relaxed “e” of le.",
-      "“e” before two consonants is also said “è”, most of the time: elle, terre, merci, cette. But not in dessus, dessous and ressembler (relaxed “e”), in “femme”, said “fam”, or before “n” or “m” and another consonant: vent, temps, trente (said through the nose, see “an”).",
+      "“e” before two consonants is also said “è”, most of the time: elle, terre, merci, cette. But not in dessus, dessous and ressembler (relaxed “e”), in “femme”, said “fam”, or before “n” or “m” and a different consonant: vent, temps, trente (said through the nose, see “an”).",
       "“e” before a final consonant that you hear, and “-et” at the end of a word, sound like this too: avec, mer, billet. The lesson “Silent letters” says which ones you hear. Before “ch”, or a group such as “cr”, “vr”, “tr” or “pl”, “e” is usually relaxed: recherche, secret, devrais, retrouver, replacer.",
       "“est” (is) is said “è”. “et” (and) is said “é”."
     ],
@@ -147,7 +147,7 @@
     "note": "The app checks the whole phrase here, because it does not hear the difference between the two “o” sounds well. It can also miss “ou” said instead of “o”, and the slide at the end of an English “oh”, so compare your recording with Listen as well.",
     "say": ["à gauche", "L'eau est bonne", "Il dort encore", "Les roses sont belles"],
     "remember": [
-      "“eau” and “ô” are closed, with a small opening of the mouth, and “au” usually is: beau, drôle, chaud. But Paul and restaurant are open.",
+      "“eau” is closed, with a small opening of the mouth, and “ô” and “au” usually are: beau, drôle, chaud. But Paul and restaurant are open.",
       "“o” is closed when it is the last sound you hear, and before a “z” sound: vélo, mot, gros, rose.",
       "Before another final consonant that you can hear, it is usually open: porte, école, pomme. But it is closed in grosse and zone."
     ]
@@ -231,8 +231,8 @@
     "say": ["la maison", "une chanson", "un bon garçon", "Il chante une chanson"],
     "remember": [
       "It is written “on”, or “om” before p and b: bon, nombre. Also in nom and prénom.",
-      "“-tion” is very common. It ends with this sound, and its “t” is said “s”: attention, natation. The “t” of patience is said “s” too. But after “s”, as in question and gestion, and in nous étions, it stays “t”.",
-      "Before a vowel, or when doubled, it is not nasal: téléphone, bonne, pomme.",
+      "“-tion” is very common. It ends with this sound, and its “t” is said “s”: attention, natation. The “t” of patience is said “s” too. But after “s”, as in question and gestion, and in verbs with nous, such as nous étions, it stays “t”.",
+      "Inside a word, before a vowel or when doubled, it is not nasal: téléphone, bonne, pomme.",
       "“Monsieur” is an exception. It is said “meu-sieu”."
     ],
     "note": "The app can miss “an” said instead of “on”, and a small “n” or “g” at the end, so compare your recording with Listen as well."
@@ -329,10 +329,10 @@
     "say": ["trois petits chats", "L'homme est grand", "le petit chat", "Les enfants parlent"],
     "remember": [
       "The final letters most often said are c, r, f and l, the consonants of “careful”: avec, jour, neuf, il. But not in blanc, banc, tabac, gars, monsieur, parler, gentil, fusil or travail.",
-      "The plural “s” is silent: chat and chats sound the same. A few words change: you say the “f” in un œuf, but des œufs is “dé-zeu”. “tous” has no “s” sound before les, mes, ces or ceux: tous les jours, tous les deux. Without them you say it: ils sont tous là.",
+      "The plural “s” is silent: chat and chats sound the same. A few words change: you say the “f” in un œuf, but des œufs is “dé-zeu”. “tous” has no “s” sound before words such as les, mes, nos, ces or ceux: tous les jours, tous nos amis. When it stands alone, you usually say it: ils sont tous là.",
       "The verb ending “-ent” is silent too: ils parlent sounds like il parle.",
       "“est” (is) is said “è”: the “s” and the “t” are silent. “et” (and) is said “é”.",
-      "You also say the last letter of cinq, sept, huit, bus, mars, os, gaz, sud and maïs, of le sens (but not je sens), and of many words from English, such as foot and test. “fils” (son) is said “fiss”. “pied” is said “pié”."
+      "You also say the last letter of cinq, sept, huit, bus, mars, gaz, sud and maïs, of le sens (but not je sens), and of many words from English, such as foot and test. “fils” (son) is said “fiss”. “pied” is said “pié”."
     ],
     "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”. The app can miss the last letters of “trois”, “petit” and “petits” said aloud, so compare your recording with Listen as well."
   },
@@ -453,7 +453,7 @@
     "remember": [
       "One “s” between two vowel letters is almost always “z”: maison, rose. After “n” or “r” it is usually “s”: chanson, personne.",
       "“ss”, “ç”, and “c” before e, i or y are “s”: tasse, garçon, merci.",
-      "At the start of a word, “s” is “s”: salut."
+      "At the start of a word, “s” is “s”: salut. But “sh” is said like “ch”: short."
     ]
   },
   {
@@ -570,7 +570,7 @@
     "remember": [
       "“oi” is almost always “wa”: moi, voiture.",
       "“oin” is “w” plus the vowel of “vin”: loin, moins.",
-      "“ou” before a vowel sound slides too: oui, Louis."
+      "Inside a word, “ou” before a vowel sound usually slides too: oui, Louis."
     ]
   },
   {
@@ -705,7 +705,7 @@
     "pairs": [["tu es là", "t'es là"], ["il y a du pain", "y a du pain"], ["je ne sais pas", "je sais pas"]],
     "say": ["J'ai froid", "C'est l'heure", "T'as pas compris", "C'est pas vrai"],
     "remember": [
-      "A rule for je, me, te, se, le, la, de, ne and que before a vowel, or before most words with “h”: j'ai, l'hôtel. But le haricot, le onze.",
+      "A rule for je, me, te, se, le, la, de, ne and que before a vowel, or before most words with “h”: j'ai, l'hôtel. But le haricot, le onze, and after a verb with a hyphen: donne-le à Marie.",
       "“si” only does it before il and ils: s'il vous plaît.",
       "Everyday only: t'as, t'es, y a, and “i' fait” for “il fait”. Understand them, but do not write them in formal texts.",
       "“ce” does it before “est” and “était”: c'est, c'était. Before a noun that starts with a vowel sound, it becomes “cet”: cet ami, cet homme. But ce livre."
