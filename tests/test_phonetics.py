@@ -1,5 +1,6 @@
 import itertools
 import json
+import re
 import time
 import unicodedata
 from pathlib import Path
@@ -569,14 +570,41 @@ def test_every_lesson_has_its_own_sign():
     assert all(("example" in lesson) != ("topic" in lesson) for lesson in LESSONS)
 
 
-def test_every_real_word_has_two_recordings():
+def real_words():
+    return {word for lesson in LESSONS for pair in lesson.get("real", []) for word in pair}
+
+
+def test_every_real_word_has_its_recordings():
     """The files are named the way realVoice() in lessons.js looks for them."""
-    wanted = set()
-    for word in {word for lesson in LESSONS for pair in lesson.get("real", []) for word in pair}:
-        letters = unicodedata.normalize("NFD", word.lower().replace("œ", "oe"))
+    page = (STATIC / "lessons.js").read_text(encoding="utf-8")
+    fewer = dict(re.findall(r"(\w+): (\d)", re.search(r"FEWER_SPEAKERS = \{(.*?)\}", page, re.DOTALL)[1]))
+    speakers = re.search(r"SPEAKERS = (\d)", page)[1]
+    assert set(fewer) <= real_words()
+    wanted = []
+    for word in real_words():
+        letters = unicodedata.normalize("NFD", re.sub("é$", "ee", word).lower().replace("œ", "oe"))
         name = "".join(letter for letter in letters if not unicodedata.combining(letter))
-        wanted |= {f"{name}-1.mp3", f"{name}-2.mp3"}
-    assert wanted == {file.name for file in (STATIC / "voices").glob("*.mp3")}
+        wanted += [f"{name}-{number}.mp3" for number in range(1, int(fewer.get(word, speakers)) + 1)]
+    assert sorted(wanted) == sorted(file.name for file in (STATIC / "voices").glob("*.mp3"))
+    sources = (STATIC / "voices" / "sources.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    assert sorted(wanted) == [line.split("\t")[0] for line in sources]
+
+
+def test_the_real_voices_stay_small():
+    assert sum(file.stat().st_size for file in (STATIC / "voices").iterdir()) < 3_000_000
+
+
+def test_only_the_sound_of_the_lesson_tells_the_real_words_apart():
+    whole_words = {"e-acute", "accents", "numbers", "prices"}  # "quatorze" and "quarante"
+    for lesson in LESSONS:
+        for pair in lesson.get("real", []):
+            first, second = (text_to_words(word)[0]["phones"] for word in pair)
+            assert first != second, pair
+            for _ in range(2):  # without what is the same at the start, then at the end
+                while first and second and first[0] == second[0]:
+                    first, second = first[1:], second[1:]
+                first, second = first[::-1], second[::-1]
+            assert max(len(first), len(second)) <= 2 or lesson["id"] in whole_words, pair
 
 
 @pytest.mark.parametrize("text, heard", [("demain matin", "dəmɛ̃matɛ̃"), ("la rue", "laʁy"), ("oui", "wi")])

@@ -232,10 +232,12 @@ def test_a_lesson(page, recogniser):
 
     # Guess every pair right: the test looks at which one was really played.
     page.click("#next")
-    for left in (3, 2, 1, 0):
-        with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
+    for left in (4, 3, 2, 1, 0):
+        sound = "/api/speak" if left else "/voices/"  # the last pair is said by a real person
+        with page.expect_response(lambda response, sound=sound: sound in response.url) as answer:
             page.get_by_role("button", name="Play", exact=True).click()
-        played = parse_qs(urlsplit(answer.value.url).query)["text"][0]
+        url = answer.value.url
+        played = parse_qs(urlsplit(url).query)["text"][0] if left else re.search(r"/voices/(.+)-\d", url)[1]
         guess = page.locator("#step .pair button", has=page.get_by_text(played, exact=True))
         expect(guess).to_be_enabled()
         guess.click()
@@ -244,7 +246,7 @@ def test_a_lesson(page, recogniser):
         expect(another).to_have_count(1 if left else 0)
         if left:
             another.click()
-    expect(page.locator("#step")).to_contain_text("You got 4 of 4.")
+    expect(page.locator("#step")).to_contain_text("You got 5 of 5.")
     expect(page.locator("#step")).to_contain_text("A new star!")
     expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")
     expect(page.locator("#sign")).to_have_class(re.compile("lit"))
@@ -463,7 +465,7 @@ def test_letters_with_accents(page):
 
 def plain(word):
     """The name of its recording."""
-    word = unicodedata.normalize("NFD", word.lower().replace("œ", "oe"))
+    word = unicodedata.normalize("NFD", re.sub("é$", "ee", word).lower().replace("œ", "oe"))
     return "".join(letter for letter in word if not unicodedata.combining(letter))
 
 
@@ -602,14 +604,33 @@ def test_real_people_say_the_words(page):
     open_lesson(page, "an", "hear")
     word = page.get_by_role("button", name="sang blood", exact=True)
     heard = set()
-    for _ in range(2):
+    for _ in range(4):
         with page.expect_response(lambda response: "/voices/" in response.url) as answer:
             word.click()
         assert answer.value.ok
         heard.add(answer.value.url.rsplit("/", 1)[1])
-        expect(word).to_be_enabled()
+        expect(page.locator("#next")).to_be_enabled()  # a press while a sound starts does nothing
         expect(page.locator("#message")).to_be_empty()  # the browser can play it
-    assert heard == {"sang-1.mp3", "sang-2.mp3"}
+    assert heard == {f"sang-{number}.mp3" for number in range(1, 5)}
+
+    open_lesson(page, "accents", "hear")  # two words with the same letters
+    for name, file in (("préfère prefers", "prefere-"), ("préféré favourite", "preferee-")):
+        with page.expect_response(lambda response: "/voices/" in response.url) as answer:
+            page.get_by_role("button", name=name, exact=True).click()
+        assert answer.value.ok and f"/{file}" in answer.value.url
+        expect(page.locator("#next")).to_be_enabled()
+
+    open_lesson(page, "in", "hear")  # a word with fewer recordings than the others
+    word = page.get_by_role("button", name="vent wind", exact=True)
+    heard = []
+    for _ in range(4):
+        with page.expect_response(lambda response: "/voices/" in response.url) as answer:
+            word.click()
+        assert answer.value.status in (200, 304)  # Firefox asks again for a file it has: "not modified"
+        heard.append(answer.value.url.rsplit("/", 1)[1])
+        expect(page.locator("#next")).to_be_enabled()  # a press while a sound starts does nothing
+        expect(page.locator("#message")).to_be_empty()
+    assert sorted(heard) == ["vent-1.mp3", "vent-1.mp3", "vent-2.mp3", "vent-2.mp3"]
 
     open_lesson(page, "an", "guess")
     for _ in range(3):  # the computer voice comes first
