@@ -466,8 +466,8 @@ const draw = {
       node.setAttribute("aria-pressed", text === lessonPhrase);
       return node;
     }));
-    const intro = "Listen to the phrase, record yourself, then compare the two."
-      + (lesson.sounds ? " Only the sound of this lesson is checked." : "");
+    const intro = "Listen, record yourself, and compare."
+      + (lesson.sounds ? " Only this sound is checked." : "");
     $("step").replaceChildren(element("p", "", intro), phrases, ...(lesson.note ? [explain("p", lesson.note)] : []));
   },
 

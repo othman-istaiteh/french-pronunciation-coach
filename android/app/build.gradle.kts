@@ -24,6 +24,8 @@ android {
             cmake { arguments += "-DCMAKE_BUILD_TYPE=Release" }
         }
     }
+    // The same key each time, or a phone refuses to update the app. Without it, Android makes a new one.
+    System.getenv("ANDROID_KEY_FILE")?.let { signingConfigs.getByName("debug").storeFile = file(it) }
     externalNativeBuild {
         cmake {
             path = file("src/main/cpp/CMakeLists.txt")

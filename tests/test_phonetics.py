@@ -887,3 +887,33 @@ def test_no_likely_mistakes_where_much_was_different():
 def test_the_last_letter_of_a_name_may_be_said():
     names = {name for name, *_ in doubts("Je vais à Saint-Tropez", split_phones("ʒəvɛasɛ̃tʁope"))}
     assert "+z end" not in names
+
+
+@pytest.mark.parametrize(
+    "phrase, heard, tip",
+    [
+        ("un grand hôtel", "œ̃ɡʁɑ̃tɛl", "I did not hear the link between “grand” and “hôtel”."),
+        ("un thé et un café", "œ̃tɛtœ̃kafe", "I heard “t” between “et” and “un”."),
+        ("un thé et un café", "œ̃tedœ̃kafe", "I heard “t” between “et” and “un”."),
+        ("Je cherche mes chaussures", "ʒətʃɛʁtʃmitʃosyʁ", "I heard “t” before the “ch” of “cherche”."),
+        ("Je cherche mes chaussures", "ʒətʃɛʁtymetʃosyʁ", "I heard “t” before the “ch” of “cherche”."),
+    ],
+)
+def test_the_tip_is_about_the_mistake_and_not_about_what_it_does_to_the_sounds_around_it(phrase, heard, tip):
+    assert assess(phrase, heard)["tips"][0]["what"] == tip
+
+
+def test_the_vowel_of_important():
+    assert "Say “è”, not “i”" in assess("C'est important", "sɛtimpɔʁtɑ̃")["tips"][0]["advice"]
+
+
+@pytest.mark.parametrize(
+    "phrase, right", [("C'est un fait", True), ("Quelqu'un fait du bruit", False), ("Il fait froid", False)]
+)
+def test_the_t_of_un_fait(phrase, right):
+    """The noun is said with or without its "t", the verb always without it."""
+    heard = {"C'est un fait": "sɛtœ̃fɛt", "Quelqu'un fait du bruit": "kɛlkœ̃fɛtdybʁɥi", "Il fait froid": "ilfɛtfʁwa"}[
+        phrase
+    ]
+    assert (assess(phrase, heard)["score"] == 100) == right
+    assert assess("C'est un fait", "sɛtœ̃fɛ")["score"] == 100

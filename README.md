@@ -81,7 +81,7 @@ The Android app has the same lessons and checks, and works without internet. It 
 
 Many Samsung phones block every app that is not from a store, even after you allowed it. Then open **Settings**, **Security and privacy**, **Auto Blocker**, turn it off, install the app, and turn it on again.
 
-Android may refuse a newer test version. Then remove the old one first, but this also deletes your stars. [android/README.md](android/README.md) explains how to build the app yourself.
+To update the app, install the newest one over it. Android refuses this when the two were signed with different keys. Then remove the old one first, but this also deletes your stars. [android/README.md](android/README.md) explains how to build the app yourself.
 
 ### Stop it and update it
 

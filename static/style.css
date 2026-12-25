@@ -213,6 +213,16 @@ footer a { color: inherit; }
   #steps { gap: 0 14px; }
   #heading .plate { min-width: 76px; }
 }
+@media (max-width: 480px) and (max-height: 700px) { /* the four phrases of a lesson fit above Record */
+  main { padding-top: 12px; }
+  #heading { margin-bottom: 4px; }
+  #heading .plate { min-height: 56px; }
+  #heading h1 { font-size: 1.35rem; }
+  #steps { margin-bottom: 8px; }
+  #step > p:first-child { margin-bottom: 10px; }
+  .phrases { gap: 6px; }
+  .phrases button { padding-block: 8px; }
+}
 @media (forced-colors: active) { /* Windows high contrast draws transparent lines too */
   header a:not([aria-current]), #steps a:not([aria-current]) { border-bottom-color: Canvas; }
   .phrases button[aria-pressed="true"] { border: 3px solid Highlight; }
