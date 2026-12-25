@@ -415,7 +415,7 @@ const draw = {
     const mouths = element("div", "mouths");
     mouths.append(...(lesson.mouths || []).map(([word, sound]) => mouth(word, sound)));
     const tongue = tongueNow();
-    const isForMe = (text) => !tongue || !text.startsWith("If you speak ") || text.startsWith(`If you speak ${tongue},`);
+    const isForMe = (text) => !text.startsWith("If you speak ") || text.startsWith(`If you speak ${tongue},`);
     const rules = list(lesson.learn.filter(isForMe));
     const canPress = lesson.mouths || rules.querySelector(".word-button");
     $("step").replaceChildren(...(lesson.mouths ? [mouths] : []),
