@@ -190,6 +190,25 @@ _RESPELL = [
     (r"\b(?P<word>saint-exupéry)\b", ["saint-tégzupéri", "saint-exupéri"]),
     (r"\b(?P<word>bruxelles)\b", ["brusselle", "Bruxelles"]),
     (r"(?P<word>(?-i:BD))\b", ["bédé"]),
+    (r"\b(?P<word>hameau)(?=x?\b)", ["hammeau"]),
+    (r"\b(?P<word>mcdo)\b", ["macdô"]),
+    (r"\b(?P<word>(?-i:Mc))(?=(?-i:[A-Z]))", ["mac"]),
+    (r"e-(?P<word>huitième)(?=s?\b)", ["huitiaime", "huitième"]),
+    (r"\b(?P<word>cayenne)\b", ["caïenne", "cayenne"]),
+    (r"\b(?P<word>mayenne)\b", ["maïenne", "mayenne"]),
+    (r"\b(?P<word>bayonne)\b", ["baïonne", "bayonne"]),
+    (r"\b(?P<word>rdv)\b", ["rendez-vous"]),
+    (r"\b(?P<word>bcp)\b", ["beaucoup"]),
+    (r"\b(?P<word>appt)\b", ["appartement"]),
+    (r"(?P<word>\bn°)", ["numéro"]),
+    (r"\b(?P<word>(?-i:CAF))\b", ["caffe"]),
+    (r"\b(?P<word>(?-i:RIB))\b", ["ribe"]),
+    (r"\b(?P<word>(?-i:SIM))\b", ["sime"]),
+    (r"\bcode (?P<word>pin)\b", ["pine"]),
+    (r"\b(?P<word>(?-i:PACS))\b", ["paxe"]),
+    (r"\b(?P<word>(?-i:CROUS))\b", ["crousse"]),
+    # the link in Saint-Antoine, which the recogniser often does not write
+    (r"\b(?P<word>saint-)(?=(?!ou|exup)h?[aeiouéèêâîôœ])", ["saint-t'", "sein-"]),
     (r"(?P<word>(?-i:CDI))\b", ["cédéi"]),
     (r"(?P<word>(?-i:CDD))\b", ["cédédé"]),
     (r"\b[bcdfghjklmnpqrstvwxyz]+(?P<word>o)(?=ses?\b)", ["ô"]),  # chose, rose
@@ -227,6 +246,8 @@ _RESPELL = [
     (r"\b(?P<word>plus)(?= (?:que\b|qu'|de\b|d'|des\b))", ["plus", "plusse"]),  # plus de pain
     (rf"\b(?:[ldmtsc]es|nos|vos|leurs|{_NUMBER}) (?P<word>fils)\b", ["fisse", "fils"]),  # sons, or threads
     (r"\b(?P<word>fils)\b", ["fisse"]),
+    (rf"\bquatre-(?P<word>vingt-cinq)(?= {_CONSONANT})", ["vin-cinq", "vin-cin", "vinte-cinq"]),
+    (rf"\bquatre-(?P<word>vingt-quatre)(?= {_CONSONANT})", ["vin-quatre", "vin-katte", "vinte-quatre"]),
     (rf"\b(?P<word>vingt-cinq)(?= {_CONSONANT})", ["vingt-cinq", "vinte-cin"]),
     (rf"\b(?<!vingt-)(?P<word>cinq)(?= {_CONSONANT})", ["cinq", "cin"]),
     # quat' livres: in everyday speech the end drops before a consonant
@@ -499,7 +520,9 @@ def assess(text: str, heard_ipa: str) -> dict:
 UNSURE = {"y", "ø", "ɔ", "ɛ̃", "œ̃", "ɑ̃", "ʃ", "ɲ"}
 
 
-_UNHEARD = re.compile(r"\b(?:jobs?|week-ends?|foot(?:ball)?|managers?|brunchs?|reims)\b", re.IGNORECASE)
+_UNHEARD = re.compile(  # the recogniser often writes "è" for the "é" of the letter names
+    r"\b(?:jobs?|week-ends?|foot(?:ball)?|managers?|brunchs?|reims|(?-i:SNCF|CDI|CV|RER|SMS|DRH))\b", re.IGNORECASE
+)
 
 
 def is_foreign(word: dict) -> bool:
@@ -1021,6 +1044,8 @@ def _breaks_elision(words: list[dict], expected: list[tuple], here: int) -> bool
 
 
 _LEAVE_IT_OUT = "Listen again and leave it out."
+_PULL_TOGETHER = "Say the consonants close together, with no extra vowel."
+_VAGUE = (_LEAVE_IT_OUT, _PULL_TOGETHER)
 
 
 def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: str) -> dict:
@@ -1072,7 +1097,10 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
         what = f"I heard “{letter}” before “{_plain(words[after[1]])}”."
         advice = "Start with the consonant itself, with no vowel before it."
     elif _is_vowel(heard) and before and after and not _is_vowel(after[0]) and not _is_vowel(phone):
-        advice = "Say the consonants close together, with no extra vowel."
+        advice = _PULL_TOGETHER
+    if heard in ("e", "ɛ") and before and ends and re.search("[^aeiouyé]e$", _letters(text)) and advice in _VAGUE:
+        what = f"I heard “é” at the end of “{text}”."
+        advice = "If the word is written with “é”, as in “café”, type the accent. If not, the “e” is silent."
     return {"what": what, "advice": advice}
 
 
