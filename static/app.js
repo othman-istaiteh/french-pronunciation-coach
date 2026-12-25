@@ -260,7 +260,7 @@ async function startRecording() {
 async function check(recording) {
   const here = place;
   const body = await toWav(recording);
-  const result = await api("/api/check" + query(phrase()), "json", {
+  const result = await api("/api/check" + query(phrase()) + (lesson?.melody ? "&lines=true" : ""), "json", {
     method: "POST",
     headers: { "Content-Type": "audio/wav" },
     body,
@@ -270,8 +270,8 @@ async function check(recording) {
   render(result);
   answeredAt = performance.now();
   renderLesson(result);
-  $("spoken").textContent = ["score", "lesson-result", "star", "tips", "practise"]
-    .filter((id) => $(id).checkVisibility()).flatMap((id) => (id === "tips" ? [...$(id).children] : [$(id)]))
+  $("spoken").textContent = ["score", "lesson-result", "star", "tips", "practise", "melody-text"]
+    .filter((id) => $(id).getClientRects().length).flatMap((id) => (id === "tips" ? [...$(id).children] : [$(id)]))
     .map((node) => node.textContent).join(". ");
   if (lesson) $("next").scrollIntoView({ block: "nearest" });
   const fits = $("result").offsetHeight < innerHeight - 170; // Record keeps 84 pixels above or below

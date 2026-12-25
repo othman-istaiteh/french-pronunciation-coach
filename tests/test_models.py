@@ -29,7 +29,8 @@ import pytest
 from huggingface_hub.constants import HF_HOME
 from piper_tts import SynthesisConfig
 
-from phonetics import assess, for_voice
+import melody
+from phonetics import assess, for_voice, text_to_words
 
 pytestmark = pytest.mark.models
 
@@ -66,15 +67,7 @@ def say(voice, text, length=1):
         # No random variation, so that every run hears the same thing.
         steady = SynthesisConfig(length_scale=length, noise_scale=0, noise_w_scale=0)
         voice.voice.synthesize_wav(text, wav, syn_config=steady)
-    return to_16k(out.getvalue())
-
-
-def to_16k(data):
-    with wave.open(io.BytesIO(data)) as wav:
-        rate = wav.getframerate()
-        audio = np.frombuffer(wav.readframes(wav.getnframes()), dtype="<i2") / 32768
-    times = np.arange(int(len(audio) * 16_000 / rate)) / 16_000
-    return np.interp(times, np.arange(len(audio)) / rate, audio).astype(np.float32)
+    return melody.read_voice(out.getvalue())
 
 
 def test_correct_speech_scores_high(results):
@@ -154,6 +147,18 @@ def test_the_voice_goes_up_at_the_end_of_yes_no_questions(models):
     assert len(questions) > 15
     moves = {text: move_at_the_end(say(voice, for_voice(text), LISTEN)) for text in questions}
     assert {text: move for text, move in moves.items() if move < 0.5} == {}
+
+
+def test_the_french_voice_gets_a_line_in_the_melody_lesson(models):
+    recogniser, voice = models
+    phrases = next(lesson["say"] for lesson in json.loads(LESSONS.read_text(encoding="utf-8")) if lesson.get("melody"))
+    ends = {}
+    for phrase in phrases:
+        sounds = [word["phones"] for word in text_to_words(phrase)]
+        line = melody.measure(sounds, say(voice, for_voice(phrase), LISTEN), recogniser)
+        ends[phrase] = line and line["end"]
+    assert None not in ends.values()
+    assert [ends[phrase] for phrase in (phrases[0], phrases[1], phrases[3])] == ["up", "up", "down"]
 
 
 def move_at_the_end(audio):

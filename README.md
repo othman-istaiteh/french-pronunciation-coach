@@ -14,7 +14,7 @@ The app is free for private and other non-commercial use. The speech recogniser 
 
 ## Run it
 
-You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14 or newer.
+You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14.5 or newer with an up-to-date browser.
 
 First get the code. On GitHub, press **Code**, then **Download ZIP**, and unpack the file (on Windows, right-click it and choose **Extract All**). Then open a terminal in the folder that contains `app.py` (Windows may show it as `app`), because the commands below are typed there:
 
@@ -101,6 +101,7 @@ The score is a guide and not an exam. The recogniser makes mistakes too, especia
 | --- | --- |
 | `app.py` | Web server |
 | `phonetics.py` | Text to sounds, scoring and tips |
+| `melody.py` | Draws the line of your voice in the lesson about melody, without judging it |
 | `models.py` | Speech recognition and the French voice |
 | `readings.json` | Words that espeak-ng reads wrongly, and a spelling that it reads correctly |
 | `second_look.npz` | The small checks for the second look, made by `tools/train_second_look.py` |
