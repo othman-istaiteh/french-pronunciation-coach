@@ -189,3 +189,13 @@ def test_a_recording_cut_close_to_the_speech_gets_silence():
     assert len(with_silence(np.concatenate([silence, speech, silence]))) == 14400
     assert len(with_silence(np.concatenate([silence, speech]))) == 11200 + 4800
     assert len(with_silence(speech)) == 8000 + 9600
+
+
+def test_a_damaged_model_is_refused(tmp_path, monkeypatch):
+    import models as m
+
+    path = tmp_path / "model.safetensors"
+    path.write_bytes(b"damaged")
+    monkeypatch.setattr(m, "hf_hub_download", lambda *args, **options: str(path))
+    with pytest.raises(ValueError, match="damaged"):
+        m.download("repo", "revision", ["model.safetensors"])

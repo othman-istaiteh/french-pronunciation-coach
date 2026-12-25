@@ -9,6 +9,7 @@ import sys
 import threading
 import unicodedata
 import wave
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
@@ -17,8 +18,9 @@ import numpy as np
 import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import ClientDisconnect
 
 import phonetics
@@ -72,6 +74,25 @@ async def lifespan(_):
 # The automatic documentation pages would load files from other websites.
 app = FastAPI(title="French Pronunciation Coach", lifespan=lifespan, openapi_url=None)
 
+HEADERS = {
+    "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; frame-ancestors 'none'",
+    "X-Content-Type-Options": "nosniff",
+}
+
+
+@app.middleware("http")
+async def only_our_page(request: Request, call_next):
+    """Other websites in the same browser may not use the app or show it in a frame."""
+    from_our_page = request.headers.get("sec-fetch-site", "none") in ("same-origin", "none")
+    if request.url.path.startswith("/api/") and not from_our_page:
+        return JSONResponse({"detail": "Only the page of this app can use it."}, 403)
+    response = await call_next(request)
+    response.headers.update(HEADERS)
+    return response
+
+
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+
 
 def clean_text(text: str) -> str:
     text = unicodedata.normalize("NFC", text)  # some programs copy "é" as "e" and an accent
@@ -115,17 +136,17 @@ def read_wav(data: bytes) -> np.ndarray:
     return np.frombuffer(pcm[: len(pcm) // 2 * 2], dtype="<i2").astype(np.float32) / 32768
 
 
-one_at_a_time = threading.Lock()  # the models need up to 500 MB for each request
+# One thread for the models: they need up to 500 MB for each request, and every thread keeps its own share.
+model_thread = ThreadPoolExecutor(max_workers=1)
 
 
 @lru_cache(maxsize=64)
 def speak(text: str, slow: bool) -> bytes:
-    with one_at_a_time:
-        return coach.voice.speak(phonetics.for_voice(text), slow)
+    return model_thread.submit(coach.voice.speak, phonetics.for_voice(text), slow).result()
 
 
 @app.get("/api/status")
-def status():
+async def status():
     return {"state": coach.state, "message": coach.message}
 
 
@@ -164,8 +185,7 @@ def assess(text: str, audio: np.ndarray) -> dict:
         raise HTTPException(400, "Type a French word or phrase first.")
     if all(map(phonetics.is_foreign, words)):
         raise HTTPException(400, "I cannot check this, because I do not know its French sounds. Try another phrase.")
-    with one_at_a_time:
-        heard = coach.recogniser.transcribe(audio)
+    heard = model_thread.submit(coach.recogniser.transcribe, audio).result()
     if not phonetics.split_phones(heard):
         raise HTTPException(422, "I could not recognise any speech. Try again, a little louder.")
     from models import speech_at_edges  # slow to import
@@ -186,12 +206,12 @@ app.mount("/", Page(directory=STATIC, html=True))
 
 
 def main():
-    # Local only by default. Docker sets HOST=0.0.0.0 inside the container.
-    host, port = os.getenv("HOST", "127.0.0.1"), int(os.getenv("PORT", "8000"))
+    # Local only by default. Docker sets COACH_HOST=0.0.0.0 inside the container.
+    host, port = os.getenv("COACH_HOST", "127.0.0.1"), int(os.getenv("PORT", "8000"))
     with socket.socket() as probe:
         if probe.connect_ex(("127.0.0.1", port)) == 0:
             sys.exit(
-                f"Port {port} is already in use. If the app is already running, just open http://localhost:{port}. "
+                f"Port {port} is already in use. If you have already started the app, just open http://localhost:{port}. "
                 "Otherwise close the other program, or set PORT to another number, such as 8001."
             )
     print(f"\n  Open http://localhost:{port} in your browser. Press Ctrl+C to stop.\n", flush=True)

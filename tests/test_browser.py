@@ -111,12 +111,18 @@ def page(browser, address, recogniser):
     assert errors == []
 
 
+def wait_until(page, condition):
+    """Playwright's own wait_for_function needs eval, which the page does not allow."""
+    end = time.monotonic() + 15
+    while not page.evaluate(f"Boolean({condition})"):
+        assert time.monotonic() < end, condition
+        page.wait_for_timeout(50)
+
+
 def record(page, seconds=1.0):
-    page.wait_for_function("performance.now() - answeredAt > 800")  # just after a result, a press is ignored
+    wait_until(page, "performance.now() - answeredAt > 800")  # just after a result, a press is ignored
     page.click("#record")
-    page.wait_for_function(
-        "document.querySelector('#record').textContent === 'Stop' || document.querySelector('.error')"
-    )
+    wait_until(page, "document.querySelector('#record').textContent === 'Stop' || document.querySelector('.error')")
     assert page.inner_text("#record") == "Stop", page.inner_text("#message")
     page.wait_for_timeout(seconds * 1000)
     page.click("#record")
@@ -129,7 +135,7 @@ def test_recording_a_perfect_try(page, recogniser):
     expect(page.locator("#score")).to_have_text("100% · Excellent")
     expect(page.locator("#tips li")).to_have_count(0)
     # The recording can be played back.
-    page.wait_for_function("document.querySelector('#playback').duration > 0.5")
+    wait_until(page, "document.querySelector('#playback').duration > 0.5")
 
     # The server received the tone at the right speed, whatever format the browser records in.
     audio = recogniser.recordings[0]

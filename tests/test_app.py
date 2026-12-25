@@ -27,7 +27,7 @@ def client(monkeypatch):
 
     monkeypatch.setattr(server.coach, "load", load)
     monkeypatch.setattr(server.coach, "state", "ready")
-    with TestClient(server.app) as client:
+    with TestClient(server.app, base_url="http://localhost") as client:
         yield client
 
 
@@ -126,7 +126,7 @@ def test_typed_text_stays_out_of_the_browser_cache(client):
 
 def test_only_this_computer_can_open_the_app_and_nothing_is_logged(monkeypatch):
     started = {}
-    monkeypatch.delenv("HOST", raising=False)
+    monkeypatch.setenv("HOST", "0.0.0.0")
     monkeypatch.setenv("PORT", "1")  # nothing listens there
     monkeypatch.setattr(server.uvicorn, "run", lambda app, **settings: started.update(settings))
     server.main()
@@ -153,3 +153,11 @@ def test_it_notices_a_recording_that_starts_in_the_middle_of_speech(client):
         wav.setsampwidth(2)
         wav.writeframes(late.tobytes() + body[44:])
     assert post(client, body=out.getvalue()).json()["starts_in_speech"] is False
+
+
+def test_other_websites_cannot_use_the_app(client):
+    ask = {"params": {"text": "bonjour"}}
+    assert client.get("/api/speak", **ask, headers={"sec-fetch-site": "same-origin"}).status_code == 200
+    assert client.get("/api/speak", **ask, headers={"sec-fetch-site": "cross-site"}).status_code == 403
+    assert client.get("/", headers={"host": "another-website.example"}).status_code == 400
+    assert "frame-ancestors 'none'" in client.get("/").headers["content-security-policy"]

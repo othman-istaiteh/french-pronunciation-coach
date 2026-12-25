@@ -1,5 +1,6 @@
 """The two speech models. Both are downloaded from Hugging Face on first use."""
 
+import hashlib
 import io
 import os
 import wave
@@ -16,9 +17,28 @@ from piper_tts import PiperVoice, SynthesisConfig
 from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 
 
+# A damaged model can load without an error, and then it hears nothing.
+SHA256 = {
+    "model.safetensors": "430bb9d173c147665cd6dd92c494c086426786f29964570eb200fba300bc90ca",
+    "fr_FR-siwis-medium.onnx": "b1d946fd68d0347155fa59bce0a018924abbef3c1561181db45ca463d83963ef",
+}
+
+
 def download(repo: str, revision: str, files: list[str]) -> list[str]:
     """Paths to the files. Once they are on disk this needs no internet connection."""
-    return [hf_hub_download(repo, file, revision=revision) for file in files]
+    paths = [hf_hub_download(repo, file, revision=revision) for file in files]
+    for path in paths:
+        if (known := SHA256.get(Path(path).name)) and known != sha256(path):
+            raise ValueError(f"{path} is damaged")
+    return paths
+
+
+def sha256(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as file:
+        while block := file.read(1 << 20):
+            digest.update(block)
+    return digest.hexdigest()
 
 
 SECOND_LOOK = Path(__file__).with_name("second_look.npz")
