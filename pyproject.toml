@@ -1,6 +1,6 @@
 [project]
 name = "french-pronunciation-coach"
-version = "0.2.0"
+version = "1.0.0"
 description = "Say a French phrase and see which sounds to work on."
 requires-python = ">=3.10,<3.14"
 dependencies = [
@@ -16,6 +16,7 @@ dependencies = [
 [dependency-groups]
 dev = ["pytest", "httpx", "playwright>=1.63,<1.64", { include-group = "format" }]
 format = ["ruff"]
+android = ["onnx", "onnx-ir"] # to make the smaller recogniser, see android/prepare.py
 
 [tool.ruff]
 line-length = 120

@@ -1,6 +1,6 @@
 # French Pronunciation Coach
 
-Learn the sounds of French with 47 short lessons, from single sounds to rhythm, melody, liaison, numbers and fast French. It is for beginners and intermediate learners, and the explanations are in English.
+Learn the sounds of French with 49 short lessons, from single sounds to rhythm, melody, liaison, numbers and fast French. It is for beginners and intermediate learners, and the explanations are in English.
 
 - **A lesson** shows how to make a sound, with pictures of the lips and the tongue for many sounds. Most lessons also let you hear and guess the difference between two words. Then the app checks you when you say a phrase, and the lesson explains how the sound is written. Choose your first language to begin with the lessons that help its speakers most.
 - **Stars** show what you have done: one for guessing well, one for the first phrase you say well, and one for saying them all. You never lose a star.
@@ -8,15 +8,15 @@ Learn the sounds of French with 47 short lessons, from single sounds to rhythm, 
 - **Phrases** has 100 everyday phrases for ten situations, such as the café, the train and the doctor. You can listen to each one and say it.
 - **Check a phrase** lets you type any French phrase and say it. It shows which sounds to work on.
 
-Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your progress (stars, phrases said well, best score, last lesson) and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
+Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your progress (stars, phrases said well, the last phrase you missed in each lesson, best score, last lesson) and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
 
 The app is free for private and other non-commercial use. The speech recogniser does not allow commercial use, so a school that charges fees should first ask its makers. You need no account, and there are no adverts or purchases. The [License](#license) section has the details.
 
 ## Run it
 
-You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14 or newer.
+You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14.5 or newer with an up-to-date browser.
 
-First get the code. On GitHub, press **Code**, then **Download ZIP**, and unpack the file (on Windows, right-click it and choose **Extract All**). Then open a terminal in the folder that contains `app.py` (Windows may show it as `app`), because the commands below are typed there:
+First get the code. On GitHub, press **Code**, then **Download ZIP**, and unpack the file (on Windows, right-click it and choose **Extract All**). A terminal is a window where you type commands. You paste one line and press Enter. Open one in the folder that contains `app.py` (Windows may show it as `app`):
 
 - **Windows:** right-click inside the folder and choose **Open in Terminal**. On Windows 10, type `powershell` in the address bar of the folder window and press Enter.
 - **Mac:** right-click the folder and choose **Services**, then **New Terminal at Folder**.
@@ -33,7 +33,7 @@ The first start downloads Python and the packages (up to 450 MB) and the speech 
 
 ### With uv (macOS, Windows, Linux)
 
-On an Intel Mac or on Windows on ARM, use Docker instead (see below), because some of the packages are not available for them.
+On an Intel Mac or on Windows on ARM, use Docker instead (see below), because some of the packages are not available for them. To check, open **About This Mac** in the Apple menu, or **Settings**, **System**, **About** on Windows.
 
 1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python and all the packages for you. On Windows:
 
@@ -56,7 +56,7 @@ On an Intel Mac or on Windows on ARM, use Docker instead (see below), because so
    uv run app.py
    ```
 
-3. Open <http://localhost:8000> and allow the microphone. Keep the terminal open while you use the app. The buttons stay grey until the speech models are loaded. The microphone is only on between Record and Stop, for 29 seconds at most.
+3. Wait until the terminal says "The speech models are ready", then open <http://localhost:8000>. When you press Record for the first time, the browser asks for the microphone. Allow it. Keep the terminal open while you use the app. The microphone is only on between Record and Stop, for 29 seconds at most.
 
 Next time, open a terminal in the folder and type `uv run app.py` again. You can ignore warnings about `HF_TOKEN` and symlinks.
 
@@ -70,6 +70,19 @@ docker compose up --build
 
 Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Always use `localhost`, because your progress is saved for that address.
 
+### On an Android phone (test version)
+
+The Android app has the same lessons and checks, and works without internet. It needs Android 8 or newer, about 600 MB of free space and a phone with at least 3 GB of memory. If the page stays empty, update **Android System WebView** in the Play Store. It is not in the Play Store.
+
+1. Sign in to GitHub in the browser of your phone.
+2. Open [this list](https://github.com/othman-istaiteh/french-pronunciation-coach/actions/workflows/android.yml?query=event%3Apush+branch%3Amaster+is%3Asuccess), and choose the newest entry. Take the app only from this list, because others show code that nobody has checked yet.
+3. Under **Artifacts**, download **phone.apk** (about 250 MB).
+4. Open it, and allow the installation when Android asks.
+
+Many Samsung phones block every app that is not from a store, even after you allowed it. Then open **Settings**, **Security and privacy**, **Auto Blocker**, turn it off, install the app, and turn it on again.
+
+To update the app, install the newest one over it. Android refuses this when the two were signed with different keys. Then remove the old one first, but this also deletes your stars. [android/README.md](android/README.md) explains how to build the app yourself.
+
 ### Stop it and update it
 
 Press Ctrl+C in the terminal to stop the app. Closing the page in the browser does not stop it.
@@ -80,7 +93,7 @@ To update it, run `git pull`, or unpack a new ZIP file into a new folder and del
 
 - **It says ``Failed to spawn: `app.py` ``:** the terminal is in the wrong folder. Close it, open the folder that contains `app.py`, and open the terminal there. After you unpack a ZIP file, this is often a folder inside a folder of the same name.
 - **uv shows an error about `pyproject.toml` or `uv.lock`:** your uv is too old. Install it again as in step 1.
-- **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, use `PORT=8001 docker compose up` or `$env:PORT=8001; docker compose up`, and open that port in the browser, whatever the app prints.
+- **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, use `PORT=8001 docker compose up` or `$env:PORT=8001; docker compose up`, and open that port in the browser, whatever the app prints. Your progress is saved for each port, so use the same one every time.
 - **Windows says that a DLL is missing or could not be loaded:** install the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) and try again.
 - **The models do not download:** some school and work networks block part of Hugging Face. Start the app with `HF_HUB_DISABLE_XET=1 uv run app.py` (macOS, Linux) or `$env:HF_HUB_DISABLE_XET=1; uv run app.py` (Windows PowerShell). With Docker, write `docker compose up` instead of `uv run app.py`.
 - **The app worked before, but now the speech models do not load:** a file may be damaged, or the disk full. Delete the folders `models--Cnam-LMSSC--wav2vec2-french-phonemizer-v2` and `models--rhasspy--piper-voices` in the `.cache/huggingface/hub` folder of your home folder, and start the app again with an internet connection. With Docker, run `docker compose down -v` instead.
@@ -92,15 +105,16 @@ Stop the app with Ctrl+C, then delete this folder. To make the browser forget yo
 ## How it works
 
 1. [espeak-ng](https://github.com/espeak-ng/espeak-ng) turns the phrase into the sounds a French speaker would make.
-2. A [wav2vec2 model](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) writes down the sounds in your recording. It tends to correct mistakes by itself, so the app takes a second look inside the model for “ou” said instead of “u”, for “an” and “on” mixed up, and for the “s” of “plus”.
+2. A [wav2vec2 model](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) writes down the sounds in your recording. It tends to correct mistakes by itself, so the app takes a second look inside the model. It compares what was written with the mistakes that learners often make in this phrase, such as a silent letter that is said, a link that is missing or not allowed, or “ou” instead of “u”. It also takes back a correction when the inside of the model clearly holds the right sound.
 3. The app lines the two up, scores them, and explains the main sound to work on.
 
-The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. On 904 recordings of French volunteers, half of the correct sentences scored 98% or more, but about half of them still got one correction. The app teaches one standard French, close to what you hear on the national news. In the south of France, Belgium, Switzerland and Quebec some sounds are different. They are correct there, but the app may mark them. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”, a rolled “r”, or “on” said without the nose. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist. It often misses a liaison that you left out or added, sometimes hears one that you did not make, and may not notice a short word that is missing, such as “Je” at the start or “le” in “Elle le lave”.
+The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. On 763 recordings of French volunteers, more than half of the correct sentences got no correction, but about four in ten got at least one. The app teaches one standard French, close to what you hear on the national news. In the south of France, Belgium, Switzerland and Quebec some sounds are different. They are correct there, but the app may mark them. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”, a rolled “r”, or “on” said without the nose. It often misses “é” said for the “e” of “le”, “i” said for “é”, and vowels that glide as in English, such as “ay” for “é”. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist. It can miss a liaison that you left out or added, sometimes hears one that you did not make, and may not notice a short word that is missing, such as “Je” at the start or “le” in “Elle le lave”.
 
 | File | What it does |
 | --- | --- |
 | `app.py` | Web server |
 | `phonetics.py` | Text to sounds, scoring and tips |
+| `melody.py` | Draws the line of your voice in the lesson about melody, without judging it |
 | `models.py` | Speech recognition and the French voice |
 | `readings.json` | Words that espeak-ng reads wrongly, and a spelling that it reads correctly |
 | `second_look.npz` | The small checks for the second look, made by `tools/train_second_look.py` |
@@ -123,7 +137,7 @@ The phrases for the second command are in `tests/phrases.csv`, and typical mista
 
 ## License
 
-The code is under the [MIT License](LICENSE). The lessons, the recordings and `second_look.npz` keep the terms of their sources, listed below, and `second_look.npz` should be treated as non-commercial. The [speech recogniser](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) is for non-commercial use only (CC BY-NC 4.0). The other Python packages have their own open-source licences, mostly MIT, BSD and Apache 2.0. The app also uses [Piper](https://github.com/OHF-Voice/piper1-gpl) and [espeak-ng](https://github.com/espeak-ng/espeak-ng) (both GPL-3.0, which would also apply to a packaged version of the app) with a French voice trained on the [SIWIS dataset](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0). That voice started from one trained on the [Hi-Fi TTS dataset](https://www.openslr.org/109/) by NVIDIA (CC BY 4.0). `second_look.npz` was made from [Common Voice recordings](https://huggingface.co/datasets/Cnam-LMSSC/common_voice_13_french_phoneme) prepared by Cnam-LMSSC (CC BY 4.0) and the [UPMC voices](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/upmc/medium) of Piper (CC BY-SA 4.0).
+The code is under the [MIT License](LICENSE). The lessons, the recordings and `second_look.npz` keep the terms of their sources, listed below, and `second_look.npz` should be treated as non-commercial. The [speech recogniser](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) is for non-commercial use only (CC BY-NC 4.0). The other Python packages have their own open-source licences, mostly MIT, BSD and Apache 2.0. The app also uses [Piper](https://github.com/OHF-Voice/piper1-gpl) and [espeak-ng](https://github.com/espeak-ng/espeak-ng) (both GPL-3.0, which would also apply to a packaged version of the app) with a French voice trained on the [SIWIS dataset](https://datashare.is.ed.ac.uk/handle/10283/2353) (CC BY 4.0). That voice started from one trained on the [Hi-Fi TTS dataset](https://www.openslr.org/109/) by NVIDIA (CC BY 4.0). `second_look.npz` was made from [Common Voice recordings](https://huggingface.co/datasets/Cnam-LMSSC/common_voice_13_french_phoneme) prepared by Cnam-LMSSC (CC BY 4.0) and two voices of Piper: [UPMC](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/upmc/medium) (CC BY-SA 4.0) and [MLS](https://huggingface.co/rhasspy/piper-voices/tree/main/fr/fr_FR/mls/medium), trained on [Multilingual LibriSpeech](https://www.openslr.org/94/) (CC BY 4.0).
 
 Some words, phrases and explanations in the lessons are adapted from [Français interactif](https://www.laits.utexas.edu/fi/) by COERLL, University of Texas at Austin ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)).
 

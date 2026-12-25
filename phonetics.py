@@ -60,7 +60,7 @@ TIPS = {
     "ə": ("e in “le”", "Say “é”, round your lips a little, and keep it short and light."),
     "ɑ̃": ("an in “sans”", "Pull your tongue back and say “ah” through your nose. Do not finish with an “n”."),
     "ɛ̃": ("in in “vin”", "Say “è” through your nose, with your lips slightly spread. Do not finish with an “n”."),
-    "œ̃": ("un in “brun”", "Say it like the “in” of “vin”: “è” through your nose, with no “n”."),
+    "œ̃": ("un in “lundi”", "Say it like the “in” of “vin”: “è” through your nose, with no “n”."),
     "ɔ̃": ("on in “bon”", "Round your lips and say “oh” through your nose. Do not finish with an “n”."),
     "ʁ": (
         "r in “Paris”",
@@ -319,7 +319,7 @@ _RESPELL = [
     (rf"\b(?:le|un|au|du|mon|ton|son|notre|votre|leur|ce) (?P<word>prochain)(?= {_LINKED})", ["prochaine", "prochain"]),
     (rf"\b(?P<word>certain)(?= {_LINKED})", ["certaine", "certain"]),
     (r"\b(?P<word>moyen)(?=[ -](?:âge|orient)\b)", ["moyenne", "moyen"]),
-    (r"\b(?:au|du|de ce) (?P<word>fait)\b", ["fait", "faite"]),
+    (r"\b(?:au|du|de ce|(?<!['’])un) (?P<word>fait)\b", ["fait", "faite"]),
     (r"(?:^|[,;:.!?] |\b(?:est|mais|et|car|que) )en (?P<word>fait)\b", ["faite", "fait"]),
     (r"\b(?<!il )(?<!elle )(?<!on )(?<!qui )(?<!ça )(?<!')en (?P<word>fait)\b", ["fait", "faite"]),
     (r"\bchamps-(?P<word>élysées)\b", ["zélysées", "élysées"]),
@@ -557,13 +557,78 @@ def assess(text: str, heard_ipa: str) -> dict:
     """Compare an attempt with every accepted reading of the text and keep the best."""
     results = [compare(text_to_words(text, spelling), heard_ipa) for spelling in spellings(text)]
     best = max(results, key=lambda result: result["score"])
-    phones = sum(len(word["phones"]) for word in best["words"])
-    best["too_long"] = len(best["extras"]) >= max(2, 0.75 * phones)  # said twice, or with other words
+    marks = [mark for word in best["words"] for mark in word["phones"]]
+    is_said = best["score"] >= 25 or all(mark["status"] == "good" for mark in marks)  # and not another phrase
+    best["too_long"] = is_said and len(best["extras"]) >= max(2, 0.75 * len(marks))  # said twice, or with other words
     if best["too_long"]:
         best["tips"] = [
             {"phone": "", "what": "I heard more than the phrase.", "advice": "Say it once.", "unsure": False}
         ]
     return best
+
+
+# Mistakes that the recogniser tends to write as if the sound was right. Many others were tried (tools/train_second_look.py):
+# they found nothing in tests/mistakes.csv once they were strict enough for French speakers.
+_LIKELY = {"y": "i", "o": "u", "ɛ̃": "im", "z": "s", "ʒ": "dʒ", "ʃ": "tʃ"}
+_ADDED = {"vowel": "t", "consonant": "n", "end": "tszn"}  # silent letters that are said, by what follows the word
+
+
+def doubts(text: str, heard: list[str]) -> list[tuple[str, int, int, list[str]]]:
+    """Places where something else may have been said than what the recogniser wrote.
+
+    Each has a name, the places in the heard sounds where it starts and ends, and what may have been said there.
+    Where the recogniser wrote a mistake, that is the expected sound ("another sound", "missing or extra").
+    Where all is right, it is a mistake that learners often make: another sound ("z>s"), a silent letter or a
+    glide that is added, or a link that is left out. The last two are named after what follows: "+t vowel", "-t vowel".
+    """
+    words = assess(text, " ".join(heard))["words"]
+    expected = [(mark["phone"], w, i) for w, word in enumerate(words) for i, mark in enumerate(word["phones"])]
+    found, places, right = [], {}, []
+    remaining = iter(expected)
+    for want, got in align([phone for phone, _, _ in expected], heard):
+        here = len(right)
+        if want is not None:
+            places[next(remaining)[1:]] = here
+        if got is not None:
+            right.append(want is not None and _status(want, got) != "wrong")
+        if want != got:
+            name = "another sound" if want and got else "missing or extra"
+            found.append((name, here, len(right), [want] if want else []))
+    if sum(right) < 0.8 * len(expected):
+        return found  # too much is different to look for small mistakes
+
+    # The recogniser writes the two vowels of "café et" as one, so that is no gap.
+    gaps = [i for _, i, end, said in found if i == end and said not in (heard[i - 1 : i], heard[i : i + 1])]
+    mistakes = []
+
+    def add(name: str, start: int, end: int, said: list[str]):
+        around = [i for i in (start - 2, start - 1, end, end + 1) if 0 <= i < len(right)]
+        if all(right[i] for i in around) and not any(start - 1 <= gap <= end + 1 for gap in gaps):
+            mistakes.append((name, start, end, said))
+
+    for phone, w, i in expected:
+        here = places[w, i]
+        if phone in _LIKELY and heard[here : here + 1] == [phone] and right[here]:
+            said = split_phones(_LIKELY[phone])
+            add(f"{phone}>{_LIKELY[phone]}", here, here + 1, said)
+    for w, word in enumerate(words):
+        if not word["phones"]:
+            continue
+        after = next((other["phones"][0]["phone"] for other in words[w + 1 :] if other["phones"]), None)
+        follows = "end" if after is None else "vowel" if _is_vowel(after) else "consonant"
+        last, letters = word["phones"][-1]["phone"], _letters(word["text"])
+        here = places[w, len(word["phones"]) - 1]
+        if _is_vowel(last):
+            written = letters[-2:] if letters[-1:] in ("s", "x") else letters[-1:]
+            sounds = [sound for sound in _ADDED[follows] if set(written) & set(_SILENT.get(sound, sound))]
+            if _is_name(words, w):
+                sounds = []  # the "z" of Saint-Tropez is silent, but not that of every name
+            for sound in sounds + ["j", "w"] * (follows == "vowel"):
+                add(f"+{sound} {follows}", here + 1, here + 1, [sound])
+        elif follows == "vowel" and last == "t" and heard[here : here + 1] == ["t"]:
+            if len(word["phones"]) > 1 and _is_vowel(word["phones"][-2]["phone"]):
+                add("-t vowel", here, here + 1, [])
+    return found + mistakes
 
 
 # When a lesson has several mistakes to choose from, these sounds come last: the recogniser
@@ -612,6 +677,8 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             followed_by_vowel = position < len(heard) and _is_vowel(heard[position])
             if got in ("ø", "œ") and _is_a_silent_e(words, expected, here):
                 continue  # samedi, said with its "e"
+            if got == "s" and any(_letters(words[word]["text"]) == "chais" for word in near):
+                continue  # ch'sais pas
             if _puts_it_back(words, expected, here, got):
                 continue
             if held or (got == "ə" and not (followed_by_vowel and _breaks_elision(words, expected, here))):
@@ -670,6 +737,14 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             status = "good"  # tu habites où ?: the recogniser often writes "o" at the end
         if (want, got) == ("w", "ɥ") and _letters(words[word]["text"]) == "oui":
             status = "good"
+        if want == "y" and got in ("w", "u") and _letters(words[word]["text"]) == "juin":
+            status = "good"  # common, and not a mistake
+        if (want, got) == ("ʃ", "ʒ") and _letters(words[word]["text"]) == "chais":
+            status = "good"  # j'sais
+        if (want, got) == ("ʃ", "s") and _letters(words[word]["text"]) == "chais":
+            status = "close"  # "ch" and "s" have become one sound here, and correct voices were corrected
+        if (want, got) == ("y", "w") and _letters(words[word]["text"]).replace("’", "'") in ("juillet", "aujourd'hui"):
+            status = "close"
         if (want, got) == ("n", "ɲ") and _letters(words[word]["text"]).replace("’", "'") == "n'y":
             status = "good"  # il n'y a: "il nya"
         if (want, got) == ("s", "z") and _letters(words[word]["text"]).endswith(("sme", "smes")):
@@ -913,6 +988,8 @@ def _fills_a_gap(words: list[dict], expected: list[tuple], here: int, heard: str
     previous = _letters(words[expected[here - 1][1]]["text"])
     if heard == "z" and _is_vowel(after) and previous[-1] not in "sxz" and previous not in _NUMBERS_WITHOUT_Z:
         return True  # it writes "lire une" as "lire-z-une"
+    if heard == "l" and _is_nasal(before) and _makes_a_syllable(after):
+        return True  # mon cousin étudie
     if not (_makes_a_syllable(before) and _makes_a_syllable(after)) or _is_nasal(before):
         return False
     noise = ("l", "ʁ", "z") if before == "i" else ("l", "ʁ")
@@ -923,6 +1000,8 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     """What went wrong with an expected sound."""
     phones, text = words[word]["phones"], _plain(words[word])
     phone, special, first = phones[i], None, False
+    added_t = phone == "e" and text.lower() == "et" and heard in ("t", "d")
+    added_t = added_t and _STARTS_WITH_VOWEL.match(_next_word(words, word))
     heard = heard if heard in TIPS else SAME.get(heard, heard)  # the recogniser sometimes writes ɑ or ʊ
     if (
         heard
@@ -934,8 +1013,14 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     what = f"{place} I did not hear {_sound(phone, text)}."
     if heard:
         what = f"{place} I heard {_sound(heard, text)}. It should be {_sound(phone, text)}."
-    if text.lower() == "un" and heard == "y":
+    if added_t:  # "thé et-t-un": the "é" is not lost, it runs into the one before
+        what, special = f"I heard “t” between “{text}” and “{_plain(words[word + 1])}”.", "Say them without it here."
+    elif text.lower() == "un" and heard == "y":
         what, special, first = "This sounded like “une”. Here it is “un”.", TIPS[phone][1], True
+        if phones[i + 1 : i + 2] == ["n"] and _link(words, word, i + 1) == "must":  # but not "un | aussi"
+            following = _plain(words[word + 1])
+            linked = re.sub("^h", "", following, flags=re.I)
+            special = f"Say it like the “in” of “vin”, then start “{following}” with the “n”: “un n{linked}”."
     elif (
         _is_nasal(phone)
         and heard
@@ -949,6 +1034,10 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     elif _is_nasal(phone) and heard and not _is_nasal(heard):
         what = f"{place} I did not hear {_sound(phone, text)}. It sounded like a normal vowel or an “n”."
         special = "Hold the sound and let air out through your nose. Do not close your tongue or lips at the end."
+        if (phone, heard) == ("ɛ̃", "i"):  # "important" as in English
+            special = (
+                "Say “è”, not “i”, and let air out through your nose. Do not close your tongue or lips at the end."
+            )
     elif heard and _is_nasal(heard) and phones[i + 1 : i + 2] in (["n"], ["m"]) and not _is_nasal(phone):
         special = f"Keep the air out of your nose during the vowel, and say the “{phones[i + 1]}” clearly after it."
     elif phone == "ə" and text.lower() == "monsieur":
@@ -1054,6 +1143,7 @@ def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
             "t'es",
             "es",
             "sais",
+            "chais",
             "vais",
             "j'sais",
             "jesais",
@@ -1234,6 +1324,8 @@ def _is_often_imagined(problem: dict) -> bool:
         return True
     if phone == "a" and not problem["special"]:
         return True
+    if (phone, heard, problem["status"]) == ("ʃ", "s", "close"):
+        return True  # chais pas
     return not _is_vowel(phone) and phone not in "jwɥʁ" and (phone, heard) not in _BETTER
 
 
@@ -1243,10 +1335,17 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
     if not problems:
         return []
     often = Counter(p["advice"] for p in problems)
+    # "un grand | hôtel": the vowel after a missing link is often lost too, and "tch" said twice is no accident.
+    links = [
+        m
+        for m, after in itertools.pairwise(marks)
+        if "the link between" in m.get("what", "") and after["status"] == "missing"
+    ]
+    twice = [p for p in problems if p["advice"].startswith("Let the air flow") and often[p["advice"]] > 1]
     first = min(
         problems,
         key=lambda p: (
-            not p.get("first"),
+            not (p.get("first") or p in links or p in twice),
             (p["phone"], p.get("heard")) != ("ʃ", "s"),  # "sa" for "chat" is another word
             p.get("name", False),  # espeak often guesses how a name is said
             {p["phone"], p.get("heard")} != {"y", "u"},  # native speakers hardly ever get this one
@@ -1254,6 +1353,7 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
             _is_a_small_e(p),
             _is_often_imagined(p),
             p["advice"] == _LEAVE_IT_OUT,
+            p["status"] == "extra" and not _is_vowel(p["phone"]),  # "habité ici" gets an extra "t" and "é"
             -often[p["advice"]],
             p.get("unsure", False),
         ),
