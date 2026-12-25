@@ -202,6 +202,8 @@ summary { padding: 10px 0; color: var(--accent); cursor: pointer; }
 #next { margin-top: 16px; }
 footer { padding-block: 16px 32px; color: var(--muted); }
 footer a { color: inherit; }
+#licences h2 { margin-top: 28px; }
+#licences li { margin-bottom: 8px; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 @media (min-width: 481px) { header, footer { padding-inline: 29px; } }

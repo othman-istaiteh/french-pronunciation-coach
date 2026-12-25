@@ -72,10 +72,10 @@ Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Alw
 
 ### On an Android phone (test version)
 
-The Android app has the same lessons and checks, and works without internet. It needs Android 8 or newer, about 600 MB of free space and a phone with at least 3 GB of memory. It is not in the Play Store.
+The Android app has the same lessons and checks, and works without internet. It needs Android 8 or newer, about 600 MB of free space and a phone with at least 3 GB of memory. If the page stays empty, update **Android System WebView** in the Play Store. It is not in the Play Store.
 
-1. Sign in to GitHub in the browser of your phone, and open the **Actions** page of this project.
-2. Choose **Android** in the list of workflows, and open the newest run with a green tick.
+1. Sign in to GitHub in the browser of your phone.
+2. Open [this list](https://github.com/othman-istaiteh/french-pronunciation-coach/actions/workflows/android.yml?query=event%3Apush+branch%3Amaster+is%3Asuccess), and choose the newest entry. Take the app only from this list, because others show code that nobody has checked yet.
 3. Under **Artifacts**, download **phone** (about 250 MB) and unpack it.
 4. Open `phone.apk`, and allow the installation when Android asks.
 
