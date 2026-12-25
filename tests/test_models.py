@@ -38,7 +38,7 @@ ACCENTS = Path(__file__).with_name("accents.csv")
 MISTAKES = Path(__file__).with_name("mistakes.csv")
 LISTEN = 1.35  # the speed of the Listen button
 LESSONS = Path(__file__).parents[1] / "static" / "lessons.json"
-PHRASES = LESSONS.with_name("phrases.json")
+EVERYDAY = LESSONS.with_name("phrases.json")
 
 
 @pytest.fixture(scope="module")
@@ -133,7 +133,7 @@ def test_the_everyday_phrases(models):
     recogniser, voice = models
     failed = []
     for phrase, _ in [
-        pair for situation in json.loads(PHRASES.read_text(encoding="utf-8")) for pair in situation["say"]
+        pair for situation in json.loads(EVERYDAY.read_text(encoding="utf-8")) for pair in situation["say"]
     ]:
         result = assess(phrase, recogniser.transcribe(say(voice, for_voice(phrase), LISTEN)))
         left_out = [w for w in result["words"] if w["phones"] and all(p["status"] == "missing" for p in w["phones"])]

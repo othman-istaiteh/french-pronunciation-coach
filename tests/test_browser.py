@@ -1041,6 +1041,11 @@ def test_the_everyday_phrases(page, recogniser):
     record(page, 0.5)
     expect(page.locator("#lesson-result")).to_contain_text("“Je peux l'essayer ?” has no ✓ yet.")
     expect(page.locator("#next")).to_have_text("Next phrase: Vous l'avez en bleu ?")
+    page.click("text=C'est trop cher")
+    recogniser.hears = "sɛ tʁo ʃo"  # chaud
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_have_text("“C'est trop cher”: Listen, then record it again.")
+    page.click("text=Je peux l'essayer ?")
     page.click("header >> text=Lessons")
     page.go_back()
     expect(page.locator("[aria-pressed=true]")).to_contain_text("Je peux l'essayer ?")

@@ -444,8 +444,9 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
   const phones = words.flatMap((word) => word.phones);
   if (!lesson.sounds) {
     const perfect = !extras.length && phones.every(({ status }) => status === "good");
-    const leftOut = words.some((word) => word.phones.length && word.phones.every(({ status }) => status === "missing"));
-    return [perfect && lesson.praise ? lesson.praise : "", score >= 70 && !tooLong && !extras.length && !leftOut];
+    // "chaud" for "cher" is another word, even when the rest of the phrase is right.
+    const lost = words.some((word) => word.phones.filter(({ status }) => ["wrong", "missing"].includes(status)).length > word.phones.length / 2);
+    return [perfect && lesson.praise ? lesson.praise : "", score >= 70 && !tooLong && !extras.length && !lost];
   }
   const checked = phones.filter(({ phone }) => phone in lesson.sounds);
   const mistakes = checked.filter(({ status }) => status !== "good");
