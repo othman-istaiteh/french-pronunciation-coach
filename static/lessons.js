@@ -393,7 +393,8 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
   const phones = words.flatMap((word) => word.phones);
   if (!lesson.sounds) {
     const perfect = !extras.length && phones.every(({ status }) => status === "good");
-    return [perfect && lesson.praise ? lesson.praise : "", score >= 70 && !tooLong && !extras.length];
+    const leftOut = words.some((word) => word.phones.length && word.phones.every(({ status }) => status === "missing"));
+    return [perfect && lesson.praise ? lesson.praise : "", score >= 70 && !tooLong && !extras.length && !leftOut];
   }
   const checked = phones.filter(({ phone }) => phone in lesson.sounds);
   const mistakes = checked.filter(({ status }) => status !== "good");

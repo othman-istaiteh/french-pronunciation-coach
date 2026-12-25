@@ -37,7 +37,7 @@
       "The mouth is almost closed, but a little more open than for “ee” in “see”.",
       "Do not let it change. In English, “ay” slides at the end. The French “é” does not."
     ],
-    "mouths": [["é", "e"], ["è", "ɛ"]],
+    "mouths": [["café", "e"], ["mère", "ɛ"]],
     "pairs": [["les prés", "les prix"], ["un pré", "un prêt"], ["été", "était"]],
     "real": [["pré", "prêt"]],
     "sounds": {
@@ -74,7 +74,7 @@
       "It is close to the “e” in English “bed”.",
       "Your tongue stays at the front and nothing slides."
     ],
-    "mouths": [["é", "e"], ["è", "ɛ"]],
+    "mouths": [["café", "e"], ["mère", "ɛ"]],
     "pairs": [["le père", "le pire"], ["la mère", "la mire"], ["elle mange", "il mange"], ["été", "était"]],
     "real": [["père", "pire"]],
     "sounds": {"ɛ": {"said": "i", "fix": "Open your mouth a little more, as in “bed”."}},
@@ -100,7 +100,7 @@
       "Without moving your tongue, make a small circle with your lips, as for “oo” in “food”. That is the French “u”.",
       "For “ou”, the lips are just as round, but the tongue moves to the back, as in “food”."
     ],
-    "mouths": [["si", "i"], ["tu", "y"], ["tout", "u"]],
+    "mouths": [["vie", "i"], ["tu", "y"], ["tout", "u"]],
     "pairs": [
       ["dans la rue", "dans la roue"],
       ["c'est sûr", "c'est sourd"],
@@ -395,7 +395,7 @@
       "Use your voice, so your throat buzzes. To check, put two fingers on your neck: it shakes with “zzz”, not with “sss”. Make a light, soft sound at the back, weaker than when you wash your throat with water. After p, t, k or f, as in “très”, it is mostly air, and that is normal.",
       "If you speak Arabic, use a light غ and not ر. If you speak Spanish, start from the “j” of “jota” and add your voice. If your “j” is soft, like an English “h”, start from “k” instead."
     ],
-    "mouths": [["rue", "ʁ"]],
+    "mouths": [["roi", "ʁ"]],
     "pairs": [["le riz", "le lit"], ["les rois", "les lois"], ["la mare", "la malle"], ["pour", "pou"]],
     "real": [["roi", "loi"]],
     "sounds": {"ʁ": {"said": "l", "fix": "Keep the tip of your tongue down and use the back."}},
@@ -672,7 +672,7 @@
       "For the “u”, say “ee” and make a small circle with your lips.",
       "Do not move your tongue. If it goes back, “lui” turns into “Louis”."
     ],
-    "mouths": [["tu", "y"], ["si", "i"]],
+    "mouths": [["tu", "y"], ["vie", "i"]],
     "pairs": [["la cuisine", "la cousine"], ["la muette", "la mouette"], ["la buée", "la bouée"]],
     "real": [["lui", "Louis"]],
     "sounds": {

@@ -165,7 +165,7 @@ $("record").onclick = (event) => {
   else run("", startRecording).then((worked) => {
     if (!worked || !recorder) return;
     $("message").setAttribute("aria-live", "off"); // a screen reader would talk into the microphone
-    show(`Recording with ${microphone}. Say the phrase, then press Stop.`);
+    show(`Recording with ${microphone}. Say “${phrase().trim()}”, then press Stop.`);
   });
 };
 
@@ -274,7 +274,7 @@ async function check(recording) {
     .filter((id) => $(id).checkVisibility()).flatMap((id) => (id === "tips" ? [...$(id).children] : [$(id)]))
     .map((node) => node.textContent).join(". ");
   if (lesson) $("next").scrollIntoView({ block: "nearest" });
-  $("result").scrollIntoView({ block: "nearest" });
+  $("result").scrollIntoView({ block: innerHeight < 500 ? "start" : "nearest" });
   URL.revokeObjectURL(playbackUrl);
   playbackUrl = URL.createObjectURL(body);
   $("playback").src = playbackUrl;

@@ -37,7 +37,10 @@ function mouth(word, sound) {
   const figure = element("figure");
   figure.innerHTML = (lips && frontView(lips)) + sideView(sound);
   const caption = element("figcaption");
-  caption.append(element("strong", "", word), ...(lips ? [element("span", "", `Lips: ${lips}`)] : []), element("span", "", `Tongue: ${tongue}`),
+  const real = lessons.some((item) => item.real?.flat().includes(word));
+  const name = button(word, () => (real ? realVoice(word) : say(word, true)), `word-button ${real ? "clip" : "sound"}`);
+  name.lang = "fr";
+  caption.append(name, ...(lips ? [element("span", "", `Lips: ${lips}`)] : []), element("span", "", `Tongue: ${tongue}`),
     ...(nose ? [element("span", "", `Air: ${nose}`)] : []));
   figure.append(caption);
   return figure;

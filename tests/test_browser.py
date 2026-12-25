@@ -814,3 +814,22 @@ def test_first_lessons_exist_for_every_language(page):
             f"First lessons for {language} speakers" if language else "First lessons"
         )
         expect(page.locator("#map ul").first.locator("li")).to_have_count(6)
+
+
+def test_the_words_under_the_mouth_pictures_can_be_heard(page):
+    open_lesson(page, "in")
+    for word, source in (("vin", "/voices/vin-"), ("vent", "/voices/vent-")):
+        with page.expect_response(lambda response, source=source: source in response.url) as answer:
+            page.click(f"figcaption >> text={word}")
+        assert answer.value.ok
+
+
+def test_a_word_left_out_wins_no_star(page, recogniser):
+    open_lesson(page, "joining-vowels", "say")
+    page.click("text=J'ai eu mal")
+    recogniser.hears = "ʒemal"
+    record(page, 0.5)
+    expect(page.locator("#star")).to_be_hidden()
+    recogniser.hears = "ʒeymal"
+    record(page, 0.5)
+    expect(page.locator("#star")).to_contain_text("A new star!")
