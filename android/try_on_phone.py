@@ -142,7 +142,15 @@ def use_the_page():
                 " && !document.querySelector('#record').disabled && document.querySelector('#message').textContent"
             )
 
+        def fits():
+            return evaluate("document.documentElement.scrollWidth <= innerWidth")
+
         wait_for(lessons_shown, 30)
+        print(
+            "The page measures",
+            evaluate("`${innerWidth} x ${innerHeight}, text ${getComputedStyle(document.body).fontSize}`"),
+        )
+        assert evaluate("ON_PHONE") and fits()
         picture("lessons")
         evaluate("location.hash = '#/check'; document.querySelector('#text').value = 'Bonjour madame'")
         time.sleep(1)
@@ -152,6 +160,7 @@ def use_the_page():
         time.sleep(2)
         evaluate("document.querySelector('#record').click()")
         print("After a recording the page says:", wait_for(answered, 60))
+        assert fits()
         picture("result")
 
 

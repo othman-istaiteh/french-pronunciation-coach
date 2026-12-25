@@ -356,6 +356,65 @@ def test_the_page_opens_where_the_learner_stopped(page):
     expect(page.locator("#steps [aria-current]")).to_have_text("Hear")
 
 
+def test_the_list_of_lessons_opens_where_it_was(page):
+    page.click("header >> text=Lessons")
+    page.locator("#map a").last.click()
+    expect(page.locator("#lesson h1")).to_be_visible()
+    assert page.evaluate("scrollY") == 0
+    page.go_back()
+    expect(page.locator("#map a").last).to_be_in_viewport()
+    page.click("header >> text=Check a phrase")
+    page.click("header >> text=Lessons")
+    expect(page.locator("#home h1")).to_be_in_viewport()
+
+
+@pytest.fixture
+def phone(browser, address, recogniser):
+    """The page as the Android app shows it."""
+    agent = "Mozilla/5.0 (Linux; Android 16; Pixel 5; wv) AppleWebKit/537.36 Chrome/140.0.0.0 Mobile Safari/537.36"
+    context = browser.new_context(user_agent=agent, viewport={"width": 393, "height": 760}, has_touch=True)
+    page = context.new_page()
+    page.goto(address + "/#/")
+    page.evaluate(MICROPHONE, 0.3)
+    expect(page.locator("#map a").first).to_be_visible()
+    yield page
+    context.close()
+
+
+def test_back_leaves_the_lesson_on_a_phone(phone):
+    phone.locator("#map a").first.click()
+    phone.click("#next")
+    expect(phone.locator("#steps [aria-current]")).to_have_text("Hear")
+    phone.click("#steps >> text=Say")
+    expect(phone.locator("#steps [aria-current]")).to_have_text("Say")
+    phone.go_back()
+    expect(phone.locator("#home")).to_be_visible()
+
+
+def test_a_recording_ends_when_the_learner_leaves_the_phone_app(phone):
+    phone.click("header >> text=Check a phrase")
+    phone.fill("#text", PHRASE)
+    phone.click("#record")
+    expect(phone.locator("#record")).to_have_text("Stop")
+    phone.evaluate("""() => {
+        Object.defineProperty(document, "hidden", { value: true, configurable: true });
+        document.dispatchEvent(new Event("visibilitychange"));
+    }""")
+    expect(phone.locator("#message")).to_contain_text("The recording stopped because you left the app")
+    expect(phone.locator("#record")).to_have_text("Record")
+    expect(phone.locator("#result")).to_be_hidden()
+
+
+def test_a_blocked_microphone_on_a_phone(phone):
+    phone.click("header >> text=Check a phrase")
+    phone.fill("#text", PHRASE)
+    phone.evaluate("""() => {
+        MediaDevices.prototype.getUserMedia = async () => { throw new DOMException("", "NotAllowedError"); };
+    }""")
+    phone.click("#record")
+    expect(phone.locator("#message.error")).to_contain_text("Open the settings of your phone")
+
+
 @pytest.mark.parametrize("hash", ["", "#/nothing", "#/lesson/nothing/say", "#lesson"])
 def test_an_unknown_address_shows_the_lessons(page, address, hash):
     page.goto(address + "/" + hash)
@@ -688,7 +747,7 @@ def test_a_question_about_the_microphone_that_nobody_answers(page):
     page.evaluate("() => { MediaDevices.prototype.getUserMedia = () => new Promise(() => {}); }")
     page.clock.install()
     page.click("#record")
-    expect(page.locator("#message")).to_contain_text("Allow it if your browser asks")
+    expect(page.locator("#message")).to_contain_text("Allow it if you are asked")
     page.clock.fast_forward(61_000)
     expect(page.locator("#message")).to_contain_text("not allowed in time")
     expect(page.locator("#record")).to_be_enabled()
@@ -742,7 +801,7 @@ def test_the_microphone_hint_waits_for_a_second(page):
     page.clock.run_for(900)
     assert page.inner_text("#message") == ""
     page.clock.run_for(200)
-    expect(page.locator("#message")).to_contain_text("Allow it if your browser asks")
+    expect(page.locator("#message")).to_contain_text("Allow it if you are asked")
 
 
 @pytest.mark.parametrize("answer", ["<html>", "", '{"score": 9'])

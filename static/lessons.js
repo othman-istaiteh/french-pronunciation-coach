@@ -33,6 +33,7 @@ const GOOD_GUESSES = 0.8; // of all rounds, for the star
 let meanings = {}; // French to English
 let situations = []; // for the everyday phrases
 let opened = null; // the page on screen
+const scrolled = {}; // how far down each page was
 let step = "";
 let good = false; // whether the last recording was
 
@@ -359,12 +360,23 @@ function openLesson(name) {
   drawStars($("stars"), starsOf(lesson));
   $("steps").replaceChildren(...steps.map((item) => {
     const node = link(item, address(lesson, item));
+    node.onclick = (event) => {
+      if (!ON_PHONE) return;
+      event.preventDefault();
+      openStep(item);
+    };
     if (item === step) node.setAttribute("aria-current", "step");
     return node;
   }));
   $("step").setAttribute("aria-label", `${lesson.title}, ${step}`);
   draw[step]();
   drawNext();
+}
+
+// In the Android app, Back leaves the lesson. In a browser it goes to the step before.
+function openStep(name) {
+  if (ON_PHONE) location.replace(address(lesson, name));
+  else location.hash = address(lesson, name);
 }
 
 function drawNext() {
@@ -379,7 +391,7 @@ function drawNext() {
     $("next").onclick = (event) => { if (event.detail < 2) action(); }; // a double click would skip a step
   };
   if (unsaid) go(`Next phrase: ${unsaid}`, () => choose(unsaid));
-  else if (next) go(`Next: ${next}`, () => { location.hash = address(lesson, next); });
+  else if (next) go(`Next: ${next}`, () => openStep(next));
   else if (lesson.situation && nextSituation) go(`Next: ${nextSituation.title}`, () => { location.hash = `#/phrases/${nextSituation.id}`; });
   else if (lesson.situation) go("All situations", () => { location.hash = "#/phrases"; });
   else if (following(lesson)) go(`Next lesson: ${following(lesson).title}`, () => { location.hash = address(following(lesson)); });
@@ -638,6 +650,9 @@ function renderLesson(result) {
 // --- Opening a page ----------------------------------------------------------
 
 function openPage() {
+  const back = history.state?.seen; // this page was open before, and the learner went back to it
+  history.replaceState({ seen: true }, "");
+  scrolled[opened] = scrollY;
   leave();
   good = false;
   lessonPhrase = "";
@@ -667,7 +682,7 @@ function openPage() {
   const now = lesson ? lesson.id : view;
   if (opened === now) $("step").focus({ preventScroll: true });
   else if (opened) heading.focus({ preventScroll: true });
-  if (opened) scrollTo(0, 0);
+  if (opened) scrollTo(0, (back && !lesson && scrolled[now]) || 0);
   opened = now;
 }
 
@@ -690,6 +705,7 @@ async function start() {
   }
   showTongue();
   $("see").innerHTML = frontView(MOUTHS.y.lips) + sideView(MOUTHS.y);
+  history.scrollRestoration = "manual"; // the browser would do it before the page is drawn
   addEventListener("hashchange", openPage);
   addEventListener("storage", () => { // changed in another tab
     showTongue();
