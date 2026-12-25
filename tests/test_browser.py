@@ -1083,3 +1083,63 @@ def test_every_situation_opens_on_a_small_screen(page):
         page.evaluate("(path) => { location.hash = path; }", path)
         expect(page.locator(".phrases button")).to_have_count(10)
         assert page.evaluate("document.documentElement.scrollWidth") <= 320
+
+
+def melody_is(monkeypatch, *answers):
+    """What the server measures, for the learner first and then for the French voice."""
+    answers = iter(answers)
+    monkeypatch.setattr(server.melody, "measure", lambda words, audio, recogniser: next(answers))
+
+
+UP = {"words": [[0.0, None, 0.5], [-1.0, 0.0, 5.0]], "end": "up"}
+DOWN = {"words": [[1.0, 0.5, 0.0], [0.0, -2.0, -6.0]], "end": "down"}
+MIXED = {"words": [[], [0.0, 1.0, 0.0]], "end": ""}
+
+
+@pytest.mark.parametrize(
+    "learner, french, sentence",
+    [
+        (UP, UP, "Your voice went up at the end. The French voice went up too."),
+        (DOWN, UP, "Your voice went down at the end. The French voice went up at the end."),
+        (MIXED, MIXED, "Your voice did not clearly go up or down at the end. The French voice did not either."),
+    ],
+)
+def test_the_melody_is_drawn_and_said_in_words(page, recogniser, monkeypatch, learner, french, sentence):
+    melody_is(monkeypatch, learner, french)
+    recogniser.hears = "tyvjɛ̃"
+    open_lesson(page, "melody", "say")
+    page.set_viewport_size({"width": 320, "height": 600})
+    record(page, 0.5)
+    expect(page.locator("#melody-text")).to_have_text(sentence)
+    expect(page.locator("#spoken")).to_contain_text(sentence)
+    expect(page.locator("#lines")).to_have_attribute("aria-hidden", "true")
+    expect(page.locator("#lines .mine svg")).to_have_count(2)
+    expect(page.locator("#lines [lang=fr]")).to_have_text(["Tu", "viens\u00a0?"])
+    mine, theirs = (page.locator(f"#lines .{name}").last.bounding_box() for name in ("mine", "theirs"))
+    assert mine["y"] < theirs["y"] and mine["x"] == theirs["x"]
+    assert page.evaluate("document.documentElement.scrollWidth") <= 320
+    # The result is the same as without a line.
+    expect(page.locator("#score")).to_have_text("Well done, I found no mistake")
+    expect(page.locator("#lesson-result")).to_contain_text("I do not judge")
+    expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")
+
+
+def test_there_is_no_line_when_the_voice_was_not_measured(page, recogniser, monkeypatch):
+    melody_is(monkeypatch, UP, UP, None)
+    recogniser.hears = "tyvjɛ̃"
+    open_lesson(page, "melody", "say")
+    record(page, 0.5)
+    expect(page.locator("#melody")).to_be_visible()
+    record(page, 0.5)
+    expect(page.locator("#result")).to_be_visible()
+    expect(page.locator("#melody")).to_be_hidden()
+    expect(page.locator("#spoken")).not_to_contain_text("Your voice")
+
+
+def test_other_lessons_have_no_line(page, recogniser, monkeypatch):
+    melody_is(monkeypatch)  # an error if anything is measured
+    recogniser.hears = "ləkanada"
+    open_lesson(page, "rhythm", "say")
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text("Now the rhythm")
+    expect(page.locator("#melody")).to_be_hidden()
