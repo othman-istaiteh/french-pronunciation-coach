@@ -527,6 +527,9 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             status = "good"  # tourisme
         if want == "ŋ" and got == "n":
             status = "good"  # the recogniser hardly knows this sound
+        if want == "l" and got is None and following and not _is_vowel(following):
+            if _letters(words[word]["text"]) in ("il", "ils", "qu'il", "qu'ils", "s'il"):
+                status = "good"  # i' fait froid
         if status == "close" and _both_are_french(_letters(words[word]["text"]), words[word]["phones"], i, got):
             status = "good"
         said_e = pairs[number + 1 : number + 2] and pairs[number + 1][0] == "ə" and pairs[number + 1][1]
@@ -704,6 +707,16 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         what = f"{place} I heard {_sound(heard, text)}. It should be {_sound(phone, text)}."
     if text.lower() == "un" and heard == "y":
         what, special, first = "This sounded like “une”. Here it is “un”.", TIPS[phone][1], True
+    elif (
+        _is_nasal(phone)
+        and heard
+        and not _is_nasal(heard)
+        and phones[i + 1 : i + 2] == ["n"]
+        and _link(words, word, i + 1)
+    ):
+        what = f"{place} I did not hear {_sound(phone, text)}. It sounded like a normal vowel."
+        following = _plain(words[word + 1])
+        special = f"Let the air go through your nose during the vowel, then start “{following}” with the “n”."
     elif _is_nasal(phone) and heard and not _is_nasal(heard):
         what = f"{place} I did not hear {_sound(phone, text)}. It sounded like a normal vowel or an “n”."
         special = "Let the air go through your nose during the vowel, and stop before your tongue or lips close."
