@@ -198,7 +198,7 @@
     "title": "“an”, as in blanc",
     "hard_for": ["Arabic", "English", "Spanish"],
     "learn": [
-      "Say “ah” with your mouth open and your tongue pulled back, as when a doctor looks at your throat.",
+      "Say “ah” with your mouth open, your tongue low and a little back, and your throat relaxed.",
       "Let the air go through your nose as well. To check, hold your nose closed: the sound should change.",
       "Stop before you reach an “n”. Your tongue must not touch the top of your mouth."
     ],
@@ -471,7 +471,7 @@
     ],
     "pairs": [["le pain", "le bain"], ["la poule", "la boule"], ["la pierre", "la bière"]],
     "sounds": {"p": {"said": "b"}, "b": {"said": "p"}},
-    "say": ["La poupée est belle", "Le bus est parti", "la bouche", "Il part à Paris"],
+    "say": ["la bouche", "La poupée est belle", "Le bus est parti", "Il part à Paris"],
     "remember": [
       "A final “p” is usually silent: trop, beaucoup. It is also silent in compter, temps and sept.",
       "Before s or t, “b” sounds like “p”: absent, obtenir."
@@ -550,7 +550,7 @@
       "Do not add a vowel at the start either: “station”, not “estation”.",
       "At the end of a phrase, “-re” and “-le” after a consonant such as t, d, b or p are weak, and the “e” is silent: “quatre”, “table”. Before another consonant, careful speech adds a light “e” (as in le): “quatre livres”."
     ],
-    "pairs": [["le train", "le terrain"], ["le pli", "le poli"], ["un prix", "un pli"]],
+    "pairs": [["le train", "le terrain"], ["le pli", "le poli"], ["un prix", "un pari"]],
     "say": ["une autre table", "quatre livres", "trop de bruit", "une station de ski"],
     "remember": [
       "In everyday speech, this “-re” or “-le” often drops: “quatre livres” becomes “quat' livres”.",
@@ -560,7 +560,7 @@
   },
   {
     "group": "Half-vowels",
-    "title": "“oi” and “ou”, as in trois and Louis",
+    "title": "“oi”, as in trois",
     "learn": [
       "Round your lips tightly, as for “ou”.",
       "Slide at once into the next vowel. “oi” is said “wa”, so “moi” is “mwa”.",
@@ -605,7 +605,7 @@
     "group": "Half-vowels",
     "title": "“ill”, as in fille",
     "learn": [
-      "Say “i”, then push your tongue even higher, as in “yes”.",
+      "Say “i”, then raise the middle of your tongue even higher, as in “yes”, with the tip down.",
       "At the end of a word, let that “y” sound be heard clearly.",
       "Do not say an “l”: “fille” is “fee” with the “y” of “yes” after it.",
       "“y” between two vowels usually works like two letters “i”: “crayon” is “crai” and “yon”, said “crè-yon”. “payer” is “pè-yé”. Inside a word, “i” before a vowel sound usually gives this sound too: “hier”, “bien”. But not in “vie”, where the “e” is silent."
@@ -614,7 +614,7 @@
     "real": [["fille", "fil"]],
     "sounds": {"j": {"said": "", "also": "l", "fix": "Make a clear “y” here, as in “yes”, and no “l”."}},
     "extras": {"l": "There is no “l” sound here."},
-    "say": ["les feuilles", "la vieille dame", "Hier il a payé", "C'est ma fille"],
+    "say": ["C'est ma fille", "les feuilles", "la vieille dame", "Hier il a payé"],
     "remember": [
       "“ill” is usually this sound: fille, famille, billet.",
       "Some common words keep the “l”: ville, village, mille, million, milliard, tranquille, and words that start with “ill”, such as illimité.",
@@ -723,7 +723,7 @@
       "“samedi” is said “sam'di”, with a normal “a” and a clear “m”, and “la semaine” often becomes “la s'maine”.",
       "It often disappears when only one consonant sound comes before it. Inside a word, after two consonant sounds, it stays: “vendredi”, “appartement”."
     ],
-    "say": ["le petit déjeuner", "la boulangerie", "Je viens samedi", "la petite fenêtre"],
+    "say": ["Je viens samedi", "la fenêtre", "la boulangerie", "le petit déjeuner"],
     "remember": [
       "Dropped inside a word: samedi, maintenant, boulangerie, rapidement.",
       "Kept inside a word after two consonant sounds: vendredi, mercredi, appartement.",
