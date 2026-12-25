@@ -541,6 +541,15 @@ def test_every_word_of_the_lessons_has_a_meaning():
         assert {*lesson["say"], *(word for pair in pairs for word in pair)} <= set(meanings), lesson["title"]
 
 
+def test_the_everyday_phrases():
+    situations = json.loads((STATIC / "phrases.json").read_text(encoding="utf-8"))
+    phrases = [phrase for situation in situations for phrase, meaning in situation["say"] if meaning]
+    assert len(phrases) == len(set(phrases)) == 100
+    # The progress of the lessons and the situations is saved under these names.
+    names = [item["id"] for item in [*LESSONS, *situations]]
+    assert len(names) == len(set(names))
+
+
 def test_every_lesson_has_its_own_sign():
     for key in ("id", "sign", "title"):
         assert len({lesson[key] for lesson in LESSONS}) == len(LESSONS)

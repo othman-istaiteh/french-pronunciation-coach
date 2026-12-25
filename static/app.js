@@ -376,7 +376,7 @@ function render(result) {
     return item;
   }));
   if (!lesson?.sounds && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too different from the phrase."));
-  $("caution").textContent = (lesson?.note ? "" : "The app may not notice a mistake, such as a missing link between two words, so compare your recording with the French voice.") // the note says it
+  $("caution").textContent = (lesson?.note && !lesson.situation ? "" : "The app may not notice a mistake, such as a missing link between two words, so compare your recording with the French voice.") // the note says it
     + (result.tips.length && !lesson?.sounds ? " The app can also be wrong about a correct sound. Even French speakers are often corrected." : "")
     + (result.tips.length && !lesson?.sounds && result.starts_in_speech ? CUT_NOTE : "");
   $("caution").hidden = !$("caution").textContent;

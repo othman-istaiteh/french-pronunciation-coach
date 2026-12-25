@@ -1,9 +1,10 @@
-// The pages: the lessons on the first one, one lesson, the listening game and "Check a phrase".
+// The pages: the lessons on the first one, one lesson, the everyday phrases, the listening game and "Check a phrase".
 // The address says which one is open (#/lesson/u-ou/say), so the Back button and reloading work.
 // The code for listening, recording and results is in app.js, and the pictures of the mouth are in mouths.js.
 //
 // In lessons.json, "hard_for" names the first languages whose speakers find the lesson hard.
 // Lessons without "pairs" have nothing to compare, and those without "sounds" check the whole phrase.
+// The situations in phrases.json are shown like the "Say" step of a lesson that checks the whole phrase.
 // "guess": false is for pairs that another word gives away, and "praise" is for what the app cannot judge.
 
 // Where to begin. The other lessons follow in the order of the file.
@@ -21,6 +22,7 @@ const GAME_ROUNDS = 10;
 const FIRST_RULES = 3; // the others are folded away
 const GOOD_GUESSES = 0.8; // of all rounds, for the star
 let meanings = {}; // French to English
+let situations = []; // for the everyday phrases
 let opened = null; // the page on screen
 let step = "";
 let good = false; // whether the last recording was
@@ -208,6 +210,35 @@ $("tongue").onchange = () => {
   drawHome();
 };
 
+// --- The everyday phrases ----------------------------------------------------
+
+const saidIn = (situation) => situation.say.filter((text) => saidWell(situation, text)).length;
+const saidOf = (situation) => `${saidIn(situation)} of ${situation.say.length} said well`;
+
+function drawPhrases() {
+  const all = situations.flatMap(({ say }) => say).length;
+  $("phrases-total").textContent = `You have said ${situations.map(saidIn).reduce((a, b) => a + b, 0)} of ${all} phrases well.`;
+  $("situations").replaceChildren(...situations.map((situation) => {
+    const row = link("", `#/phrases/${situation.id}`);
+    row.append(element("strong", "", situation.title), " ", element("span", "", saidOf(situation)));
+    const item = element("li");
+    item.append(row);
+    return item;
+  }));
+}
+
+function openSituation() {
+  step = "Say";
+  $("lesson").querySelector("h1").textContent = lesson.title;
+  $("stars").className = "muted";
+  $("stars").removeAttribute("role");
+  $("stars").removeAttribute("aria-label");
+  $("stars").textContent = saidOf(lesson);
+  $("step").setAttribute("aria-label", lesson.title);
+  draw.Say();
+  drawNext();
+}
+
 // --- Guessing ----------------------------------------------------------------
 
 const shuffled = (items) => items.map((item) => [Math.random(), item]).sort(([a], [b]) => a - b).map(([, item]) => item);
@@ -290,6 +321,7 @@ function openLesson(name) {
   save((saved) => { saved.last = { id: lesson.id, step }; });
   document.querySelector("#lesson h1").textContent = lesson.title;
   drawPlate($("sign"), lesson);
+  $("stars").className = "stars";
   drawStars($("stars"), starsOf(lesson));
   $("steps").replaceChildren(...steps.map((item) => {
     const node = link(item, address(lesson, item));
@@ -303,7 +335,8 @@ function openLesson(name) {
 
 function drawNext() {
   const steps = stepsOf(lesson);
-  const next = steps[steps.indexOf(step) + 1];
+  const next = !lesson.situation && steps[steps.indexOf(step) + 1];
+  const nextSituation = situations[situations.indexOf(lesson) + 1];
   const unsaid = step === "Say" && good && lesson.say.find((text) => !saidWell(lesson, text));
   const go = (text, action) => {
     $("next").textContent = text;
@@ -311,6 +344,8 @@ function drawNext() {
   };
   if (unsaid) go(`Next phrase: ${unsaid}`, () => choose(unsaid));
   else if (next) go(`Next: ${next}`, () => { location.hash = address(lesson, next); });
+  else if (lesson.situation && nextSituation) go(`Next: ${nextSituation.title}`, () => { location.hash = `#/phrases/${nextSituation.id}`; });
+  else if (lesson.situation) go("All situations", () => { location.hash = "#/phrases"; });
   else if (following(lesson)) go(`Next lesson: ${following(lesson).title}`, () => { location.hash = address(following(lesson)); });
   else go("All lessons", () => { location.hash = "#/"; });
   $("next").classList.toggle("main", good || !["Guess", "Say"].includes(step)); // those have a main button of their own
@@ -452,15 +487,15 @@ function lessonAbout({ what, advice, phone: extra }, phones) {
 function renderLesson(result) {
   $("lesson-result").hidden = $("star").hidden = true;
   $("practise").hidden = true;
-  if (!lesson) {
+  if (!lesson || lesson.situation) {
     const [tip] = result.tips;
     const help = tip && lessonAbout(tip, result.words.flatMap((word) => word.phones));
     if (help && result.score >= 25) {
       $("practise").replaceChildren("Practise it in the lesson ", link(help.title, address(help)));
       $("practise").hidden = false;
     }
-    return;
   }
+  if (!lesson) return;
   let text;
   [text, good] = judge(result);
   if (text && !good && result.starts_in_speech) text += CUT_NOTE;
@@ -468,6 +503,17 @@ function renderLesson(result) {
   $("lesson-result").hidden = !text;
   const missedBefore = progress.lessons[lesson.id]?.missed === lessonPhrase;
   const isNew = !saidWell(lesson, lessonPhrase);
+  if (lesson.situation) {
+    if (good && isNew) save(({ lessons: saved }) => {
+      const mine = saved[lesson.id] ??= {};
+      if (!saidWell(lesson, lessonPhrase)) mine.said = [...(mine.said || []), lessonPhrase];
+    });
+    $("stars").textContent = saidOf(lesson);
+    drawNewStar($("star"), 0, good && isNew && saidIn(lesson) === lesson.say.length ? `You have said all ${lesson.say.length} phrases well!` : "");
+    if (good) $("step").querySelector("[aria-pressed=true]").className = "said";
+    drawNext();
+    return;
+  }
   const stars = earn((mine) => {
     if (good && isNew) mine.said = [...(mine.said || []), lessonPhrase];
     if (!good) mine.missed = lessonPhrase;
@@ -492,25 +538,28 @@ function openPage() {
   good = false;
   lessonPhrase = "";
   const [, page, id, name] = location.hash.split("/");
-  lesson = (page === "lesson" && byId(id)) || null;
-  const view = lesson ? "lesson" : ["game", "check"].includes(page) ? page : "home";
+  lesson = (page === "lesson" && byId(id)) || (page === "phrases" && situations.find((item) => item.id === id)) || null;
+  const view = lesson ? "lesson" : ["phrases", "game", "check"].includes(page) ? page : "home";
   for (const section of document.querySelectorAll("main > section:not(#result)")) section.hidden = section.id !== view;
   document.body.classList.toggle("teaching", Boolean(lesson?.sounds));
   $("next").hidden = !lesson;
   load();
   if (view === "home") drawHome();
+  if (view === "phrases") drawPhrases();
   if (view === "game") openGame();
-  if (lesson) openLesson(name);
-  else $("record").classList.add("main");
+  $("sign").hidden = $("steps").hidden = Boolean(lesson?.situation);
+  if (lesson?.situation) openSituation();
+  else if (lesson) openLesson(name);
+  if (!lesson) $("record").classList.add("main");
   $("actions").hidden = !(view === "check" || (lesson && step === "Say"));
   for (const node of document.querySelectorAll("header nav a")) {
-    if (node.hash === (view === "check" ? "#/check" : "#/")) node.setAttribute("aria-current", view === "lesson" || view === "game" ? "true" : "page");
+    if (node.hash === (["phrases", "check"].includes(page) ? `#/${page}` : "#/")) node.setAttribute("aria-current", view === "lesson" || view === "game" ? "true" : "page");
     else node.removeAttribute("aria-current");
   }
   refresh();
 
   const heading = $(view).querySelector("h1");
-  document.title = `${lesson ? `${lesson.title}, ${step}` : heading.textContent} · French Pronunciation Coach`;
+  document.title = `${lesson && !lesson.situation ? `${lesson.title}, ${step}` : heading.textContent} · French Pronunciation Coach`;
   const now = lesson ? lesson.id : view;
   if (opened === now) $("step").focus({ preventScroll: true });
   else if (opened) heading.focus({ preventScroll: true });
@@ -520,7 +569,10 @@ function openPage() {
 
 async function start() {
   try {
-    [lessons, meanings] = await Promise.all([api("lessons.json", "json"), api("meanings.json", "json")]);
+    let book;
+    [lessons, meanings, book] = await Promise.all(["lessons", "meanings", "phrases"].map((name) => api(`${name}.json`, "json")));
+    for (const [text, meaning] of book.flatMap(({ say }) => say)) meanings[text] = meaning;
+    situations = book.map((item) => ({ ...item, situation: true, say: item.say.map(([text]) => text) }));
   } catch (error) {
     show(error.message, true);
     setTimeout(start, 1500);

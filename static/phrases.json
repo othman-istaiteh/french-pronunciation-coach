@@ -1,0 +1,170 @@
+[
+  {
+    "id": "hello",
+    "title": "Saying hello and goodbye",
+    "note": "A man writes “Ravi”, and a woman writes “Ravie”. Both sound the same. To practise your own name, type “Je m'appelle” and your name in Check a phrase.",
+    "say": [
+      ["Bonjour, ça va ?", "Hello, how are you?"],
+      ["Ça va bien, merci", "I am fine, thank you"],
+      ["Comment tu t'appelles ?", "What is your name? (to a friend)"],
+      ["Je m'appelle Marie", "My name is Marie"],
+      ["Ravi de vous rencontrer", "Pleased to meet you (polite)"],
+      ["J'habite à Paris", "I live in Paris"],
+      ["Bonne journée", "Have a good day"],
+      ["À bientôt", "See you soon"],
+      ["À demain", "See you tomorrow"],
+      ["Au revoir", "Goodbye"]
+    ]
+  },
+  {
+    "id": "polite",
+    "title": "Being polite",
+    "note": "A man writes “désolé”, and a woman writes “désolée”. Both sound the same.",
+    "say": [
+      ["S'il vous plaît", "Please (polite)"],
+      ["Merci beaucoup", "Thank you very much"],
+      ["De rien", "You are welcome"],
+      ["Je vous en prie", "You are welcome, or: please, go ahead (polite)"],
+      ["Excusez-moi", "Excuse me"],
+      ["Je suis désolé", "I am sorry"],
+      ["Ce n'est pas grave", "It does not matter"],
+      ["Avec plaisir", "With pleasure"],
+      ["C'est très gentil", "That is very kind"],
+      ["Bon appétit", "Enjoy your meal"]
+    ]
+  },
+  {
+    "id": "french",
+    "title": "When you do not understand",
+    "say": [
+      ["Je ne comprends pas", "I do not understand"],
+      ["Vous pouvez répéter ?", "Can you say that again? (polite)"],
+      ["Plus lentement, s'il vous plaît", "More slowly, please"],
+      ["Qu'est-ce que ça veut dire ?", "What does that mean?"],
+      ["Comment ça se dit en français ?", "How do you say that in French?"],
+      ["Je parle un peu français", "I speak a little French"],
+      ["J'apprends le français", "I am learning French"],
+      ["Vous parlez anglais ?", "Do you speak English? (polite)"],
+      ["Je ne sais pas", "I do not know"],
+      ["D'accord, j'ai compris", "OK, I understand"]
+    ]
+  },
+  {
+    "id": "cafe",
+    "title": "At the café and the restaurant",
+    "note": "“la carte” is the menu here, but “payer par carte” is to pay by card.",
+    "say": [
+      ["Une table pour deux, s'il vous plaît", "A table for two, please"],
+      ["La carte, s'il vous plaît", "The menu, please"],
+      ["Je voudrais un café", "I would like a coffee"],
+      ["Une carafe d'eau, s'il vous plaît", "A jug of tap water, please (it is free)"],
+      ["Qu'est-ce que vous me conseillez ?", "What do you recommend?"],
+      ["Je vais prendre le plat du jour", "I will have the dish of the day"],
+      ["Je ne mange pas de viande", "I do not eat meat"],
+      ["C'est pour emporter", "It is to take away"],
+      ["L'addition, s'il vous plaît", "The bill, please"],
+      ["Je peux payer par carte ?", "Can I pay by card?"]
+    ]
+  },
+  {
+    "id": "shop",
+    "title": "Shopping",
+    "say": [
+      ["Je regarde, merci", "I am just looking, thank you"],
+      ["C'est combien ?", "How much is it?"],
+      ["C'est trop cher", "It is too expensive"],
+      ["Je peux l'essayer ?", "Can I try it on?"],
+      ["Vous l'avez en bleu ?", "Do you have it in blue?"],
+      ["Vous avez plus grand ?", "Do you have a bigger one?"],
+      ["Je vais le prendre", "I will take it"],
+      ["Une baguette, s'il vous plaît", "A baguette, please"],
+      ["C'est tout, merci", "That is all, thank you"],
+      ["Où est la caisse ?", "Where do I pay?"]
+    ]
+  },
+  {
+    "id": "way",
+    "title": "Finding your way and taking the train",
+    "note": "A man writes “perdu”, and a woman writes “perdue”. Both sound the same.",
+    "say": [
+      ["Je suis perdu", "I am lost"],
+      ["Où est la gare ?", "Where is the station?"],
+      ["Où sont les toilettes ?", "Where are the toilets?"],
+      ["C'est loin d'ici ?", "Is it far from here?"],
+      ["C'est tout droit ?", "Is it straight on?"],
+      ["À gauche ou à droite ?", "Left or right?"],
+      ["Un billet pour Lyon, s'il vous plaît", "A ticket to Lyon, please"],
+      ["Le train part à quelle heure ?", "What time does the train leave?"],
+      ["C'est quel quai ?", "Which platform is it?"],
+      ["Cette place est libre ?", "Is this seat free?"]
+    ]
+  },
+  {
+    "id": "hotel",
+    "title": "At the hotel",
+    "note": "In France, “le premier étage” is one floor above the street.",
+    "say": [
+      ["J'ai réservé une chambre", "I have booked a room"],
+      ["Vous avez une chambre libre ?", "Do you have a free room?"],
+      ["C'est pour deux nuits", "It is for two nights"],
+      ["C'est combien la nuit ?", "How much is it per night?"],
+      ["C'est à quel étage ?", "Which floor is it on?"],
+      ["Quel est le code du wifi ?", "What is the wifi password?"],
+      ["La clé ne marche pas", "The key does not work"],
+      ["Il n'y a pas d'eau chaude", "There is no hot water"],
+      ["Je peux laisser ma valise ici ?", "Can I leave my suitcase here?"],
+      ["Je pars demain matin", "I am leaving tomorrow morning"]
+    ]
+  },
+  {
+    "id": "help",
+    "title": "Health and emergencies",
+    "note": "In France and the rest of the European Union, the emergency number is 112.",
+    "say": [
+      ["Au secours !", "Help!"],
+      ["J'ai besoin d'aide", "I need help"],
+      ["Appelez un médecin", "Call a doctor"],
+      ["Où est la pharmacie ?", "Where is the pharmacy?"],
+      ["Je suis malade", "I am ill"],
+      ["J'ai mal à la tête", "I have a headache"],
+      ["J'ai mal au ventre", "My stomach hurts"],
+      ["J'ai de la fièvre", "I have a temperature"],
+      ["On m'a volé mon sac", "Someone has stolen my bag"],
+      ["J'ai perdu mon passeport", "I have lost my passport"]
+    ]
+  },
+  {
+    "id": "plans",
+    "title": "Making plans and on the phone",
+    "note": "“Allô” is only for the phone. When you meet someone, say “Bonjour”.",
+    "say": [
+      ["Allô, c'est moi", "Hello, it is me (on the phone)"],
+      ["Je te rappelle plus tard", "I will call you back later"],
+      ["On se voit demain ?", "Shall we meet tomorrow?"],
+      ["Tu es libre samedi ?", "Are you free on Saturday?"],
+      ["C'est à quelle heure ?", "What time is it at?"],
+      ["On se retrouve où ?", "Where shall we meet?"],
+      ["Ça marche", "OK, that works"],
+      ["J'arrive dans cinq minutes", "I will be there in five minutes"],
+      ["Je suis en retard", "I am late"],
+      ["Je ne peux pas venir", "I cannot come"]
+    ]
+  },
+  {
+    "id": "friends",
+    "title": "Talking with friends",
+    "note": "A man writes “fatigué”, and a woman writes “fatiguée”. Both sound the same.",
+    "say": [
+      ["Qu'est-ce que tu fais ?", "What are you doing?"],
+      ["On y va ?", "Shall we go?"],
+      ["J'ai faim", "I am hungry"],
+      ["Je suis fatigué", "I am tired"],
+      ["Moi aussi", "Me too"],
+      ["Je suis d'accord", "I agree"],
+      ["Tu as raison", "You are right"],
+      ["Ça dépend", "It depends"],
+      ["Il fait beau aujourd'hui", "The weather is nice today"],
+      ["Bon week-end", "Have a good weekend"]
+    ]
+  }
+]

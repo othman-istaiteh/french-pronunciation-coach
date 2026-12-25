@@ -38,6 +38,7 @@ ACCENTS = Path(__file__).with_name("accents.csv")
 MISTAKES = Path(__file__).with_name("mistakes.csv")
 LISTEN = 1.35  # the speed of the Listen button
 LESSONS = Path(__file__).parents[1] / "static" / "lessons.json"
+PHRASES = LESSONS.with_name("phrases.json")
 
 
 @pytest.fixture(scope="module")
@@ -126,6 +127,19 @@ def test_typical_accents(models):
     )
     assert caught >= 0.75 * total
     assert wrongly_marked <= 0.1 * total
+
+
+def test_the_everyday_phrases(models):
+    recogniser, voice = models
+    failed = []
+    for phrase, _ in [
+        pair for situation in json.loads(PHRASES.read_text(encoding="utf-8")) for pair in situation["say"]
+    ]:
+        result = assess(phrase, recogniser.transcribe(say(voice, for_voice(phrase), LISTEN)))
+        left_out = [w for w in result["words"] if w["phones"] and all(p["status"] == "missing" for p in w["phones"])]
+        if result["score"] < 85 or result["extras"] or left_out:
+            failed.append((phrase, result["heard"], result["score"]))
+    assert failed == []
 
 
 def test_mistakes_in_the_lesson_phrases(models):

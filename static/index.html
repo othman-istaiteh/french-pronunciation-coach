@@ -12,6 +12,7 @@
     <a id="brand" href="#/">French Pronunciation Coach</a>
     <nav aria-label="Main">
       <a href="#/">Lessons</a>
+      <a href="#/phrases">Phrases</a>
       <a href="#/check">Check a phrase</a>
     </nav>
   </header>
@@ -53,6 +54,13 @@
       </div>
       <nav id="steps" aria-label="Steps of this lesson"></nav>
       <div id="step" role="group" tabindex="-1"></div>
+    </section>
+
+    <section id="phrases" hidden>
+      <h1 tabindex="-1">Everyday phrases</h1>
+      <p>Choose a situation, listen to the phrases and say them. Say “vous” to people you do not know, and “tu” to friends, family and children.</p>
+      <p id="phrases-total" class="muted"></p>
+      <ul id="situations"></ul>
     </section>
 
     <section id="game" hidden>

@@ -317,6 +317,7 @@ def test_a_star_is_never_lost(page, recogniser):
 
 def test_every_lesson_opens(page):
     page.click("header >> text=Lessons")
+    expect(page.locator("#map .plate").first).to_be_visible()
     titles = page.locator("#map a").evaluate_all("(all) => all.map((node) => node.children[1].textContent)")
     assert len(titles) == len(set(titles)) >= 30
     page.click("#continue")
@@ -368,6 +369,7 @@ def test_broken_progress_does_no_harm(page, saved):
 def test_the_first_language_chooses_where_to_start(page):
     page.click("header >> text=Lessons")
     signs = page.locator("#map .plate")
+    expect(signs.first).to_be_visible()
     everything = sorted(signs.all_inner_texts())
     expect(page.locator("#key")).to_be_hidden()
     page.select_option("#tongue", "Spanish")
@@ -974,6 +976,7 @@ def test_continue_skips_all_that_is_done(page):
         page.evaluate("(progress) => localStorage.setItem('progress', JSON.stringify(progress))", saved)
         page.goto(page.url.split("#")[0] + "#/")
         page.reload()
+        expect(page.locator("#continue")).to_have_attribute("href", re.compile("#/lesson/"))
         return page.get_attribute("#continue", "href")
 
     everything = phrases["relaxed-e"]
@@ -1011,3 +1014,56 @@ def test_only_the_first_star_shows_the_lit_sign(page, recogniser):
     record(page, 0.5)
     expect(page.locator("#star")).to_contain_text("A new star!")
     expect(page.locator("#star .plate")).to_have_count(0)
+
+
+def test_the_everyday_phrases(page, recogniser):
+    page.click("header >> text=Phrases")
+    expect(page.locator("#phrases-total")).to_have_text("You have said 0 of 100 phrases well.")
+    expect(page.locator("#situations a")).to_have_count(10)
+    page.click("text=Shopping")
+    expect(page.locator("#lesson h1")).to_have_text("Shopping")
+    expect(page.locator("#steps")).to_be_hidden()
+    expect(page.locator("header [aria-current]")).to_have_text("Phrases")
+    page.click("text=C'est trop cher")
+    with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
+        page.click("#listen")
+    assert parse_qs(urlsplit(answer.value.url).query)["text"] == ["C'est trop cher"]
+    expect(page.locator("#record")).to_be_enabled()
+    recogniser.hears = "sɛ tʁo sɛʁ"  # "ch" said as "s"
+    record(page, 0.5)
+    expect(page.locator("#tips")).to_contain_text("It should be “ch”")
+    expect(page.locator("#practise a")).to_have_text("“j” and “ch”, as in Jean and chant")
+    expect(page.locator("#stars")).to_have_text("1 of 10 said well")  # one wrong sound is good enough to go on
+    recogniser.hears = "ʒə ʁəɡaʁd mɛʁsi"
+    page.click("#next")
+    record(page, 0.5)
+    expect(page.locator("#stars")).to_have_text("2 of 10 said well")
+    page.click("header >> text=Phrases")
+    expect(page.locator("#situations a").nth(4)).to_have_text("Shopping 2 of 10 said well")
+    page.click("header >> text=Lessons")
+    expect(page.locator("#continue")).to_contain_text("Start")  # the lessons have not begun
+
+
+def test_the_last_phrase_of_a_situation(page, recogniser):
+    page.evaluate("location.hash = '#/phrases/friends'")
+    expect(page.locator("#lesson h1")).to_have_text("Talking with friends")
+    page.evaluate(
+        "localStorage.setItem('progress', JSON.stringify({ lessons: { friends: { said: situations.at(-1).say.slice(1) } } }))"
+    )
+    page.reload()
+    page.evaluate(MICROPHONE, 0.3)
+    recogniser.hears = "kɛs kə ty fɛ"
+    record(page, 0.5)
+    expect(page.locator("#star")).to_have_text("You have said all 10 phrases well!")
+    page.click("text=All situations")
+    expect(page.locator("#phrases-total")).to_have_text("You have said 10 of 100 phrases well.")
+
+
+def test_every_situation_opens_on_a_small_screen(page):
+    page.set_viewport_size({"width": 320, "height": 568})
+    page.click("header >> text=Phrases")
+    expect(page.locator("#situations a")).to_have_count(10)
+    for path in page.locator("#situations a").evaluate_all("(all) => all.map((node) => node.hash)"):
+        page.evaluate("(path) => { location.hash = path; }", path)
+        expect(page.locator(".phrases button")).to_have_count(10)
+        assert page.evaluate("document.documentElement.scrollWidth") <= 320

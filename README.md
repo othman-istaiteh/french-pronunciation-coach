@@ -5,6 +5,7 @@ Learn the sounds of French with 39 short lessons, from single sounds to liaison,
 - **A lesson** shows how to make a sound, with pictures of the lips and the tongue for many sounds. Most lessons also let you hear and guess the difference between two words. Then the app checks you when you say a phrase, and the lesson explains how the sound is written. Choose your first language to begin with the lessons that help its speakers most.
 - **Stars** show what you have done: one for guessing well, one for the first phrase you say well, and one for saying them all. You never lose a star.
 - **Which word do you hear?** is a quick game with the voices of real people.
+- **Phrases** has 100 everyday phrases for ten situations, such as the café, the train and the doctor. You can listen to each one and say it.
 - **Check a phrase** lets you type any French phrase and say it. It shows which sounds to work on.
 
 Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your progress (stars, phrases said well, best score, last lesson) and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
@@ -103,7 +104,7 @@ The score is a guide and not an exam. The recogniser makes mistakes too, especia
 | `models.py` | Speech recognition and the French voice |
 | `readings.json` | Words that espeak-ng reads wrongly, and a spelling that it reads correctly |
 | `second_look.npz` | The small checks for the second look, made by `tools/train_second_look.py` |
-| `static/` | The web page, with the lessons in `lessons.json`, the English meanings in `meanings.json` and real voices in `voices/` |
+| `static/` | The web page, with the lessons in `lessons.json`, the everyday phrases in `phrases.json`, the English meanings in `meanings.json` and real voices in `voices/` |
 
 ## Tests
 
