@@ -170,7 +170,7 @@ $("listen-slowly").onclick = () => say(phrase(), "slow");
 $("record").onclick = (event) => {
   if (event.detail > 1) return; // the second click of a double click would stop the recording at once
   if (!recorder && performance.now() - answeredAt < 800) return; // a second press on Stop
-  if (recorder) recorder.stop();
+  if (recorder) stopRecording(recorder);
   else run("", startRecording).then((worked) => {
     if (!worked || !recorder) return;
     $("message").setAttribute("aria-live", "off"); // a screen reader would talk into the microphone
@@ -178,12 +178,25 @@ $("record").onclick = (event) => {
   });
 };
 
+// The microphone of a phone wakes up slowly, and a finger is fast. Both can cut the first or the last sound.
+const WAKE_UP = ON_PHONE ? 400 : 0;
+const LAST_SOUND = ON_PHONE ? 300 : 0;
+const pause = (time) => new Promise((done) => setTimeout(done, time));
+
+async function stopRecording(current) {
+  if (LAST_SOUND) await pause(LAST_SOUND);
+  if (current.state !== "inactive") current.stop(); // it may have ended by itself
+}
+
 const MICROPHONE_BUSY = "The microphone does not start. Close other programs that may use it, such as a video call, then press Record again.";
 const LEFT = "The recording stopped because you left the app. Press Record again.";
 const NO_ANSWER = "The microphone was not allowed in time. Press Record again, and allow it when you are asked.";
 
+// A phone otherwise prepares the voice for a call, and that can remove the quiet sounds that are checked here.
+const AS_IT_IS = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+
 async function askForMicrophone() {
-  const question = navigator.mediaDevices.getUserMedia({ audio: true });
+  const question = navigator.mediaDevices.getUserMedia({ audio: ON_PHONE ? AS_IT_IS : true });
   // Only when the browser really asks: a screen reader would talk into an open microphone.
   const here = place;
   const hint = setTimeout(() => here === place && show("Waiting for the microphone. Allow it if you are asked."), 1000);
@@ -233,7 +246,7 @@ async function startRecording() {
   const chunks = [];
   let current;
   try {
-    current = new MediaRecorder(stream);
+    current = new MediaRecorder(stream, { audioBitsPerSecond: 128_000 }); // phones may use much less
     current.start();
   } catch {
     stream.getTracks().forEach((track) => track.stop());
@@ -269,6 +282,7 @@ async function startRecording() {
     });
   };
   recorder = current;
+  if (WAKE_UP) await pause(WAKE_UP); // it records already, but only now the page says so
 }
 
 addEventListener("resize", () => { // the phone was turned
@@ -405,9 +419,7 @@ function render(result) {
     return item;
   }));
   if (!lesson?.sounds && result.score < 25 && !result.too_long) $("tips").replaceChildren(element("li", "", "That was too different from the phrase."));
-  $("caution").textContent = (lesson?.note && !lesson.situation ? "" : "The app may not notice a mistake, such as a missing link between two words, so compare your recording with the French voice.") // the note says it
-    + (result.tips.length && !lesson?.sounds && !result.tips[0].unsure ? " The app can also be wrong about a correct sound. Even French speakers are often corrected." : "")
-    + (result.tips.length && !lesson?.sounds && result.starts_in_speech ? CUT_NOTE : "");
+  $("caution").textContent = result.tips.length && !lesson?.sounds && result.starts_in_speech ? CUT_NOTE.trim() : "";
   $("caution").hidden = !$("caution").textContent;
   if (result.unchecked.length) {
     const names = result.unchecked.map((word) => `“${word}”`).join(", ");

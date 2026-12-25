@@ -405,6 +405,19 @@ def test_a_recording_ends_when_the_learner_leaves_the_phone_app(phone):
     expect(phone.locator("#result")).to_be_hidden()
 
 
+def test_a_phone_records_the_voice_as_it_is_from_the_first_to_the_last_sound(phone, recogniser):
+    phone.click("header >> text=Check a phrase")
+    phone.fill("#text", PHRASE)
+    phone.evaluate("""() => {
+        const ask = MediaDevices.prototype.getUserMedia;
+        MediaDevices.prototype.getUserMedia = async (wanted) => { window.wanted = wanted; return ask(); };
+    }""")
+    record(phone, 0.5)
+    expect(phone.locator("#score")).to_contain_text("100%")
+    assert phone.evaluate("Object.values(wanted.audio)") == [False, False, False]  # no echo, noise or volume control
+    assert len(recogniser.recordings[-1]) / 16_000 > 1  # it began before the page said so, and ended a little later
+
+
 def test_nothing_starts_after_the_learner_left_the_phone_app(phone):
     phone.click("header >> text=Check a phrase")
     phone.fill("#text", PHRASE)
@@ -1334,7 +1347,10 @@ def test_the_everyday_phrases(page, recogniser):
     expect(page.locator("#tips")).to_contain_text("It should be “ch”")
     expect(page.locator("#practise a")).to_have_text("“j” and “ch”, as in Jean and chant")
     expect(page.locator("#stars")).to_have_text("1 of 10 said well")  # one wrong sound is good enough to go on
-    expect(page.locator("#lesson-result")).to_have_text("“C'est trop cher” ✓ (1 of 10 said well)")
+    expect(page.locator("#score")).to_have_text("Good, that counts")
+    expect(page.locator("#lesson-result")).to_have_text(
+        "“C'est trop cher” ✓ Clear enough to count (1 of 10 said well). To make it better:"
+    )
     page.click("text=Next phrase: Je peux l'essayer ?")
     recogniser.hears = "madam"
     record(page, 0.5)
@@ -1351,6 +1367,7 @@ def test_the_everyday_phrases(page, recogniser):
     recogniser.hears = "ʒə pø lesɛje"
     record(page, 0.5)
     expect(page.locator("#stars")).to_have_text("2 of 10 said well")
+    expect(page.locator("#lesson-result")).to_have_text("“Je peux l'essayer ?” ✓ (2 of 10 said well)")
     page.click("header >> text=Phrases")
     expect(page.locator("#situations a").nth(4)).to_have_text("Shopping 2 of 10 said well")
     page.click("header >> text=Lessons")
