@@ -151,6 +151,7 @@ _RESPELL = [
     (r"\b(?P<word>ananas)\b", ["ananas", "ananasse"]),
     (r"\b(?P<word>mœurs)\b", ["mœurse", "mœurs"]),
     (r"\b(?:un|le|du|au|ce|mon|ton|son|de|en) (?P<word>but)\b", ["bute", "bu"]),
+    (r"\b(?<!un )(?P<word>bon)(?= (?:à|au|aux|en)\b)", ["bon", "bonne"]),  # c'est bon à savoir
     (r"\bobt(?P<word>e)(?=n(?:ir|u))", ["eu", "e"]),
     (r"\b(?P<word>tous)(?= (?:ceux|deux|trois|quatre)\b)", ["tou"]),
     (r"\b(?:v[ao]\w*|p[eo]u\w+|d[oe][iv]\w+|faut|pour|de|sans) (?:le|les) (?P<word>poster)\b", ["poster", "postère"]),
@@ -160,7 +161,7 @@ _RESPELL = [
     (r"\b(?P<word>je suis)\b", ["je suis", "chuis", "suis"]),
     (r"\b(?P<word>peut-être)\b", ["peut-être", "ptête", "ptêtre"]),
     (r"(?P<word>\bp't-être)\b", ["ptête", "ptêtre"]),
-    (r"\b(?P<word>je sais)\b", ["je sais", "chais"]),
+    (r"\b(?P<word>je sais)\b", ["je sais", "chais", "jais", "sais"]),
     (r"\bj'en peux (?P<word>plus)\b", ["plus"]),
     (rf"\b(?:va|vas|aime|parle|peux|peut|reste) (?P<word>plus){_END}", ["plus", "plusse"]),  # without "ne"
     (rf"\b(?P<word>six)(?= (?:plus|moins) {_NUMBER}\b)", ["sisse"]),
@@ -289,7 +290,7 @@ _RESPELL = [
     (r"\bnew[ -](?P<word>york)\b", ["yorque"]),
     (r"\bse (?P<word>fier)\b", ["fié"]),
     (r"\b(?P<word>porc)(?=s?\b(?!-))", ["por"]),
-    (r"\b(?P<word>j'sais)\b", ["j'sais", "chais"]),
+    (r"\b(?P<word>j'sais)\b", ["j'sais", "chais", "jais", "sais"]),
     (r"\b(?P<word>j'suis)\b", ["j'suis", "chuis", "suis"]),
     # espeak spells out the "y" at the end of a phrase: vas-y, allez-y
     (r"\w[sz]-(?P<word>y)(?=\s*(?:[^\w\s]|$))", ["zi"]),
@@ -365,6 +366,7 @@ _NO_N = re.compile(
     r"|(\w-on|\bThomas|\bNicolas|\bLucas|\bFrançois|\bDubois|\bDupont|\bBordeaux|\bCalais|\bOrléans|\bVersailles)"
     rf" (?={_VOWEL}|h)"
     rf"|\b(un) (?=(?:à|au|aux|ici|avec)\b|aussi{_END})"
+    r"|\b(\w+(?:ais|ois)) (?=et\b)"
     r"|(?<!le )(?<!un )(?<!au )(?<!du )(?<!mon )(?<!ton )(?<!son )(?<!ce )(?<!notre )(?<!votre )(?<!leur )"
     rf"\b(prochain) (?={_VOWEL})"
     r"|\b(?:grand|gros|mauvais|petit|vieux)s? (?=(?:aujourd'hui|en|encore|hier)\b)",  # il est grand | en photo
@@ -650,6 +652,18 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             and is_foreign(words[word + 1])
         ):
             status = "good"  # ce week-end
+        if (want, got) == ("e", "ə") and _letters(words[word]["text"]) == "café":
+            if i == len(words[word]["phones"]) - 1:
+                status = "good"  # je bois un café: the recogniser often writes the last "é" as "e"
+        if (
+            got is None
+            and _is_vowel(want)
+            and words[word]["phones"][i + 1 :] in ([], ["z"])
+            and _next_word(words, word) == "un"
+        ):
+            after = next((g for w, g in pairs[number + 1 :] if w and _is_nasal(w)), None)
+            if after and _is_nasal(after):
+                status = "good"  # j'ai un frère: the recogniser joins the two vowels
         if (want, got) == ("u", "o") and word == len(words) - 1 and _letters(words[word]["text"]) == "où":
             status = "good"  # tu habites où ?: the recogniser often writes "o" at the end
         if (want, got) == ("w", "ɥ") and _letters(words[word]["text"]) == "oui":
@@ -734,6 +748,8 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
     ("ɔ", "u"): "Keep your lips round, but open your mouth clearly more than for “ou”.",
     ("ɛ", "a"): "Close your mouth a little.",
     ("ɛ", "i"): "Open your mouth more, as for the “e” in “bed”.",
+    ("d", "ʒ"): "Say a clean “d”, with no “j” after it. Go straight to the next sound.",
+    ("t", "ʃ"): "Say a clean “t”, with no “ch” after it. Go straight to the next sound.",
 }
 _LETTERS = {"k": "k", "w": "w"}  # where the example of TIPS is spelled differently
 _SILENT = {"t": "td", "d": "d", "s": "sxz", "z": "sxz", "p": "p", "ʁ": "r", "k": "cgk", "ɡ": "g", "l": "l", "f": "f"}
@@ -933,6 +949,22 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         special = "Hold the sound and let air out through your nose. Do not close your tongue or lips at the end."
     elif heard and _is_nasal(heard) and phones[i + 1 : i + 2] in (["n"], ["m"]) and not _is_nasal(phone):
         special = f"Keep the air out of your nose during the vowel, and say the “{phones[i + 1]}” clearly after it."
+    elif phone == "ə" and text.lower() == "monsieur":
+        special = "It is not said as it is written: say “meu-sieu”, with no “n” and no “r”."
+    elif (
+        (phone, heard) == ("s", "z")
+        and i == 0
+        and text.lower() == "sont"
+        and word
+        and _letters(words[word - 1]["text"]) in ("ils", "elles")
+    ):
+        they = _letters(words[word - 1]["text"])
+        what = f"This sounded like “{they} ont” (they have). Here it is “{they} sont” (they are)."
+        special = "Say a clean “sss”, with no buzz in your throat."
+    elif (phone, heard) == ("z", "s") and text.lower() in ("ils", "elles") and _next_word(words, word) == "ont":
+        they = text.lower()
+        what = f"This sounded like “{they} sont” (they are). Here it is “{they} ont” (they have)."
+        special = "Say “z”, with a buzz in your throat."
     elif phone in ("ø", "ə") and heard == "y":
         special = "Almost. Keep your lips round and open your mouth a little more."
     elif phone in ("ø", "ə") and heard in ("u", "o", "ɔ"):
@@ -1019,6 +1051,8 @@ def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
             "sais",
             "vais",
             "j'sais",
+            "jesais",
+            "j'vais",
             "eh",
         ):
             return {phones[i], heard} == {"e", "ɛ"}

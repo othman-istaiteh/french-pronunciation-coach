@@ -101,7 +101,7 @@
       "u": {"said": "y", "fix": "Pull your tongue back and keep your lips round, as for “oo” in “food”."}
     },
     "note": "The app may not notice “ou” or “you” said instead of “u” here, so compare your recording with Listen as well.",
-    "say": ["la rue", "la musique", "La lune est belle", "Où est la rue ?"],
+    "say": ["la rue", "la musique", "La lune est belle", "Tu habites où ?"],
     "remember": [
       "“u” is usually the “tu” sound: rue, lune, salut. But “au”, “eau” and “eu” are other sounds: beau, deux. After “q” it is almost always silent: qui, musique. But “un” is usually nasal, said through the nose, at the end of a word or before a consonant: un, lundi. So is the “um” of parfum. In album and forum it is said “omme”.",
       "“ou” is the other one: vous, rouge, jour.",
@@ -146,7 +146,7 @@
     "mouths": [["beau", "round"], ["porte", "open, round"]],
     "pairs": [["le pot", "le pou"], ["la folle", "la foule"]],
     "note": "The app checks the whole phrase here, because it does not hear the difference between the two “o” sounds well. It may also not notice “ou” said instead of “o”, and the slide at the end of an English “oh”, so compare your recording with Listen as well.",
-    "say": ["à gauche", "L'eau est bonne", "Il dort encore", "Les roses sont belles"],
+    "say": ["à gauche", "L'eau est bonne", "Il dort encore", "Il fait trop chaud"],
     "remember": [
       "“eau” is closed, with a small opening of the mouth, and “ô” and “au” usually are: beau, drôle, chaud. But Paul and restaurant are open.",
       "“o” is usually closed when it is the last sound you hear, and before a “z” sound: vélo, mot, gros, rose.",
@@ -187,7 +187,7 @@
     "real": [["salle", "selle"]],
     "sounds": {"a": {"said": "ɛ", "fix": "Open your mouth wider."}},
     "note": "“ç” is said “s”. The app may not hear one of two “a” in a row, as in “va à”.",
-    "say": ["ma cravate", "C'est ma salade", "Ça va mal", "Il va à la gare"],
+    "say": ["ma cravate", "Ça ne va pas", "Ça va mal", "Il va à la gare"],
     "remember": [
       "It is written “a”, “à” or “â”: chat, là, pâte.",
       "“oi” is usually said “wa”: moi, trois.",
@@ -329,7 +329,7 @@
     ],
     "pairs": [["français", "française"], ["ouvert", "ouverte"], ["froid", "froide"]],
     "real": [["petit", "petite"], ["ouvert", "ouverte"]],
-    "say": ["trois petits chats", "L'homme est grand", "le petit chat", "Les enfants parlent"],
+    "say": ["Il est trop tard", "L'homme est grand", "le petit chat", "Les enfants parlent"],
     "remember": [
       "The final letters most often said are c, r, f and l, the consonants of “careful”: avec, jour, neuf, il. But not in blanc, banc, tabac, gars, monsieur, gentil, fusil, most longer words in “-er” (parler, premier), or words in “-ail”, “-eil” and “-euil” (travail).",
       "The plural “s” is silent: chat and chats sound the same. A few words change: you say the “f” in un œuf, but des œufs is “dé-zeu”. “tous” has no “s” sound before words such as les, mes, nos, ces or ceux: tous les jours, tous nos amis. When it stands alone, you usually say it: ils sont tous là.",
@@ -337,7 +337,7 @@
       "“est” (is) is said “è”: the “s” and the “t” are silent. “et” (and) is said “é”.",
       "You also say the last letter of cinq, sept, huit, bus, mars, gaz, sud and maïs, of le sens (but not je sens), and of many words from English, such as foot and test. “fils” (son) is said “fiss”. “pied” is said “pié”."
     ],
-    "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”, with the “an” of “blanc” twice. The app may not notice the last letters of “trois”, “petit” and “petits” said aloud, so compare your recording with Listen as well."
+    "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”, with the “an” of “blanc” twice. The app may not notice the last letters of “trop”, “tard” and “petit” said aloud, so compare your recording with Listen as well."
   },
   {
     "group": "Consonants",
@@ -374,8 +374,8 @@
     "pairs": [["Jean", "chant"], ["la cage", "la cache"], ["la marge", "la marche"], ["cacher", "casser"]],
     "real": [["Jean", "chant"]],
     "sounds": {"ʒ": {"said": "ʃ"}, "ʃ": {"said": "s", "fix": "Pull your tongue back and push your lips forward."}},
-    "extras": {"t": "", "d": ""},
-    "say": ["bonjour", "un gros chat", "Le chat mange", "La plage est jolie"],
+    "extras": {"i": "Stop on the consonant. There is no “i” after it.", "t": "", "d": ""},
+    "say": ["bonjour", "un gros chat", "Je cherche la gare", "La plage est jolie"],
     "remember": [
       "“j” always has this sound in French words: jour, jeudi.",
       "“g” has it before e, i and y: manger, girafe.",
@@ -432,6 +432,7 @@
       "f": {"said": "v"}
     },
     "note": "The app may not notice a “w” said instead of “v”, so compare your recording with Listen as well. Do not whisper, because your voice makes the difference between these sounds and the app may not notice.",
+    "extras": {"i": "Stop on the consonant. There is no “i” after it."},
     "say": ["la vache", "Je vais bien", "Il faut venir", "Deux verres de vin"],
     "remember": [
       "“v” is never said like “b”.",
@@ -452,10 +453,10 @@
     "real": [["poisson", "poison"], ["basse", "base"]],
     "sounds": {"s": {"said": "z"}, "z": {"said": "s"}},
     "note": "The app may not notice “s” said instead of “z”, or “ch” instead of “s”, so compare your recording with Listen as well. Do not whisper, because your voice makes the difference between these sounds and the app may not notice.",
-    "extras": {"t": ""},
+    "extras": {"i": "Stop on the consonant. There is no “i” after it.", "t": ""},
     "say": ["la maison", "merci", "une tasse", "Le poisson est dans la cuisine"],
     "remember": [
-      "One “s” between two vowel letters is almost always “z”: maison, rose. After “n” or “r” it is usually “s”: chanson, personne.",
+      "One “s” between two vowel letters is almost always “z”: maison, rose. After “n” or “r” it is usually “s”: chanson, personne. In “ils ont”, the silent “s” of “ils” becomes “z”, because a vowel follows.",
       "“ss”, “ç”, and “c” before e, i or y are “s”: tasse, garçon, merci.",
       "At the start of a word, “s” is “s”: salut. But “sh” is said like “ch”: short."
     ]
@@ -472,7 +473,7 @@
     ],
     "pairs": [["le pain", "le bain"], ["la poule", "la boule"], ["la pierre", "la bière"]],
     "sounds": {"p": {"said": "b"}, "b": {"said": "p"}},
-    "say": ["la bouche", "La poupée est belle", "Le bus est parti", "Il part à Paris"],
+    "say": ["la bouche", "Je peux payer", "Le bus est parti", "Il part à Paris"],
     "remember": [
       "A final “p” is usually silent: trop, beaucoup. It is also silent in compter, temps and sept.",
       "Before s or t, “b” sounds like “p”: absent, obtenir."
@@ -499,7 +500,7 @@
       "“qu” is almost always “k”, without a “w”: qui, quatre. A few words, such as aquarium, do have a “w”. In quoi and pourquoi you do hear a “w”, but it comes from “oi”.",
       "“g” before a, o and u is like the “g” in “go”: gare. Before e and i, you need “gu”: guerre, guitare."
     ],
-    "extras": {"n": "", "m": "", "ŋ": "", "ɲ": ""},
+    "extras": {"i": "Stop on the consonant. There is no “i” after it.", "n": "", "m": "", "ŋ": "", "ɲ": ""},
     "note": "The app cannot hear strong air after a consonant, and it may not notice a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice."
   },
   {
@@ -532,7 +533,7 @@
     ],
     "pairs": [["le lit", "le nid"], ["la motte", "la note"], ["le mien", "le lien"]],
     "real": [["mort", "nord"], ["même", "mène"]],
-    "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close.", "ɡ": ""},
+    "extras": {"i": "Stop on the consonant. There is no “i” after it.", "n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close.", "ɡ": ""},
     "say": ["C'est long", "une bonne semaine", "C'est normal", "une pomme rouge"],
     "remember": [
       "“ll”, “mm” and “nn” sound like one letter: elle, pomme, bonne.",
@@ -572,7 +573,7 @@
     "sounds": {"a": {"said": "i", "also": "u", "fix": "Slide from “ou” into a clear “a”."}, "w": {"said": "v", "also": "e", "fix": "Start with tightly round lips, as for “ou”, then slide into a clear “a”."}},
     "extras": {"v": "There is no “v” in “oi”. Slide straight from “ou” into “a”, in one beat."},
     "note": "The app may not notice an “è” or “o” said instead of the “a” sound of “oi”, and it does not check “oui” or “Louis” here, so compare your recording with Listen as well.",
-    "say": ["ce soir", "toi et moi", "le roi et moi", "Cette voiture est noire"],
+    "say": ["ce soir", "toi et moi", "C'est pour moi", "Cette voiture est noire"],
     "remember": [
       "“oi” is almost always “wa”: moi, voiture.",
       "“oin” is “w” plus the vowel of “vin”: loin, moins.",
@@ -597,7 +598,7 @@
     "extras": {"t": "", "v": "There is no “v” in “ui”. Slide straight from “u” into “i”, in one beat.", "e": "Leave out this “é”. It is not said here."},
     "say": ["ta cuisine", "C'est lui", "Il fait nuit", "Je suis en Suisse"],
     "remember": [
-      "It is written “ui”: huit, cuisine, depuis.",
+      "It is written “ui”: huit, cuisine, depuis. In “suis en”, the “s” may link as “z”.",
       "After “q”, and between “g” and “e” or “i”, the “u” is usually silent: qui, guitare. In juin, it slides into the vowel of “vin”. In Belgium, many people say “ui” with a “w”, but this app asks for the “u”.",
       "Inside a word, “u” before another vowel sound usually slides too: nuage, muette. But not in rue, where the “e” is silent."
     ],
