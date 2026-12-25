@@ -122,6 +122,9 @@ _RESPELL = [
     (r"\b(?:tren|quaran|cinquan|soixan|cen)(?P<word>t)(?=ièmes?\b)", ["tt"]),
     (r"\w*[vp]er(?P<word>sons)\b", ["çons"]),  # nous traversons
     (r"\b(?P<word>bronzer)\b", ["bronzé"]),
+    (r"\b(?P<word>ca)\b", ["ça"]),  # typed without the special letters
+    (r"\b(?P<word>tres)\b", ["très"]),
+    (r"(?<![\w'-])(?P<word>é)(?![\w'-])", ["hé"]),  # espeak reads out its name
     (r"\b(?P<word>etes)(?=-vous\b)", ["êtes"]),
     (r"\b(?:le|au|du) (?P<word>mans)\b", ["ment"]),
     (r"\bau cas (?P<word>où)\b", ["où", "hou"]),
@@ -406,6 +409,8 @@ def _swap_cost(expected: str, heard: str) -> float:
         # Pair vowels with vowels first, so that mistakes line up sensibly.
         if _is_vowel(expected) != _is_vowel(heard):
             return 1.6
+        if _BUZZ.get(expected) == heard or _BUZZ.get(heard) == expected:
+            return 0.9  # "bends" for "prends": the "b" stands for the "p", not for the lost "r"
         return 0.9 if _is_vowel(expected) else 1
     return {"good": 0, "close": 0.5}[status]
 
@@ -611,6 +616,7 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
     ("e", "i"): "Open your mouth a little more than for “i”, and do not move it.",
     ("o", "u"): "Keep your lips round, but open your mouth a little more than for “ou”, and do not move it.",
     ("ɔ", "u"): "Keep your lips round, but open your mouth clearly more than for “ou”.",
+    ("ɛ", "a"): "Close your mouth a little.",
     ("ɛ", "i"): "Open your mouth more, as for the “e” in “bed”.",
 }
 _LETTERS = {"k": "k", "w": "w"}  # where the example of TIPS is spelled differently
@@ -772,7 +778,11 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     phones, text = words[word]["phones"], _plain(words[word])
     phone, special, first = phones[i], None, False
     heard = heard if heard in TIPS else SAME.get(heard, heard)  # the recogniser sometimes writes ɑ or ʊ
-    if heard and (heard not in TIPS or _is_vowel(heard) != _is_vowel(phone) and heard not in "nmw"):
+    if (
+        heard
+        and (heard not in TIPS or _is_vowel(heard) != _is_vowel(phone) and heard not in "nmw")
+        or (phone == "j" and heard and _makes_a_syllable(heard) and heard not in "iyue")
+    ):
         heard = None  # a vowel for a consonant only means that the sound was not recognised
     place = f"In “{text}”"
     what = f"{place} I did not hear {_sound(phone, text)}."

@@ -137,3 +137,5 @@ def test_copied_text_is_cleaned():
     assert server.clean_text("l’e\u0301cole  dix\u2011huit 🙂") == "l'école dix-huit"
     assert server.clean_text("lʼeau de ma ﬁlle") == "l'eau de ma fille"
     assert server.clean_text("J' ai faim") == "J'ai faim"
+    assert server.clean_text("c est l ecole qu il a") == "c'est l'ecole qu'il a"
+    assert server.clean_text("J aime la vitamine C aussi") == "J'aime la vitamine C aussi"

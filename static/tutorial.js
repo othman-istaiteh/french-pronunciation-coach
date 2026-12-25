@@ -225,15 +225,17 @@ function renderLesson({ score, words, extras, tips, too_long: tooLong }) {
   const mistakes = checked.filter(({ status }) => status !== "good");
   const missed = mistakes.find(({ unsure }) => !unsure) || mistakes[0];
   const extra = extras.find(({ phone }) => phone in (lesson.extras || {}));
+  // "janvier" with its "r" also has another vowel, but the "r" is the mistake to correct.
+  const readsTheR = missed?.phone === "e" && extra?.phone === "ʁ";
   // With a strong accent the whole phrase scores low, but the sound of the lesson may still be clear.
   let text = "That was too far from the phrase. Listen and try again.";
   if (tooLong && score >= 25) {
     text = `${tips[0].what} ${tips[0].advice}`;
-  } else if (missed && (score >= 45 || (score >= 25 && missed.heard))) {
+  } else if (missed && !readsTheR && (score >= 45 || (score >= 25 && missed.heard))) {
     const { said, also, fix } = lesson.sounds[missed.phone];
     const expected = !missed.heard || missed.heard === said || missed.heard === also; // the mistake this lesson is about
     text = `${missed.what} ${missed.special || !expected || !fix ? missed.advice : fix}${missed.unsure ? UNSURE_NOTE : ""}`;
-  } else if (!missed && extra && score >= 25) {
+  } else if ((!missed || readsTheR) && extra && score >= 25) {
     text = `${extra.what} ${lesson.extras[extra.phone] || extra.advice}`;
   } else if (!missed && score >= 25 && !checked.some(({ heard }) => heard)) {
     text = "I did not hear the sound of this lesson. Say the phrase again, a little slower.";

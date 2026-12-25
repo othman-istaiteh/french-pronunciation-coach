@@ -585,3 +585,13 @@ def test_an_unsure_tip_says_so(page, recogniser):
     recogniser.hears = "ləʃatɛla"
     record(page)
     expect(page.locator("#tips")).to_contain_text("The app is sometimes wrong")
+
+
+def test_a_lesson_names_the_r_that_was_read_aloud(page, recogniser):
+    page.click("#mode-tutorial")
+    page.select_option("#lessons", label="“é”, as in café")
+    page.get_by_role("button", name="Say", exact=True).click()
+    page.get_by_role("button", name="le premier janvier").click()
+    recogniser.hears = "ləpʁəmjeʒɑ̃vjɛʁ"
+    record(page)
+    expect(page.locator("#lesson-result")).to_contain_text("“r” at the end of “janvier”")
