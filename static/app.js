@@ -93,7 +93,7 @@ async function api(path, read, options) {
   try {
     response = await fetch(path, { ...options, signal: AbortSignal.timeout(PATIENCE) });
   } catch (error) {
-    if (error.name === "TimeoutError") throw new Error("This is taking too long. The computer may be busy. Please try again.");
+    if (error.name === "TimeoutError") throw new Error("This is taking too long. Your device may be busy. Please try again.");
     throw new Error("The app is not responding. Check that the window where you started it is still open, or start the app again.");
   }
   if (response.ok) {
