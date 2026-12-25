@@ -50,7 +50,7 @@ TIPS = {
     "i": ("i in “lit”", "Like “ee” in “see”, but shorter and with the lips spread."),
     "o": ("eau in “beau”", "Round your lips tightly and do not move them. It must not become “oh-oo”."),
     "ɔ": ("o in “porte”", "Say “eau” as in “beau”, then open your lips a little more. Keep it short."),
-    "u": ("ou in “vous”", "Like “oo” in “food”, with the lips pushed forward."),
+    "u": ("ou in “vous”", "Like “oo” in “food”, with the lips pushed forward and the tongue pulled back."),
     "y": ("u in “tu”", "Say “ee”, do not move your tongue, and push your lips into a small circle."),
     "ø": ("eu in “deux”", "Say “é” as in “été”, do not move your tongue, and round your lips."),
     "œ": ("eu in “fleur”", "Say “è” as in “mère” and round your lips."),

@@ -31,7 +31,7 @@
       "The mouth is almost closed, but a little more open than for “ee” in “see”.",
       "Do not let it change. In English, “ay” slides at the end. The French “é” does not."
     ],
-    "mouths": [["é", "spread"], ["è", "open"]],
+    "mouths": [["é", "spread"], ["è", "half-open"]],
     "pairs": [["les prés", "les prix"], ["un pré", "un prêt"], ["été", "était"]],
     "real": [["pré", "prêt"]],
     "sounds": {
@@ -65,7 +65,7 @@
       "It is close to the “e” in English “bed”.",
       "Your tongue stays at the front and nothing slides."
     ],
-    "mouths": [["è", "open"], ["é", "spread"]],
+    "mouths": [["è", "half-open"], ["é", "spread"]],
     "pairs": [["le père", "le pire"], ["la mère", "la mire"], ["elle mange", "il mange"], ["été", "était"]],
     "real": [["père", "pire"]],
     "sounds": {"ɛ": {"said": "i", "fix": "Open your mouth a little more, as in “bed”."}},
@@ -73,7 +73,7 @@
     "remember": [
       "It is written “è” or “ê”: mère, tête.",
       "“ai” and “ei” often sound the same: aime, neige. But “j'ai” is usually said with “é”, and in faisait and nous faisons “ai” is the relaxed “e” of le.",
-      "“e” before two consonants is also said “è”, most of the time: elle, terre, merci, cette. But not in dessus, dessous and ressembler (relaxed “e”), in “femme”, said “fam”, in “-emment”, said “aman” (récemment), or before “n” or “m” and a different consonant: vent, temps, trente (said through the nose, see “an”).",
+      "“e” before two consonants is also said “è”, most of the time: elle, terre, merci, cette. But not in dessus, dessous and ressembler (relaxed “e”), in “femme”, said “fam”, in “-emment”, said “aman” with the “an” of “blanc” (récemment), or before “n” or “m” and a different consonant: vent, temps, trente (said through the nose, see “an”).",
       "“e” before a final consonant that you hear, and “-et” at the end of a word, sound like this too: avec, mer, billet. The lesson “Silent letters” says which ones you hear. Before “ch” said “sh”, or a group such as “cr”, “vr”, “tr” or “pl”, “e” is usually relaxed: recherche, secret, devrais, retrouver, replacer.",
       "“est” (is) is said “è”. “et” (and) is said “é”. In the south of France, many people say “é” for both."
     ],
@@ -336,7 +336,7 @@
       "“est” (is) is said “è”: the “s” and the “t” are silent. “et” (and) is said “é”.",
       "You also say the last letter of cinq, sept, huit, bus, mars, gaz, sud and maïs, of le sens (but not je sens), and of many words from English, such as foot and test. “fils” (son) is said “fiss”. “pied” is said “pié”."
     ],
-    "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”. The app may not notice the last letters of “trois”, “petit” and “petits” said aloud, so compare your recording with Listen as well."
+    "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”, with the “an” of “blanc” twice. The app may not notice the last letters of “trois”, “petit” and “petits” said aloud, so compare your recording with Listen as well."
   },
   {
     "group": "Consonants",
@@ -739,7 +739,7 @@
     "learn": [
       "Give every syllable, that is every beat, about the same length and force. English makes some long and makes the others short.",
       "Only the last syllable of a group is a little longer: “je NAGE”, but “je nage à la MER”.",
-      "In a normal sentence, the note of your voice falls at the end, but not the volume. In a yes or no question, the note rises.",
+      "In a normal sentence, the note of your voice falls at the end. Do not whisper the last syllable. In a yes or no question, the note rises.",
       "In a longer sentence, it usually goes up a little at the end of each group, and down only at the last one: “Je fais du ski (up) dans les Alpes (down).”"
     ],
     "pairs": [
@@ -753,7 +753,7 @@
       "In speech, the rising voice is often the only sign of a question: “Tu viens ?”.",
       "Questions with a question word, such as “où” or “quand”, can fall or rise at the end. Both are common.",
       "French speaks a group of words as if it were one long word, so the stress moves to its new last syllable.",
-      "“est-ce que” starts a question and is said “ess-ke”. “qu'est-ce que” is said “kess-ke”."
+      "“est-ce que” starts a question and is said “ess-ke”. “qu'est-ce que” is said “kess-ke”. The “ke” has the “e” of “le”."
     ],
     "hard_for": ["English"],
     "praise": "The sounds are right. Now the rhythm and the melody, which I cannot check: play your recording and Listen one after the other."
@@ -764,7 +764,7 @@
     "learn": [
       "The end of some numbers changes with the next word.",
       "Alone, “six” and “dix” end in “s”. Before a consonant the “x” is silent: “dix minutes”.",
-      "Before a vowel it becomes “z”: “dix ans” is said “di-zan”.",
+      "Before a vowel it becomes “z”: “dix ans” is said “di-zan”, with the “an” of “blanc”.",
       "The “f” of “neuf” becomes “v” in “neuf ans” and “neuf heures”."
     ],
     "pairs": [["six heures", "seize heures"], ["deux ans", "douze ans"], ["treize", "trente"]],

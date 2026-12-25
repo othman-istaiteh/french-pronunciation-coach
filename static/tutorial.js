@@ -9,6 +9,7 @@ const TONGUE_KEY = "tongue"; // the first language of the learner
 const LIPS = {
   round: { outer: [27, 24], inner: [10, 8] },
   spread: { outer: [46, 17], inner: [32, 5] },
+  "half-open": { outer: [42, 22], inner: [29, 10] },
   open: { outer: [38, 27], inner: [26, 16] },
   "open, round": { outer: [31, 27], inner: [15, 14] },
 };
