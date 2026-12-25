@@ -158,7 +158,7 @@
     "learn": [
       "Spread your lips as if to smile.",
       "Keep the tip of your tongue behind your bottom teeth, and raise the middle close to the top of your mouth.",
-      "Keep it short and always the same. French has no relaxed “i” like the one in “sit”."
+      "Keep it short and always the same. It is not the relaxed “i” of “sit”, which you may hear in Quebec."
     ],
     "mouths": [["vie", "spread"]],
     "pairs": [["le lit", "le lait"], ["le nid", "le nez"], ["assis", "assez"]],
@@ -197,7 +197,7 @@
     "title": "“an”, as in blanc",
     "hard_for": ["Arabic", "English", "Spanish"],
     "learn": [
-      "Say “ah” with your mouth open.",
+      "Say “ah” with your mouth open and your tongue pulled back, as when a doctor looks at your throat.",
       "Let the air go through your nose as well. To check, hold your nose closed: the sound should change.",
       "Stop before you reach an “n”. Your tongue must not touch the top of your mouth."
     ],
@@ -259,7 +259,7 @@
     "remember": [
       "It has many spellings: vin, simple, pain, faim, plein, sympa.",
       "“ien” usually has this sound too: bien, chien, viens, vient. So do “-yen” and “-éen”, as in moyen and lycéen, and examen. But client, patient, science and expérience have “an”. Before a vowel, or when doubled, “in” and “im” are not nasal: cuisine, immeuble. In English words such as parking and camping, “-ing” is said almost as in English.",
-      "“un” was once a separate sound, with rounder lips. Many people in France now say it like “in”."
+      "“un” has rounder lips in Belgium, Quebec and the south of France. Many others say it like “in”, and both are right."
     ]
   },
   {
@@ -552,7 +552,7 @@
       "In everyday speech, this “-re” or “-le” often drops: “quatre livres” becomes “quat' livres”.",
       "The “r” stays at the back of your mouth, even after “t” or “d”: très, prendre."
     ],
-    "note": "The app can miss a tiny vowel between two consonants, or before “station”, so compare your recording with Listen as well."
+    "note": "The app can miss a tiny vowel between two consonants, or before “station”, so compare your recording with Listen as well. At the end of a phrase, it asks for the full “-re” or “-le”."
   },
   {
     "group": "Half-vowels",
@@ -592,7 +592,7 @@
     "say": ["la nuit", "la pluie", "Il fait nuit", "Je suis en Suisse"],
     "remember": [
       "It is written “ui”: huit, cuisine, depuis.",
-      "After “q”, and between “g” and “e” or “i”, the “u” is usually silent: qui, guitare. In juin, it slides into the vowel of “vin”.",
+      "After “q”, and between “g” and “e” or “i”, the “u” is usually silent: qui, guitare. In juin, it slides into the vowel of “vin”. In Belgium, many people say “ui” with a “w”.",
       "Inside a word, “u” before another vowel sound usually slides too: nuage, muette. But not in rue, where the “e” is silent."
     ],
     "note": "The app can miss “ou” said instead of “u” here, so compare your recording with Listen as well."
@@ -717,7 +717,7 @@
     "title": "Dropping the relaxed “e”, as in samedi",
     "learn": [
       "In everyday speech, the relaxed “e” often disappears inside a word or a phrase.",
-      "“samedi” is said “sam-di”, and “la semaine” often becomes “la s'maine”.",
+      "“samedi” is said “sam'di”, with a normal “a” and a clear “m”, and “la semaine” often becomes “la s'maine”.",
       "It often disappears when only one consonant sound comes before it. Inside a word, after two consonant sounds, it stays: “vendredi”, “appartement”."
     ],
     "say": ["le petit déjeuner", "la boulangerie", "Je viens samedi", "la petite fenêtre"],
@@ -763,7 +763,7 @@
       "Before a vowel it becomes “z”: “dix ans” is said “di-zan”.",
       "The “f” of “neuf” becomes “v” in “neuf ans” and “neuf heures”."
     ],
-    "pairs": [["cinq ans", "cent ans"], ["treize", "trente"], ["six heures", "seize heures"]],
+    "pairs": [["six heures", "seize heures"], ["deux ans", "douze ans"], ["treize", "trente"]],
     "say": ["Il reste huit jours", "J'ai dix ans", "Elle a neuf ans", "Il en reste six"],
     "remember": [
       "“huit” loses its “t” before a consonant: huit jours.",

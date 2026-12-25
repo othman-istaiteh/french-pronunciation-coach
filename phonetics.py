@@ -55,7 +55,7 @@ TIPS = {
     "ø": ("eu in “deux”", "Say “é” as in “été”, do not move your tongue, and round your lips."),
     "œ": ("eu in “fleur”", "Say the “e” of “bed” and round your lips."),
     "ə": ("e in “le”", "Say “é”, round your lips a little, and keep it short and light."),
-    "ɑ̃": ("an in “sans”", "Say “ah” through your nose. Do not finish with an “n”."),
+    "ɑ̃": ("an in “sans”", "Pull your tongue back and say “ah” through your nose. Do not finish with an “n”."),
     "ɛ̃": ("in in “vin”", "Say “è” through your nose, with your lips slightly spread. Do not finish with an “n”."),
     "œ̃": ("un in “brun”", "Say it like the “in” of “vin”: “è” through your nose, with no “n”."),
     "ɔ̃": ("on in “bon”", "Round your lips and say “oh” through your nose. Do not finish with an “n”."),
@@ -534,6 +534,12 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         if want == "l" and got is None and following and not _is_vowel(following):
             if _letters(words[word]["text"]) in ("il", "ils", "qu'il", "qu'ils", "s'il"):
                 status = "good"  # i' fait froid
+        if got is None and _drops_its_end(words, word, i):
+            status = "good"  # une aut' table
+        after = pairs[number + 1 : number + 3]
+        if got is None and len(after) == 2 and after[0] in (("ʁ", None), ("l", None)) and after[1][1]:
+            if after[1][0] in (want, _BUZZ.get(want)) and _drops_its_end(words, word, i + 1):
+                status = "good"  # aut' table, with a single "t"
         if status == "close" and _both_are_french(_letters(words[word]["text"]), words[word]["phones"], i, got):
             status = "good"
         said_e = pairs[number + 1 : number + 2] and pairs[number + 1][0] == "ə" and pairs[number + 1][1]
@@ -620,6 +626,20 @@ def _sound(phone: str, text: str) -> str:
 
 def _is_nasal(phone: str) -> bool:
     return phone.endswith("\u0303")
+
+
+def _drops_its_end(words: list[dict], word: int, i: int) -> bool:
+    """Whether this is the "r" or "l" of "autre jour" or "table ronde", which people often leave out."""
+    phones = words[word]["phones"]
+    if (
+        not 0 < i < len(phones)
+        or phones[i] not in ("l", "ʁ")
+        or phones[i + 1 :] not in ([], ["ə"])
+        or word + 1 == len(words)
+    ):
+        return False
+    ends = re.search("(?:[bcdfgptv]|ch|qu)[lr]e(?:s|nt)?$", _letters(words[word]["text"]))
+    return bool(ends) and not _is_vowel(phones[i - 1]) and not _is_vowel(words[word + 1]["phones"][0])
 
 
 def _link(words: list[dict], word: int, i: int) -> str | None:
