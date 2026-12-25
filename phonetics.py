@@ -924,6 +924,8 @@ def _fills_a_gap(words: list[dict], expected: list[tuple], here: int, heard: str
     previous = _letters(words[expected[here - 1][1]]["text"])
     if heard == "z" and _is_vowel(after) and previous[-1] not in "sxz" and previous not in _NUMBERS_WITHOUT_Z:
         return True  # it writes "lire une" as "lire-z-une"
+    if heard == "l" and _is_nasal(before) and _makes_a_syllable(after):
+        return True  # mon cousin étudie
     if not (_makes_a_syllable(before) and _makes_a_syllable(after)) or _is_nasal(before):
         return False
     noise = ("l", "ʁ", "z") if before == "i" else ("l", "ʁ")

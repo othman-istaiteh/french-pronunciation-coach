@@ -14,14 +14,14 @@
 // Where to begin. Then come SECOND, the lessons that are hard for this first language, and the others in the order of the file.
 const FIRST = {
   "": ["relaxed-e", "silent-letters", "u-ou", "an", "rhythm", "linking"],
-  Arabic: ["silent-letters", "u-ou", "p-b", "e-acute", "an", "rhythm"],
+  Arabic: ["silent-letters", "u-ou", "p-b", "e-acute", "an", "relaxed-e"],
   Chinese: ["silent-letters", "p-b", "d-t", "j-ch", "r", "s-z"],
   English: ["silent-letters", "relaxed-e", "u-ou", "an", "r", "rhythm"],
   German: ["silent-letters", "j-ch", "s-z", "rhythm", "an", "linking"],
   Portuguese: ["silent-letters", "relaxed-e", "u-ou", "r", "d-t", "in"],
   Spanish: ["silent-letters", "relaxed-e", "u-ou", "v-f", "s-z", "j-ch"],
 };
-const SECOND = ["rhythm", "linking", "liaison", "no-liaison", "melody", "verb-endings"]; // they matter in every phrase
+const SECOND = ["an", "rhythm", "linking", "liaison", "no-liaison", "melody", "verb-endings"]; // they matter in every phrase
 const SPEAKERS = 4; // recordings of each word in "real"
 const FEWER_SPEAKERS = { // not enough good ones
   douce: 2, loi: 2, monde: 2, plomb: 2, pont: 2, roi: 2, règne: 2, teinte: 2, vent: 2,
