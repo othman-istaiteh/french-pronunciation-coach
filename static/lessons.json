@@ -327,7 +327,7 @@
       "In “Jeanne”, the vowel is normal and you do say the “n”.",
       "This often shows if it is a man or a woman, one person or more."
     ],
-    "mouths": [["J[ean]", "ɑ̃"], ["J[ea]nne", "a without the nose"], ["Jea[nn]e", "n"]],
+    "mouths": [["J[ean]", "ɑ̃"], ["J[ea]nne", "a without the nose"], ["Jea[nn]e", "n after a vowel"]],
     "pairs": [["Jean", "Jeanne"], ["certain", "certaine"], ["il vient", "ils viennent"], ["américain", "américaine"]],
     "real": [["bon", "bonne"], ["vient", "viennent"]],
     "sounds": {
@@ -710,7 +710,7 @@
       "For the “u”, say “ee” and make a small circle with your lips.",
       "Do not move your tongue. If it goes back, “lui” turns into “Louis”."
     ],
-    "mouths": [["l[ui]", "ɥ…"], ["l[ui]", "ɥ→i"]],
+    "mouths": [["l[u]i", "ɥ…"], ["lu[i]", "ɥ→i"]],
     "pairs": [["la cuisine", "la cousine"], ["la muette", "la mouette"], ["la buée", "la bouée"]],
     "real": [["lui", "Louis"]],
     "sounds": {
@@ -741,7 +741,7 @@
       "At the end of a word, let that “y” sound be heard clearly.",
       "“y” between two vowels usually works like two letters “i”: “crayon” is “crai” and “yon”, said “crè-yon”. “payer” is “pè-yé”. Inside a word, “i” before a vowel sound usually gives this sound too: “hier”, “bien”. In “client” you say both: “i”, then “y”. In “vie” the “e” is silent, so there is no “y”."
     ],
-    "mouths": [["f[i]lle", "i…"], ["f[ill]e", "i→j"]],
+    "mouths": [["f[i]lle", "i…"], ["fi[ll]e", "i→j"]],
     "pairs": [["la bille", "la bile"], ["la paille", "la pale"], ["la maille", "la malle"]],
     "real": [["fille", "fil"]],
     "sounds": {

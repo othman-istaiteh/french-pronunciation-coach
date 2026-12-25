@@ -837,6 +837,13 @@ def test_the_pictures_show_the_ways_out_for_the_air(page):
     for index, (text, arrows) in enumerate([("nose and the mouth", 2), ("only through the mouth", 1), ("the nose", 1)]):
         expect(page.locator("figure").nth(index)).to_contain_text(text)
         expect(page.locator("figure").nth(index).locator(".air-tip")).to_have_count(arrows)
+    expect(page.locator(".buzz")).to_have_count(0)  # on the “nn” alone, it would say that the vowels do not buzz
+
+
+def test_small_round_lips_leave_a_hole_from_the_side(page):
+    open_lesson(page, "u-ou")
+    upper, lower = page.locator("figure").nth(1).locator(".side .lips").all()
+    assert upper.bounding_box()["y"] + upper.bounding_box()["height"] < lower.bounding_box()["y"]
 
 
 @pytest.mark.parametrize("lesson", ["oi", "ui", "ill", "clusters"])
@@ -847,8 +854,10 @@ def test_two_pictures_show_a_movement(page, lesson):
     expect(first.locator(".before, .arrow")).to_have_count(0)
     expect(then).to_contain_text("Then “")
     expect(then).to_contain_text("Move:")
+    expect(then).to_contain_text("Dashed line: where it was before")
     expect(then.locator(".side .before")).to_have_count(1)  # where the tongue was
     expect(then.locator(".arrow").first).to_be_visible()
+    expect(then.locator("svg:not(.side) .before")).to_have_count(int(lesson in ("oi", "ui")))  # where the lips were
 
 
 def test_a_silent_letter_that_is_said_wins_no_star(page, recogniser):

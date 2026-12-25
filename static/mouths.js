@@ -6,9 +6,9 @@ const LIPS = {
   round: { outer: [24, 20, 22], inner: [10, 7, 9], corners: 0.6 },
   spread: { outer: [47, 13, 17], inner: [36, 3, 6], corners: 0 },
   "spread, a little open": { outer: [45, 15, 20], inner: [34, 5, 9], corners: 0.03 },
-  "slightly spread": { outer: [45, 15, 20], inner: [33, 5, 9], corners: 0.05 },
+  "slightly spread": { outer: [44, 18, 24], inner: [32, 8, 13], corners: 0.08 },
   "slightly open": { outer: [39, 15, 19], inner: [27, 4, 7], corners: 0.1 },
-  "half-open": { outer: [42, 17, 22], inner: [30, 7, 11], corners: 0.15 },
+  "more open": { outer: [42, 17, 22], inner: [30, 7, 11], corners: 0.15 },
   open: { outer: [39, 21, 29], inner: [28, 11, 19], corners: 0.3 },
   closed: { outer: [40, 14, 16], inner: [37, 0.7, 0.7], corners: 0 },
   "pushed forward": { outer: [28, 23, 25], inner: [17, 8, 9], corners: 0.6 },
@@ -24,21 +24,21 @@ const MOUTHS = {
   i: { lips: "spread", jaw: 0, top: [[69, 91], [81, 70], [101, 59], [126, 75], [146, 111]], tongue: "high, at the front" },
   y: { lips: "a small circle", jaw: 0, top: [[69, 91], [81, 70], [101, 59], [126, 75], [146, 111]], tongue: "high, at the front" },
   u: { lips: "a small circle", jaw: 1, top: [[86, 101], [102, 91], [127, 64], [144, 74], [156, 110]], tongue: "high, at the back" },
-  e: { lips: "spread, a little open", jaw: 4, top: [[69, 95], [83, 80], [103, 73], [127, 86], [147, 114]], tongue: "quite high, at the front" },
-  "ø": { lips: "round", jaw: 4, top: [[69, 95], [83, 80], [103, 73], [127, 86], [147, 114]], tongue: "quite high, at the front" },
-  "ɛ": { lips: "half-open", jaw: 11, top: [[69, 102], [84, 92], [104, 87], [128, 96], [149, 118]], tongue: "quite low, at the front" },
-  "œ": { lips: "open, round", jaw: 11, top: [[69, 102], [84, 92], [104, 87], [128, 96], [149, 118]], tongue: "quite low, at the front" },
+  e: { lips: "spread, a little open", jaw: 4, top: [[69, 95], [83, 80], [103, 73], [127, 86], [147, 114]], tongue: "a little above the middle, at the front" },
+  "ø": { lips: "round", jaw: 4, top: [[69, 95], [83, 80], [103, 73], [127, 86], [147, 114]], tongue: "a little above the middle, at the front" },
+  "ɛ": { lips: "more open", jaw: 11, top: [[69, 102], [84, 92], [104, 87], [128, 96], [149, 118]], tongue: "a little below the middle, at the front" },
+  "œ": { lips: "open, round", jaw: 11, top: [[69, 102], [84, 92], [104, 87], [128, 96], [149, 118]], tongue: "a little below the middle, at the front" },
   a: { lips: "open", jaw: 17, top: [[70, 110], [88, 104], [110, 101], [132, 104], [152, 120]], tongue: "low" },
-  o: { lips: "round", jaw: 5, top: [[84, 104], [99, 95], [120, 80], [140, 85], [155, 112]], tongue: "quite high, at the back" },
-  "ɔ": { lips: "open, round", jaw: 11, top: [[82, 109], [98, 102], [120, 91], [141, 93], [156, 115]], tongue: "quite low, at the back" },
+  o: { lips: "round", jaw: 5, top: [[84, 104], [99, 95], [120, 80], [140, 85], [155, 112]], tongue: "a little above the middle, at the back" },
+  "ɔ": { lips: "open, round", jaw: 11, top: [[82, 109], [98, 102], [120, 91], [141, 93], [156, 115]], tongue: "a little below the middle, at the back" },
   "ɑ̃": { lips: "open, relaxed", jaw: 16, top: [[86, 115], [100, 113], [122, 106], [146, 99], [163, 118]], tongue: "low, at the back" },
-  "ɔ̃": { lips: "round", jaw: 5, top: [[84, 104], [99, 96], [120, 84], [141, 89], [157, 113]], tongue: "quite high, at the back" },
-  "ɛ̃": { lips: "slightly spread", jaw: 13, top: [[70, 105], [86, 97], [107, 92], [131, 98], [153, 118]], tongue: "quite low, at the front" },
-  "ʁ": { lips: "", jaw: 7, top: [[70, 102], [90, 100], [118, 93], [144, 84], [166, 107]], tongue: "the back almost touches the top, the tip stays down", ring: [156, 89], air: "flows out", throat: "buzzes" },
-  t: { lips: "", jaw: 2, top: [[64, 80], [70, 70], [96, 79], [126, 87], [149, 115]], tongue: "the tip touches the top teeth", ring: [66, 76], throat: "no buzz" },
-  l: { lips: "slightly open", jaw: 5, top: [[64, 77], [70, 70], [92, 84], [126, 89], [149, 115]], tongue: "the tip touches behind the top teeth", ring: [67, 75], air: "flows out at the sides of the tongue", throat: "buzzes" },
-  s: { lips: "slightly open", jaw: 1, top: [[69, 92], [73, 76], [96, 78], [126, 86], [149, 114]], tongue: "the front almost touches the gum behind the top teeth", ring: [70, 74], air: "flows out", throat: "no buzz" },
-  "ʃ": { lips: "pushed forward", jaw: 2, top: [[80, 86], [82, 72], [95, 60], [115, 67], [150, 113]], tongue: "almost touches the top, farther back than for “s”", ring: [87, 63], air: "flows out", throat: "no buzz" },
+  "ɔ̃": { lips: "round", jaw: 5, top: [[84, 104], [99, 96], [120, 84], [141, 89], [157, 113]], tongue: "a little above the middle, at the back" },
+  "ɛ̃": { lips: "slightly spread", jaw: 13, top: [[70, 105], [86, 97], [107, 92], [131, 98], [153, 118]], tongue: "a little below the middle, at the front" },
+  "ʁ": { lips: "", jaw: 7, top: [[70, 102], [90, 100], [118, 93], [144, 84], [166, 107]], tongue: "the very back almost touches, farther back than for “k”, the tip stays down", ring: [156, 89], air: "flows out", throat: "buzzes" },
+  t: { lips: "", jaw: 2, top: [[64, 80], [70, 70], [96, 79], [126, 87], [149, 115]], tongue: "the tip touches the back of the top teeth", ring: [66, 76], throat: "no buzz" },
+  l: { lips: "slightly open", jaw: 5, top: [[64, 77], [70, 70], [92, 84], [126, 89], [149, 115]], tongue: "the tip touches the back of the top teeth", ring: [67, 75], air: "flows out at the sides of the tongue", throat: "buzzes" },
+  s: { lips: "slightly open", jaw: 1, top: [[69, 92], [73, 76], [96, 78], [126, 86], [149, 114]], tongue: "the front almost touches the top of the mouth, just behind the top teeth", ring: [70, 74], air: "flows out", throat: "no buzz" },
+  "ʃ": { lips: "pushed forward", jaw: 2, top: [[80, 86], [82, 70], [95, 56.5], [115, 65], [150, 113]], tongue: "almost touches the top, farther back than for “s”", ring: [89, 60], air: "flows out", throat: "no buzz" },
   "ɲ": { lips: "slightly open", jaw: 3, top: [[69, 95], [79, 70], [98, 48], [120, 54], [147, 110]], tongue: "the middle presses the top of the mouth", ring: [105, 52], throat: "buzzes" },
   k: { lips: "", jaw: 5, top: [[72, 101], [90, 96], [111, 77], [128, 53], [143, 60], [157, 108]], tongue: "the back touches the top of the mouth", ring: [135, 57], throat: "no buzz" },
   p: { lips: "closed", jaw: 2, top: [[69, 98], [84, 89], [104, 83], [128, 91], [149, 115]], tongue: "relaxed", ring: [50, 81], onLips: true, throat: "no buzz" },
@@ -51,19 +51,20 @@ for (const sound of ["ʁ", "s", "ʃ", "f"]) MOUTHS[sound].arrows = ["mouth"];
 const nasal = { air: "only through the nose", arrows: ["nose"], throat: "buzzes" };
 Object.assign(MOUTHS["ɲ"], nasal);
 MOUTHS.n = { ...MOUTHS.t, lips: "slightly open", ...nasal };
+MOUTHS["n after a vowel"] = { ...MOUTHS.n, throat: "" }; // beside vowels, which show no buzz either
 MOUTHS.m = { ...MOUTHS.p, ...nasal };
 const voiced = { d: "t", b: "p", g: "k", v: "f", z: "s", "ʒ": "ʃ" };
 for (const [sound, partner] of Object.entries(voiced)) MOUTHS[sound] = { ...MOUTHS[partner], throat: "buzzes" };
 MOUTHS.w = MOUTHS.u;
 MOUTHS["ɥ"] = MOUTHS.y;
-MOUTHS["ʁ after t"] = { ...MOUTHS["ʁ"], arrows: [], throat: "hardly buzzes" };
+MOUTHS["ʁ after t"] = { ...MOUTHS["ʁ"], arrows: [], throat: "almost no buzz" };
 MOUTHS["a without the nose"] = { ...MOUTHS.a, air: "only through the mouth", arrows: ["mouth"] };
 
-// From one sound to the next. arrows: from x, y to x, y, seen from the side. lips: they spread.
+// From one sound to the next. arrows: from x, y to x, y, seen from the side. lips: the same from the front.
 const MOVES = {
-  "w→a": { text: "the lips open and the tongue drops", arrows: [[129, 67, 122, 94]] },
-  "ɥ→i": { text: "the lips spread, the tongue stays", arrows: [], lips: true },
-  "i→j": { text: "the middle of the tongue goes even higher", arrows: [[101, 84, 101, 60]] },
+  "w→a": { text: "the lips open and the tongue drops", arrows: [[129, 67, 122, 94]], lips: [[0, -5, 0, -20], [0, 7, 0, 27]] },
+  "ɥ→i": { text: "the lips spread, the tongue stays", arrows: [], lips: [[-25, 0, -45, 0], [25, 0, 45, 0]] },
+  "i→j": { text: "the middle of the tongue goes even higher", arrows: [[101, 78, 101, 54]] },
   "t→ʁ after t": { text: "the tip drops and the back goes up, with no vowel between", arrows: [[70, 76, 76, 96], [130, 106, 143, 90]] },
 };
 
@@ -75,7 +76,7 @@ function mouth(marked, sounds) {
   const [from, to] = move ? sounds.split("→") : [null, sounds.replace("…", "")];
   const { lips, tongue, air, throat, ring, onLips } = MOUTHS[to];
   const figure = element("figure");
-  figure.innerHTML = (lips && frontView(lips, move?.lips && MOUTHS[from].lips)) + sideView(MOUTHS[to], move && MOUTHS[from], move?.arrows);
+  figure.innerHTML = (lips && frontView(lips, move?.lips && MOUTHS[from].lips, move?.lips)) + sideView(MOUTHS[to], move && MOUTHS[from], move?.arrows);
   const caption = element("figcaption");
   const real = lessons.some((item) => item.real?.flat().includes(word));
   const name = button(word, () => (real ? realVoice(word) : say(word, true)), `word-button ${real ? "clip" : "sound"}`);
@@ -83,7 +84,7 @@ function mouth(marked, sounds) {
   const line = (label, text, marked) => (text ? [element("span", marked ? "ringed" : "", `${label}: ${text}`)] : []);
   caption.append(move ? "Then " : sounds.endsWith("…") ? "First " : "", `“${letters}” in `, name,
     ...(move ? line("Move", move.text, ring) : [...line("Lips", lips, onLips), ...line("Tongue", tongue, ring && !onLips), ...line("Air", air)]),
-    ...line("Throat", throat));
+    ...line("Throat", throat), ...(move ? line("Dashed line", "where it was before") : []));
   figure.append(caption);
   return figure;
 }
@@ -96,7 +97,8 @@ function mouthEdge([w, up, down], corners, bow) {
 }
 
 // before: the lips a moment ago, drawn as a dashed line.
-function frontView(shape, before) {
+function frontView(shape, before, moves = []) {
+  const old = before && mouthEdge(LIPS[before].outer, LIPS[before].corners, 0.28);
   const { outer, inner, corners, bite } = LIPS[shape];
   const [w, up, down] = inner;
   const edge = mouthEdge(outer, corners, 0.28);
@@ -114,7 +116,7 @@ function frontView(shape, before) {
       <ellipse class="tongue" cy="${down + 3}" rx="${w * 0.72}" ry="${(up + down) * 0.42}"/>
       <path class="teeth" d="M ${-w} ${-up - 2} H ${w} V ${teeth} Q 0 ${teeth + (up + down) * 0.32}, ${-w} ${teeth} Z"/>
     </g>
-    ${before ? `<path class="before" d="${mouthEdge(LIPS[before].outer, LIPS[before].corners, 0.28)}"/>${arrow(-25, 0, -45, 0)}${arrow(25, 0, 45, 0)}` : ""}
+    ${before ? `<path class="before-edge" d="${old}"/><path class="before" d="${old}"/>${moves.map((move) => arrow(...move)).join("")}` : ""}
   </svg>`;
 }
 
@@ -139,7 +141,7 @@ function sideView({ lips, jaw: j, top: tongue, ring, throat, arrows = [] }, befo
   const nose = arrows.includes("nose");
   const bite = LIPS[lips]?.bite;
   const out = /round|circle|forward/.test(lips) ? 12 : lips.startsWith("spread") ? 1 : 3; // how far the lips are pushed forward
-  const gap = lips === "closed" ? (7 + j) / 2 : lips === "a small circle" ? 3 : lips === "round" ? 2 : 0; // round lips are nearly closed
+  const gap = lips === "closed" ? (7 + j) / 2 : lips === "a small circle" ? 1 : lips === "round" ? 2 : 0; // round lips are nearly closed
   const X = 50 - out, upper = bite ? 75 : 78 + gap;
   const L = bite ? X + 7 : X, low = bite ? 84 : 85 + j - gap; // the lower lip, which goes under the top teeth for "f"
   const root = tongue.at(-1);
