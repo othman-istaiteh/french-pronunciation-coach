@@ -28,7 +28,7 @@
       ["Excusez-moi", "Excuse me"],
       ["Je suis désolé", "I am sorry"],
       ["Ce n'est pas grave", "It does not matter"],
-      ["Avec plaisir", "With pleasure"],
+      ["Avec grand plaisir", "With great pleasure"],
       ["C'est très gentil", "That is very kind"],
       ["Bon appétit", "Enjoy your meal"]
     ]
@@ -143,7 +143,7 @@
       ["Allô, c'est moi", "Hello, it is me (on the phone)"],
       ["Je te rappelle plus tard", "I will call you back later"],
       ["On se voit demain ?", "Shall we meet tomorrow?"],
-      ["Tu es libre samedi ?", "Are you free on Saturday?"],
+      ["Tu es libre demain ?", "Are you free tomorrow?"],
       ["C'est à quelle heure ?", "What time does it start?"],
       ["On se retrouve où ?", "Where shall we meet?"],
       ["Ça marche", "OK, that works"],
