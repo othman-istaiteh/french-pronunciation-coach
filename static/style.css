@@ -129,7 +129,7 @@ figcaption span { display: block; font-size: .9rem; }
   #actions { position: sticky; top: 0; bottom: 0; z-index: 1; margin-block: -8px; padding-block: 8px; background: var(--card); }
 }
 #actions button { flex: 1 1 auto; }
-@media (max-width: 26em) { #actions { gap: 8px; } #actions button { padding-inline: 8px; } } /* one row on most phones */
+@media (max-width: 26em) { #actions { flex-wrap: nowrap; gap: 6px; } #actions button { padding-inline: 4px; font-size: .95rem; } } /* one row on a phone */
 #message { min-height: 1.5em; margin: 12px 0 0; color: var(--muted); }
 #message.error { color: var(--bad); }
 #home:not([hidden]) ~ #message { order: -1; margin: 0 0 12px; }
