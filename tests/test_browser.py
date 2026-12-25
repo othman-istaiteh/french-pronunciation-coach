@@ -407,7 +407,8 @@ def test_a_late_answer_does_not_appear_on_another_page(page):
     page.click("#record")
     expect(page.locator("#record")).to_have_text("Stop")
     page.wait_for_timeout(400)
-    page.click("#record")
+    with page.expect_request("**/api/check*"):  # a slow browser needs a moment to prepare the recording
+        page.click("#record")
     expect(page.locator("#message")).to_contain_text("Checking")
     open_lesson(page, "relaxed-e", "say")
     expect(page.locator("#record")).to_be_enabled()
