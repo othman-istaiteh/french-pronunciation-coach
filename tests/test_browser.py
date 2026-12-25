@@ -495,6 +495,37 @@ def test_the_listening_game(page):
     expect(page.locator("#round .muted")).to_contain_text("1 of 10")
 
 
+@pytest.mark.parametrize(
+    ("lesson", "phrase", "heard", "tip"),
+    [
+        ("alphabet", "Ça s'écrit avec un J", "sa sekʁi avɛk œ̃ ʒe", "I heard “G”, but the phrase has “J”."),
+        (
+            "prices",
+            "Ça fait soixante-dix euros",
+            "sa fɛ swasɑ̃t øʁo",
+            "I heard “soixante”, but the phrase has “soixante-dix”.",
+        ),
+        ("no-liaison", "un restaurant italien", "œ̃ ʁɛstoʁɑ̃t italjɛ̃", "No star for this one yet."),
+    ],
+)
+def test_no_star_for_another_letter_or_number(page, recogniser, lesson, phrase, heard, tip):
+    open_lesson(page, lesson, "say")
+    page.get_by_role("button", name=phrase).click()
+    recogniser.hears = unicodedata.normalize("NFD", heard)
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text(tip)
+    expect(page.locator("#star")).to_be_hidden()
+    expect(page.locator("#stars")).to_have_attribute("aria-label", re.compile("^0 of"))
+
+
+def test_every_letter_can_be_heard(page):
+    open_lesson(page, "alphabet")
+    expect(page.locator(".alphabet button")).to_have_count(26)
+    with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
+        page.get_by_role("button", name="Y i grec").click()
+    assert parse_qs(urlsplit(answer.value.url).query)["text"] == ["la lettre Y"]
+
+
 def test_a_lesson_that_checks_the_whole_phrase(page, recogniser):
     open_lesson(page, "joining-vowels", "say")
     expect(page.locator("#steps a")).to_have_text(["Learn", "Say", "Remember"])
