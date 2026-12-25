@@ -752,6 +752,7 @@
     "topic": "The silent “h”",
     "group": "Putting it together",
     "title": "The silent “h”, as in hôtel and haricot",
+    "hard_for": ["German"],
     "learn": [
       "The French “h” is never said. Start directly with the vowel.",
       "Most words link as if the “h” were not there: “l'hôtel”, “les hôtels” with a “z”.",
@@ -772,6 +773,7 @@
     "topic": "Linking a consonant",
     "group": "Putting it together",
     "title": "Linking a consonant, as in il a",
+    "hard_for": ["German"],
     "learn": [
       "When a word ends with a consonant you can hear, it moves to the next vowel.",
       "“il a” is said “i-la”, and “avec elle” is said “a-vè-kèl”.",
@@ -793,6 +795,7 @@
     "topic": "Joining two vowels",
     "group": "Putting it together",
     "title": "Joining two vowels, as in tu as",
+    "hard_for": ["German"],
     "learn": [
       "When one word ends with a vowel sound and the next starts with one, say both without a pause. A silent “e” does not count.",
       "Your voice goes on without stopping: “tu as”, “à Orléans”.",
