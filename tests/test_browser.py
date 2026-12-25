@@ -640,7 +640,7 @@ def test_a_lesson_that_checks_the_whole_phrase(page, recogniser):
     expect(page.locator("#score")).to_have_text("Listen and try again")
     expect(page.locator("#lesson-result")).to_be_hidden()
     expect(page.locator("#stars")).to_have_attribute("aria-label", "0 of 2 stars")
-    recogniser.hears = "tuafʁwa"  # one mistake in the whole phrase is good enough to go on
+    recogniser.hears = "tuɛla"  # one mistake in the whole phrase is good enough to go on
     record(page, 0.5)
     expect(page.locator("#words .wrong")).to_have_text(["y"])
     expect(page.locator("#score")).to_have_text("Good, nearly there")
