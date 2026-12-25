@@ -188,15 +188,23 @@ function drawHome() {
   const goOn = last && progress.last.step !== "Remember";
   const order = inOrder();
   const unfinished = [...order.slice(order.indexOf(last) + 1), ...order].find((item) => starsOf(item).includes(false));
-  const next = goOn ? last : unfinished || order[0];
-  $("continue").textContent = `${!last ? "Start" : starsOf(next).includes(false) || goOn ? "Continue" : "Practise again"}: ${next.title}`;
-  $("continue").href = address(next, goOn ? progress.last.step : "Learn");
+  const next = goOn ? last : unfinished || (last && following(last)) || order[0];
+  const steps = stepsOf(next);
+  let at = goOn ? steps.indexOf(progress.last.step) : 0;
+  const guessed = steps[at] === "Guess" && progress.lessons[next.id]?.guess;
+  const saidAll = steps[at] === "Say" && next.say.every((text) => saidWell(next, text));
+  if (goOn && (guessed || saidAll)) at += 1; // that step is done
+  $("continue").textContent = `${!last && !count(all) ? "Start" : starsOf(next).includes(false) || goOn ? "Continue" : "Practise again"}: ${next.title}`;
+  $("continue").href = address(next, steps[at]);
   $("total").textContent = count(all) ? `You have ${count(all) === all.length ? "all" : `${count(all)} of`} ${all.length} stars${count(all) === all.length ? ". Well done!" : "."}` : "Win up to three stars in each lesson: for guessing well, for your first good phrase and for all the phrases.";
   $("best").textContent = progress.best ? `Your best: ${progress.best} of ${GAME_ROUNDS}` : `${GAME_ROUNDS} rounds with real voices`;
 }
 
 $("tongue").onchange = () => {
-  save((saved) => { saved.tongue = $("tongue").value; });
+  save((saved) => {
+    saved.tongue = $("tongue").value;
+    delete saved.last; // the order of the lessons is another one now
+  });
   drawHome();
 };
 
@@ -447,11 +455,12 @@ function renderLesson(result) {
   if (text && !good && result.starts_in_speech) text += CUT_NOTE;
   $("lesson-result").textContent = text;
   $("lesson-result").hidden = !text;
-  const missedBefore = progress.lessons[lesson.id]?.missed;
+  const missedBefore = progress.lessons[lesson.id]?.missed === lessonPhrase;
   const isNew = !saidWell(lesson, lessonPhrase);
   const stars = earn((mine) => {
     if (good && isNew) mine.said = [...(mine.said || []), lessonPhrase];
-    mine.missed = !good;
+    if (!good) mine.missed = lessonPhrase;
+    else if (missedBefore) delete mine.missed;
   });
   drawNewStar($("star"), stars, good && missedBefore && (lesson.sounds || !result.tips.length) ? "You missed it before, and this time you got it." : "");
   if (stars && count(starsOf(lesson)) === stars) { // the first star lights the sign, which may be off the screen

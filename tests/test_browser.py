@@ -845,3 +845,15 @@ def test_stars_from_another_tab_are_not_new(page, recogniser):
     expect(page.locator("#lesson-result")).to_be_visible()
     expect(page.locator("#star")).to_be_hidden()
     expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")
+
+
+def test_continue_after_another_language_or_a_finished_step(page):
+    def saved(progress):
+        page.evaluate("(progress) => localStorage.setItem('progress', JSON.stringify(progress))", progress)
+        page.goto(page.url.split("#")[0] + "#/")
+        page.reload()
+
+    saved({"last": {"id": "relaxed-e", "step": "Guess"}, "lessons": {"relaxed-e": {"guess": True}}})
+    expect(page.locator("#continue")).to_have_attribute("href", "#/lesson/relaxed-e/say")
+    page.select_option("#tongue", "Arabic")
+    expect(page.locator("#continue")).to_have_text("Continue: Silent letters, as in petit")
