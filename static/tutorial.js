@@ -208,7 +208,8 @@ const draw = {
 
   Remember() {
     $("step").replaceChildren(element("p", "", "Good to know:"), list(lesson.remember),
-      element("p", "", "These rules cover most words, not all. To check a word, type it in Free practice and press Listen."));
+      element("p", "", "These rules cover most words, not all. To check a word, type it in Free practice and press Listen."),
+      ...(following() ? [] : [element("p", "", "This was the last lesson. Choose any lesson above to repeat it.")]));
   },
 };
 
@@ -255,8 +256,10 @@ $("lessons").onchange = () => openLesson(lessons[$("lessons").value]);
 $("tongue").onchange = () => {
   remember(TONGUE_KEY, $("tongue").value);
   const start = lessons.find(isHard);
-  if (start) openLesson(start);
-  else {
+  if (start) {
+    openLesson(start);
+    show(`The lesson is now ${start.title}.`);
+  } else {
     drawLessonList();
     drawNext();
   }

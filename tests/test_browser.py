@@ -112,6 +112,7 @@ def page(browser, address, recogniser):
 
 
 def record(page, seconds=1.0):
+    page.wait_for_function("performance.now() - answeredAt > 800")  # just after a result, a press is ignored
     page.click("#record")
     page.wait_for_function(
         "document.querySelector('#record').textContent === 'Stop' || document.querySelector('.error')"
@@ -539,3 +540,25 @@ def test_another_phrase_is_not_called_too_long(page, recogniser):
     recogniser.hears = "bɔ̃ʒuʁmadam"
     record(page)
     expect(page.locator("#lesson-result")).to_contain_text("too far from the phrase")
+
+
+def test_a_slow_second_press_on_stop_keeps_the_result(page):
+    record(page)
+    expect(page.locator("#result")).to_be_visible()
+    page.click("#record")
+    page.wait_for_timeout(300)
+    expect(page.locator("#record")).to_have_text("Record")
+    expect(page.locator("#result")).to_be_visible()
+
+
+def test_a_restart_during_a_recording(page, monkeypatch):
+    page.click("#record")
+    expect(page.locator("#record")).to_have_text("Stop")
+    page.wait_for_timeout(500)
+    monkeypatch.setattr(server.coach, "state", "loading")
+    page.click("#record")
+    expect(page.locator("#record")).to_be_disabled()
+    page.wait_for_timeout(500)
+    monkeypatch.setattr(server.coach, "state", "ready")
+    expect(page.locator("#message")).to_contain_text("your recording was not checked")
+    expect(page.locator("#record")).to_be_enabled()

@@ -7,6 +7,8 @@ let ready = false;
 let status = ["", false]; // what the server says about the models: message, is it an error
 let busy = false;
 let recorder = null;
+let answeredAt = -Infinity; // when the last result appeared
+let notChecked = false; // the app was restarted during a recording
 let microphone = "";
 let playbackUrl = null;
 let lessons = [];
@@ -53,6 +55,7 @@ async function run(message, task) {
     show(...status);
     return true;
   } catch (error) {
+    await new Promise((done) => setTimeout(done, 100)); // so a screen reader says the same error again
     show(error.message, true);
     return false;
   } finally {
@@ -67,7 +70,7 @@ async function api(path, read, options) {
   try {
     response = await fetch(path, { ...options, signal: AbortSignal.timeout(PATIENCE) });
   } catch {
-    throw new Error("The app is not responding. Is it still running?");
+    throw new Error("The app is not responding. Check that its terminal is still open, or start the app again.");
   }
   if (response.ok) {
     try {
@@ -78,6 +81,7 @@ async function api(path, read, options) {
   }
   if (response.status === 503 && ready) { // the app was restarted
     ready = false;
+    notChecked = path.startsWith("/api/check");
     setTimeout(waitUntilReady, 1500);
   }
   const body = await response.json().catch(() => ({}));
@@ -129,6 +133,7 @@ $("listen-slowly").onclick = () => say(phrase(), true);
 
 $("record").onclick = (event) => {
   if (event.detail > 1) return; // the second click of a double click would stop the recording at once
+  if (!recorder && performance.now() - answeredAt < 800) return; // a second press on Stop
   if (recorder) recorder.stop();
   else run("", startRecording).then(() => {
     if (!recorder) return;
@@ -137,6 +142,7 @@ $("record").onclick = (event) => {
   });
 };
 
+const MICROPHONE_BUSY = "The microphone does not start. Close other programs that may use it, such as a video call, then press Record again.";
 const NO_ANSWER = "The microphone was not allowed in time. Press Record again, and allow it when your browser asks.";
 
 async function askForMicrophone() {
@@ -168,8 +174,8 @@ async function startRecording() {
   try {
     stream = await askForMicrophone();
   } catch (error) {
-    if (error.name === "NotFoundError") throw new Error("No microphone was found.");
-    if (["NotReadableError", "AbortError"].includes(error.name)) throw new Error("The microphone does not start. Another program may be using it.");
+    if (error.name === "NotFoundError") throw new Error("No microphone was found. Connect one, then press Record again.");
+    if (["NotReadableError", "AbortError"].includes(error.name)) throw new Error(MICROPHONE_BUSY);
     if (error.message === NO_ANSWER) throw error;
     throw new Error("The microphone is blocked. Allow it in your browser and system settings, then try again.");
   }
@@ -184,7 +190,7 @@ async function startRecording() {
     current.start();
   } catch {
     stream.getTracks().forEach((track) => track.stop());
-    throw new Error("The microphone does not start. Another program may be using it.");
+    throw new Error(MICROPHONE_BUSY);
   }
   let cut = false;
   let lost = false;
@@ -209,8 +215,8 @@ async function startRecording() {
         throw error.unclear ? new Error(`${error.message} (Microphone used: ${microphone})`) : error;
       }
     }).then((worked) => {
-      if (worked && lost) show("The microphone stopped by itself, so the end may be missing.", true);
-      else if (worked && cut) show(`The recording stopped after ${MAX_SECONDS} seconds, so the end may be missing.`);
+      if (worked && lost) show("The microphone stopped by itself, so the end may be missing. Check that it is connected, then record again.", true);
+      else if (worked && cut) show(`The recording stopped after ${MAX_SECONDS} seconds, so the end may be missing. Press Stop as soon as you have finished.`);
     });
   };
   recorder = current;
@@ -224,6 +230,7 @@ async function check(recording) {
     body,
   });
   render(result);
+  answeredAt = performance.now();
   renderLesson(result);
   $("spoken").textContent = lesson?.sounds
     ? $("lesson-result").textContent
@@ -357,9 +364,10 @@ for (const button of $("examples").children) {
 async function waitUntilReady() {
   try {
     const { state, message } = await api("/api/status", "json");
-    const waited = status[0] !== "" && state === "ready";
+    const waited = (status[0] !== "" || notChecked) && state === "ready";
     status = [message, state === "error"];
-    show(...(waited ? ["Ready.", false] : status));
+    show(...(waited ? [notChecked ? "The app was restarted, so your recording was not checked. Please record again." : "Ready.", false] : status));
+    if (waited) notChecked = false;
     ready = state === "ready";
     refresh();
     if (waited) giveFocusBack();
