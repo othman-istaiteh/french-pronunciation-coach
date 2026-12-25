@@ -180,3 +180,12 @@ def test_nothing_is_reported_to_the_makers_of_the_libraries(tmp_path):
     code = "import app, models; models.Voice().speak('Bonjour')"  # in the order in which the app loads them
     subprocess.run([sys.executable, "-c", code], env=env, cwd=Path(__file__).parents[1], check=True, timeout=120)
     assert not list(tmp_path.rglob("deviceid"))
+
+
+def test_a_recording_cut_close_to_the_speech_gets_silence():
+    from models import with_silence
+
+    speech, silence = np.full(8000, 0.2, dtype=np.float32), np.zeros(3200, dtype=np.float32)
+    assert len(with_silence(np.concatenate([silence, speech, silence]))) == 14400
+    assert len(with_silence(np.concatenate([silence, speech]))) == 11200 + 4800
+    assert len(with_silence(speech)) == 8000 + 9600

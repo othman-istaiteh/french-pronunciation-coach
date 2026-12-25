@@ -391,7 +391,7 @@
       "Between two vowels, as in “la date”, still touch your teeth fully. Do not let it become the “th” of “this”."
     ],
     "pairs": [["dans", "temps"], ["des doigts", "des toits"], ["la douche", "la touche"]],
-    "real": [["vide", "vite"], ["monde", "monte"], ["dent", "tant"]],
+    "real": [["vide", "vite"], ["monde", "monte"]],
     "sounds": {"d": {"said": "t"}, "t": {"said": "d"}},
     "say": ["une tomate", "deux tasses", "La vie est douce", "Il est très tard"],
     "remember": [

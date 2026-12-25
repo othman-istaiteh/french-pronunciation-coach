@@ -51,6 +51,8 @@ class Recogniser:
     ]
 
     def __init__(self, second_look: Path | None = SECOND_LOOK):
+        # With a thread for every core, a check takes ten times as long as soon as another program is busy.
+        torch.set_num_threads(max(1, torch.get_num_threads() // 2))
         folder = Path(download(self.REPO, self.REVISION, self.FILES)[0]).parent
         self.processor = Wav2Vec2Processor.from_pretrained(folder)
         self.model = Wav2Vec2ForCTC.from_pretrained(folder).eval()
@@ -61,7 +63,7 @@ class Recogniser:
 
     def transcribe(self, audio: np.ndarray) -> str:
         """Takes 16 kHz mono audio."""
-        sounds, frames = self.listen(audio)
+        sounds, frames = self.listen(with_silence(audio))
         tokenizer = self.processor.tokenizer
         tokens = tokenizer.convert_tokens_to_ids(self._look_again(sounds, frames))
         return tokenizer.decode(tokens, group_tokens=False)
@@ -104,6 +106,14 @@ class Recogniser:
         bias, weights = self.checks[name][0], self.checks[name][1:]
         limit = 0 if name == "plus" else 1  # at 0, real voices saying a correct vowel failed too often
         return bool((frames @ weights + bias).max() > limit)
+
+
+def with_silence(audio: np.ndarray) -> np.ndarray:
+    """Add silence where a recording starts or ends in the middle of speech: the model often misses those sounds."""
+    frames = audio[: len(audio) // 320 * 320].reshape(-1, 320)  # 0.02 seconds each
+    loudness = np.sqrt((frames**2).mean(axis=1))
+    speech = loudness > 0.06 * loudness.max(initial=0)
+    return np.pad(audio, [4800 * bool(edge.any()) for edge in (speech[:2], speech[-2:])])
 
 
 def around(frames: np.ndarray, frame: int) -> np.ndarray:

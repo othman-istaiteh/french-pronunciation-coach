@@ -109,7 +109,7 @@ _CONSONANT = "[bcdfgjklmnpqrstvwxz]"
 _VOWEL = "[aeiouyàéèêâîôœ]"
 _LINKED = (
     r"(?:(?!une?\b|oui\b|unième|onz|et\b|ou\b|à\b|est\b|ont\b|en\b|avec\b|aussi\b|alors\b)[aeiouéèêâîôœ]"
-    r"|yeux|hier|homme|heure|habit|histoire|hôtel|hectare|herbe|hiver|huître)"
+    r"|yeux|hier|homme|heure|heureu|habit|honn|humain|humid|humeur|humour|hôpita|horaire|horrib|histor|huile|hésit|hérit|harmon|histoire|hôtel|hectare|herbe|hiver|huître)"
 )
 _END = r"(?=\s*(?:[.,;:!?…]|$))"
 # Words that espeak reads wrongly, and a spelling that it reads correctly.
@@ -601,6 +601,9 @@ _NOT_COUNTED = set("avril août octobre encore aujourd'hui en après avant".spli
 _PREPOSITIONS = set("avec chez pour sans entre de à contre sur".split())
 _AFTER_LE = set("aime arrive attend écoute entend essaie habite oublie est a avait était".split())
 _NUMBERS_WITHOUT_Z = set("quatre cinq sept huit neuf vingt cent mille".split())  # quatre-z-enfants
+_VERBS_IN_T = set(  # ce serait une bonne idée, Marie le fait encore
+    "sont serait seraient était étaient doit doivent peut pourrait fait faisait met dit disait prend voit veut".split()
+)
 _VERBS = set("est ont a avait avaient était étaient".split())  # les autres ont faim
 
 
@@ -691,19 +694,26 @@ def _adds_own_link(words: list[dict], expected: list[tuple], here: int, heard: s
     text, following = _letters(words[expected[here - 1][1]]["text"]), _letters(words[expected[here][1]]["text"])
     first = max(0, expected[here - 1][1] - 2)
     *subject, before = [""] + [_letters(word["text"]) for word in words[first : expected[here - 1][1]]]
-    if before in _ONE_THING and subject[-1:] not in (
-        ["je"],
-        ["tu"],
-        ["il"],
-        ["elle"],
-        ["on"],
-        ["nous"],
-        ["vous"],
-        ["ne"],
+    if heard == "z" and following in ("et", "ont") and before not in _ONE_THING and text.endswith(("s", "x")):
+        return True  # les gens ont peur, amis et ennemis
+    if (
+        before in _ONE_THING
+        and text not in _VERBS_IN_T
+        and subject[-1:]
+        not in (
+            ["je"],
+            ["tu"],
+            ["il"],
+            ["elle"],
+            ["on"],
+            ["nous"],
+            ["vous"],
+            ["ne"],
+        )
     ):
         return False  # never after a singular noun, as in "le chat aime", but after a verb, as in "je le dis à"
     ending = {"z": ("s", "x", "z"), "t": ("t", "d", "s")}.get(heard)
-    linked = re.match(_LINKED, following) or following in (_NO_LINK_NEEDED | {"un", "une", "en"}) - {"et", "ou"}
+    linked = re.match(_LINKED, following) or following in (_NO_LINK_NEEDED | {"un", "une", "en", "y"}) - {"et", "ou"}
     linked = linked or f"{text} {following}" in ("tout ou", "deux ou", "trois ou", "tôt ou", "nuit et")
     return bool(ending and text.endswith(ending) and text != "et" and linked)
 
@@ -926,7 +936,8 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
 def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
     """The one thing to work on first: a clear mistake before a near miss, then the one made most often."""
     problems = [m for m in marks if m["status"] not in ("good", "")] + [
-        e | {"status": "extra", "unsure": False} for e in extras
+        e | {"status": "extra", "unsure": e["phone"] in ("l", "ʁ")}
+        for e in extras  # these two are often not real
     ]
     if not problems:
         return []
@@ -936,6 +947,7 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
         key=lambda p: (
             not p.get("first"),
             p.get("name", False),  # espeak often guesses how a name is said
+            {p["phone"], p.get("heard")} != {"y", "u"},  # native speakers hardly ever get this one
             p["status"] == "close",
             p["advice"] == _LEAVE_IT_OUT,
             -often[p["advice"]],
