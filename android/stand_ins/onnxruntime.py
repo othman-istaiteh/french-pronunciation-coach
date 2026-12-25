@@ -32,17 +32,19 @@ class InferenceSession:
 
     def run(self, output_names, inputs):
         """All outputs, as arrays of 32-bit floats."""
-        tensors, result = HashMap(), None
+        tensors, to_close = HashMap(), []
         try:
             for name, array in inputs.items():
                 kind, buffer = _KINDS[array.dtype.name]
                 values = buffer.wrap(jarray(kind)(array.ravel()))
-                tensors.put(name, OnnxTensor.createTensor(_environment, values, jarray(jlong)(array.shape)))
+                to_close.append(OnnxTensor.createTensor(_environment, values, jarray(jlong)(array.shape)))
+                tensors.put(name, to_close[-1])
             result = self._session.run(tensors)
+            to_close.append(result)
             return [_read(result.get(i)) for i in range(result.size())]
         finally:  # this memory is not Java's, so nobody else gives it back
-            for tensor in [*tensors.values(), *([result] if result else [])]:
-                tensor.close()
+            for each in to_close:
+                each.close()
 
 
 def _read(tensor):
