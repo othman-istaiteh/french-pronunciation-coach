@@ -192,7 +192,7 @@ def assess(text: str, audio: np.ndarray) -> dict:
         raise HTTPException(400, "Type a French word or phrase first.")
     if all(map(phonetics.is_foreign, words)):
         raise HTTPException(400, "I cannot check this, because I do not know its French sounds. Try another phrase.")
-    heard = model_thread.submit(coach.recogniser.transcribe, audio).result()
+    heard = model_thread.submit(coach.recogniser.transcribe, audio, text).result()
     if not phonetics.split_phones(heard):
         raise HTTPException(422, "I could not recognise any speech. Try again, a little louder.")
     from models import speech_at_edges  # slow to import

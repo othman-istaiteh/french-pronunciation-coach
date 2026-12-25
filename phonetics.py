@@ -566,6 +566,70 @@ def assess(text: str, heard_ipa: str) -> dict:
     return best
 
 
+# Mistakes that the recogniser tends to write as if the sound was right. Many others were tried (tools/train_second_look.py):
+# they found nothing in tests/mistakes.csv once they were strict enough for French speakers.
+_LIKELY = {"y": "i", "o": "u", "ɛ̃": "im", "z": "s", "ʒ": "dʒ", "ʃ": "tʃ"}
+_ADDED = {"vowel": "t", "consonant": "n", "end": "tszn"}  # silent letters that are said, by what follows the word
+
+
+def doubts(text: str, heard: list[str]) -> list[tuple[str, int, int, list[str]]]:
+    """Places where something else may have been said than what the recogniser wrote.
+
+    Each has a name, the places in the heard sounds where it starts and ends, and what may have been said there.
+    Where the recogniser wrote a mistake, that is the expected sound ("another sound", "missing or extra").
+    Where all is right, it is a mistake that learners often make: another sound ("z>s"), a silent letter or a
+    glide that is added, or a link that is left out. The last two are named after what follows: "+t vowel", "-t vowel".
+    """
+    words = assess(text, " ".join(heard))["words"]
+    expected = [(mark["phone"], w, i) for w, word in enumerate(words) for i, mark in enumerate(word["phones"])]
+    found, places, right = [], {}, []
+    remaining = iter(expected)
+    for want, got in align([phone for phone, _, _ in expected], heard):
+        here = len(right)
+        if want is not None:
+            places[next(remaining)[1:]] = here
+        if got is not None:
+            right.append(want is not None and _status(want, got) != "wrong")
+        if want != got:
+            name = "another sound" if want and got else "missing or extra"
+            found.append((name, here, len(right), [want] if want else []))
+    if sum(right) < 0.8 * len(expected):
+        return found  # too much is different to look for small mistakes
+
+    # The recogniser writes the two vowels of "café et" as one, so that is no gap.
+    gaps = [i for _, i, end, said in found if i == end and said not in (heard[i - 1 : i], heard[i : i + 1])]
+    mistakes = []
+
+    def add(name: str, start: int, end: int, said: list[str]):
+        around = [i for i in (start - 2, start - 1, end, end + 1) if 0 <= i < len(right)]
+        if all(right[i] for i in around) and not any(start - 1 <= gap <= end + 1 for gap in gaps):
+            mistakes.append((name, start, end, said))
+
+    for phone, w, i in expected:
+        here = places[w, i]
+        if phone in _LIKELY and heard[here : here + 1] == [phone] and right[here]:
+            said = split_phones(_LIKELY[phone])
+            add(f"{phone}>{_LIKELY[phone]}", here, here + 1, said)
+    for w, word in enumerate(words):
+        if not word["phones"]:
+            continue
+        after = next((other["phones"][0]["phone"] for other in words[w + 1 :] if other["phones"]), None)
+        follows = "end" if after is None else "vowel" if _is_vowel(after) else "consonant"
+        last, letters = word["phones"][-1]["phone"], _letters(word["text"])
+        here = places[w, len(word["phones"]) - 1]
+        if _is_vowel(last):
+            written = letters[-2:] if letters[-1:] in ("s", "x") else letters[-1:]
+            sounds = [sound for sound in _ADDED[follows] if set(written) & set(_SILENT.get(sound, sound))]
+            if _is_name(words, w):
+                sounds = []  # the "z" of Saint-Tropez is silent, but not that of every name
+            for sound in sounds + ["j", "w"] * (follows == "vowel"):
+                add(f"+{sound} {follows}", here + 1, here + 1, [sound])
+        elif follows == "vowel" and last == "t" and heard[here : here + 1] == ["t"]:
+            if len(word["phones"]) > 1 and _is_vowel(word["phones"][-2]["phone"]):
+                add("-t vowel", here, here + 1, [])
+    return found + mistakes
+
+
 # When a lesson has several mistakes to choose from, these sounds come last: the recogniser
 # marked them more often than others on 904 recordings of French volunteers.
 UNSURE = {"y", "ø", "ɔ", "ɛ̃", "œ̃", "ɑ̃", "ʃ", "ɲ"}
