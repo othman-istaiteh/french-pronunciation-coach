@@ -1,6 +1,6 @@
 [project]
 name = "french-pronunciation-coach"
-version = "0.2.0"
+version = "1.0.0"
 description = "Say a French phrase and see which sounds to work on."
 requires-python = ">=3.10,<3.14"
 dependencies = [

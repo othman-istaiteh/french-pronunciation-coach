@@ -76,8 +76,8 @@ The Android app has the same lessons and checks, and works without internet. It 
 
 1. Sign in to GitHub in the browser of your phone.
 2. Open [this list](https://github.com/othman-istaiteh/french-pronunciation-coach/actions/workflows/android.yml?query=event%3Apush+branch%3Amaster+is%3Asuccess), and choose the newest entry. Take the app only from this list, because others show code that nobody has checked yet.
-3. Under **Artifacts**, download **phone** (about 250 MB) and unpack it.
-4. Open `phone.apk`, and allow the installation when Android asks.
+3. Under **Artifacts**, download **phone.apk** (about 250 MB).
+4. Open it, and allow the installation when Android asks.
 
 Android may refuse a newer test version. Then remove the old one first, but this also deletes your stars. [android/README.md](android/README.md) explains how to build the app yourself.
 
@@ -106,7 +106,7 @@ Stop the app with Ctrl+C, then delete this folder. To make the browser forget yo
 2. A [wav2vec2 model](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) writes down the sounds in your recording. It tends to correct mistakes by itself, so the app takes a second look inside the model. It compares what was written with the mistakes that learners often make in this phrase, such as a silent letter that is said, a link that is missing or not allowed, or “ou” instead of “u”. It also takes back a correction when the inside of the model clearly holds the right sound.
 3. The app lines the two up, scores them, and explains the main sound to work on.
 
-The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. On 904 recordings of French volunteers, half of the correct sentences scored 98% or more, but about half of them still got one correction. The app teaches one standard French, close to what you hear on the national news. In the south of France, Belgium, Switzerland and Quebec some sounds are different. They are correct there, but the app may mark them. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”, a rolled “r”, or “on” said without the nose. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist. It can miss a liaison that you left out or added, sometimes hears one that you did not make, and may not notice a short word that is missing, such as “Je” at the start or “le” in “Elle le lave”.
+The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. On 763 recordings of French volunteers, more than half of the correct sentences got no correction, but about four in ten got at least one. The app teaches one standard French, close to what you hear on the national news. In the south of France, Belgium, Switzerland and Quebec some sounds are different. They are correct there, but the app may mark them. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”, a rolled “r”, or “on” said without the nose. It often misses “é” said for the “e” of “le”, “i” said for “é”, and vowels that glide as in English, such as “ay” for “é”. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist. It can miss a liaison that you left out or added, sometimes hears one that you did not make, and may not notice a short word that is missing, such as “Je” at the start or “le” in “Elle le lave”.
 
 | File | What it does |
 | --- | --- |
