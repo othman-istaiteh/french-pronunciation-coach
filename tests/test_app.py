@@ -159,5 +159,9 @@ def test_other_websites_cannot_use_the_app(client):
     ask = {"params": {"text": "bonjour"}}
     assert client.get("/api/speak", **ask, headers={"sec-fetch-site": "same-origin"}).status_code == 200
     assert client.get("/api/speak", **ask, headers={"sec-fetch-site": "cross-site"}).status_code == 403
+    # An old browser says only where the request comes from.
+    home = str(client.base_url).rstrip("/")
+    assert client.get("/api/speak", **ask, headers={"origin": home}).status_code == 200
+    assert client.get("/api/speak", **ask, headers={"origin": "http://example.com"}).status_code == 403
     assert client.get("/", headers={"host": "another-website.example"}).status_code == 400
     assert "frame-ancestors 'none'" in client.get("/").headers["content-security-policy"]

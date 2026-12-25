@@ -84,6 +84,8 @@ HEADERS = {
 async def only_our_page(request: Request, call_next):
     """Other websites in the same browser may not use the app or show it in a frame."""
     from_our_page = request.headers.get("sec-fetch-site", "none") in ("same-origin", "none")
+    origin = request.headers.get("origin")  # for old browsers, which do not send Sec-Fetch-Site
+    from_our_page = from_our_page and origin in (None, f"http://{request.headers.get('host')}")
     if request.url.path.startswith("/api/") and not from_our_page:
         return JSONResponse({"detail": "Only the page of this app can use it."}, 403)
     response = await call_next(request)

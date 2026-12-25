@@ -6,7 +6,7 @@ The **Tutorial** tab has short lessons on sounds that learners often find hard. 
 
 Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your last lesson and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
 
-The app is free for private and other non-commercial use. The speech recogniser does not allow commercial use, so a school that charges fees should first ask its makers. The [License](#license) section has the details.
+The app is free for private and other non-commercial use. The speech recogniser does not allow commercial use, so a school that charges fees should first ask its makers. You need no account, and there are no adverts or purchases. The [License](#license) section has the details.
 
 ## Run it
 
@@ -70,7 +70,7 @@ Then open <http://localhost:8000>. Next time, `docker compose up` is enough. Use
 
 Press Ctrl+C in the terminal to stop the app. Closing the page in the browser does not stop it.
 
-To update it, run `git pull`, or unpack a new ZIP file into a new folder and delete the old one. With Docker, run `docker compose up --build` once after that.
+To update it, run `git pull`, or unpack a new ZIP file into a new folder and delete the old one. With Docker, run `docker compose up --build` once after that. If the new folder has another name, first run `docker compose down -v --rmi local` in the old one, or its files stay on your disk. The speech models are then downloaded again.
 
 ### If something goes wrong
 
@@ -78,12 +78,12 @@ To update it, run `git pull`, or unpack a new ZIP file into a new folder and del
 - **uv shows an error about `pyproject.toml` or `uv.lock`:** your uv is too old. Install it again as in step 1.
 - **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, use `PORT=8001 docker compose up` or `$env:PORT=8001; docker compose up`, and open that port in the browser, whatever the app prints.
 - **Windows says that a DLL is missing or could not be loaded:** install the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) and try again.
-- **The models do not download:** some school and work networks block part of Hugging Face. Set `HF_HUB_DISABLE_XET=1` in the same way and try again.
+- **The models do not download:** some school and work networks block part of Hugging Face. Start the app with `HF_HUB_DISABLE_XET=1 uv run app.py` (macOS, Linux) or `$env:HF_HUB_DISABLE_XET=1; uv run app.py` (Windows PowerShell). With Docker, write `docker compose up` instead of `uv run app.py`.
 - **The app worked before, but now the speech models do not load:** a file may be damaged, or the disk full. Delete the folders `models--Cnam-LMSSC--wav2vec2-french-phonemizer-v2` and `models--rhasspy--piper-voices` in the `.cache/huggingface/hub` folder of your home folder, and start the app again with an internet connection. With Docker, run `docker compose down -v` instead.
 
 ### Remove it
 
-Stop the app with Ctrl+C, then delete this folder. To make the browser forget your last lesson and your first language, clear its data for `localhost`. uv keeps a copy of the packages, which `uv cache clean` removes, but do not run it if you use uv for other projects. The same goes for `uv python uninstall 3.12`, which removes the Python that uv installed. The speech models stay in `~/.cache/huggingface` (on Windows `%USERPROFILE%\.cache\huggingface`), which other programs may use too, so delete that folder only if you do not need it for anything else. To remove uv as well, follow [its own steps](https://docs.astral.sh/uv/getting-started/installation/#uninstallation). With Docker, run `docker compose down -v --rmi local` before you delete the folder. Then `docker builder prune` frees the space that the build used, also for your other projects.
+Stop the app with Ctrl+C, then delete this folder. To make the browser forget your last lesson and your first language, clear its data for `localhost`, and remove the microphone permission in the site settings. uv keeps a copy of the packages, which `uv cache clean` removes, but do not run it if you use uv for other projects. The same goes for `uv python uninstall 3.12`, which removes the Python that uv installed. The speech models stay in `~/.cache/huggingface` (on Windows `%USERPROFILE%\.cache\huggingface`), which other programs may use too, so delete that folder only if you do not need it for anything else. To remove uv as well, follow [its own steps](https://docs.astral.sh/uv/getting-started/installation/#uninstallation). With Docker, run `docker compose down -v --rmi local` before you delete the folder. Then `docker builder prune` frees the space that the build used, also for your other projects.
 
 ## How it works
 
