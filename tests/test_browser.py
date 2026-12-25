@@ -1103,6 +1103,10 @@ def test_advice_for_another_language_is_not_shown(page):
     open_lesson(page, "r")
     expect(page.locator("#step")).to_contain_text("If you speak Spanish")
     expect(page.locator("#step")).not_to_contain_text("If you speak Arabic")
+    page.click("header >> text=Lessons")
+    page.select_option("#tongue", "other")
+    open_lesson(page, "r")
+    expect(page.locator("#step")).not_to_contain_text("If you speak")
 
 
 def test_a_lesson_does_not_ask_to_type_an_accent(page, recogniser):
@@ -1300,6 +1304,8 @@ def test_every_situation_opens_on_a_small_screen(page):
         ("days-months", "C'est aujourd'hui", "sɛtoʒuʁdi", "Say “dui” at the end."),
         ("days-months", "Il part en juillet", "il paʁ ɑ̃ ʒulje", "Start with the “u” of “tu”"),
         ("verb-endings", "Vous allez manger", "vuzali mɑ̃ʒi", "The “-ez” sounds like “é”"),
+        ("verb-endings", "Ils partent demain", "il paʁ dəmɛ̃", "Say the “t”: “part”"),
+        ("verb-endings", "Ils prennent le train", "il pʁɛ̃ lə tʁɛ̃", "Say the “n”: “prenn”"),
         ("fast-french", "Chais pas quoi faire", "ʒə sɛ pa kwa fɛʁ", "That was the full form, and it is correct too."),
     ],
 )
