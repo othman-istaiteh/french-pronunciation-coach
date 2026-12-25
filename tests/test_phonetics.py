@@ -1,3 +1,4 @@
+import itertools
 import json
 import time
 import unicodedata
@@ -5,7 +6,18 @@ from pathlib import Path
 
 import pytest
 
-from phonetics import _READINGS, is_foreign, align, assess, compare, for_voice, spellings, split_phones, text_to_words
+from phonetics import (
+    _READINGS,
+    _sounds,
+    is_foreign,
+    align,
+    assess,
+    compare,
+    for_voice,
+    spellings,
+    split_phones,
+    text_to_words,
+)
 
 STATIC = Path(__file__).parent.parent / "static"
 
@@ -341,6 +353,11 @@ def test_mistakes_line_up():
         ("Ce serait une idée", ["sə səʁɛt yn ide", "sə səʁɛ yn ide"], []),
         ("les gens ont peur", ["le ʒɑ̃z ɔ̃ pœʁ", "le ʒɑ̃ ɔ̃ pœʁ"], []),
         ("le chat aime", ["lə ʃa ɛm"], ["lə ʃat ɛm"]),
+        ("la fille", ["la fij"], ["la fi", "la fil"]),
+        ("Ma fille travaille", ["ma fij tʁavaj", "ma fi tʁavaj"], ["ma fij tʁava"]),
+        ("Elle est gentille", ["ɛl ɛ ʒɑ̃tij", "ɛl ɛ ʒɑ̃ti"], ["ɛl ɛ ʒɑ̃t"]),
+        ("ce stylo", ["sə stilo", "stilo"], ["ə stilo"]),
+        ("les amis", ["lez ami"], ["let ami"]),
         ("un autre ami", ["œ̃n otʁ ami"], ["œ̃n ot ami"]),
         ("depuis hier", ["dəpɥijɛʁ", "dəpɥizjɛʁ"], []),
         ("un jardin", ["œ̃ ʒaʁdɛ̃"], ["œ̃ ʒadɛ̃"]),
@@ -585,3 +602,13 @@ def test_y_is_only_swallowed_before_a_form_of_avoir(text, heard):
 
 def test_a_singular_noun_is_never_linked():
     assert "between “chat” and “aime”" in assess("Le chat aime le lait", "ləʃatɛmləlɛ")["tips"][0]["what"]
+
+
+def test_any_symbol_of_the_recogniser_gives_an_answer():
+    """It knows more symbols than French has sounds, and they turn up where nobody expects them."""
+    symbols = "abdefhijklmnopstuvwyzøŋœɐɑɔəɛɡɥɪɲʁʃʊʌʒʔθð"
+    for text in ("Il va venir", "Donne-le", "la semaine", "les amis"):
+        sounds = _sounds(text)
+        for i, symbol in itertools.product(range(len(sounds)), symbols):
+            assess(text, "".join([*sounds[:i], symbol, *sounds[i + 1 :]]))
+            assess(text, "".join([*sounds[:i], symbol, *sounds[i:]]))

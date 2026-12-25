@@ -77,6 +77,7 @@ def clean_text(text: str) -> str:
     text = unicodedata.normalize("NFC", text)  # some programs copy "é" as "e" and an accent
     text = re.sub("[ﬀ-ﬆ]", lambda joined: unicodedata.normalize("NFKC", joined[0]), text)  # "ﬁlle", copied from a PDF
     text = re.sub("[’‘´`ʼ]", "'", text)
+    text = re.sub(r"\b(qu|[cdjlmnst])' +(?=\w)", r"\1'", text, flags=re.IGNORECASE)  # j' ai
     text = re.sub("[‐‑–]", "-", text)
     text = " ".join(re.sub(r"[\[\]]", " ", text).split())  # [[...]] is phoneme code for the voice
     # The voice would read emoji aloud, and control characters break it.

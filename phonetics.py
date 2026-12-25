@@ -389,6 +389,8 @@ def _swap_cost(expected: str, heard: str) -> float:
     status = _status(expected, heard)
     if {_same(expected), _same(heard)} == {"y", "u"}:
         return 0.8  # the most common mistake of all
+    if {expected, heard} == {"i", "j"}:
+        return 0.05  # "fi" for "fille": the "i" was said, and the "y" is missing
     if status == "wrong":
         # Pair vowels with vowels first, so that mistakes line up sensibly.
         if _is_vowel(expected) != _is_vowel(heard):
@@ -494,7 +496,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         skipped = want == "ə" or (want == "i" and _swallows_its_y(words, word))
         following = expected[len(marks) + 1][0] if len(marks) + 1 < len(expected) else None
         # The recogniser writes "eu une" with a single "u", and "roses sont" with a single "s".
-        if following == "ə" and len(marks) + 2 < len(expected):
+        if following == "ə" and len(marks) + 2 < len(expected) and pairs[number + 1][1] is None:
             following = expected[len(marks) + 2][0]  # c'soir: a single "s"
         if want == "ə" and following and _is_vowel(following) and _needs_its_e(words, word):
             skipped = False  # le hasard, not l'hasard
@@ -529,6 +531,10 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             status = "good"  # il n'y a: "il nya"
         if (want, got) == ("s", "z") and _letters(words[word]["text"]).endswith(("sme", "smes")):
             status = "good"  # tourisme
+        if want == "j" and got is None and marks and marks[-1]["heard"] == "i":
+            before_consonant = following is not None and not _is_vowel(following)
+            if before_consonant or _letters(words[word]["text"]).startswith("gentille"):
+                status = "good"  # ma fille travaille: the recogniser often loses this y
         if want == "ŋ" and got == "n":
             status = "good"  # the recogniser hardly knows this sound
         if want == "l" and got is None and following and not _is_vowel(following):
@@ -736,6 +742,7 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     """What went wrong with an expected sound."""
     phones, text = words[word]["phones"], _plain(words[word])
     phone, special, first = phones[i], None, False
+    heard = heard if heard in TIPS else SAME.get(heard, heard)  # the recogniser sometimes writes ɑ or ʊ
     if heard and (heard not in TIPS or _is_vowel(heard) != _is_vowel(phone) and heard not in "nm"):
         heard = None  # a vowel for a consonant only means that the sound was not recognised
     place = f"In “{text}”"
@@ -936,7 +943,7 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
 def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
     """The one thing to work on first: a clear mistake before a near miss, then the one made most often."""
     problems = [m for m in marks if m["status"] not in ("good", "")] + [
-        e | {"status": "extra", "unsure": e["phone"] in ("l", "ʁ")}
+        e | {"status": "extra", "unsure": e["phone"] in ("l", "ʁ") or "Say them without it" in e["advice"]}
         for e in extras  # these two are often not real
     ]
     if not problems:

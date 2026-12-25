@@ -562,3 +562,26 @@ def test_a_restart_during_a_recording(page, monkeypatch):
     monkeypatch.setattr(server.coach, "state", "ready")
     expect(page.locator("#message")).to_contain_text("your recording was not checked")
     expect(page.locator("#record")).to_be_enabled()
+
+
+def test_a_lesson_does_not_praise_a_wrong_sound(page, recogniser):
+    page.click("#mode-tutorial")
+    page.select_option("#lessons", label="“ill”, as in fille")
+    page.get_by_role("button", name="Say", exact=True).click()
+    page.get_by_role("button", name="C'est ma fille").click()
+    recogniser.hears = "sɛmafi"  # the mistake of this lesson, so its own advice
+    record(page)
+    expect(page.locator("#lesson-result")).to_contain_text("Make a clear “y” here")
+    recogniser.hears = "sɛmafij"
+    record(page)
+    expect(page.locator("#lesson-result")).to_contain_text("Well done")
+    recogniser.hears = "sulufij"  # the sound is right, but hardly anything else
+    record(page)
+    expect(page.locator("#lesson-result")).not_to_contain_text("Well done")
+
+
+def test_an_unsure_tip_says_so(page, recogniser):
+    page.fill("#text", "le chat est là")
+    recogniser.hears = "ləʃatɛla"
+    record(page)
+    expect(page.locator("#tips")).to_contain_text("The app is sometimes wrong")
