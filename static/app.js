@@ -294,15 +294,15 @@ const UNSURE_NOTE = " The app is sometimes wrong about this sound, so compare yo
 
 function verdict({ score, words, extras, tips }) {
   // One wrong sound can change the meaning (dessus, dessous), whatever the score.
-  const mistake = extras.length > 0 || words.some((word) => word.phones.some((p) => p.status === "wrong" || p.status === "missing"));
-  if (score >= 90 && !mistake) return tips.length ? "Very good" : "Well done, I found no mistake";
-  if (score >= 70) return "Good, nearly there";
+  const mistakes = extras.length + words.flatMap((word) => word.phones).filter((p) => p.status === "wrong" || p.status === "missing").length;
+  if (score >= 90 && !mistakes) return tips.length ? "Very good" : "Well done, I found no mistake";
+  if (score >= 70 && (mistakes < 3 || score >= 85)) return "Good, nearly there";
   if (score >= 45) return "Partly right";
   return "Listen and try again";
 }
 
 function render(result) {
-  $("score").textContent = `${result.score}% · ${verdict(result)}`;
+  $("score").textContent = result.too_long ? "No score this time" : `${result.score}% · ${verdict(result)}`;
 
   $("words").replaceChildren(...result.words.map((word) => {
     const box = element("div", "word");
@@ -333,7 +333,7 @@ function render(result) {
       tip.unsure ? UNSURE_NOTE : "");
     return item;
   }));
-  if (!lesson?.sounds && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too different from the phrase. Listen and try again."));
+  if (!lesson?.sounds && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too different from the phrase."));
   $("caution").textContent = "The app may not notice a mistake, so compare your recording with Listen as well."
     + (result.tips.length ? " It can also be wrong about a correct sound: even French speakers often get a tip." : "")
     + (result.tips.length && result.starts_in_speech ? CUT_NOTE : "");

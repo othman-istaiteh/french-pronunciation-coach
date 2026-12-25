@@ -434,6 +434,15 @@ def test_a_slow_computer_is_not_called_dead(page):
     expect(page.locator("#message.error")).to_contain_text("taking too long")
 
 
+def test_a_phrase_said_twice_gets_no_score(page):
+    tip = {"phone": "", "what": "I heard more than the phrase.", "advice": "Say it once.", "unsure": False}
+    answer = {"score": 50, "words": [], "extras": [], "tips": [tip], "too_long": True, "heard": "", "unchecked": []}
+    page.route("**/api/check*", lambda route: route.fulfill(status=200, json=answer))
+    record(page)
+    expect(page.locator("#score")).to_have_text("No score this time")
+    expect(page.locator("#tips")).to_contain_text("Say it once")
+
+
 def test_an_answer_without_a_result(page):
     page.route("**/api/check*", lambda route: route.fulfill(status=200, body="{}"))
     record(page)

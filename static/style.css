@@ -78,7 +78,6 @@ figure svg { width: 100%; max-width: 150px; }
 #lesson-result { font-weight: 600; }
 #actions { display: flex; flex-wrap: wrap; gap: 12px; }
 #actions button {
-  white-space: nowrap;
   flex: 1 1 auto;
   padding: 14px;
   font-weight: 600;
