@@ -547,6 +547,7 @@ def test_everyday_forms_are_not_corrected():
         ("Chais pas quoi faire", "ʒe pa kwa fɛʁ"),
         ("Chais pas quoi faire", "ʃsɛ pa kwa fɛʁ"),
         ("en juin", "ɑ̃ ʒwɛ̃"),
+        ("Mon cousin étudie", "mɔ̃kuzɛ̃letydi"),  # the recogniser fills the gap
     ]:
         assert assess(text, heard)["score"] == 100
     assert assess("Chais pas quoi faire", "sɛ pa kwa fɛʁ")["tips"][0]["unsure"]

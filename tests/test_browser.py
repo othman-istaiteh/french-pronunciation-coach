@@ -1107,8 +1107,8 @@ def test_advice_for_another_language_is_not_shown(page):
 
 def test_a_lesson_does_not_ask_to_type_an_accent(page, recogniser):
     open_lesson(page, "silent-letters", "say")
-    page.click("text=L'homme est grand")
-    recogniser.hears = unicodedata.normalize("NFD", "lɔme ɛ ɡʁɑ̃")
+    page.click("text=L'homme est petit")
+    recogniser.hears = "lɔme ɛ pəti"
     record(page, 0.5)
     expect(page.locator("#lesson-result")).to_contain_text("The “e” is silent.")
     expect(page.locator("#result")).not_to_contain_text("type the accent")
@@ -1299,6 +1299,7 @@ def test_every_situation_opens_on_a_small_screen(page):
         ("linking", "Il habite ici", "il abi isi", "start “ici” with it: “a-bi-ti-ci”"),
         ("days-months", "C'est aujourd'hui", "sɛtoʒuʁdi", "Say “dui” at the end."),
         ("days-months", "Il part en juillet", "il paʁ ɑ̃ ʒulje", "Start with the “u” of “tu”"),
+        ("verb-endings", "Vous allez manger", "vuzali mɑ̃ʒi", "The “-ez” sounds like “é”"),
         ("fast-french", "Chais pas quoi faire", "ʒə sɛ pa kwa fɛʁ", "That was the full form, and it is correct too."),
     ],
 )
@@ -1384,11 +1385,11 @@ def test_the_order_of_the_lessons(page, language):
     order = page.evaluate("inOrder().map(({ id }) => id)")
     hard = page.evaluate("(tongue) => lessons.filter((item) => isHardFor(item, tongue)).map(({ id }) => id)", language)
     assert sorted(order) == sorted(page.evaluate("lessons.map(({ id }) => id)"))
-    assert {"rhythm", "linking", "liaison", "no-liaison", "melody", "verb-endings"} <= set(order[:12])
+    assert {"an", "rhythm", "linking", "liaison", "no-liaison", "melody", "verb-endings"} <= set(order[:13])
     # A liaison is a special case of linking, and without the next lesson people link too much.
     assert order.index("linking") < order.index("liaison") == order.index("no-liaison") - 1
     assert order.index("nasal-or-not") > max(order.index("an"), order.index("on"))
-    assert set(hard) <= set(order[: 12 + len(hard)])
+    assert set(hard) <= set(order[: 13 + len(hard)])
 
 
 def melody_is(monkeypatch, *answers):
