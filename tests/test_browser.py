@@ -70,6 +70,8 @@ class FakeVoice:
 @pytest.fixture(scope="module")
 def address():
     """The real server, on any free port."""
+    import models  # noqa: F401  # slow, and otherwise the first check would wait for it
+
     patch = pytest.MonkeyPatch()
     patch.setattr(server.coach, "load", lambda: None)
     patch.setattr(server.coach, "state", "ready")
@@ -230,7 +232,7 @@ def test_a_lesson(page, recogniser):
 
     # Guess every pair right: the test looks at which one was really played.
     page.click("#next")
-    for left in (2, 1, 0):
+    for left in (3, 2, 1, 0):
         with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
             page.get_by_role("button", name="Play", exact=True).click()
         played = parse_qs(urlsplit(answer.value.url).query)["text"][0]
@@ -242,7 +244,7 @@ def test_a_lesson(page, recogniser):
         expect(another).to_have_count(1 if left else 0)
         if left:
             another.click()
-    expect(page.locator("#step")).to_contain_text("You got 3 of 3.")
+    expect(page.locator("#step")).to_contain_text("You got 4 of 4.")
     expect(page.locator("#step")).to_contain_text("A new star!")
     expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")
     expect(page.locator("#sign")).to_have_class(re.compile("lit"))
@@ -286,7 +288,7 @@ def test_a_lesson(page, recogniser):
     expect(page.locator("#next")).to_contain_text("Next lesson")
 
     page.click("header >> text=Lessons")
-    expect(page.locator("#total")).to_have_text("You have 3 of 112 stars.")
+    expect(page.locator("#total")).to_have_text("You have 3 of 132 stars.")
     expect(page.locator("#map .lit")).to_have_text(["e"])
     expect(page.locator("#continue")).to_contain_text("Silent letters")
 
@@ -321,8 +323,11 @@ def test_every_lesson_opens(page):
     titles = page.locator("#map a").evaluate_all("(all) => all.map((node) => node.children[1].textContent)")
     assert len(titles) == len(set(titles)) >= 30
     page.click("#continue")
-    for title in titles:
+    for number, title in enumerate(titles, 1):
         expect(page.locator("#lesson h1")).to_have_text(title)
+        if number % 20 == 0:
+            page.reload()  # Safari stops after 200 page changes in a few seconds
+            expect(page.locator("#lesson h1")).to_have_text(title)
         for step in page.locator("#steps a").all_inner_texts():
             expect(page.locator("#steps [aria-current]")).to_have_text(step)
             assert page.inner_text("#step").strip()
@@ -488,6 +493,37 @@ def test_the_listening_game(page):
     assert all(any(sorted(words) in map(sorted, lessons[name]) for words in missed) for name in links)
     page.get_by_role("button", name="Play again").click()
     expect(page.locator("#round .muted")).to_contain_text("1 of 10")
+
+
+@pytest.mark.parametrize(
+    ("lesson", "phrase", "heard", "tip"),
+    [
+        ("alphabet", "Ça s'écrit avec un J", "sa sekʁi avɛk œ̃ ʒe", "I heard “G”, but the phrase has “J”."),
+        (
+            "prices",
+            "Ça fait soixante-dix euros",
+            "sa fɛ swasɑ̃t øʁo",
+            "I heard “soixante”, but the phrase has “soixante-dix”.",
+        ),
+        ("no-liaison", "un restaurant italien", "œ̃ ʁɛstoʁɑ̃t italjɛ̃", "No star for this one yet."),
+    ],
+)
+def test_no_star_for_another_letter_or_number(page, recogniser, lesson, phrase, heard, tip):
+    open_lesson(page, lesson, "say")
+    page.get_by_role("button", name=phrase).click()
+    recogniser.hears = unicodedata.normalize("NFD", heard)
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text(tip)
+    expect(page.locator("#star")).to_be_hidden()
+    expect(page.locator("#stars")).to_have_attribute("aria-label", re.compile("^0 of"))
+
+
+def test_every_letter_can_be_heard(page):
+    open_lesson(page, "alphabet")
+    expect(page.locator(".alphabet button")).to_have_count(26)
+    with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
+        page.get_by_role("button", name="Y i grec").click()
+    assert parse_qs(urlsplit(answer.value.url).query)["text"] == ["la lettre Y"]
 
 
 def test_a_lesson_that_checks_the_whole_phrase(page, recogniser):
@@ -933,9 +969,11 @@ def test_stop_can_be_read_after_a_good_try(page, recogniser, colors):
     assert page.evaluate(CONTRAST, "record") >= 4.5
 
 
+@pytest.mark.parametrize("letters", ["", "0.08em"])  # some systems have wider ones
 @pytest.mark.parametrize("size", [(320, 568), (360, 640), (1280, 560)])
-def test_record_stays_on_the_screen_below_the_score(page, recogniser, size):
+def test_record_stays_on_the_screen_below_the_score(page, recogniser, size, letters):
     page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.evaluate("(space) => { document.body.style.letterSpacing = space; }", letters)
     open_lesson(page, "silent-letters", "say")
     recogniser.hears = "il ɛ tʁɔp taʁ"
     record(page, 0.5)
