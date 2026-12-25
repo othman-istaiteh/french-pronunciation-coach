@@ -70,6 +70,8 @@ class FakeVoice:
 @pytest.fixture(scope="module")
 def address():
     """The real server, on any free port."""
+    import models  # noqa: F401  # slow, and otherwise the first check would wait for it
+
     patch = pytest.MonkeyPatch()
     patch.setattr(server.coach, "load", lambda: None)
     patch.setattr(server.coach, "state", "ready")
@@ -321,8 +323,11 @@ def test_every_lesson_opens(page):
     titles = page.locator("#map a").evaluate_all("(all) => all.map((node) => node.children[1].textContent)")
     assert len(titles) == len(set(titles)) >= 30
     page.click("#continue")
-    for title in titles:
+    for number, title in enumerate(titles, 1):
         expect(page.locator("#lesson h1")).to_have_text(title)
+        if number % 20 == 0:
+            page.reload()  # Safari stops after 200 page changes in a few seconds
+            expect(page.locator("#lesson h1")).to_have_text(title)
         for step in page.locator("#steps a").all_inner_texts():
             expect(page.locator("#steps [aria-current]")).to_have_text(step)
             assert page.inner_text("#step").strip()
