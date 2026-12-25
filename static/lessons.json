@@ -401,7 +401,7 @@
       "“th” is just “t”: thé."
     ],
     "hard_for": ["English", "Spanish"],
-    "note": "The app cannot hear strong air after a consonant, so listen for it in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice.",
+    "note": "The app cannot hear strong air after a consonant, and it can miss a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice.",
     "extras": {
       "n": "",
       "m": "","d": "", "t": "", "i": "Stop on the consonant. There is no “i” after it.", "ʃ": "Say a clean “t” or “d”, with no “ch” or “j” after it.", "ʒ": "Say a clean “t” or “d”, with no “ch” or “j” after it."}
@@ -478,7 +478,7 @@
       "Before s or t, “b” sounds like “p”: absent, obtenir."
     ],
     "extras": {"n": "", "m": ""},
-    "note": "The app cannot hear strong air after a consonant, so listen for it in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice."
+    "note": "The app cannot hear strong air after a consonant, and it can miss a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice."
   },
   {
     "group": "Consonants",
@@ -500,7 +500,7 @@
       "“g” before a, o and u is like the “g” in “go”: gare. Before e and i, you need “gu”: guerre, guitare."
     ],
     "extras": {"n": "", "m": "", "ŋ": "", "ɲ": ""},
-    "note": "The app cannot hear strong air after a consonant, so listen for it in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice."
+    "note": "The app cannot hear strong air after a consonant, and it can miss a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice."
   },
   {
     "group": "Consonants",
