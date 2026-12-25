@@ -9,6 +9,7 @@ import os
 import re
 import threading
 import time
+import unicodedata
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -412,12 +413,23 @@ def test_a_late_answer_does_not_appear_on_another_page(page):
     expect(page.locator("#result")).to_be_hidden()
 
 
-def test_a_mistake_leads_to_its_lesson(page, recogniser):
-    page.fill("#text", "la rue")
-    recogniser.hears = "la ʁu"
+@pytest.mark.parametrize(
+    ("phrase", "heard", "lesson"),
+    [
+        ("la rue", "la ʁu", "u-ou"),
+        ("C'est beau", "sɛ bu", "o"),
+        ("une bonne idée", "yn bɔ̃ ide", "nasal-or-not"),
+        ("C'est petit", "sɛ pətʃi", "d-t"),
+        ("le jardin", "lə dʒaʁdɛ̃", "j-ch"),
+        ("la station", "la ɛstasjɔ̃", "clusters"),
+    ],
+)
+def test_a_mistake_leads_to_its_lesson(page, recogniser, phrase, heard, lesson):
+    page.fill("#text", phrase)
+    recogniser.hears = unicodedata.normalize("NFD", heard)
     record(page, 0.5)
     page.click("#practise a")
-    expect(page.locator("#lesson h1")).to_have_text("“u” and “ou”, as in tu and tout")
+    expect(page).to_have_url(re.compile(f"#/lesson/{lesson}/learn$"))
 
 
 def test_words_in_an_explanation_can_be_heard(page):

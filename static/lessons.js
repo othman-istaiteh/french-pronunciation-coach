@@ -331,9 +331,10 @@ const draw = {
   Learn() {
     const mouths = element("div", "mouths");
     mouths.append(...(lesson.mouths || []).map(([word, sound]) => mouth(word, sound)));
-    $("step").replaceChildren(...(lesson.mouths ? [mouths] : []), list(lesson.learn),
-      element("p", "muted", "Press an underlined word to hear it."));
-    if (!$("step").querySelector(".word-button")) $("step").lastChild.remove();
+    const rules = list(lesson.learn);
+    const canPress = lesson.mouths || rules.querySelector(".word-button");
+    $("step").replaceChildren(...(lesson.mouths ? [mouths] : []),
+      ...(canPress ? [element("p", "muted", "Press an underlined word to hear it.")] : []), rules);
   },
 
   Hear() {
@@ -427,14 +428,19 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
 }
 
 // The lesson that helps with a mistake.
-function lessonAbout({ what, advice }, phones) {
+function lessonAbout({ what, advice, phone: extra }, phones) {
   const at = phones.findIndex((mark) => mark.what === what);
   const { phone } = phones[at] || {};
   if (what.includes("the link between")) return byId("liaison");
   if (what.includes("the ending of")) return byId("verb-endings");
-  if (advice.includes("silent here")) return byId("silent-letters");
+  if (advice.includes("silent here") || advice.startsWith("The end of")) return byId("silent-letters");
+  if (advice.startsWith("Start with its first letter")) return byId("clusters");
+  if (advice.startsWith("Let the air flow")) return byId("j-ch");
   if (phone === "y" && phones[at + 1]?.phone === "i") return byId("ui");
   if (phone === "a" && phones[at - 1]?.phone === "w") return byId("oi");
+  if (/^[oɔaɛ]$/.test(phone) && phones[at].heard?.endsWith("\u0303")) return byId("nasal-or-not");
+  if (phone === "o" || phone === "ɔ") return byId("o");
+  if (at < 0 && ["ʃ", "ʒ"].includes(extra)) return byId("d-t");
   return lessons.find(({ id, sounds }) => id !== "liaison" && sounds && phone in sounds);
 }
 

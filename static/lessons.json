@@ -7,13 +7,13 @@
     "title": "The relaxed “e”, as in le",
     "hard_for": ["Arabic", "English", "Portuguese", "Spanish"],
     "learn": [
-      "To say “le”, start from “les” and round your lips a little. First say “les”, like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling. (“e”, “a”, “i”, “o” and “u” make vowels, the open sounds. The other letters make consonants.)",
-      "Keep your tongue where it is and round your lips a little. You are now saying “le”.",
+      "To say “le”, start from “les” and round your lips. First say “les”, like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling. (“e”, “a”, “i”, “o” and “u” make vowels, the open sounds. The other letters make consonants.)",
+      "Keep your tongue where it is and round your lips. You are now saying “le”.",
       "Make it short and light. This one sound shows if you mean one book, “le livre”, or more, “les livres”."
     ],
     "mouths": [["les", "e"], ["le", "ø"]],
     "pairs": [["le livre", "les livres"], ["je finis", "j'ai fini"], ["ce chat", "ces chats"]],
-    "sounds": {"ə": {"said": "e", "fix": "Keep the tongue of “les” and round your lips a little.", "also": "ɛ"}},
+    "sounds": {"ə": {"said": "e", "fix": "Keep the tongue of “les” and round your lips.", "also": "ɛ"}},
     "note": "The app may not notice “o”, “ou”, “é” or an English “uh” said instead of the relaxed “e”, so compare your recording with the French voice.",
     "say": ["le livre", "ce matin", "le petit frère", "Je te vois demain"],
     "remember": [
@@ -37,7 +37,7 @@
       "The mouth is almost closed, but a little more open than for “ee” in “see”.",
       "Do not let it change. In English, “ay” slides at the end. The French “é” does not."
     ],
-    "mouths": [["café", "e"], ["mère", "ɛ"]],
+    "mouths": [["pré", "e"], ["mère", "ɛ"]],
     "pairs": [["les prés", "les prix"], ["un pré", "un prêt"], ["été", "était"]],
     "real": [["pré", "prêt"]],
     "sounds": {
@@ -74,7 +74,7 @@
       "It is close to the “e” in English “bed”.",
       "Your tongue stays at the front and nothing slides."
     ],
-    "mouths": [["café", "e"], ["mère", "ɛ"]],
+    "mouths": [["pré", "e"], ["mère", "ɛ"]],
     "pairs": [["le père", "le pire"], ["la mère", "la mire"], ["elle mange", "il mange"], ["été", "était"]],
     "real": [["père", "pire"]],
     "sounds": {"ɛ": {"said": "i", "fix": "Open your mouth a little more, as in “bed”."}},
@@ -230,7 +230,7 @@
       "Let the air go through your mouth and your nose. To check, hold your nose closed: the sound should change.",
       "Stop before you reach an “n”. Your tongue must not touch the top of your mouth."
     ],
-    "mouths": [["blanc", "ɑ̃"], ["blond", "ɔ̃"]],
+    "mouths": [["banc", "ɑ̃"], ["bon", "ɔ̃"]],
     "pairs": [["il est blanc", "il est blond"], ["sans toi", "son toit"], ["sans sel", "son sel"]],
     "real": [["sang", "son"], ["banc", "bon"]],
     "sounds": {"ɑ̃": {"said": "ɔ̃", "fix": "Let the air go through your nose, and open your mouth more, with your lips relaxed."}},
@@ -304,7 +304,7 @@
     "topic": "Nasal or not",
     "group": "Nasal vowels",
     "title": "Nasal or not, as in Jean and Jeanne",
-    "hard_for": ["Arabic", "English", "German", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Portuguese", "Spanish"],
     "learn": [
       "In “Jean”, the vowel goes through the nose and there is no “n”.",
       "In “Jeanne”, the vowel is normal and you do say the “n”.",
@@ -366,8 +366,8 @@
     "group": "Consonants",
     "title": "Silent letters, as in petit",
     "learn": [
-      "Many letters at the end of a word are not said: petit, grand, trop, beaucoup.",
-      "Add an “e” and the letter comes back: petite, grande.",
+      "Many letters at the end of a word are not said, as in “petit”, “grand” and “trop”.",
+      "Add an “e” and the letter comes back: “petite”, “grande”.",
       "“h” is never said: l'hôtel, l'homme."
     ],
     "pairs": [["français", "française"], ["ouvert", "ouverte"], ["froid", "froide"]],
@@ -455,7 +455,7 @@
       "With an “e” after it, you say it: grande, petite.",
       "“th” is just “t”: thé."
     ],
-    "hard_for": ["Chinese", "English", "Spanish"],
+    "hard_for": ["Chinese", "English", "German", "Spanish"],
     "note": "The app cannot hear strong air after a consonant, and it may not notice a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because only your voice makes these sounds different.",
     "extras": {
       "n": "",
@@ -503,7 +503,7 @@
     "example": "poisson, poison",
     "group": "Consonants",
     "title": "“s” and “z”, as in poisson and poison",
-    "hard_for": ["German", "Spanish"],
+    "hard_for": ["Chinese", "German", "Spanish"],
     "learn": [
       "One “s” between two vowels is “z”, as in “maison”. “ss” is “s”, as in “tasse”. For “s”, say a long “sss”. Your throat does not buzz.",
       "For “z”, add your voice, as in “zoo”.",
@@ -527,7 +527,7 @@
     "example": "pain, bain",
     "group": "Consonants",
     "title": "“p” and “b”, as in pain and bain",
-    "hard_for": ["Arabic", "Chinese", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
     "learn": [
       "Close your lips for both.",
       "For “p”, your throat does not buzz, and no strong air comes out. A sheet of paper in front of your mouth should hardly move.",
@@ -550,7 +550,7 @@
     "example": "classe, glace",
     "group": "Consonants",
     "title": "“k” and “g”, as in classe and glace",
-    "hard_for": ["Arabic", "Chinese", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
     "learn": [
       "The back of your tongue touches the top of your mouth for both.",
       "For “k”, open without strong air.",
@@ -600,6 +600,7 @@
     "example": "elle, pomme, bonne",
     "group": "Consonants",
     "title": "“l”, “m” and “n”, as in elle, pomme and bonne",
+    "hard_for": ["English", "Portuguese"],
     "learn": [
       "For “l”, the tip of your tongue touches behind your top teeth, even at the end of a word. Do not say it like the “l” in “full”.",
       "For “m”, close your lips and say “mmm”.",
@@ -623,7 +624,7 @@
     "topic": "Two consonants",
     "group": "Consonants",
     "title": "Two consonants together, as in trois and propre",
-    "hard_for": ["Arabic", "Chinese", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "Portuguese", "Spanish"],
     "learn": [
       "Say the two consonants together, with no vowel between them: “trois”, not “te-rois”.",
       "Do not add a vowel at the start either: “station”, not “estation”.",
