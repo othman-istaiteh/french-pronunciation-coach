@@ -7,13 +7,14 @@
 // The situations in phrases.json are shown like the "Say" step of a lesson that checks the whole phrase.
 // "melody": true draws the line of the voice, without judging it.
 // "guess": false is for pairs that another word gives away, and "praise" is for what the app cannot judge.
+// "mixed" says which other word it is when these sounds are heard, and "fast" plays the pairs at normal speed.
 
 // Where to begin. The other lessons follow in the order of the file.
 const FIRST = {
-  "": ["relaxed-e", "silent-letters", "u-ou", "e-acute", "rhythm", "liaison"],
+  "": ["relaxed-e", "silent-letters", "u-ou", "an", "rhythm", "liaison"],
   Arabic: ["silent-letters", "u-ou", "p-b", "e-acute", "an", "rhythm"],
   Chinese: ["silent-letters", "p-b", "d-t", "j-ch", "r", "in"],
-  English: ["silent-letters", "relaxed-e", "u-ou", "e-acute", "r", "rhythm"],
+  English: ["silent-letters", "relaxed-e", "u-ou", "an", "r", "rhythm"],
   German: ["silent-letters", "j-ch", "s-z", "rhythm", "an", "liaison"],
   Portuguese: ["silent-letters", "relaxed-e", "u-ou", "r", "d-t", "in"],
   Spanish: ["silent-letters", "relaxed-e", "u-ou", "v-f", "s-z", "j-ch"],
@@ -75,6 +76,17 @@ function explain(tag, text) {
 function list(items) {
   const node = element("ul");
   node.append(...items.map((text) => explain("li", text)));
+  return node;
+}
+
+// Alone, a letter is too short to hear well.
+function alphabet() {
+  const node = element("div", "alphabet");
+  node.append(...Object.entries(lesson.letters).map(([letter, name]) => {
+    const key = button("", () => say(`la lettre ${letter}`, true), "sound");
+    key.append(element("span", "french", letter), " ", element("span", "meaning", name));
+    return key;
+  }));
   return node;
 }
 
@@ -374,7 +386,8 @@ const draw = {
     const rules = list(lesson.learn.filter(isForMe));
     const canPress = lesson.mouths || rules.querySelector(".word-button");
     $("step").replaceChildren(...(lesson.mouths ? [mouths] : []),
-      ...(canPress ? [element("p", "muted", "Press an underlined word to hear it.")] : []), rules);
+      ...(canPress ? [element("p", "muted", "Press an underlined word to hear it.")] : []), rules,
+      ...(lesson.letters ? [element("p", "", "Press a letter to hear it."), alphabet()] : []));
   },
 
   Hear() {
@@ -385,7 +398,7 @@ const draw = {
     });
     $("step").replaceChildren(
       element("p", "", "Press one word, then the other, and listen for the difference."),
-      ...rows(lesson.pairs, "sound", (word) => say(word, true)),
+      ...rows(lesson.pairs, "sound", (word) => say(word, !lesson.fast)),
       ...(lesson.real ? [element("p", "", "Now real people. Press a word again to hear someone else."), ...rows(lesson.real, "clip", realVoice)] : []));
   },
 
@@ -447,7 +460,13 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
     const perfect = !extras.length && phones.every(({ status }) => status === "good");
     // "chaud" for "cher" is another word, even when the rest of the phrase is right.
     const lost = words.some((word) => word.phones.filter(({ status }) => ["wrong", "missing"].includes(status)).length > word.phones.length / 2);
-    return [perfect && lesson.praise ? lesson.praise : "", score >= 70 && !tooLong && !extras.length && !lost];
+    for (const { text, phones: heard } of words) {
+      const other = lesson.mixed?.[text]?.[heard.map((phone) => phone.heard || "").join("").normalize("NFC")];
+      if (other) return [`I heard “${other}”, but the phrase has “${text}”. Listen to it, then record it again.`, false];
+    }
+    const well = score >= 70 && !tooLong && !extras.length && !lost;
+    if (!well && score >= 70 && !lesson.situation) return ["No star for this one yet. Listen to it, then record it again.", false];
+    return [perfect && lesson.praise ? lesson.praise : "", well];
   }
   const checked = phones.filter(({ phone }) => phone in lesson.sounds);
   const mistakes = checked.filter(({ status }) => status !== "good");

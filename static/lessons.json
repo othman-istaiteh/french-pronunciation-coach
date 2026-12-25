@@ -328,7 +328,7 @@
       "This often shows if it is a man or a woman, one person or more."
     ],
     "mouths": [["Jean", "ɑ̃"], ["Jeanne", "a"]],
-    "pairs": [["Jean", "Jeanne"], ["certain", "certaine"], ["il vient", "ils viennent"], ["un ami", "une amie"]],
+    "pairs": [["Jean", "Jeanne"], ["certain", "certaine"], ["il vient", "ils viennent"], ["américain", "américaine"]],
     "real": [["bon", "bonne"], ["vient", "viennent"]],
     "sounds": {
       "ɑ̃": {"said": "an", "fix": "Stop before your tongue touches the top of your mouth."},
@@ -771,17 +771,17 @@
       "“je”, “tu” and “il” belong to the verb after them, with no stop between: “je nage”.",
       "Keep every vowel clear, also in a short beat. The two “a” sounds of “banane” are the same."
     ],
-    "hard_for": ["Arabic", "English", "German", "Portuguese"],
+    "hard_for": ["Arabic", "English", "German", "Portuguese", "Spanish"],
     "praise": "The sounds are right. Now the rhythm, which I cannot check: play your recording and the French voice one after the other."
   },
   {
     "id": "long-words",
-    "sign": "restaurant",
+    "sign": "li·ber·té",
     "topic": "Long words",
     "group": "Rhythm and melody",
-    "title": "Long words, as in restaurant",
+    "title": "Long words, as in liberté",
     "learn": [
-      "Many long words look like English words, but the beats are different. “restaurant” has three equal beats: res-tau-rant.",
+      "Many long words look like English words, but the beats are different. “liberté” has three equal beats: li-ber-té. So has “restaurant”: res-tau-rant.",
       "Every beat has a clear vowel. English often turns a weak vowel into “uh”. French does not do this.",
       "Build a long word from its end: “té”, “si-té”, “ver-si-té”, “ni-ver-si-té”, “u-ni-ver-si-té”."
     ],
@@ -790,10 +790,10 @@
     "remember": [
       "“-té” ends in a clear “é” that does not slide: université, liberté.",
       "“-tion” is said “sion”, with the “on” of “bon”: information, natation.",
-      "“-ment” at the end of a noun or a word such as “rapidement” is said “man”, with the “an” of “blanc”: appartement, malheureusement.",
-      "“in”, “im”, “an” and “am” before a consonant go through the nose, also at the start of a long word: important, intelligent, ambulance."
+      "“-ment” at the end of a noun or a word such as “rapidement” is “m” plus the “an” of “blanc”, with no “n” or “t” at the end: appartement, malheureusement.",
+      "“in”, “im”, “an” and “am” before a consonant other than “n” or “m” go through the nose, also at the start of a long word: important, intelligent, ambulance. In immeuble and année they do not."
     ],
-    "hard_for": ["Arabic", "English", "German", "Portuguese"]
+    "hard_for": ["Arabic", "English", "German", "Portuguese", "Spanish"]
   },
   {
     "id": "melody",
@@ -802,8 +802,8 @@
     "group": "Rhythm and melody",
     "title": "Melody and questions, as in Tu viens ?",
     "learn": [
-      "In a normal sentence, the note of your voice falls at the end. Do not whisper the last syllable.",
-      "In a yes or no question, the note rises at the end: “Tu viens ?”.",
+      "In a normal sentence, your voice goes down at the end. Do not whisper the last syllable.",
+      "In a yes or no question, your voice goes up at the end: “Tu viens ?”.",
       "In a longer sentence, it usually goes up a little at the end of each group, and down only at the last one: “Je fais du ski (up) dans les Alpes (down).”",
       "A list works the same way: “du pain (up), du lait (up) et du fromage (down)”."
     ],
@@ -816,7 +816,7 @@
     "say": ["Tu viens ?", "Vous aimez le café ?", "Où est la gare ?", "Je prends du pain, du lait et du fromage"],
     "remember": [
       "In speech, the rising voice is often the only sign of a question: “Tu viens ?”.",
-      "Questions with a question word, such as “où” or “quand”, can fall or rise at the end. Both are common.",
+      "Questions with “est-ce que” or a question word, such as “où” or “quand”, can fall or rise at the end. Both are common.",
       "“est-ce que” starts a question and is said “ess-ke”. “qu'est-ce que” is said “kess-ke”. The “ke” has the “e” of “le”.",
       "Small words at the end of a sentence rise, because they ask for an answer: “C'est bon, hein ?”, “Tu viens, d'accord ?”.",
       "To show a strong feeling, make the first beat of a word stronger: “C'est FORmidable !”."
@@ -859,16 +859,17 @@
     "title": "No liaison, as in un café et une bière",
     "learn": [
       "Some last letters stay silent, even before a vowel. After “et”, never link: “un café et | une bière”.",
-      "After a noun that means only one, do not link: “un restaurant | italien”, “un client | important”.",
+      "After a name, or a word for one person or one thing, do not link: “Thomas | arrive”, “un restaurant | italien”, “un client | important”.",
       "Do not stop there either. Go straight from one vowel to the next."
     ],
     "note": "The app does not always notice a link that you added, so compare your recording with the French voice.",
+    "praise": "The sounds are right. I often miss a wrong link, so play your recording and listen: is there a “t” or a “z” between the words?",
     "say": ["un café et une bière", "un homme et une femme", "un restaurant italien", "un client important"],
     "remember": [
       "Never link after “et”, or before “onze”, “oui” and some words with “h”: les | onze, les | haricots.",
       "After a verb such as “est” or “sont”, after “pas” and after a plural noun, it is your choice. After “est” many people link: “c'est‿ici”. The other links sound more careful or formal: “des amis‿anglais”.",
       "Never link after a pronoun that follows its verb: Voulez-vous | un café ?",
-      "If you are not sure, do not link. People notice a wrong link more than a missing one."
+      "You must link “les amis” and “vous avez”. Elsewhere, if you are not sure, do not link. People notice a wrong link more than a missing one."
     ]
   },
   {
@@ -898,7 +899,7 @@
     "topic": "Linking a consonant",
     "group": "Putting it together",
     "title": "Linking a consonant, as in il a",
-    "hard_for": ["German"],
+    "hard_for": ["Arabic", "German"],
     "learn": [
       "When a word ends with a consonant you can hear, it moves to the next vowel.",
       "“il a” is said “i-la”, and “avec elle” is said “a-vè-kèl”.",
@@ -910,7 +911,7 @@
     "remember": [
       "The French name is “enchaînement”.",
       "It is not a liaison: here the consonant is always said, even when the word is alone.",
-      "Do not add a small stop before the vowel, as English and Arabic often do.",
+      "Do not add a small stop before the vowel, as German, Arabic and English often do.",
       "Two “l” sounds that meet become one long “l”: “il l'a dit” has a longer “l” than “il a dit”."
     ],
     "guess": false
@@ -1016,7 +1017,7 @@
       "An accent on “e” changes the sound: “é” as in “café”, “è” and “ê” as in “mère” and “forêt”.",
       "On “a”, “i” and “u” it usually does not: “ou” (or) and “où” (where) sound the same.",
       "Two dots mean that you say this vowel on its own. “mais” has one vowel, but “maïs” has two: “ma-iss”.",
-      "A few very common words are not said as they are written. “femme” is said “fam”, and “monsieur” is said “me-sieu”."
+      "A few very common words are not said as they are written. “femme” is said “fam”, and “monsieur” is said “meu-sieu”, with no “r”."
     ],
     "pairs": [["achète", "acheté"], ["répète", "répété"], ["espère", "espéré"]],
     "note": "The app may not hear every vowel of “maïs”, so compare your recording with the French voice.",
@@ -1024,7 +1025,7 @@
     "remember": [
       "“ç” is always “s”: garçon, français. “ô” is the “o” of “beau”: hôtel.",
       "“second” is said with a “g”, and “oignon” starts like “o”, without an “i” or a “w”.",
-      "“août” is said “out” or “ou”, with the “ou” of “vous”. The “m” of “automne” is silent.",
+      "“août” is said “oute” or “ou”, with the “ou” of “vous”. The “m” of “automne” is silent.",
       "“eu” is said “u” in “j'ai eu”. The “ai” of “nous faisons” is the “e” of “le”.",
       "“-emment” is said “aman”: évidemment. “pays” is said “pé-i”.",
       "On capital letters, people often leave the accent out: ECOLE is “école”."
@@ -1115,15 +1116,22 @@
   },
   {
     "id": "alphabet",
+    "letters": {"A": "a", "B": "bé", "C": "cé", "D": "dé", "E": "e", "F": "effe", "G": "jé", "H": "a-ch", "I": "i", "J": "ji", "K": "ka", "L": "elle", "M": "emme", "N": "enne", "O": "eau", "P": "pé", "Q": "ku", "R": "erre", "S": "esse", "T": "té", "U": "u", "V": "vé", "W": "double vé", "X": "iks", "Y": "i grec", "Z": "zède"},
+    "mixed": {
+      "J": {"ʒe": "G", "ʒɛ": "G", "i": "I"},
+      "K": {"ky": "Q", "kə": "Q", "se": "C", "sɛ": "C"},
+      "H": {"a": "A"},
+      "T": {"de": "D", "dɛ": "D", "pe": "P", "pɛ": "P"}
+    },
     "sign": "a · b · c",
     "topic": "The alphabet",
     "group": "Numbers and names",
     "title": "The alphabet, as in G and J",
     "learn": [
-      "“G” is said “jé” and “J” is said “ji”, with the soft “j” of “je”. For English speakers they seem to change places.",
+      "“G” is said “jé” and “J” is said “ji”, with the soft “j” of “je”. English does it the other way round.",
       "“E” is the “e” of “le”, “I” is the “i” of “vie”, and “U” is the “u” of “tu”.",
-      "“K” is “ka”, “Q” is “ku” with the “u” of “tu”, “H” is “ach”, “W” is “double vé” and “Y” is “i grec”.",
-      "For a double letter, say “deux”: “Anna” is “A, deux N, A”."
+      "“K” is “ka”, “Q” is “ku” with the “u” of “tu”, “H” is “a” plus the “ch” of “chat”, “W” is “double vé” and “Y” is “i grec”.",
+      "For a double letter, say “deux”: “Anna” is “A, deux N, A”. You can link “deux” and “N” with a “z”."
     ],
     "pairs": [
       ["la lettre G", "la lettre J"],
@@ -1131,10 +1139,10 @@
       ["la lettre K", "la lettre Q"],
       ["la lettre A", "la lettre R"]
     ],
-    "note": "The app often gets a single letter wrong, so here you say it in a sentence. To practise your own name, spell it aloud and check each letter with the French voice.",
-    "say": ["Ça s'écrit avec un J", "Ça s'écrit avec un K", "Ça s'écrit avec un H", "Ça s'écrit avec deux N"],
+    "note": "The app often gets a single letter wrong, so here you say it in a phrase. To practise your own name, type it in Check a phrase with commas, such as “S, A, R, A, H”.",
+    "say": ["Ça s'écrit avec un J", "Ça s'écrit avec un K", "la lettre H", "Ça s'écrit avec deux T"],
     "remember": [
-      "B, C, D, G, P, T and V end in “é”: bé, cé, dé. F, L, M, N, R and S start with “è”: effe, elle, emme.",
+      "B, C, D, G, P, T and V end in “é”: bé, cé, dé. F, L, M, N, R and S start with “è”: effe, elle, emme. “O” is “eau”, “X” is “iks” and “Z” is “zède”.",
       "“é” is “e accent aigu”, “è” is “e accent grave”, “ê” is “e accent circonflexe” and “ç” is “c cédille”.",
       "In an e-mail address, “@” is “arobase”, “.” is “point” and “-” is “tiret”.",
       "To ask how to write a word, say “Comment ça s'écrit ?”.",
@@ -1166,12 +1174,19 @@
   },
   {
     "id": "prices",
+    "mixed": {
+      "vingt": {"sɑ̃": "cent", "sɑ̃t": "cent", "sɛ̃": "cinq"},
+      "soixante-dix": {"swasɑ̃t": "soixante", "swasɑ̃": "soixante", "swasɑ̃tsiz": "soixante-six", "swasɑ̃tsis": "soixante-six"},
+      "quatorze": {"katʁ": "quatre", "kat": "quatre"},
+      "trente": {"tʁɛz": "treize"},
+      "huit": {"sɛt": "sept"}
+    },
     "sign": "12 €",
     "topic": "Prices and times",
     "group": "Numbers and names",
     "title": "Prices and times, as in douze euros",
     "learn": [
-      "“euros” starts with a vowel, so many numbers link to it: “deux euros” has a “z”, and “vingt euros” and “cent euros” have a “t”.",
+      "“euros” starts with the “eu” of “deux”, not with “you”, so many numbers link to it: “deux euros” has a “z”, and “vingt euros” and “cent euros” have a “t”.",
       "“heures” does the same: “trois heures” has a “z”. 14:30 is “quatorze heures trente”.",
       "From 70 to 99, French adds and multiplies. 75 is “soixante-quinze” (60 and 15), 80 is “quatre-vingts” (4 times 20) and 95 is “quatre-vingt-quinze”.",
       "Listen to the end of the number: 62 is “soixante-deux”, but 72 is “soixante-douze”."
@@ -1194,7 +1209,7 @@
       "In everyday speech people also say “deux heures et demie” (2:30), “et quart” (15 minutes after) and “moins le quart” (15 minutes before).",
       "People say phone numbers in twos: 06 12 30 is “zéro six, douze, trente”.",
       "For a date, only the first day is special: “le premier mai”, but “le deux mai”.",
-      "In Belgium and Switzerland, 70 is “septante” and 90 is “nonante”."
+      "“neuf euros” keeps its “f”, but “neuf heures” has a “v”. “quatre-vingts euros” links with a “z”, not with a “t”."
     ]
   },
   {
@@ -1208,14 +1223,14 @@
       "“-ing” ends as in English: parking, camping. But “shampoing” is said “chan-poin”, with two nasal vowels.",
       "Names of cities follow their own rules. The “s” of “Paris” is silent, but you say it in “Reims”, which sounds like “rinss”, with the “in” of “vin”."
     ],
-    "note": "The app cannot check most borrowed words, such as “parking”, so compare your recording with the French voice.",
+    "note": "The app does not notice “ks” said in “Bruxelles” or a missing “ng” in “parking”, so compare your recording with the French voice.",
     "say": ["Je viens de Paris", "Je vais à Bruxelles", "Je regarde un film", "Je cherche le parking"],
     "remember": [
       "“x” is said “ss” in Bruxelles, and “tz” is said “ss” in Metz. “Caen” sounds like “quand”.",
       "“w” is “v” in wagon, but as in English in week-end and sandwich. “wifi” is said “oui-fi”.",
       "“mail” sounds like “mêle”, and “jean” like the English word. “pull” has the “u” of “tu”.",
-      "“le foot” is the ball game, and “le football” is not American football.",
-      "First names follow the normal rules: the “s” of Thomas and Nicolas is silent, and Michel has the “ch” of “chat”."
+      "“foot” has the “ou” of “vous”.",
+      "Most first names follow the normal rules: the “s” of Thomas and Nicolas is silent, but you say it in Agnès and Inès. Michel has the “ch” of “chat”."
     ]
   },
   {
@@ -1241,13 +1256,14 @@
   },
   {
     "id": "fast-french",
+    "fast": true,
     "sign": "chais pas",
     "topic": "Fast French",
     "group": "Everyday French",
     "title": "Fast French, as in chais pas",
     "learn": [
       "In fast speech, “je sais pas” becomes “chais pas”. The “e” disappears, and “j” sounds like “ch” before the “s”.",
-      "In the same way, “je suis” becomes “chuis”.",
+      "In the same way, “je suis” becomes “chuis” and “tu as” becomes “t'as”.",
       "“il” often loses its “l” before a consonant: “i' vient demain”.",
       "Learn this to understand people. You can always use the full forms yourself."
     ],
