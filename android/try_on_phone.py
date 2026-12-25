@@ -56,7 +56,7 @@ def install(apk):
     subprocess.run(["adb", "uninstall", APP], capture_output=True)
     adb("install", apk)
     adb("shell", "pm", "grant", APP, "android.permission.RECORD_AUDIO")
-    adb("logcat", "-c")
+    subprocess.run(["adb", "logcat", "-c"], capture_output=True)  # some emulators refuse it
     adb("forward", f"tcp:{PORT}", f"tcp:{PORT}")
 
 
@@ -174,7 +174,10 @@ def main():
         print("\n".join(line for line in memory.splitlines() if "TOTAL" in line))
     except BaseException:
         picture("failed")
-        print(adb("logcat", "-d", "-t", "400", "*:I"))
+        print(
+            adb("logcat", "-d", "*:S", "python.stdout:V", "python.stderr:V", "Coach:V", "AndroidRuntime:E", "DEBUG:V")
+        )
+        print("Everything else:", adb("logcat", "-d", "-t", "200", "*:W"), sep="\n")
         raise
 
 
