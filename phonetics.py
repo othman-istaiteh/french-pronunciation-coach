@@ -551,7 +551,13 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         said_e = pairs[number + 1 : number + 2] and pairs[number + 1][0] == "ə" and pairs[number + 1][1]
         if (want, got) == ("ʒ", "ʃ") and not said_e and _loses_its_voice(words, word):
             status = "good"
-        mark = {"phone": want, "heard": got, "status": status, "unsure": want in UNSURE, "name": _is_name(words, word)}
+        mark = {
+            "phone": want,
+            "heard": got,
+            "status": status,
+            "unsure": want in UNSURE and (want, got) != ("y", "u"),
+            "name": _is_name(words, word),
+        }
         marks.append(mark if status == "good" else mark | _explain(words, word, i, got))
 
     foreign = [_plain(word) for word in words if is_foreign(word)]
@@ -581,6 +587,7 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
         (loud, quiet): "Start your voice before the sound. You should feel your throat buzz."
         for quiet, loud in _BUZZ.items()
     },
+    ("v", "w"): "Put your top teeth on your bottom lip. Do not round your lips.",
     ("v", "b"): "Put your top teeth on your bottom lip and let the air pass. Your lips must not close.",
     ("b", "v"): "Close both lips fully, then open them. Your teeth do not touch your lip.",
     ("u", "y"): "Your lips are right. Pull your tongue back.",
@@ -749,7 +756,7 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     phones, text = words[word]["phones"], _plain(words[word])
     phone, special, first = phones[i], None, False
     heard = heard if heard in TIPS else SAME.get(heard, heard)  # the recogniser sometimes writes ɑ or ʊ
-    if heard and (heard not in TIPS or _is_vowel(heard) != _is_vowel(phone) and heard not in "nm"):
+    if heard and (heard not in TIPS or _is_vowel(heard) != _is_vowel(phone) and heard not in "nmw"):
         heard = None  # a vowel for a consonant only means that the sound was not recognised
     place = f"In “{text}”"
     what = f"{place} I did not hear {_sound(phone, text)}."
@@ -785,6 +792,11 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         following = _plain(words[word + 1])
         what = f"I did not hear the link between “{text}” and “{following}”."
         special = f"The “h” is never said. Start “{following}” with the “n”."
+    elif (phone, heard) == ("z", "s") and _link(words, word, i) == "optional":
+        what = f"I heard “s” at the end of “{text}”. This letter is usually silent."
+        special = f"If you link it to “{_plain(words[word + 1])}”, say “z”."
+    elif _BUZZ.get(heard) == phone and i == len(phones) - 1:
+        special = "Keep your voice on until the end of the sound. You should feel your throat buzz."
     elif not heard and _link(words, word, i):
         following = _plain(words[word + 1])
         what = f"I did not hear the link between “{text}” and “{following}”."
@@ -954,6 +966,12 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
     return {"what": what, "advice": advice}
 
 
+def _is_a_small_e(problem: dict) -> bool:
+    """ "dé" for "de" is a mistake, but another word is worth more. Not in "le", which would become "les"."""
+    small = problem["phone"] == "ə" and problem.get("heard") in ("e", "ɛ")
+    return small and not problem["what"].lower().startswith("in “le”")
+
+
 def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
     """The one thing to work on first: a clear mistake before a near miss, then the one made most often."""
     problems = [m for m in marks if m["status"] not in ("good", "")] + [
@@ -970,6 +988,7 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
             p.get("name", False),  # espeak often guesses how a name is said
             {p["phone"], p.get("heard")} != {"y", "u"},  # native speakers hardly ever get this one
             p["status"] == "close",
+            _is_a_small_e(p),
             p["advice"] == _LEAVE_IT_OUT,
             -often[p["advice"]],
             p["unsure"],

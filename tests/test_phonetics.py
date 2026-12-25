@@ -51,7 +51,7 @@ def test_wrong_vowel_is_marked_and_explained():
     result = check("tu", "tu")  # said "tout"
     assert result["score"] == 50
     sound = result["words"][0]["phones"][1]
-    assert (sound["heard"], sound["status"], sound["unsure"]) == ("u", "wrong", True)
+    assert (sound["heard"], sound["status"], sound["unsure"]) == ("u", "wrong", False)
     assert result["tips"][0]["what"] == "In “tu” I heard “ou” as in “vous”. It should be “u”."
     assert "small circle" in result["tips"][0]["advice"]
 
@@ -100,6 +100,11 @@ def test_wrong_vowel_is_marked_and_explained():
         ("le livre", "lylivʁ", "“u” as in “tu”. It should be “e”", "open your mouth a little more"),
         ("C'est cher", "sɛtʃɛʁ", "“t” before the “ch” of “cher”", "Let the air flow"),
         ("Il y a du pain", "jadypɛ̃", "I did not hear “il”", "many people say “y a”"),
+        ("Je vais à l'école", "ʒəvɛsalekɔl", "“s” at the end of “vais”", "say “z”"),
+        ("la vache", "lawaʃ", "“v”", "Do not round your lips"),
+        ("Il est malade", "ilɛmalat", "“malade”", "until the end"),
+        ("Prenez deux comprimés", "pʁenedekɔ̃pʁime", "“deux”", "round your lips"),
+        ("contente de te voir", "kɔ̃tɑ̃tdeteɡwaʁ", "“voir”", ""),
         ("Tu as faim", "tafɛ̃", "the “u” of “tu”", "many people say “t'as”"),
         ("un homme", "œ̃hɔm", "link between “un” and “homme”", "The “h” is never said"),
         ("des fleurs", "deflur", "“eu” as in “fleur”", "Move your tongue forward"),
