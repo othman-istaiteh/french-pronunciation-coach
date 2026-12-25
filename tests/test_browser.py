@@ -625,9 +625,10 @@ def test_real_people_say_the_words(page):
     for _ in range(4):
         with page.expect_response(lambda response: "/voices/" in response.url) as answer:
             word.click()
-        assert answer.value.ok
+        assert answer.value.status in (200, 304)  # Firefox asks again for a file it has: "not modified"
         heard.append(answer.value.url.rsplit("/", 1)[1])
         expect(word).to_be_enabled()
+        expect(page.locator("#message")).to_be_empty()
     assert sorted(heard) == ["vent-1.mp3", "vent-1.mp3", "vent-2.mp3", "vent-2.mp3"]
 
     open_lesson(page, "an", "guess")
