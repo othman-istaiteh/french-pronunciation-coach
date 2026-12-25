@@ -540,7 +540,7 @@
     },
     "note": "The app may not notice a “w” said instead of “v”, so compare your recording with the French voice. Do not whisper, because only your voice makes these sounds different.",
     "extras": {"i": "Stop on the consonant. There is no “i” after it."},
-    "say": ["la vache", "Je vais bien", "Il faut venir", "Deux verres de vin"],
+    "say": ["la voiture", "Je vais bien", "Elle va finir", "Deux verres de vin"],
     "remember": [
       "“v” is never said like “b”.",
       "“f” and “ph” are both “f”: fille, photo.",
@@ -760,7 +760,7 @@
       "v": "There is no “v” in “ui”. Slide straight from “u” into “i”, in one beat.",
       "e": "Leave out this “é”. It is not said here."
     },
-    "say": ["ta cuisine", "C'est lui", "Il fait nuit", "J'habite en Suisse"],
+    "say": ["ta cuisine", "C'est lui", "Il est minuit", "J'habite en Suisse"],
     "remember": [
       "It is written “ui”: huit, cuisine, depuis.",
       "After “q”, and between “g” and “e” or “i”, the “u” is usually silent: qui, guitare. In juin, it slides into the vowel of “vin”. In Belgium, many people say “ui” with a “w”, but this app asks for the “u”.",
