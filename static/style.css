@@ -122,7 +122,7 @@ figcaption span { display: block; font-size: .9rem; }
 
 /* Recording and results */
 #actions { display: flex; flex-wrap: wrap; gap: 12px; }
-@media (min-height: 400px) { /* Record stays on the screen */
+@media (min-height: 400px) and (min-width: 20em) { /* Record stays on the screen, but not with very large text */
   html { scroll-padding-block: 84px; }
   #actions { position: sticky; top: 0; bottom: 0; z-index: 1; margin-block: -8px; padding-block: 8px; background: var(--card); }
 }

@@ -190,7 +190,8 @@ function drawHome() {
   const unfinished = [...order.slice(order.indexOf(last) + 1), ...order].find((item) => starsOf(item).includes(false));
   const next = goOn ? last : unfinished || (last && following(last)) || order[0];
   const steps = stepsOf(next);
-  let at = goOn ? steps.indexOf(progress.last.step) : 0;
+  const begun = starsOf(next).includes(true) && starsOf(next).includes(false);
+  let at = goOn ? steps.indexOf(progress.last.step) : begun ? steps.indexOf(hasGuess(next) ? "Guess" : "Say") : 0;
   if (steps[at] === "Guess" && progress.lessons[next.id]?.guess) at += 1; // that step is done
   if (steps[at] === "Say" && next.say.every((text) => saidWell(next, text))) at += 1;
   $("continue").textContent = `${!last && !count(all) ? "Start" : starsOf(next).includes(false) || goOn ? "Continue" : "Practise again"}: ${next.title}`;
@@ -442,6 +443,8 @@ function lessonAbout({ what, advice, phone: extra }, phones) {
   if (phone === "a" && phones[at - 1]?.phone === "w") return byId("oi");
   if (/^[oɔaɛ]$/.test(phone) && phones[at].heard?.endsWith("\u0303")) return byId("nasal-or-not");
   if (phone === "o" || phone === "ɔ") return byId("o");
+  if (phone === "n") return byId("l-m-n");
+  if (at < 0 && extra === "h") return byId("h");
   if (at < 0 && ["ʃ", "ʒ"].includes(extra)) return byId("d-t");
   return lessons.find(({ id, sounds }) => id !== "liaison" && sounds && phone in sounds);
 }

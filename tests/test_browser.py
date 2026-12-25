@@ -424,6 +424,7 @@ def test_a_late_answer_does_not_appear_on_another_page(page):
         ("C'est petit", "sɛ pətʃi", "d-t"),
         ("le jardin", "lə dʒaʁdɛ̃", "j-ch"),
         ("la station", "la ɛstasjɔ̃", "clusters"),
+        ("C'est normal", "sɛ lɔʁmal", "l-m-n"),
         ("Il faut partir", "fo paʁtiʁ", "dropped-sounds"),
     ],
 )
@@ -979,6 +980,14 @@ def test_continue_skips_all_that_is_done(page):
     assert offered("Say", said=everything) == "#/lesson/relaxed-e/remember"
     assert offered("Say", said=everything[:1], guess=True) == "#/lesson/relaxed-e/say"
     assert "relaxed-e" not in offered("Learn", said=everything, guess=True)
+    others = {name: {"guess": True, "said": said} for name, said in phrases.items()}
+    others["ui"] = {"said": phrases["ui"]}  # only one star is left
+    page.evaluate(
+        "(lessons) => localStorage.setItem('progress', JSON.stringify({ last: { id: 'r', step: 'Remember' }, lessons }))",
+        others,
+    )
+    page.reload()
+    expect(page.locator("#continue")).to_have_attribute("href", "#/lesson/ui/guess")
 
 
 def test_the_last_page_of_a_lesson(page):
