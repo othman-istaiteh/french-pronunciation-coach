@@ -271,7 +271,7 @@ async function check(recording) {
   answeredAt = performance.now();
   renderLesson(result);
   $("spoken").textContent = ["score", "lesson-result", "star", "tips", "practise", "melody-text"]
-    .filter((id) => $(id).checkVisibility()).flatMap((id) => (id === "tips" ? [...$(id).children] : [$(id)]))
+    .filter((id) => $(id).getClientRects().length).flatMap((id) => (id === "tips" ? [...$(id).children] : [$(id)]))
     .map((node) => node.textContent).join(". ");
   if (lesson) $("next").scrollIntoView({ block: "nearest" });
   const fits = $("result").offsetHeight < innerHeight - 170; // Record keeps 84 pixels above or below

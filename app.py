@@ -2,6 +2,7 @@
 
 import io
 import logging
+import mimetypes
 import os
 import re
 import socket
@@ -33,6 +34,10 @@ MAX_SECONDS = 30
 SILENCE = 0.0005  # the recogniser copes with very quiet speech, so only reject a dead microphone
 ENOUGH_FOR_A_LINE = 45  # score: below it, the words cannot be found in the recording
 STATIC = Path(__file__).parent / "static"
+
+# Some Windows programs register .js as plain text, and the browser would then refuse to run it.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 
 log = logging.getLogger("uvicorn.error")
 

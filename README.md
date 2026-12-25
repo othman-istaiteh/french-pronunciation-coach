@@ -14,7 +14,7 @@ The app is free for private and other non-commercial use. The speech recogniser 
 
 ## Run it
 
-You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14 or newer.
+You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14.5 or newer with an up-to-date browser.
 
 First get the code. On GitHub, press **Code**, then **Download ZIP**, and unpack the file (on Windows, right-click it and choose **Extract All**). Then open a terminal in the folder that contains `app.py` (Windows may show it as `app`), because the commands below are typed there:
 

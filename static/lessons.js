@@ -9,7 +9,7 @@
 // "guess": false is for pairs that another word gives away, and "praise" is for what the app cannot judge.
 // "mixed" says which other word it is when these sounds are heard, and "fast" plays the pairs at normal speed.
 
-// Where to begin. The other lessons follow in the order of the file.
+// Where to begin. Then come SECOND, the lessons that are hard for this first language, and the others in the order of the file.
 const FIRST = {
   "": ["relaxed-e", "silent-letters", "u-ou", "an", "rhythm", "liaison"],
   Arabic: ["silent-letters", "u-ou", "p-b", "e-acute", "an", "rhythm"],
@@ -19,6 +19,7 @@ const FIRST = {
   Portuguese: ["silent-letters", "relaxed-e", "u-ou", "r", "d-t", "in"],
   Spanish: ["silent-letters", "relaxed-e", "u-ou", "v-f", "s-z", "j-ch"],
 };
+const SECOND = ["rhythm", "liaison", "melody"]; // they matter in every phrase
 const SPEAKERS = 2; // recordings of each word in "real"
 const GAME_ROUNDS = 10;
 const FIRST_RULES = 3; // the others are folded away
@@ -155,7 +156,8 @@ function drawNewStar(node, stars, text = "") {
 
 const byId = (id) => lessons.find((item) => item.id === id);
 const firstLessons = () => FIRST[$("tongue").value].map(byId);
-const inOrder = () => [...new Set([...firstLessons(), ...lessons])];
+const isHardFor = (item, tongue) => Boolean(item.hard_for?.includes(tongue));
+const inOrder = () => [...new Set([...firstLessons(), ...SECOND.map(byId), ...lessons.filter((item) => isHardFor(item, $("tongue").value)), ...lessons])];
 const following = (item) => inOrder()[inOrder().indexOf(item) + 1];
 const address = (item, name = "Learn") => `#/lesson/${item.id}/${name.toLowerCase()}`;
 
@@ -167,7 +169,7 @@ function drawPlate(node, item) {
 function drawHome() {
   const tongue = $("tongue").value;
   const first = firstLessons();
-  const isHard = (item) => !first.includes(item) && item.hard_for?.includes(tongue);
+  const isHard = (item) => !first.includes(item) && isHardFor(item, tongue);
   const hardText = `also often hard for ${tongue} speakers`;
   $("key").textContent = hardText;
   $("key").hidden = !lessons.some(isHard);
@@ -351,8 +353,8 @@ function drawNext() {
   const next = !lesson.situation && steps[steps.indexOf(step) + 1];
   const nextSituation = situations[situations.indexOf(lesson) + 1];
   const at = lesson.say.indexOf(lessonPhrase);
-  const others = lesson.situation ? [...lesson.say.slice(at + 1), ...lesson.say.slice(0, at)] : lesson.say;
-  const unsaid = step === "Say" && (good || lesson.situation) && others.find((text) => !saidWell(lesson, text));
+  const others = lesson.situation ? [...lesson.say.slice(at + 1), ...lesson.say.slice(0, at)] : good ? lesson.say : lesson.say.slice(at + 1);
+  const unsaid = step === "Say" && (lesson.situation || !$("result").hidden) && others.find((text) => !saidWell(lesson, text));
   const go = (text, action) => {
     $("next").textContent = text;
     $("next").onclick = (event) => { if (event.detail < 2) action(); }; // a double click would skip a step
@@ -558,6 +560,11 @@ function renderLesson(result) {
   if (!lesson) return;
   let text;
   [text, good] = judge(result);
+  const { learner, french } = result.melody || {};
+  if (text === lesson.praise && lessonPhrase.endsWith("?") && learner?.end === "down" && french.end === "up") {
+    $("score").textContent = "The sounds are right";
+    text = "Now the melody. This question goes up at the end, and your voice went down. Listen, then try it once more.";
+  }
   if (text && !good && result.starts_in_speech) text += CUT_NOTE;
   $("lesson-result").textContent = text;
   $("lesson-result").hidden = !text;

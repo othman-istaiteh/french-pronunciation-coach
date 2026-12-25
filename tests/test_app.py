@@ -1,4 +1,6 @@
 import io
+import subprocess
+import sys
 import time
 import wave
 from concurrent.futures import ThreadPoolExecutor
@@ -247,6 +249,18 @@ def test_there_is_no_line_when_the_voice_cannot_be_measured(name):
 @pytest.mark.parametrize("sounds", ["", "ty", "tyvj"])
 def test_there_is_no_line_when_a_word_or_the_last_vowel_was_not_heard(sounds):
     assert melody.measure(TU_VIENS, hum(RISE), Listener(sounds=sounds)) is None
+
+
+def test_scripts_start_even_when_windows_calls_them_plain_text():
+    code = """
+import mimetypes
+mimetypes.add_type("text/plain", ".js")
+import app
+from fastapi.testclient import TestClient
+print(TestClient(app.app, base_url="http://localhost").get("/app.js").headers["content-type"])
+"""
+    done = subprocess.run([sys.executable, "-c", code], cwd=server.STATIC.parent, capture_output=True, text=True)
+    assert done.stdout.startswith("text/javascript"), done.stderr
 
 
 def as_wav(audio, rate=server.SAMPLE_RATE):
