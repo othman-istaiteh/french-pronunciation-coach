@@ -13,6 +13,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
@@ -182,6 +183,13 @@ public class MainActivity extends Activity {
             } catch (ActivityNotFoundException nothingToOpenItWith) {
                 Log.w("Coach", "No browser");
             }
+            return true;
+        }
+
+        /** Android took the memory of the page. Without this, the whole app would end too. */
+        @Override
+        public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+            recreate();
             return true;
         }
     }

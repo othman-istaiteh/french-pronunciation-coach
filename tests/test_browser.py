@@ -405,6 +405,34 @@ def test_a_recording_ends_when_the_learner_leaves_the_phone_app(phone):
     expect(phone.locator("#result")).to_be_hidden()
 
 
+def test_nothing_starts_after_the_learner_left_the_phone_app(phone):
+    phone.click("header >> text=Check a phrase")
+    phone.fill("#text", PHRASE)
+    phone.evaluate("""() => {
+        Object.defineProperty(document, "hidden", { value: true, configurable: true });
+        window.played = 0;
+        HTMLMediaElement.prototype.play = async () => { window.played += 1; };
+    }""")
+    phone.click("#listen")
+    expect(phone.locator("#listen")).to_be_enabled()
+    assert phone.evaluate("window.played") == 0
+    phone.click("#record")
+    expect(phone.locator("#message")).to_contain_text("The recording stopped because you left the app")
+    expect(phone.locator("#record")).to_have_text("Record")
+
+
+def test_the_credits_and_the_licences(phone):
+    phone.click("text=Credits and licences")
+    expect(phone.locator("h1")).to_have_text("Credits and licences")
+    expect(phone.locator("main")).to_contain_text("Cnam-LMSSC")
+    assert phone.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    phone.click("text=GNU General Public License, version 3")
+    expect(phone.locator("body")).to_contain_text("GNU GENERAL PUBLIC LICENSE")
+    phone.go_back()
+    phone.click("text=Back to the lessons")
+    expect(phone.locator("#map a").first).to_be_visible()
+
+
 def test_a_blocked_microphone_on_a_phone(phone):
     phone.click("header >> text=Check a phrase")
     phone.fill("#text", PHRASE)

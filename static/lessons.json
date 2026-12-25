@@ -37,7 +37,7 @@
     "example": "café",
     "group": "Vowels",
     "title": "“é”, as in café",
-    "hard_for": ["Arabic", "English", "Portuguese"],
+    "hard_for": ["Arabic", "Chinese", "English", "Portuguese"],
     "learn": [
       "Smile a little and do not move your lips.",
       "The mouth is almost closed, but a little more open than for “ee” in “see”.",
@@ -168,7 +168,7 @@
     "example": "beau, porte",
     "group": "Vowels",
     "title": "“o”, as in beau and porte",
-    "hard_for": ["Arabic", "English"],
+    "hard_for": ["Arabic", "Chinese", "English", "Spanish"],
     "learn": [
       "For “beau”, push your lips forward into a small circle, a little more open than for “ou”, and do not move them.",
       "In English, “oh” slides into “oo”. The French one does not move.",
@@ -302,7 +302,8 @@
     "learn": [
       "“in” is “è” said through your nose, with no “n”. Say “è” like the “e” in “bed”, with your lips slightly spread.",
       "Let the air go through your nose as well.",
-      "Do not finish with an “n”."
+      "Do not finish with an “n”.",
+      "If you speak Portuguese, “vin” does not have the vowel of “vim”. Say the “é” of “café” as in Portuguese, but through your nose."
     ],
     "mouths": [["v[in]", "ɛ̃"], ["v[en]t", "ɑ̃"]],
     "pairs": [["le bain", "le banc"], ["éteindre", "étendre"]],
@@ -422,7 +423,7 @@
       "n": "Stop before your tongue or lips close.",
       "m": "Stop before your tongue or lips close."
     },
-    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Portuguese", "Spanish"],
     "note": "The app may not notice a small “n” after a nasal vowel, and “in” and “an” mixed up, so compare your recording with the French voice."
   },
   {
@@ -439,7 +440,7 @@
       "If you speak Arabic, use a light غ and not ر.",
       "If you speak Spanish, start from the “j” of “jota” and add your voice. If your “j” is soft, like an English “h”, start from “k” instead.",
       "If you speak Chinese, start from the “h” of “hē” and add your voice. Do not use the “r” of pinyin.",
-      "If you speak Portuguese, use the strong “rr” of “carro” everywhere, never the “r” of “caro”.",
+      "If you speak Portuguese, start from the “rr” of “carro” and add your voice, never from the “r” of “caro”. If your “rr” is soft, like an English “h”, or rolled with the tip of your tongue, start from “k” instead and let the air pass.",
       "If you speak German, use the “r” of “rot” everywhere, also at the end of a word. “mer” does not end in “a”."
     ],
     "mouths": [["[r]oi", "ʁ"], ["[c]lasse", "k"]],
@@ -566,8 +567,9 @@
       "One “s” between two vowels is “z”, as in “maison”. “ss” is “s”, as in “tasse”. For “s”, say a long “sss”. Your throat does not buzz.",
       "For “z”, add your voice, as in “zoo”.",
       "It changes the meaning: “poisson” is fish, “poison” is poison.",
-      "If you speak German, “s” at the start of a word is never like the “s” of “Salat”, and “z” is never “ts”.",
-      "If you speak Chinese, “z” is never “ts” or “dz”. Say a long “sss”, then add your voice."
+      "If you speak German, “s” at the start of a word is like the “ß” of “Straße”, with no buzz, and “z” is never “ts”.",
+      "If you speak Chinese, “z” is never “ts” or “dz”. Say a long “sss”, then add your voice.",
+      "If you speak Spanish, the “s” of “maison” is not the “s” of “casa”. Your throat must buzz."
     ],
     "mouths": [["poi[ss]on", "s"], ["poi[s]on", "z"], ["[ch]ant", "ʃ"]],
     "pairs": [["le poisson", "le poison"], ["ils sont", "ils ont"], ["le dessert", "le désert"]],
@@ -594,7 +596,8 @@
       "For “p”, your throat does not buzz, and no strong air comes out. A sheet of paper in front of your mouth should hardly move.",
       "For “b”, your throat buzzes just before your lips open. No air goes through your nose, or it becomes “mb”.",
       "Between two vowels, as in “la bouche”, still close your lips fully for “b”.",
-      "If you speak Chinese, the French “p” is like “b” in pinyin. For the French “b”, your throat must buzz, which it does not do in pinyin."
+      "If you speak Chinese, the French “p” is like “b” in pinyin. For the French “b”, your throat must buzz, which it does not do in pinyin.",
+      "If you speak Arabic, whisper ب to find “p”, then use your voice only for the vowel after it."
     ],
     "mouths": [["[p]ain", "p"], ["[b]ain", "b"]],
     "pairs": [["le pain", "le bain"], ["la poule", "la boule"], ["la pierre", "la bière"]],
@@ -640,7 +643,7 @@
     "example": "montagne",
     "group": "Consonants",
     "title": "“gn”, as in montagne",
-    "hard_for": ["Arabic", "German"],
+    "hard_for": ["Arabic", "English", "German"],
     "learn": [
       "Press the middle of your tongue against the top of your mouth and let your voice out through your nose.",
       "Let go into the next vowel, or without a vowel at the end of a word, as in “montagne”. It is like the “ny” in “canyon”.",
@@ -669,11 +672,13 @@
     "example": "elle, pomme, bonne",
     "group": "Consonants",
     "title": "“l”, “m” and “n”, as in elle, pomme and bonne",
-    "hard_for": ["English", "Portuguese"],
+    "hard_for": ["Chinese", "English", "Portuguese", "Spanish"],
     "learn": [
       "For “l”, the tip of your tongue touches behind your top teeth, even at the end of a word. Do not say it like the “l” in “full”.",
       "For “m”, close your lips and say “mmm”.",
-      "For “n”, touch behind your top teeth and say “nnn”. When a word ends with the sound “m” or “n”, as in “pomme” and “bonne”, say it clearly. The “n” of “bon” is not said."
+      "For “n”, touch behind your top teeth and say “nnn”. When a word ends with the sound “m” or “n”, as in “pomme” and “bonne”, say it clearly. The “n” of “bon” is not said.",
+      "If you speak Portuguese, the “l” of “animal” is not the “l” of “Brasil”. Touch behind your top teeth with the tip of your tongue.",
+      "If you speak Chinese, close your lips at the end of “pomme”, and touch behind your top teeth at the end of “elle”."
     ],
     "mouths": [["e[ll]e", "l"], ["po[mm]e", "m"], ["bo[nn]e", "n"]],
     "pairs": [["le lit", "le nid"], ["la motte", "la note"], ["le mien", "le lien"]],
@@ -884,7 +889,7 @@
     "topic": "Linking a consonant",
     "group": "Putting it together",
     "title": "Linking a consonant, as in il aime",
-    "hard_for": ["Arabic", "English", "German"],
+    "hard_for": ["Arabic", "Chinese", "English", "German"],
     "learn": [
       "When a word ends with a consonant you can hear, it moves to the next vowel and starts a new beat.",
       "“il aime” is said “i-lème”, with the “i” of “vie”. “une amie” is said “u-na-mie”, with the “u” of “tu”, and “avec elle” is said “a-vè-kèl”.",
@@ -967,7 +972,7 @@
     "topic": "The silent “h”",
     "group": "Putting it together",
     "title": "The silent “h”, as in hôtel and haricot",
-    "hard_for": ["German"],
+    "hard_for": ["English", "German"],
     "learn": [
       "The French “h” is never said. Start directly with the vowel.",
       "Most words link as if the “h” were not there: “l'hôtel”, “les hôtels” with a “z”.",
@@ -988,7 +993,7 @@
     "topic": "Joining two vowels",
     "group": "Putting it together",
     "title": "Joining two vowels, as in tu as",
-    "hard_for": ["German"],
+    "hard_for": ["Arabic", "Chinese", "English", "German"],
     "learn": [
       "When one word ends with a vowel sound and the next starts with one, say both without a pause. A silent “e” does not count.",
       "Your voice goes on without stopping: “tu as”, “à Orléans”.",

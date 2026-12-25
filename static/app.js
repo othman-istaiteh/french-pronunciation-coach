@@ -4,6 +4,7 @@ const MAX_SECONDS = 29; // the server accepts 30
 const PATIENCE = 60000; // milliseconds to wait for an answer
 const MAX_MARKS = 25; // as on the server
 const ON_PHONE = navigator.userAgent.includes("; wv)"); // inside the Android app, not in a browser
+const away = () => ON_PHONE && document.hidden; // another app is in front
 
 let ready = false;
 let status = ["", false]; // what the server says about the models: message, is it an error
@@ -148,7 +149,7 @@ const play = (path) => run("", async () => {
   const here = place;
   const hint = setTimeout(() => { if (here === place) show("Preparing the voice…"); }, 1000); // a screen reader would talk over it
   const blob = await api(path, "blob").finally(() => clearTimeout(hint));
-  if (here !== place) return;
+  if (here !== place || away()) return;
   URL.revokeObjectURL(voice.src);
   voice.src = URL.createObjectURL(blob);
   await voice.play().catch(() => { throw new Error("The voice did not play. Please try again."); });
@@ -178,6 +179,7 @@ $("record").onclick = (event) => {
 };
 
 const MICROPHONE_BUSY = "The microphone does not start. Close other programs that may use it, such as a video call, then press Record again.";
+const LEFT = "The recording stopped because you left the app. Press Record again.";
 const NO_ANSWER = "The microphone was not allowed in time. Press Record again, and allow it when you are asked.";
 
 async function askForMicrophone() {
@@ -216,12 +218,13 @@ async function startRecording() {
     if (error.name === "NotFoundError") throw new Error("No microphone was found. Connect one, then press Record again.");
     if (["NotReadableError", "AbortError"].includes(error.name)) throw new Error(MICROPHONE_BUSY);
     if (error.message === NO_ANSWER) throw error;
-    throw new Error(ON_PHONE ? "The microphone is blocked. Open the settings of your phone, then Apps, French Pronunciation Coach and Permissions, and allow the microphone. Then press Record again."
+    throw new Error(ON_PHONE ? "The microphone is blocked. Open the settings of your phone, then Apps, French Coach and Permissions, and allow the microphone. Then press Record again."
       : "The microphone is blocked. Allow it in your browser and system settings, then try again.");
   }
-  if (here !== place) {
+  if (here !== place || away()) {
     stream.getTracks().forEach((track) => track.stop());
-    return;
+    if (here !== place) return;
+    throw new Error(LEFT);
   }
   quiet(); // the old recording may have been started while waiting
   microphone = stream.getAudioTracks()[0].label || "your microphone";
@@ -277,7 +280,7 @@ if (ON_PHONE) document.addEventListener("visibilitychange", () => {
   quiet();
   if (!recorder) return;
   leave();
-  show("The recording stopped because you left the app. Press Record again.");
+  show(LEFT);
   refresh();
 });
 
