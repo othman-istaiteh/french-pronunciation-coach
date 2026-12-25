@@ -53,7 +53,7 @@ def make_recogniser(target: Path) -> None:
     """The full recogniser with its numbers saved in 8 bits instead of 32: a third of the size.
 
     It still calculates with 32 bits. Calculating with 8 bits too would be faster, but it hears other sounds
-    in one real sentence out of four, and marks more correct sounds.
+    in three real sentences out of ten, and marks more correct sounds.
     """
     import onnx
     import torch
