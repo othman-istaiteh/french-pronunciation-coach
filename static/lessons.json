@@ -73,7 +73,7 @@
     "remember": [
       "It is written “è” or “ê”: mère, tête.",
       "“ai” and “ei” often sound the same: aime, neige. But “j'ai” is usually said with “é”, and in faisait and nous faisons “ai” is the relaxed “e” of le.",
-      "“e” before two consonants is also said “è”, most of the time: elle, terre, merci, cette. But not in dessus, dessous and ressembler (relaxed “e”), in “femme”, said “fam”, or before “n” or “m” and a different consonant: vent, temps, trente (said through the nose, see “an”).",
+      "“e” before two consonants is also said “è”, most of the time: elle, terre, merci, cette. But not in dessus, dessous and ressembler (relaxed “e”), in “femme”, said “fam”, in “-emment”, said “aman” (récemment), or before “n” or “m” and a different consonant: vent, temps, trente (said through the nose, see “an”).",
       "“e” before a final consonant that you hear, and “-et” at the end of a word, sound like this too: avec, mer, billet. The lesson “Silent letters” says which ones you hear. Before “ch”, or a group such as “cr”, “vr”, “tr” or “pl”, “e” is usually relaxed: recherche, secret, devrais, retrouver, replacer.",
       "“est” (is) is said “è”. “et” (and) is said “é”. In the south of France, many people say “é” for both."
     ],
@@ -356,8 +356,7 @@
     "remember": [
       "“r” and “rr” sound the same: Paris, arriver.",
       "It is said at the end of most words that do not end in “-er”: jour, noir, pour.",
-      "It is silent at the end of “-er” verbs, such as parler, and of many longer words in “-er”, such as premier and boulanger. It is also silent in monsieur. But you say it in mer, cher, hier, vers, fier, hiver, enfer and super.",
-      "After p, t, k or f the “r” has less voice, and that is normal: très, propre."
+      "It is silent at the end of “-er” verbs, such as parler, and of many longer words in “-er”, such as premier and boulanger. It is also silent in monsieur. But you say it in mer, cher, hier, vers, fier, hiver, enfer and super."
     ],
     "praise": "I heard an “r” in the right place. I cannot tell a French one from an English one, so play your recording and Listen one after the other."
   },
@@ -474,7 +473,6 @@
     "say": ["Le pain est bon", "Le bus est parti", "la bouche", "Il part à Paris"],
     "remember": [
       "A final “p” is usually silent: trop, beaucoup. It is also silent in compter, temps and sept.",
-      "“ph” is “f”: photo.",
       "Before s or t, “b” sounds like “p”: absent, obtenir."
     ],
     "extras": {"n": "", "m": ""},
@@ -641,7 +639,7 @@
       "“s”, “x” and “z” become “z”: les amis, deux ans, chez eux.",
       "“n” is said “n”, and un, mon, on and en are still said through the nose: un ami. But bon ami sounds like bonne amie. The “r” of premier is said too: le premier étage. “t” and “d” are both said “t”: c'est ici, un grand homme.",
       "Always link un, les, des, mes or an adjective to the noun: les amis, un grand homme. Link nous, vous, ils or elles to the verb: vous avez. Link on and en to the next word: on a, en avion.",
-      "Also after short words such as très, sans and dans: très utile. After est, suis, pas or a plural noun it is your choice, and more formal: c'est ici.",
+      "Also after short words such as très, sans and dans: très utile. “quand” links with a “t” before il, elle and on: quand il pleut. After est, suis, pas or a plural noun it is your choice, and more formal: c'est ici.",
       "Never link after “et”, after a singular noun, or after a pronoun that follows its verb in a question: un client important, voulez-vous un café ? Some fixed phrases always link: peut-être, comment allez-vous, de temps en temps."
     ],
     "note": "The app often misses a link that you left out or added, so compare your recording with Listen as well."
@@ -658,7 +656,6 @@
     "say": ["l'histoire", "un homme et une femme", "Les hôtels sont grands", "en haut de la tour"],
     "remember": [
       "Common words that block the link: haricot, héros, haut, huit, honte, hasard, Hollande. So do onze, oui and yaourt. In dix-huit and vingt-huit, “huit” still links.",
-      "“héros” blocks the link, but “héroïne” does not: l'héroïne.",
       "Dictionaries mark these words, often with * or ' .",
       "“ch” and “ph” are different: chat, photo."
     ],
@@ -712,7 +709,7 @@
     "remember": [
       "A rule for je, me, te, se, le, la, de, ne and que before a vowel, or before most words with “h”: j'ai, l'hôtel. But le haricot, le onze, and after a verb with a hyphen: donne-le à Marie.",
       "“si” only does it before il and ils: s'il vous plaît.",
-      "Everyday only: t'as, t'es, y a, and “i' fait” for “il fait”. Understand them, but do not write them in formal texts.",
+      "Everyday only: t'as, t'es, y a, and “i' fait” for “il fait”. Understand them. In an exam, at work or in formal writing, use the full forms and keep “ne”.",
       "“ce” does it before “est” and “était”: c'est, c'était. Before a noun that starts with a vowel sound, it becomes “cet” or “cette”: cet ami, cette idée. But ce livre."
     ],
     "note": "The app can miss a sound that should be dropped, such as “je ai” for “j'ai”, so compare your recording with Listen as well."
@@ -741,7 +738,8 @@
     "learn": [
       "Give every syllable, that is every beat, about the same length and force. English makes some long and makes the others short.",
       "Only the last syllable of a group is a little longer: “je NAGE”, but “je nage à la MER”.",
-      "In a normal sentence, your voice goes lower at the end. In a yes or no question, it goes higher."
+      "In a normal sentence, your voice goes lower at the end. In a yes or no question, it goes higher.",
+      "In a longer sentence, it usually goes up a little at the end of each group, and down only at the last one: “Je fais du ski (up) dans les Alpes (down).”"
     ],
     "pairs": [
       ["Tu viens.", "Tu viens ?"],
