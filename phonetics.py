@@ -537,7 +537,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
                 status = "good"  # ma fille travaille: the recogniser often loses this y
         if want == "ŋ" and got == "n":
             status = "good"  # the recogniser hardly knows this sound
-        if want == "l" and got is None and following and not _is_vowel(following):
+        if want == "l" and got is None and following and (not _is_vowel(following) or _next_word(words, word) == "y"):
             if _letters(words[word]["text"]) in ("il", "ils", "qu'il", "qu'ils", "s'il"):
                 status = "good"  # i' fait froid
         if got is None and _drops_its_end(words, word, i):
@@ -637,6 +637,10 @@ def _is_nasal(phone: str) -> bool:
     return phone.endswith("\u0303")
 
 
+def _next_word(words: list[dict], word: int) -> str:
+    return _letters(words[word + 1]["text"]) if word + 1 < len(words) else ""
+
+
 def _drops_its_end(words: list[dict], word: int, i: int) -> bool:
     """Whether this is the "r" or "l" of "autre jour" or "table ronde", which people often leave out."""
     phones = words[word]["phones"]
@@ -667,6 +671,8 @@ def _link(words: list[dict], word: int, i: int) -> str | None:
         return "must" if text in ("un", "mon", "ton", "son", "on", "en", "aucun") else "optional"
     if text in ("beaucoup", "trop") and phones[i] == "p":
         return "optional"
+    if phones[i] == "z" and following in ("euro", "euros"):
+        return "optional"  # the recogniser often misses this one
     if text in ("deux", "trois", "six", "dix") and following in _NOT_COUNTED:
         return "optional"  # le deux avril, j'en veux deux encore
     if not (phones[i] == "z" and text.endswith(("s", "x", "z")) or phones[i] == "t" and text.endswith(("t", "d"))):
@@ -785,6 +791,14 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         special = f"Say them together, with no pause: “{_letter(phone)}” starts the second word."
     elif not heard and i == len(phones) - 1 and i > 1 and not _is_vowel(phone) and not _letters(text).endswith("ent"):
         what = f"I did not hear {_sound(phone, text)} at the end of “{text}”."
+    elif not heard and phone in "il" and _letters(text) in ("il", "ils") and _next_word(words, word) == "y":
+        what = "I did not hear “il”."
+        special = "In everyday speech many people say “y a”, but this phrase has “il y a”."
+    elif not heard and phone == "y" and text.lower() == "tu" and _STARTS_WITH_VOWEL.match(_next_word(words, word)):
+        what = "I did not hear the “u” of “tu”."
+        special = (
+            f"In everyday speech many people say “t'{_next_word(words, word)}”, but this phrase has the full form."
+        )
     elif not heard and phone == "n" and i == 0 and re.match(r"(ne$|n'(?!importe|est-ce))", _letters(text)):
         what = "I did not hear “ne”."
         special = "In everyday speech many people leave it out, but it is part of this phrase."
