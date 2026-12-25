@@ -10,11 +10,11 @@
 
 // Where to begin. The other lessons follow in the order of the file.
 const FIRST = {
-  "": ["relaxed-e", "silent-letters", "u-ou", "an", "rhythm", "liaison"],
+  "": ["relaxed-e", "silent-letters", "u-ou", "an", "rhythm", "linking"],
   Arabic: ["silent-letters", "u-ou", "p-b", "e-acute", "an", "rhythm"],
   Chinese: ["silent-letters", "p-b", "d-t", "j-ch", "r", "in"],
   English: ["silent-letters", "relaxed-e", "u-ou", "an", "r", "rhythm"],
-  German: ["silent-letters", "j-ch", "s-z", "rhythm", "an", "liaison"],
+  German: ["silent-letters", "j-ch", "s-z", "rhythm", "an", "linking"],
   Portuguese: ["silent-letters", "relaxed-e", "u-ou", "r", "d-t", "in"],
   Spanish: ["silent-letters", "relaxed-e", "u-ou", "v-f", "s-z", "j-ch"],
 };

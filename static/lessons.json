@@ -824,6 +824,34 @@
     "praise": "The sounds are right. Now the melody, which I cannot check: play your recording and the French voice one after the other."
   },
   {
+    "id": "linking",
+    "sign": "il‿aime",
+    "topic": "Linking a consonant",
+    "group": "Putting it together",
+    "title": "Linking a consonant, as in il aime",
+    "hard_for": ["Arabic", "German"],
+    "learn": [
+      "When a word ends with a consonant you can hear, it moves to the next vowel and starts a new beat.",
+      "“il aime” is said “i-lème”, “une amie” is said “u-na-mie”, and “avec elle” is said “a-vè-kèl”.",
+      "So a word can seem to start with a sound that it does not have. This is why it is hard to hear where one French word ends and the next one starts."
+    ],
+    "pairs": [
+      ["il ouvre", "il couvre"],
+      ["il entre", "il rentre"],
+      ["une heure", "une sœur"],
+      ["elle aime", "elle m'aime"],
+      ["quel âge", "quelle page"]
+    ],
+    "note": "The app cannot hear a small pause between words, or a small “e” that you add there, so listen for it in your own recording.",
+    "say": ["avec elle", "pour une amie", "Il habite ici", "Il parle avec elle"],
+    "remember": [
+      "Here you always say the consonant, even when the word is alone: il, une, avec. In a liaison, a silent letter comes back before a vowel and then moves in the same way: les amis.",
+      "Do not add a small stop before the vowel, as German, Arabic and English often do.",
+      "Two “l” sounds that meet become one long “l”: “il l'a dit” has a longer “l” than “il a dit”.",
+      "The French name is “enchaînement”."
+    ]
+  },
+  {
     "id": "liaison",
     "sign": "les‿amis",
     "topic": "Liaison",
@@ -832,7 +860,7 @@
     "learn": [
       "You say some silent final letters when the next word starts with the sound of a, e, i, o or u: “les amis” is said “lé-zami”.",
       "Alone, “les” has no “s” sound. Before “amis” it gets a “z”.",
-      "The sound belongs to the next word. There is no pause before it."
+      "The sound moves to the next word, like the “l” of “il aime”. There is no pause before it."
     ],
     "pairs": [["ils ont", "ils sont"], ["ils aiment", "ils s'aiment"], ["nous avons", "nous savons"]],
     "sounds": {
@@ -891,29 +919,6 @@
       "“ch” and “ph” are different: chat, photo."
     ],
     "note": "The app cannot hear an “h” that you say aloud, and it may not notice a link that you left out or added. Compare your recording with the French voice."
-  },
-  {
-    "id": "linking",
-    "sign": "il‿a",
-    "topic": "Linking a consonant",
-    "group": "Putting it together",
-    "title": "Linking a consonant, as in il a",
-    "hard_for": ["Arabic", "German"],
-    "learn": [
-      "When a word ends with a consonant you can hear, it moves to the next vowel.",
-      "“il a” is said “i-la”, and “avec elle” is said “a-vè-kèl”.",
-      "This is why it is hard to hear where one French word ends and the next one starts."
-    ],
-    "pairs": [["il ouvre", "il couvre"], ["une heure", "une peur"], ["elle aime", "elle m'aime"]],
-    "note": "The app cannot hear a small pause between words, or a small “e” that you add there, so listen for it in your own recording.",
-    "say": ["avec elle", "pour une amie", "avec un ami", "Il parle avec elle"],
-    "remember": [
-      "The French name is “enchaînement”.",
-      "It is not a liaison: here the consonant is always said, even when the word is alone.",
-      "Do not add a small stop before the vowel, as German, Arabic and English often do.",
-      "Two “l” sounds that meet become one long “l”: “il l'a dit” has a longer “l” than “il a dit”."
-    ],
-    "guess": false
   },
   {
     "id": "joining-vowels",
