@@ -48,7 +48,10 @@ TIPS = {
     "e": ("é in “été”", "Smile a little and do not move your lips. It must not become “ay”."),
     "ɛ": ("è in “mère”", "Like the “e” in English “bed”, with the mouth a bit more open than for é."),
     "i": ("i in “lit”", "Like “ee” in “see”, but shorter and with the lips spread."),
-    "o": ("eau in “beau”", "Round your lips tightly and do not move them. It must not become “oh-oo”."),
+    "o": (
+        "eau in “beau”",
+        "Round your lips, a little more open than for “ou”, and do not move them. It must not become “oh-oo”.",
+    ),
     "ɔ": ("o in “porte”", "Say “eau” as in “beau”, then open your lips a little more. Keep it short."),
     "u": ("ou in “vous”", "Like “oo” in “food”, with the lips pushed forward and the tongue pulled back."),
     "y": ("u in “tu”", "Say “ee”, do not move your tongue, and push your lips into a small circle."),
@@ -147,7 +150,8 @@ _RESPELL = [
     (r"\b(?P<word>ananas)\b", ["ananas", "ananasse"]),
     (r"\b(?P<word>mœurs)\b", ["mœurse", "mœurs"]),
     (r"\b(?:un|le|du|au|ce|mon|ton|son|de|en) (?P<word>but)\b", ["bute", "bu"]),
-    (r"\b(?P<word>tous)(?= (?:deux|trois|quatre)\b)", ["tou"]),
+    (r"\bobt(?P<word>e)(?=n(?:ir|u))", ["eu", "e"]),
+    (r"\b(?P<word>tous)(?= (?:ceux|deux|trois|quatre)\b)", ["tou"]),
     (r"\b(?:v[ao]\w*|p[eo]u\w+|d[oe][iv]\w+|faut|pour|de|sans) (?:le|les) (?P<word>poster)\b", ["poster", "postère"]),
     (r"\b(?:un|le|du|au|ce|mon|ton|son|des|les|mes) (?P<word>poster)(?=s?\b)", ["postère"]),
     (r"(?P<word>\b(?-i:M)\.)(?= \w)", ["monsieur"]),
@@ -256,7 +260,8 @@ _RESPELL = [
         ["plusse", "plus"],
     ),  # j'en veux plus
     (r"\b(?P<word>plus)(?= ou moins\b)", ["pluze", "plus"]),
-    (r"\b(?P<word>plus)(?= (?:que\b|qu'|de\b|d'|des\b))", ["plus", "plusse"]),  # plus de pain
+    (r"\b(?P<word>plus)(?= (?:que\b|qu'))", ["plusse", "plus"]),  # il travaille plus que moi
+    (r"\b(?P<word>plus)(?= (?:de\b|d'|des\b))", ["plus", "plusse"]),  # plus de pain
     (rf"\b(?:[ldmtsc]es|nos|vos|leurs|{_NUMBER}) (?P<word>fils)\b", ["fisse", "fils"]),  # sons, or threads
     (r"\b(?P<word>fils)\b", ["fisse"]),
     (rf"\bquatre-(?P<word>vingt-cinq)(?= {_CONSONANT})", ["vin-cinq", "vin-cin", "vinte-cinq"]),
@@ -292,7 +297,10 @@ _RESPELL = [
     ),
     (rf"\b(?P<word>vilain)(?= {_LINKED})", ["vilaine", "vilain"]),
     (rf"\b(?P<word>divin)(?= {_LINKED})", ["divine", "divin"]),
-    (r"^(?P<word>bon)(?= (?:appétit|anniversaire|après-midi)\b)", ["bonne", "bon"]),
+    (
+        rf"(?:^|[,;:.!?] |\b(?:et|souhaite|alors) )(?P<word>bon)(?= (?!(?:ils?|elles?|on|allez|écoute\w*)\b){_LINKED})",
+        ["bonne", "bon"],
+    ),
     (rf"\ben (?P<word>plein)(?= {_LINKED})", ["pleine", "plein"]),
     (rf"\b(?P<word>ancien)(?= {_LINKED})", ["ancienne", "ancien"]),
     (rf"\b(?:le|un|au|du|mon|ton|son|notre|votre|leur|ce) (?P<word>prochain)(?= {_LINKED})", ["prochaine", "prochain"]),

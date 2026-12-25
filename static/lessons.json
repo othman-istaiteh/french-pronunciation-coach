@@ -166,7 +166,7 @@
     "pairs": [["le lit", "le lait"], ["le nid", "le nez"], ["assis", "assez"]],
     "real": [["assis", "assez"], ["nid", "nez"]],
     "sounds": {"i": {"said": "e", "fix": "Smile more and raise the middle of your tongue, not the tip."}},
-    "extras": {"a": "Only one clean “i”, with nothing before it.", "ɛ": "Only one clean “i”, with nothing before it.", "e": "Leave out this “é”. It is not said here."},
+    "extras": {"a": "Leave out this “a”. It is not said here.", "ɛ": "Leave out this “è”. It is not said here.", "e": "Leave out this “é”. It is not said here."},
     "note": "The app cannot tell a relaxed “i”, as in “sit”, from the French one, so compare your recording with Listen as well.",
     "say": ["la vie", "C'est petit", "Il part samedi", "un taxi"],
     "remember": [
@@ -833,7 +833,7 @@
     ],
     "pairs": [["cent", "quand"], ["les gens", "les gants"], ["la place", "la plaque"]],
     "sounds": {
-      "s": {"said": "k", "fix": "Here “c” is said “s”, as in “sac”."},
+      "s": {"said": "k", "fix": "Here “c” or “ç” is said “s”, as in “merci”."},
       "k": {"said": "s", "fix": "Here “c” is said “k”, as in “café”."},
       "ʒ": {"said": "ɡ", "fix": "Here “g” is said like the “j” of “je”."},
       "ɡ": {"said": "ʒ", "fix": "Here “g” is said as in “gare”."}
@@ -849,9 +849,9 @@
     "extras": {
       "t": "",
       "d": "",
-      "e": "Leave it out. The “e” of “pigeon” and “mange” is silent.",
-      "ɛ": "Leave it out. The “e” of “pigeon” and “mange” is silent.",
-      "j": "Leave it out. The “e” of “pigeon” and “mange” is silent."
+      "e": "Leave it out. The “e” is silent here, as in “pigeon” and “mange”.",
+      "ɛ": "Leave it out. The “e” is silent here, as in “pigeon” and “mange”.",
+      "j": "Leave it out. The “e” is silent here, as in “pigeon” and “mange”."
     }
   },
   {
