@@ -278,6 +278,12 @@ def test_a_check_can_come_with_both_lines_and_the_score_is_the_same(ask):
     assert with_lines == ask(FALL)  # nobody else gets the lines
 
 
+def test_the_result_comes_even_when_the_melody_fails(ask, monkeypatch):
+    monkeypatch.setattr(melody, "measure", lambda *_: 1 / 0)
+    result = ask(RISE, lines=True)
+    assert result["score"] == 100 and "melody" not in result
+
+
 def test_no_lines_for_a_phrase_said_twice_or_another_one(ask):
     assert ask(RISE, "tyvjɛ\u0303" * 2, lines=True)["too_long"]
     assert "melody" not in ask(RISE, "tyvjɛ\u0303" * 2, lines=True)

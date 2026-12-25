@@ -201,7 +201,10 @@ def assess(text: str, audio: np.ndarray, lines: bool = False) -> dict:
 
     result = phonetics.assess(text, heard) | {"starts_in_speech": speech_at_edges(audio)[0]}
     if lines and result["score"] >= ENOUGH_FOR_A_LINE and not result["too_long"]:
-        result["melody"] = compare_melody(text, result["words"], audio)
+        try:
+            result["melody"] = compare_melody(text, result["words"], audio)
+        except Exception:  # the result matters more than the drawing
+            log.exception("The melody could not be measured")
     return result
 
 

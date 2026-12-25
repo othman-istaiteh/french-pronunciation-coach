@@ -805,7 +805,7 @@
       "In a normal sentence, your voice goes down at the end. Do not whisper the last syllable.",
       "In a yes or no question, your voice goes up at the end: “Tu viens ?”.",
       "In a longer sentence, it usually goes up a little at the end of each group, and down only at the last one: “Je fais du ski (up) dans les Alpes (down).”",
-      "A list works the same way: “du pain (up), du lait (up) et du fromage (down)”."
+      "A list works the same way: “un café (up), un jus (up) et une eau (down)”."
     ],
     "pairs": [
       ["Tu viens.", "Tu viens ?"],
@@ -813,7 +813,7 @@
       ["Vous aimez le café.", "Vous aimez le café ?"]
     ],
     "note": "The app checks the sounds but does not judge the melody. If it can measure your voice, it draws a line of it above the line of the French voice, so that you can compare them.",
-    "say": ["Tu viens ?", "Vous aimez le café ?", "Où est la gare ?", "Je prends du pain, du lait et du fromage"],
+    "say": ["Tu viens ?", "Vous aimez le café ?", "Où est la gare ?", "Je prends un café, un jus et une eau"],
     "remember": [
       "In speech, the rising voice is often the only sign of a question: “Tu viens ?”.",
       "Questions with “est-ce que” or a question word, such as “où” or “quand”, can fall or rise at the end. Both are common.",
