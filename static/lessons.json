@@ -11,7 +11,7 @@
     "mouths": [["le", "round"], ["les", "spread"]],
     "pairs": [["le livre", "les livres"], ["je finis", "j'ai fini"], ["ce chat", "ces chats"]],
     "sounds": {"ə": {"said": "e", "fix": "Keep the tongue of “les” and round your lips a little.", "also": "ɛ"}},
-    "note": "The app can miss “ou”, “é” or an English “uh” said instead of the relaxed “e”, so compare your recording with Listen as well.",
+    "note": "The app can miss “o”, “ou”, “é” or an English “uh” said instead of the relaxed “e”, so compare your recording with Listen as well.",
     "say": ["le livre", "ce matin", "le petit frère", "Je te vois demain"],
     "remember": [
       "These little words have the relaxed sound: je, me, te, se, le, de, ce, ne, que.",
@@ -145,7 +145,7 @@
     "mouths": [["beau", "round"], ["porte", "open, round"]],
     "pairs": [["le pot", "le pou"], ["la folle", "la foule"]],
     "note": "The app checks the whole phrase here, because it does not hear the difference between the two “o” sounds well. It can also miss “ou” said instead of “o”, and the slide at the end of an English “oh”, so compare your recording with Listen as well.",
-    "say": ["à gauche", "L'eau est bonne", "La porte est fermée", "Les roses sont belles"],
+    "say": ["à gauche", "L'eau est bonne", "Il dort encore", "Les roses sont belles"],
     "remember": [
       "“eau” and “ô” are closed, with a small opening of the mouth, and “au” usually is: beau, drôle, chaud. But Paul and restaurant are open.",
       "“o” is closed when it is the last sound you hear, and before a “z” sound: vélo, mot, gros, rose.",
@@ -255,7 +255,7 @@
     },
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
     "note": "The app can miss “an” said instead of “in”, and a small “n” at the end, so compare your recording with Listen as well.",
-    "say": ["le train", "un jardin", "demain matin", "Je prends du café le matin"],
+    "say": ["le train", "un jardin", "demain matin", "un petit cousin"],
     "remember": [
       "It has many spellings: vin, simple, pain, faim, plein, sympa.",
       "“ien” usually has this sound too: bien, chien, viens, vient. So do “-yen” and “-éen”, as in moyen and lycéen, and examen. But client, patient, science and expérience have “an”. Before a vowel, or when doubled, “in” and “im” are not nasal: cuisine, immeuble. In English words such as parking and camping, “-ing” is said almost as in English.",
@@ -510,7 +510,7 @@
     "real": [["règne", "reine"]],
     "sounds": {"ɲ": {"said": "n", "fix": "Use the middle of your tongue, as in “canyon”."}},
     "extras": {"ɡ": ""},
-    "say": ["la montagne", "la signature", "un champignon", "La campagne est verte"],
+    "say": ["la montagne", "la signature", "un champignon", "Il va gagner"],
     "remember": [
       "It is written “gn”: Espagne, gagner, champignon.",
       "The “i” of “oignon” is not said: “o-nyon”, with the vowel of “bon” at the end."
@@ -565,8 +565,8 @@
     "pairs": [["le bois", "le bas"], ["le roi", "le rat"], ["le toit", "le tas"]],
     "real": [["toit", "tas"], ["bois", "bas"]],
     "sounds": {"a": {"said": "i", "also": "u", "fix": "Slide from “ou” into a clear “a”."}, "w": {"said": "v", "fix": "Start with tightly round lips, as for “ou”, then slide."}},
-    "note": "The app can miss an “è” or “o” said instead of the “a” sound of “oi”, so compare your recording with Listen as well.",
-    "say": ["ce soir", "toi et moi", "Oui, c'est Louis", "Cette voiture est noire"],
+    "note": "The app can miss an “è” or “o” said instead of the “a” sound of “oi”, and it does not check “oui” or “Louis” here, so compare your recording with Listen as well.",
+    "say": ["ce soir", "toi et moi", "une boîte", "Cette voiture est noire"],
     "remember": [
       "“oi” is almost always “wa”: moi, voiture.",
       "“oin” is “w” plus the vowel of “vin”: loin, moins.",
@@ -650,7 +650,7 @@
       "Some words block the link: “les haricots” with no “z”. With a “z”, “les héros” (heroes) would become “les zéros”."
     ],
     "pairs": [["les eaux", "les hauts"], ["l'auteur", "la hauteur"]],
-    "say": ["l'histoire", "un homme et une femme", "Les hôtels sont grands", "C'est trop haut pour moi"],
+    "say": ["l'histoire", "un homme et une femme", "Les hôtels sont grands", "en haut de la tour"],
     "remember": [
       "Common words that block the link: haricot, héros, haut, huit, honte, hasard, Hollande. So do onze, oui and yaourt. In dix-huit and vingt-huit, “huit” still links.",
       "“héros” blocks the link, but “héroïne” does not: l'héroïne.",
@@ -685,7 +685,7 @@
       "Your voice goes on without stopping: “tu as”, “à Orléans”.",
       "Each vowel keeps its own sound and its own beat."
     ],
-    "note": "The app cannot hear a small pause between words. It can also miss a consonant that you add between the vowels, or hear one that you did not say. Your own ear decides: your recording should sound like Listen.",
+    "note": "The app cannot hear a small pause between words. It can also miss a consonant that you add between the vowels, or hear one that you did not say, and it can miss that you left out “eu”. Your own ear decides: your recording should sound like Listen.",
     "say": ["Tu as froid", "Il va au marché", "Il a été malade", "J'ai eu une idée"],
     "remember": [
       "The French name is “enchaînement vocalique”.",
@@ -832,7 +832,7 @@
       "ɡ": {"said": "ʒ", "fix": "Here “g” is said as in “gare”."}
     },
     "note": "The app can miss the silent “e” of “pigeon” said aloud, so compare your recording with Listen as well.",
-    "say": ["le concert", "le pigeon", "C'est un garçon", "Elle mange un gâteau"],
+    "say": ["La leçon commence", "le pigeon", "C'est un garçon", "Elle mange un gâteau"],
     "remember": [
       "“gu” before “e” or “i” is said like the “g” in “go”, and the “u” is usually silent: guitare, guerre. But you hear it in aiguille.",
       "“cc” before “e” or “i” is said “ks”: accent.",
@@ -857,7 +857,7 @@
     ],
     "pairs": [["il finit", "ils finissent"], ["il prend", "ils prennent"], ["il sort", "ils sortent"]],
     "real": [["vient", "viennent"]],
-    "say": ["Elles parlent français", "Vous parlez français", "Ils partent à midi", "Ils prennent le train"],
+    "say": ["Elles parlent français", "Vous allez chanter", "Ils partent à midi", "Ils prennent le train"],
     "remember": [
       "“-ais”, “-ait” and “-aient” all sound the same, like “è”: je parlais, ils parlaient.",
       "Before a vowel, “ils” and “elles” link with a “z”: ils aiment.",
@@ -865,6 +865,6 @@
       "“tu es” is different: you hear the vowel.",
       "“-ons” and “-ont” end with the vowel of “bon”: nous parlons, ils sont, ils font."
     ],
-    "note": "The app can miss the “z” of “parlez”, the “s” of “français” or an “e” said at the end of “parlent”, so compare your recording with Listen as well."
+    "note": "The app can miss the “z” of “allez”, the “s” of “français” or an “e” said at the end of “parlent”, so compare your recording with Listen as well."
   }
 ]
