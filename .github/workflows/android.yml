@@ -68,11 +68,20 @@ jobs:
           IMAGE: system-images;android-${{ matrix.api }};google_apis;x86_64
         run: |
           tools="$ANDROID_HOME/cmdline-tools/latest/bin"
+          export ANDROID_AVD_HOME="$HOME/.android/avd" # the two tools do not agree on it by themselves
+          mkdir -p "$ANDROID_AVD_HOME"
           yes | "$tools/sdkmanager" emulator platform-tools "$IMAGE" > /dev/null
           echo no | "$tools/avdmanager" create avd --name phone --package "$IMAGE" --device pixel_5
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           nohup "$ANDROID_HOME/emulator/emulator" -avd phone -memory 4096 -cores 2 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emulator.log 2>&1 &
-          timeout 600 sh -c "'$ANDROID_HOME/platform-tools/adb' wait-for-device shell 'while [ -z \"\$(getprop sys.boot_completed)\" ]; do sleep 2; done'"
+          emulator=$!
+          for try in $(seq 200); do
+            [ "$(timeout 10 "$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed 2> /dev/null)" = 1 ] && exit 0
+            kill -0 $emulator 2> /dev/null || break
+            sleep 3
+          done
+          echo "The emulator did not start:"; cat emulator.log; df -h .
+          exit 1
       - run: uv run --locked --with websockets android/try_on_phone.py emulator.apk ${{ matrix.options }}
       - if: always()
         uses: actions/upload-artifact@v5
