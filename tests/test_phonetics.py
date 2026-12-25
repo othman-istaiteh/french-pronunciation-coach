@@ -85,6 +85,9 @@ def test_wrong_vowel_is_marked_and_explained():
         ("la grand-chose", "laɡʁɑ̃dʃoz", "“d” in “grand-chose”", "silent"),
         ("du ski", "dueski", "before “ski”", "no vowel before it"),
         ("la base", "labas", "It should be “z”", "buzz"),
+        ("le livre", "lylivʁ", "“u” as in “tu”. It should be “e”", "open your mouth a little more"),
+        ("C'est cher", "sɛtʃɛʁ", "“t” before the “ch” of “cher”", "Let the air flow"),
+        ("un homme", "œ̃hɔm", "link between “un” and “homme”", "The “h” is never said"),
         ("des fleurs", "deflur", "“eu” as in “fleur”", "Move your tongue forward"),
     ],
 )

@@ -609,7 +609,7 @@
     "real": [["fille", "fil"]],
     "sounds": {"j": {"said": "", "fix": "Make a clear “y” here, as in “yes”."}},
     "extras": {"l": "There is no “l” sound here."},
-    "say": ["une bouteille", "la vieille ville", "Hier il a payé", "la fête du Travail"],
+    "say": ["une bouteille", "la vieille ville", "Hier il a payé", "Ma fille travaille"],
     "remember": [
       "“ill” is usually this sound: fille, famille, billet.",
       "Some common words keep the “l”: ville, village, mille, million, milliard, tranquille, and words that start with “ill”, such as illimité.",
@@ -770,7 +770,7 @@
       "In 17, 18 and 19 you hear the “x”: “s” in dix-sept, “z” in dix-huit and dix-neuf.",
       "In sept, the “p” is silent but you say the “t”. In cinq, the “q” is said “k”, but before a consonant many people drop it: cinq minutes."
     ],
-    "note": "The app can miss an extra sound here, such as the “t” of “huit” said in “huit jours”. It can also miss the “s” of “six” and “dix” at the end of a phrase, and it cannot hear whether “dix-huit” has a “z”, or well enough whether “neuf ans” has a “v”. Compare your recording with Listen as well."
+    "note": "The app can miss an extra sound here, such as the “t” of “huit” said in “huit jours”. It can also miss the “s” of “six” and “dix” at the end of a phrase, and “s” said instead of “z” in “dix ans”, or “f” instead of “v” in “neuf ans”. It cannot hear whether “dix-huit” has a “z”. Compare your recording with Listen as well."
   },
   {
     "group": "Reading French",

@@ -167,7 +167,7 @@ _RESPELL = [
     (rf"\b(?P<word>dix){_END}", ["dix", "di"]),
     (r"\b(?P<word>cheville)\b", ["cheviille"]),
     (r"\b(?:un|le|ce|du|au) (?P<word>héros)\b", ["héro"]),
-    (r"\b(?P<word>bruxelles)\b", ["Bruxelles", "brusselle"]),
+    (r"\b(?P<word>bruxelles)\b", ["brusselle", "Bruxelles"]),
     (r"(?P<word>(?-i:BD))\b", ["bédé"]),
     (r"(?P<word>(?-i:CDI))\b", ["cédéi"]),
     (r"(?P<word>(?-i:CDD))\b", ["cédédé"]),
@@ -722,6 +722,8 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         special = "Let the air go through your nose during the vowel, and stop before your tongue or lips close."
     elif heard and _is_nasal(heard) and phones[i + 1 : i + 2] in (["n"], ["m"]) and not _is_nasal(phone):
         special = f"Keep the air out of your nose during the vowel, and say the “{phones[i + 1]}” clearly after it."
+    elif phone in ("ø", "ə") and heard == "y":
+        special = "Almost. Keep your lips round and open your mouth a little more."
     elif phone in ("ø", "ə") and heard in ("u", "o", "ɔ"):
         special = "Your lips are right. Move your tongue forward, as for “é”."
     elif phone == "œ" and heard in ("u", "o", "ɔ"):
