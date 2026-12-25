@@ -580,7 +580,10 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
 
 _BUZZ = {"p": "b", "t": "d", "k": "ɡ", "f": "v", "s": "z", "ʃ": "ʒ"}  # without voice, with voice
 _BETTER = {  # advice for one particular mistake: (expected, heard)
-    **{(quiet, loud): "This sound has no voice, so your throat should not buzz here." for quiet, loud in _BUZZ.items()},
+    **{
+        (quiet, loud): "Say this sound without your voice. Your throat should not buzz here."
+        for quiet, loud in _BUZZ.items()
+    },
     **{
         (loud, quiet): "Start your voice before the sound. You should feel your throat buzz."
         for quiet, loud in _BUZZ.items()
@@ -962,7 +965,7 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
         what = f"I heard “{letter}” before “{_plain(words[after[1]])}”."
         advice = "Start with the consonant itself, with no vowel before it."
     elif _is_vowel(heard) and before and after and not _is_vowel(after[0]) and not _is_vowel(phone):
-        advice = "Say the consonants close together, with nothing before or between them."
+        advice = "Say the consonants close together, with no extra vowel."
     return {"what": what, "advice": advice}
 
 
