@@ -54,8 +54,9 @@ class Coach:
             log.exception("Could not load the speech models")
             self.state = "error"
             self.message = (
-                "The speech models could not be loaded. Check your internet connection "
-                f"and restart the app. ({type(error).__name__})"
+                "The speech models could not be loaded. On the first start, check your internet connection and "
+                "restart the app. If it worked before, see “If something goes wrong” in the README. "
+                f"({type(error).__name__})"
             )
 
 

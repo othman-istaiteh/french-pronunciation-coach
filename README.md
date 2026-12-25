@@ -6,11 +6,13 @@ The **Tutorial** tab has short lessons on sounds that learners often find hard. 
 
 Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. The page only remembers your last lesson and your first language, in your browser.
 
+The app is free for private and other non-commercial use. The speech recogniser does not allow commercial use, so a school that charges fees should first ask its makers. The [License](#license) section has the details.
+
 ## Run it
 
 You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14 or newer.
 
-First get the code. On GitHub, press **Code**, then **Download ZIP**, and unpack the file (on Windows, right-click it and choose **Extract All**). Then open a terminal in the folder that contains `app.py`, because the commands below are typed there:
+First get the code. On GitHub, press **Code**, then **Download ZIP**, and unpack the file (on Windows, right-click it and choose **Extract All**). Then open a terminal in the folder that contains `app.py` (Windows may show it as `app`), because the commands below are typed there:
 
 - **Windows:** right-click inside the folder and choose **Open in Terminal**. On Windows 10, type `powershell` in the address bar of the folder window and press Enter.
 - **Mac:** right-click the folder and choose **Services**, then **New Terminal at Folder**.
@@ -27,14 +29,28 @@ The first start downloads the packages (up to 400 MB) and the speech models (abo
 
 ### With uv (macOS, Windows, Linux)
 
-1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python and all the packages for you. Then close the terminal and open it again, or it will not find `uv`.
+1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python and all the packages for you. On Windows:
+
+   ```powershell
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+   ```
+
+   On a Mac or Linux:
+
+   ```bash
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   Then close the terminal and open it again in the folder that contains `app.py`, or it will not find `uv`.
 2. Start the app:
 
    ```bash
    uv run app.py
    ```
 
-3. Open <http://localhost:8000> and allow the microphone.
+3. Open <http://localhost:8000> and allow the microphone. Keep the terminal open while you use the app.
+
+Next time, open a terminal in the folder and type `uv run app.py` again. You can ignore warnings about `HF_TOKEN` and symlinks.
 
 Intel Macs and Windows on ARM need Docker, because some of the packages are not available for them.
 
@@ -59,10 +75,11 @@ To update it, run `git pull`, or download the ZIP file again. With Docker, run `
 - **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, change the first `8000` in `compose.yaml`, and open that port in the browser, whatever the app prints.
 - **Windows says that a DLL is missing or could not be loaded:** install the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) and try again.
 - **The models do not download:** some school and work networks block part of Hugging Face. Set `HF_HUB_DISABLE_XET=1` in the same way and try again.
+- **The app worked before, but now the speech models do not load:** a file may be damaged, or the disk full. Delete the folders `models--Cnam-LMSSC--wav2vec2-french-phonemizer-v2` and `models--rhasspy--piper-voices` in the `.cache/huggingface/hub` folder of your home folder, and start the app again with an internet connection.
 
 ### Remove it
 
-Delete this folder. uv keeps a copy of the packages, which `uv cache clean` removes, but do not run it if you use uv for other projects. The speech models stay in `~/.cache/huggingface` (on Windows `%USERPROFILE%\.cache\huggingface`), which other programs may use too, so delete that folder only if you do not need it for anything else. With Docker, run `docker compose down -v --rmi local` before you delete the folder. Then `docker builder prune` frees the space that the build used, also for your other projects.
+Delete this folder. uv keeps a copy of the packages, which `uv cache clean` removes, but do not run it if you use uv for other projects. The same goes for `uv python uninstall 3.12`, which removes the Python that uv installed. The speech models stay in `~/.cache/huggingface` (on Windows `%USERPROFILE%\.cache\huggingface`), which other programs may use too, so delete that folder only if you do not need it for anything else. With Docker, run `docker compose down -v --rmi local` before you delete the folder. Then `docker builder prune` frees the space that the build used, also for your other projects.
 
 ## How it works
 
