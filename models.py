@@ -3,6 +3,7 @@
 import hashlib
 import io
 import os
+import sys
 import wave
 from pathlib import Path
 
@@ -11,10 +12,12 @@ os.environ["ORT_DISABLE_TELEMETRY"] = "1"
 os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
 import numpy as np
-import torch
-from huggingface_hub import hf_hub_download
 from piper_tts import PiperVoice, SynthesisConfig
-from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
+
+if not hasattr(sys, "getandroidapilevel"):  # the Android app brings its models along, see android/python/phone.py
+    import torch
+    from huggingface_hub import hf_hub_download
+    from transformers import Wav2Vec2ForCTC, Wav2Vec2Processor
 
 
 # A damaged model can load without an error, and then it hears nothing.
@@ -43,6 +46,7 @@ def sha256(path: str) -> str:
 
 SECOND_LOOK = Path(__file__).with_name("second_look.npz")
 NASAL = "\u0303"  # the tilde of /ɑ̃/, which the recogniser writes as a symbol of its own
+SILENT = "[PAD]"
 # What the recogniser hears, and what may really have been said.
 SWAPS = [("ɑ̃", "ɔ̃"), ("ɔ̃", "ɑ̃"), ("y", "u")]
 
@@ -76,31 +80,31 @@ class Recogniser:
         folder = Path(download(self.REPO, self.REVISION, self.FILES)[0]).parent
         self.processor = Wav2Vec2Processor.from_pretrained(folder)
         self.model = Wav2Vec2ForCTC.from_pretrained(folder).eval()
-        self.checks = {}
-        if second_look:
-            with np.load(second_look) as saved:
-                self.checks = {name: saved[name] for name in saved.files}
+        self.symbols = {token: symbol for symbol, token in self.processor.tokenizer.get_vocab().items()}
+        self.checks = read_checks(second_look) if second_look else {}
 
     def transcribe(self, audio: np.ndarray) -> str:
         """Takes 16 kHz mono audio."""
-        sounds, frames = self.listen(with_silence(audio))
-        tokenizer = self.processor.tokenizer
-        tokens = tokenizer.convert_tokens_to_ids(self._look_again(sounds, frames))
-        return tokenizer.decode(tokens, group_tokens=False)
+        return "".join(self._look_again(*self.listen(with_silence(audio)))).replace("|", " ").strip()
 
     def listen(self, audio: np.ndarray) -> tuple[list[tuple[str, int]], np.ndarray]:
         """The symbols heard, each with the frame where it starts, and what the middle layers hold for each frame."""
+        logits, middle = self._run(audio)
+        symbols = [self.symbols[token] for token in logits.argmax(axis=1).tolist()]
+        sounds = [
+            (symbol, frame)
+            for frame, symbol in enumerate(symbols)
+            if symbol != SILENT and (frame == 0 or symbol != symbols[frame - 1])
+        ]
+        return sounds, middle
+
+    def _run(self, audio: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        """For each frame, how likely each symbol is, and what the middle layers hold."""
         inputs = self.processor(audio, sampling_rate=16_000, return_tensors="pt")
         with torch.inference_mode():
             output = self.model(inputs.input_values, output_hidden_states=True)
-        ids = output.logits[0].argmax(dim=-1).tolist()
-        tokenizer = self.processor.tokenizer
-        sounds = [
-            (tokenizer.convert_ids_to_tokens(token), frame)
-            for frame, token in enumerate(ids)
-            if token != tokenizer.pad_token_id and (frame == 0 or token != ids[frame - 1])
-        ]
-        return sounds, torch.cat([output.hidden_states[layer][0] for layer in self.MIDDLE_LAYERS], dim=1).numpy()
+        middle = torch.cat([output.hidden_states[layer][0] for layer in self.MIDDLE_LAYERS], dim=1)
+        return output.logits[0].numpy(), middle.numpy()
 
     def _look_again(self, sounds: list[tuple[str, int]], frames: np.ndarray) -> list[str]:
         """Undo the corrections that the model makes to sounds it finds unlikely.
@@ -129,6 +133,11 @@ class Recogniser:
             return False
         bias, weights = self.checks[name][0], self.checks[name][1:]
         return bool((frames @ weights + bias).max() > limit)
+
+
+def read_checks(path: Path) -> dict[str, np.ndarray]:
+    with np.load(path) as saved:
+        return {name: saved[name] for name in saved.files}
 
 
 def with_silence(audio: np.ndarray) -> np.ndarray:

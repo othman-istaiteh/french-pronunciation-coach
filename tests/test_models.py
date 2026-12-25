@@ -44,6 +44,11 @@ EVERYDAY = LESSONS.with_name("phrases.json")
 
 @pytest.fixture(scope="module")
 def models():
+    if made := os.getenv("ANDROID_MODELS"):  # the folder with the smaller recogniser, see android/prepare.py
+        sys.path.append(str(Path(__file__).parents[1] / "android" / "python"))
+        from phone import Recogniser, Voice
+
+        return Recogniser(Path(made)), Voice(Path(made))
     from models import Recogniser, Voice
 
     return Recogniser(), Voice()
