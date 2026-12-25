@@ -101,6 +101,7 @@ The score is a guide and not an exam. The recogniser makes mistakes too, especia
 | --- | --- |
 | `app.py` | Web server |
 | `phonetics.py` | Text to sounds, scoring and tips |
+| `melody.py` | Draws the line of your voice in the lesson about melody, without judging it |
 | `models.py` | Speech recognition and the French voice |
 | `readings.json` | Words that espeak-ng reads wrongly, and a spelling that it reads correctly |
 | `second_look.npz` | The small checks for the second look, made by `tools/train_second_look.py` |
