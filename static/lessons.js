@@ -9,11 +9,11 @@
 
 // Where to begin. The other lessons follow in the order of the file.
 const FIRST = {
-  "": ["relaxed-e", "silent-letters", "u-ou", "e-acute", "an", "liaison"],
-  Arabic: ["silent-letters", "u-ou", "p-b", "e-acute", "an", "clusters"],
+  "": ["relaxed-e", "silent-letters", "u-ou", "e-acute", "rhythm", "liaison"],
+  Arabic: ["silent-letters", "u-ou", "p-b", "e-acute", "an", "rhythm"],
   Chinese: ["silent-letters", "p-b", "d-t", "j-ch", "r", "in"],
-  English: ["silent-letters", "relaxed-e", "u-ou", "e-acute", "r", "an"],
-  German: ["silent-letters", "j-ch", "s-z", "ui", "an", "liaison"],
+  English: ["silent-letters", "relaxed-e", "u-ou", "e-acute", "r", "rhythm"],
+  German: ["silent-letters", "j-ch", "s-z", "rhythm", "an", "liaison"],
   Portuguese: ["silent-letters", "relaxed-e", "u-ou", "r", "d-t", "in"],
   Spanish: ["silent-letters", "relaxed-e", "u-ou", "v-f", "s-z", "j-ch"],
 };
@@ -473,6 +473,7 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
 function lessonAbout({ what, advice, phone: extra }, phones) {
   const at = phones.findIndex((mark) => mark.what === what);
   const { phone } = phones[at] || {};
+  if (advice.startsWith("Say them without it")) return byId("no-liaison");
   if (what.includes("the link between")) return byId("liaison");
   if (what.includes("the ending of")) return byId("verb-endings");
   if (advice.includes("silent here") || advice.startsWith("The end of")) return byId("silent-letters");

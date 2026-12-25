@@ -230,7 +230,7 @@ def test_a_lesson(page, recogniser):
 
     # Guess every pair right: the test looks at which one was really played.
     page.click("#next")
-    for left in (2, 1, 0):
+    for left in (3, 2, 1, 0):
         with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
             page.get_by_role("button", name="Play", exact=True).click()
         played = parse_qs(urlsplit(answer.value.url).query)["text"][0]
@@ -242,7 +242,7 @@ def test_a_lesson(page, recogniser):
         expect(another).to_have_count(1 if left else 0)
         if left:
             another.click()
-    expect(page.locator("#step")).to_contain_text("You got 3 of 3.")
+    expect(page.locator("#step")).to_contain_text("You got 4 of 4.")
     expect(page.locator("#step")).to_contain_text("A new star!")
     expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")
     expect(page.locator("#sign")).to_have_class(re.compile("lit"))
@@ -286,7 +286,7 @@ def test_a_lesson(page, recogniser):
     expect(page.locator("#next")).to_contain_text("Next lesson")
 
     page.click("header >> text=Lessons")
-    expect(page.locator("#total")).to_have_text("You have 3 of 112 stars.")
+    expect(page.locator("#total")).to_have_text("You have 3 of 135 stars.")
     expect(page.locator("#map .lit")).to_have_text(["e"])
     expect(page.locator("#continue")).to_contain_text("Silent letters")
 
