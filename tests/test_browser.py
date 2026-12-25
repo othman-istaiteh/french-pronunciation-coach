@@ -258,7 +258,7 @@ def test_a_lesson(page, recogniser):
         "In “le” I heard “é” as in “été”. It should be “e”. Keep the tongue"
     )
     expect(page.locator("#star")).to_be_hidden()
-    expect(page.locator("#next")).to_have_text("Next: Remember")
+    expect(page.locator("#next")).to_have_text("Next phrase: ce matin")
     recogniser.hears = "livʁ"
     record(page, 0.5)
     expect(page.locator("#lesson-result")).to_contain_text("I did not hear the sound of this lesson")
@@ -322,6 +322,8 @@ def test_every_lesson_opens(page):
     expect(page.locator("#map .plate").first).to_be_visible()
     titles = page.locator("#map a").evaluate_all("(all) => all.map((node) => node.children[1].textContent)")
     assert len(titles) == len(set(titles)) >= 30
+    on_the_map, titles = titles, page.evaluate("inOrder().map(({ title }) => title)")
+    assert sorted(titles) == sorted(on_the_map)
     page.click("#continue")
     for number, title in enumerate(titles, 1):
         expect(page.locator("#lesson h1")).to_have_text(title)
@@ -788,7 +790,7 @@ def test_another_phrase_is_not_called_too_long(page, recogniser):
 def test_a_slow_second_press_on_stop_keeps_the_result(page):
     record(page)
     expect(page.locator("#result")).to_be_visible()
-    page.click("#record")
+    page.evaluate("() => { answeredAt = performance.now(); document.querySelector('#record').click(); }")
     page.wait_for_timeout(300)
     expect(page.locator("#record")).to_have_text("Record")
     expect(page.locator("#result")).to_be_visible()
@@ -1167,6 +1169,27 @@ def test_every_situation_opens_on_a_small_screen(page):
         assert page.evaluate("document.documentElement.scrollWidth") <= 320
 
 
+def test_a_failed_phrase_leads_to_the_ones_after_it(page, recogniser):
+    recogniser.hears = "bɔ̃"
+    open_lesson(page, "melody", "say")
+    record(page, 0.5)
+    expect(page.locator("#next")).to_have_text("Next phrase: Vous aimez le café ?")
+    page.locator(".phrases button").last.click()
+    record(page, 0.5)
+    expect(page.locator("#next")).to_have_text("Next: Remember")
+
+
+@pytest.mark.parametrize("language", ["", "Arabic", "Chinese", "English", "German", "Portuguese", "Spanish"])
+def test_the_order_of_the_lessons(page, language):
+    page.click("header >> text=Lessons")
+    page.select_option("#tongue", language)
+    order = page.evaluate("inOrder().map(({ id }) => id)")
+    hard = page.evaluate("(tongue) => lessons.filter((item) => isHardFor(item, tongue)).map(({ id }) => id)", language)
+    assert sorted(order) == sorted(page.evaluate("lessons.map(({ id }) => id)"))
+    assert {"rhythm", "liaison"} <= set(order[:8]) and "melody" in order[:9]
+    assert set(hard) <= set(order[: 9 + len(hard)])
+
+
 def melody_is(monkeypatch, *answers):
     """What the server measures, for the learner first and then for the French voice."""
     answers = iter(answers)
@@ -1200,9 +1223,14 @@ def test_the_melody_is_drawn_and_said_in_words(page, recogniser, monkeypatch, le
     mine, theirs = (page.locator(f"#lines .{name}").last.bounding_box() for name in ("mine", "theirs"))
     assert mine["y"] < theirs["y"] and mine["x"] == theirs["x"]
     assert page.evaluate("document.documentElement.scrollWidth") <= 320
-    # The result is the same as without a line.
-    expect(page.locator("#score")).to_have_text("Well done, I found no mistake")
-    expect(page.locator("#lesson-result")).to_contain_text("I do not judge")
+    ends = [
+        page.locator(f"#lines .{name} path:not(.middle, .tip)").last.get_attribute("d") for name in ("mine", "theirs")
+    ]
+    assert [float(end.split()[-1]) for end in ends] == [-voice["words"][1][2] for voice in (learner, french)]
+    # The stars are the same as without a line.
+    fell = learner is DOWN
+    expect(page.locator("#score")).to_have_text("The sounds are right" if fell else "Well done, I found no mistake")
+    expect(page.locator("#lesson-result")).to_contain_text("your voice went down" if fell else "I do not judge")
     expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")
 
 
@@ -1219,9 +1247,10 @@ def test_there_is_no_line_when_the_voice_was_not_measured(page, recogniser, monk
 
 
 def test_other_lessons_have_no_line(page, recogniser, monkeypatch):
-    melody_is(monkeypatch)  # an error if anything is measured
     recogniser.hears = "ləkanada"
     open_lesson(page, "rhythm", "say")
-    record(page, 0.5)
+    with page.expect_request("**/api/check*") as request:
+        record(page, 0.5)
+    assert "lines" not in request.value.url
     expect(page.locator("#lesson-result")).to_contain_text("Now the rhythm")
     expect(page.locator("#melody")).to_be_hidden()
