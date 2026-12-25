@@ -79,6 +79,8 @@ The Android app has the same lessons and checks, and works without internet. It 
 3. Under **Artifacts**, download **phone.apk** (about 250 MB).
 4. Open it, and allow the installation when Android asks.
 
+Many Samsung phones block every app that is not from a store, even after you allowed it. Then open **Settings**, **Security and privacy**, **Auto Blocker**, turn it off, install the app, and turn it on again.
+
 Android may refuse a newer test version. Then remove the old one first, but this also deletes your stars. [android/README.md](android/README.md) explains how to build the app yourself.
 
 ### Stop it and update it

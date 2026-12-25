@@ -466,7 +466,7 @@ const draw = {
       node.setAttribute("aria-pressed", text === lessonPhrase);
       return node;
     }));
-    const intro = "Listen to the phrase, then record yourself."
+    const intro = "Listen to the phrase, record yourself, then compare the two."
       + (lesson.sounds ? " Only the sound of this lesson is checked." : "");
     $("step").replaceChildren(element("p", "", intro), phrases, ...(lesson.note ? [explain("p", lesson.note)] : []));
   },
@@ -498,7 +498,7 @@ function judge({ score, words, extras, tips, heard: sounds, too_long: tooLong })
       const other = lesson.mixed?.[text]?.[heard.map((phone) => phone.heard || "").join("").normalize("NFC")];
       if (other) return [`I heard “${other}”, but the phrase has “${text}”. Listen to it, then record it again.`, false, true];
     }
-    if (lesson.silent && extras.length && score >= 45) return [`${extras[0].what} ${inLesson(extras[0].advice)}${UNSURE_NOTE}`, false, true];
+    if (lesson.silent && extras.length && score >= 45) return [`${extras[0].what} ${inLesson(extras[0].advice)}`, false, true];
     if (lesson.full?.[lessonPhrase] && RegExp(`^${lesson.full[lessonPhrase]}`).test(sounds)) {
       return ["That was the full form, and it is correct too. For the star, say the fast form.", false, true];
     }
@@ -622,8 +622,10 @@ function renderLesson(result) {
     $("stars").textContent = saidOf(lesson);
     const phrase = element("span", "", lessonPhrase); // in the list it may be off the screen
     phrase.lang = "fr";
+    const unclear = good && result.tips.length; // one wrong sound is good enough to go on, but say so next to the correction
     const tryAgain = `${saidWell(lesson, lessonPhrase) ? ":" : " has no ✓ yet."} Listen, then record it again.`;
-    $("lesson-result").replaceChildren("“", phrase, "”", good ? ` ✓ (${saidOf(lesson)})` : tryAgain);
+    $("lesson-result").replaceChildren("“", phrase, "”", !good ? tryAgain : unclear ? ` ✓ Clear enough to count (${saidOf(lesson)}). To make it better:` : ` ✓ (${saidOf(lesson)})`);
+    if (unclear) $("score").textContent = "Good, that counts";
     $("lesson-result").hidden = false;
     drawNewStar($("star"), 0, good && isNew && saidIn(lesson) === lesson.say.length ? `You have said all ${lesson.say.length} phrases well!` : "");
     if (good) $("step").querySelector("[aria-pressed=true]").className = "said";
