@@ -346,6 +346,12 @@ def test_mistakes_line_up():
         ("Ils jouent au foot", ["il ʒu o fut"], []),
         ("Chut !", ["ʃyt"], []),
         ("J'en ai vingt", ["ʒɑ̃n e vɛ̃", "ʒɑ̃n e vɛ̃t"], ["ʒɑ̃n e vɛ̃k"]),
+        ("un joyeux anniversaire", ["œ̃ ʒwajøz anivɛʁsɛʁ", "œ̃ ʒwajø anivɛʁsɛʁ"], []),
+        ("un charmant endroit", ["œ̃ ʃaʁmɑ̃t ɑ̃dʁwa"], ["œ̃ ʃaʁmɑ̃k ɑ̃dʁwa"]),
+        ("J'en veux un aussi", ["ʒɑ̃ vø œ̃ osi", "ʒɑ̃ vø œ̃n osi"], []),
+        ("un ami", ["œ̃n ami"], ["œ̃ ami"]),
+        ("un petit accident", ["œ̃ pətit aksidɑ̃"], ["œ̃ pəti aksidɑ̃"]),
+        ("Je vais le poster demain", ["ʒə vɛ lə pɔste dəmɛ̃"], []),
         ("en août", ["ɑ̃n ut", "ɑ̃n u"], []),
         ("tous deux", ["tu dø"], []),
         ("le poster", ["lə pɔstɛʁ"], []),
@@ -636,3 +642,17 @@ def test_any_symbol_of_the_recogniser_gives_an_answer():
 )
 def test_a_tip_that_is_often_wrong_says_so(text, heard, unsure):
     assert assess(text, heard)["tips"][0]["unsure"] is unsure
+
+
+@pytest.mark.parametrize(
+    ("text", "said", "not_said"),
+    [
+        ("Lundi prochain on part", "pʁoʃɛ̃", "pʁoʃɛn"),
+        ("le prochain arrêt", "pʁoʃɛn", "pʁoʃɛ̃"),
+        ("J'en veux un aussi", "œ̃", "nosi"),
+        ("Jamais plus !", "ply", "plys"),
+    ],
+)
+def test_the_voice_links_only_where_french_does(text, said, not_said):
+    sounds = "".join(phone for word in text_to_words(for_voice(text)) for phone in word["phones"]).replace("ɔ", "o")
+    assert said in sounds and not_said not in sounds

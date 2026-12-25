@@ -135,6 +135,7 @@ _RESPELL = [
     (r"\b(?P<word>mœurs)\b", ["mœurse", "mœurs"]),
     (r"\b(?:un|le|du|au|ce|mon|ton|son|de|en) (?P<word>but)\b", ["bute", "bu"]),
     (r"\b(?P<word>tous)(?= (?:deux|trois|quatre)\b)", ["tou"]),
+    (r"\b(?:v[ao]\w*|p[eo]u\w+|d[oe][iv]\w+|faut|pour|de|sans) (?:le|les) (?P<word>poster)\b", ["poster", "postère"]),
     (r"\b(?:un|le|du|au|ce|mon|ton|son|des|les|mes) (?P<word>poster)(?=s?\b)", ["postère"]),
     (r"(?P<word>\b(?-i:M)\.)(?= \w)", ["monsieur"]),
     (r"\b(?P<word>(?-i:RER))\b", ["èreuère"]),
@@ -162,7 +163,6 @@ _RESPELL = [
     (r"(?:^|[,;:.!?] )en (?P<word>plus)\b", ["plusse", "plus"]),
     # Here the recogniser has habits of its own, so what it writes for correct speech is accepted too.
     (r"\b(?:\w+-)*(?P<word>dix)(?=-huit)", ["dix", "disse"]),
-    (r"\bquatre-(?P<word>vingt)(?=-huit\b)", ["vin", "vinte"]),
     (r"\bquatre-(?P<word>vingt-onze)\b", ["vin-onze", "vinte-onze", "vin-nonze"]),
     (r"\b(?:dans|à|de|vers|pour) (?P<word>l'est)\b", ["leste", "l'est"]),
     (r"\b(?P<word>jobs?)\b", ["djobe"]),
@@ -193,7 +193,10 @@ _RESPELL = [
     (rf"\b(?P<word>t'es)(?= {_VOWEL})", ["tè", "t'es"]),
     (r"(?<=[sxtdzn] )(?P<word>où)\b", ["hou"]),  # t'es où: no link
     (rf"\b{_NUMBER} (?P<word>plus)(?= {_NUMBER}\b)", ["plusse", "plus"]),  # deux plus deux
-    (r"(?<!\bnon )(?<!\bpas )\b(?P<word>plus)(?=\s*(?:[.,;:!?…]|$))", ["plusse", "plus"]),  # j'en veux plus
+    (
+        r"(?<!\bnon )(?<!\bpas )(?<!\bjamais )\b(?P<word>plus)(?=\s*(?:[.,;:!?…]|$))",
+        ["plusse", "plus"],
+    ),  # j'en veux plus
     (r"\b(?P<word>plus)(?= ou moins\b)", ["pluze", "plus"]),
     (r"\b(?P<word>plus)(?= (?:que\b|qu'|de\b|d'|des\b))", ["plus", "plusse"]),  # plus de pain
     (rf"\b(?:[ldmtsc]es|nos|vos|leurs|{_NUMBER}) (?P<word>fils)\b", ["fisse", "fils"]),  # sons, or threads
@@ -203,9 +206,7 @@ _RESPELL = [
     # quat' livres: in everyday speech the end drops before a consonant
     (rf"\b(?P<word>vingt-quatre)(?= {_CONSONANT})", ["vingt-quatre", "vinte-katte"]),
     (rf"\b(?<!vingt-)(?P<word>quatre)(?= {_CONSONANT})", ["quatre", "quatte"]),
-    (rf"\b(?P<word>notre)(?= {_CONSONANT})", ["nottre", "notte"]),
     (r"\b(?P<word>notre)\b", ["nottre"]),
-    (rf"\b(?P<word>votre)(?= {_CONSONANT})", ["vottre", "votte"]),
     (r"\b(?P<word>votre)\b", ["vottre"]),
     (r"\b(?P<word>e-?mail)(?=s?\b)", ["imèle"]),
     (r"\b(?P<word>new)(?=[ -]york\b)", ["nou"]),
@@ -228,7 +229,7 @@ _RESPELL = [
     (r"^(?P<word>bon)(?= (?:appétit|anniversaire|après-midi)\b)", ["bonne", "bon"]),
     (rf"\ben (?P<word>plein)(?= {_LINKED})", ["pleine", "plein"]),
     (rf"\b(?P<word>ancien)(?= {_LINKED})", ["ancienne", "ancien"]),
-    (rf"\b(?P<word>prochain)(?= {_LINKED})", ["prochaine", "prochain"]),
+    (rf"\b(?:le|un|au|du|mon|ton|son|ce) (?P<word>prochain)(?= {_LINKED})", ["prochaine", "prochain"]),
     (rf"\b(?P<word>certain)(?= {_LINKED})", ["certaine", "certain"]),
     (r"\b(?P<word>moyen)(?= âge\b)", ["moyenne", "moyen"]),
     (r"(?:^|[,;:.!?] |\b(?:est|mais|et|car|que) )en (?P<word>fait)\b", ["faite", "fait"]),
@@ -256,8 +257,17 @@ _NEGATIVE = re.compile(r"\b(?:ne\b|n')[^,.;:!?]*(?<!\bde )(?<!\ben )(?<!\ble )(?
 _SINGULAR = re.compile(
     r"\b((?:(?:un|le|la|du|au|ce|cet|mon|ton|son|notre|votre) |l')"
     r"(?!(?:petit|grand|gros|mauvais|excellent|long|second|vieux|deux|trois|six|dix|vingt|tout|plus|moins|très|mieux"
-    r"|faux|heureux|parfait|doux|bas|épais|fort|haut|cas|temps|sept|huit)\b)"
+    r"|faux|parfait|doux|bas|épais|fort|haut|cas|temps|sept|huit|\w+eux(?! (?:est|et|ou|a|à|en|avait|était)\b))\b)"
     rf"\w+[sxztd]) (?={_VOWEL})",
+    re.IGNORECASE,
+)
+
+
+# For the voice only, because the recogniser often writes this n: j'en veux un | aussi, bon | et pas cher
+_NO_N = re.compile(
+    r"\b(un|bon|bien|rien|plein|certain|chacun|aucun) (?=(?:et|est|ou)\b)"
+    rf"|\b(un) (?=(?:à|au|aux|ici|avec)\b|aussi{_END})"
+    rf"|(?<!le )(?<!un )(?<!au )(?<!du )(?<!mon )(?<!ton )(?<!son )(?<!ce )\b(prochain) (?={_VOWEL})",
     re.IGNORECASE,
 )
 
@@ -312,7 +322,7 @@ def _drop_rare_links(text: str, only_doubled: bool = False) -> str:
 
 def for_voice(text: str) -> str:
     """The usual reading, spelled so that the voice says every sound clearly."""
-    reading = spellings(text)[0]
+    reading = _NO_N.sub(lambda match: match[0] + "(", spellings(text)[0])
     reading = re.sub(r"\b(il|elle|on) y a\b", r"\1 ya", reading, flags=re.IGNORECASE)
     return re.sub(r"\b(tu|qui|j'y|y) a (?=(?:une?|en)\b)", r"\1 ah ", reading, flags=re.IGNORECASE)
 
@@ -618,6 +628,7 @@ _NUMBERS_WITHOUT_Z = set("quatre cinq sept huit neuf vingt cent mille".split()) 
 _VERBS_IN_T = set(  # ce serait une bonne idée, Marie le fait encore
     "sont serait seraient était étaient doit doivent peut pourrait fait faisait met dit disait prend voit veut".split()
 )
+_BEFORE_NOUNS = set("brillant charmant court important puissant saint étonnant".split())  # un court instant
 _VERBS = set("est ont a avait avaient était étaient".split())  # les autres ont faim
 
 
@@ -673,8 +684,8 @@ def _link(words: list[dict], word: int, i: int) -> str | None:
         return None
     if phones[i] != phones[i - 1] and _sounds(text)[-1:] == [phones[i]] and text not in ("six", "dix"):
         return None  # ils partent à midi: this "t" belongs to the word
-    if text == "un" and following in ("avril", "août", "octobre"):
-        return "optional"
+    if text in ("un", "aucun") and following in _NO_LINK_NEEDED | _NOT_COUNTED | {"est", "a"}:
+        return "optional"  # j'en veux un aussi, le vingt et un avril
     if phones[i] == "n" and text.endswith("n") and _is_nasal(phones[i - 1]):
         return "must" if text in ("un", "mon", "ton", "son", "on", "en", "aucun") else "optional"
     if text in ("beaucoup", "trop") and phones[i] == "p":
@@ -695,7 +706,7 @@ def _link(words: list[dict], word: int, i: int) -> str | None:
     if before == "le" and following in _AFTER_LE:
         return "optional"  # le petit aime sa mère
     before_verb = text in ("nous", "vous", "ils", "elles")
-    verb = following in _VERBS or following.endswith("ent")  # les jeunes aiment
+    verb = following in _VERBS or following.endswith("ent") and text.endswith(("s", "x"))  # les jeunes aiment
     if following in _NO_LINK_NEEDED or (verb and not before_verb):
         return "optional"
     return "must" if text in _MUST_LINK else "optional"
@@ -718,7 +729,7 @@ def _adds_own_link(words: list[dict], expected: list[tuple], here: int, heard: s
         return True  # les gens ont peur, amis et ennemis
     if (
         before in _ONE_THING
-        and text not in _VERBS_IN_T
+        and text not in _VERBS_IN_T | _BEFORE_NOUNS
         and subject[-1:]
         not in (
             ["je"],
@@ -794,7 +805,8 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         what = f"I did not hear the link between “{text}” and “{following}”."
         special = f"The “h” is never said. Start “{following}” with the “n”."
     elif (phone, heard) == ("z", "s") and _link(words, word, i) == "optional":
-        what = f"I heard “s” at the end of “{text}”. This letter is usually silent."
+        silent = "Here it is “z”" if text.lower().endswith(("six", "dix")) else "This letter is usually silent"
+        what = f"I heard “s” at the end of “{text}”. {silent}."
         special = f"If you link it to “{_plain(words[word + 1])}”, say “z”."
     elif _BUZZ.get(heard) == phone and i == len(phones) - 1:
         special = "Keep your voice on until the end of the sound. You should feel your throat buzz."
@@ -939,6 +951,10 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
     elif before and _is_nasal(phone) and heard in ("n", "m", "ɲ", "ŋ"):
         what = f"I heard “{letter}” after the “{_letter(phone)}” of “{text}”."
         advice = "Stop before your tongue or lips close."
+    elif before and ends and after and (heard, after[0]) in {("d", "ʒ"), ("t", "ʃ")}:
+        following = _plain(words[after[1]])
+        what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{following}”."
+        advice = f"Let the air flow from the start, without a “{letter}”."
     elif (
         before
         and ends
@@ -950,10 +966,6 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
     elif before and ends and heard in ("z", "n", "t") and after and _is_vowel(after[0]):
         following = _plain(words[after[1]])
         what, advice = f"I heard “{letter}” between “{text}” and “{following}”.", "Say them without it here."
-    elif before and ends and after and (heard, after[0]) in {("d", "ʒ"), ("t", "ʃ")}:
-        following = _plain(words[after[1]])
-        what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{following}”."
-        advice = f"Let the air flow from the start, without a “{letter}”."
     elif before and ends and set(tail) & set(_SILENT.get(heard, "")):
         what, advice = f"I heard “{letter}” at the end of “{text}”.", "That consonant is silent here."
     elif heard == "d" and "d-ch" in _letters(text):
