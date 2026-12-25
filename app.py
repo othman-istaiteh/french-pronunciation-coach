@@ -2,6 +2,7 @@
 
 import io
 import logging
+import mimetypes
 import os
 import re
 import socket
@@ -13,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import uvicorn
@@ -23,6 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.requests import ClientDisconnect
 
+import melody
 import phonetics
 
 SAMPLE_RATE = 16_000
@@ -30,7 +33,12 @@ MAX_TEXT = 200  # characters
 MAX_MARKS = 25  # espeak-ng crashes on texts with many dots, and takes the whole app with it
 MAX_SECONDS = 30
 SILENCE = 0.0005  # the recogniser copes with very quiet speech, so only reject a dead microphone
+ENOUGH_FOR_A_LINE = 45  # score: below it, the words cannot be found in the recording
 STATIC = Path(__file__).parent / "static"
+
+# Some Windows programs register .js as plain text, and the browser would then refuse to run it.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 
 log = logging.getLogger("uvicorn.error")
 
@@ -51,7 +59,7 @@ class Coach:
             self.recogniser = Recogniser()
             self.voice = Voice()
             self.state, self.message = "ready", ""
-            log.info("Speech models are ready.")
+            print("  The speech models are ready.", flush=True)
         except Exception as error:
             log.exception("Could not load the speech models")
             self.state = "error"
@@ -145,8 +153,8 @@ model_thread = ThreadPoolExecutor(max_workers=1)
 
 
 @lru_cache(maxsize=64)
-def speak(text: str, slow: bool) -> bytes:
-    return model_thread.submit(coach.voice.speak, phonetics.for_voice(text), slow).result()
+def speak(text: str, speed: str) -> bytes:
+    return model_thread.submit(coach.voice.speak, phonetics.for_voice(text), speed).result()
 
 
 @app.get("/api/status")
@@ -155,16 +163,16 @@ async def status():
 
 
 @app.get("/api/speak")
-def get_speech(text: str, slow: bool = False):
+def get_speech(text: str, speed: Literal["slow", "normal", "fast"] = "normal"):
     text = clean_text(text)
     require_models()
     # no-store and access_log=False: what people type should not stay behind in a cache or a log.
-    return Response(speak(text, slow), media_type="audio/wav", headers={"Cache-Control": "no-store"})
+    return Response(speak(text, speed), media_type="audio/wav", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/check")
-async def check(text: str, request: Request):
-    """Compare a recording (WAV request body) with the expected text."""
+async def check(text: str, request: Request, lines: bool = False):
+    """Compare a recording (WAV request body) with the expected text, and draw its melody if asked for the lines."""
     text = clean_text(text)
     require_models()
     data = bytearray()
@@ -176,10 +184,10 @@ async def check(text: str, request: Request):
     except ClientDisconnect:
         raise HTTPException(400, "The recording did not arrive completely.") from None
     audio = read_wav(bytes(data))
-    return await run_in_threadpool(assess, text, audio)
+    return await run_in_threadpool(assess, text, audio, lines)
 
 
-def assess(text: str, audio: np.ndarray) -> dict:
+def assess(text: str, audio: np.ndarray, lines: bool = False) -> dict:
     if len(audio) < SAMPLE_RATE * 0.2:
         raise HTTPException(422, "That was too short. Press Record, say the phrase, then press Stop.")
     if np.abs(audio).max() < SILENCE:
@@ -197,7 +205,25 @@ def assess(text: str, audio: np.ndarray) -> dict:
         raise HTTPException(422, "I could not recognise any speech. Try again, a little louder.")
     from models import speech_at_edges  # slow to import
 
-    return phonetics.assess(text, heard) | {"starts_in_speech": speech_at_edges(audio)[0]}
+    result = phonetics.assess(text, heard) | {"starts_in_speech": speech_at_edges(audio)[0]}
+    if lines and result["score"] >= ENOUGH_FOR_A_LINE and not result["too_long"]:
+        try:
+            result["melody"] = compare_melody(text, result["words"], audio)
+        except Exception:  # the result matters more than the drawing
+            log.exception("The melody could not be measured")
+    return result
+
+
+def compare_melody(text: str, words: list[dict], audio: np.ndarray) -> dict | None:
+    """The lines of the learner and of the French voice, only if both can be measured. They are not kept."""
+    sounds = [[mark["phone"] for mark in word["phones"]] for word in words]
+
+    def measure(audio):
+        return model_thread.submit(melody.measure, sounds, audio, coach.recogniser).result()
+
+    learner = measure(audio)
+    french = learner and measure(melody.read_voice(speak(text, "normal")))
+    return {"learner": learner, "french": french} if french else None
 
 
 class Page(StaticFiles):
@@ -222,7 +248,8 @@ def main():
                 "Otherwise close the other program, or set PORT to another number, such as 8001."
             )
     print(f"\n  Open http://localhost:{port} in your browser. Press Ctrl+C to stop.\n", flush=True)
-    uvicorn.run(app, host=host, port=port, access_log=False)
+    # At the address 127.0.0.1, which uvicorn would print, the browser does not find the progress of localhost.
+    uvicorn.run(app, host=host, port=port, access_log=False, log_level="warning")
 
 
 if __name__ == "__main__":

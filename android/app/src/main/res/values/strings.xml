@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="name">French Coach</string>
+    <string name="starting">Starting. The first time takes a little longer.</string>
+    <string name="failed">The app could not start. Close it completely and open it again. If that does not help, check that the phone has 500 MB of free space, and install the app again.\n\n%s</string>
+</resources>

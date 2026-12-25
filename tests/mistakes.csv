@@ -55,11 +55,11 @@ Il va à la gare,il və ə lə ɡaʁ,"relaxed e (""uh"") for a"
 Ça va mal,sə və mal,"relaxed e (""uh"") for a"
 Il va à la gare,il vɛ ɛ lɛ ɡɛʁ,è for a
 Ça va mal,sɛ vɛ mɛl,è for a
-Maman attend,maman atan,a+n for an
+Maman chante,maman ʃant,a+n for an
 les enfants,le-z anfan,a+n for an
 les parents,le paʁan,a+n for an
 une orange,yn oʁanʒ,a+n for an
-Maman attend,mamɔ̃ atɔ̃,on for an
+Maman chante,mamɔ̃ ʃɔ̃t,on for an
 les enfants,le-z ɔ̃fɔ̃,on for an
 les parents,le paʁɔ̃,on for an
 une orange,yn oʁɔ̃ʒ,on for an
@@ -99,7 +99,7 @@ dans le train,dan lə tʁɛn,vowel+n
 le grand pont,lə ɡʁan pɔn,vowel+n
 un bon vin blanc,ɛn bɔn vɛn blan,vowel+n
 un pantalon blanc,ɛn pantalɔn blan,vowel+n
-L'homme est grand,lɔm ɛ ɡʁɑ̃d,silent end letters said (all)
+L'homme est petit,lɔm ɛ pətit,silent end letters said (all)
 Les enfants parlent,le-z ɑ̃fɑ̃ paʁlɑ̃,silent end letters said (all)
 le petit chat,lə pətit ʃat,silent end letters said (all)
 Je préfère le noir,ʒə plefɛl lə nwal,l for r
@@ -123,18 +123,18 @@ Il est très tard,il ɛ ntʁɛ ntaʁ,"n before d, t"
 deux tasses,ndø ntas,"n before d, t"
 une tomate,yn ntomat,"n before d, t"
 Deux verres de vin,dø bɛʁ də bɛ̃,b for v
-Il faut venir,il fo bəniʁ,b for v
+Elle va finir,ɛl ba finiʁ,b for v
 Je vais bien,ʒə bɛ bjɛ̃,b for v
-la vache,la baʃ,b for v
+la voiture,la bwatyʁ,b for v
 Deux verres de vin,dø fɛʁ də fɛ̃,f and v swapped
-Il faut venir,il vo fəniʁ,f and v swapped
+Elle va finir,ɛl fa viniʁ,f and v swapped
 Je vais bien,ʒə fɛ bjɛ̃,f and v swapped
-la vache,la faʃ,f and v swapped
+la voiture,la fwatyʁ,f and v swapped
 Le poisson est dans la cuisine,lə pwaʃɔ̃ ɛ dɑ̃ la kyiʒin,"ch for s, j for z"
-merci,mɛʁʃi,"ch for s, j for z"
+la salade,la ʃalad,"ch for s, j for z"
 une tasse,yn taʃ,"ch for s, j for z"
 Le poisson est dans la cuisine,lə pwazɔ̃ ɛ dɑ̃ la kyisin,s and z swapped
-merci,mɛʁzi,s and z swapped
+la salade,la zalad,s and z swapped
 une tasse,yn taz,s and z swapped
 Il part à Paris,il baʁ a baʁi,p and b swapped
 Le bus est parti,lə pys ɛ baʁti,p and b swapped
@@ -167,19 +167,19 @@ une pomme rouge,yn pɔn ʁuʒ,"r for l, n for m, l for n"
 quatre livres,katɛʁ livɛʁ,a full vowel put between or before
 trop de bruit,tiʁo də biʁyi,a full vowel put between or before
 une autre table,yn otɛʁ tabɛl,a full vowel put between or before
-une station de ski,yn ɛstasjɔ̃ də ɛski,a full vowel put between or before
+la station de ski,la ɛstasjɔ̃ də ɛski,a full vowel put between or before
 quatre livres,katəʁ livəʁ,relaxed e put between
 trop de bruit,təʁo də bəʁyi,relaxed e put between
 une autre table,yn otəʁ tabəl,relaxed e put between
-une station de ski,yn sətasjɔ̃ də səki,relaxed e put between
+la station de ski,la sətasjɔ̃ də səki,relaxed e put between
 Cette voiture est noire,sɛt vɔjtyʁ ɛ nɔjʁ,oi read as oy
 ce soir,sə sɔjʁ,oi read as oy
 toi et moi,tɔj e mɔj,oi read as oy
 Cette voiture est noire,sɛt vatyʁ ɛ naʁ,w left out
 ce soir,sə saʁ,w left out
 toi et moi,ta e ma,w left out
-Il fait nuit,il fɛ ni,i for ui
-Il fait nuit,il fɛ nwi,ou-i for ui
+Il est minuit,il ɛ mini,i for ui
+Il est minuit,il ɛ minwi,ou-i for ui
 C'est ma fille,sɛ ma fil,l for y (y left out twice in Hier il a paye)
 la vieille dame,la vjɛl dam,l for y (y left out twice in Hier il a paye)
 les feuilles,le fœl,l for y (y left out twice in Hier il a paye)
@@ -202,6 +202,11 @@ Il parle avec elle,il paʁlə avɛkə ɛl,a small e added
 avec elle,avɛkə ɛl,a small e added
 avec un ami,avɛkə œ̃nə ami,a small e added
 pour une amie,puʁə ynə ami,a small e added
+pour une amie,puʁ y ami,end consonant left out
+Il habite ici,ilə abitə isi,a small e added
+Il habite ici,il abi isi,end consonant left out
+Il habite ici,i abit isi,end consonant left out
+Il habite ici,il ʔabit ʔisi,a small stop before the vowel
 Il a été malade,il a jete malad,"y or w put between, eu read as in deux"
 Il va au marché,il va wo maʁʃe,"y or w put between, eu read as in deux"
 Tu as froid,ty ja fʁwa,"y or w put between, eu read as in deux"
@@ -268,7 +273,7 @@ l'université,lunivɛʁsite,ou for u
 la nationalité française,la naʃənaliti fʁɑ̃sɛz,sh and weak vowels
 la nationalité française,la nasjonalite fʁɑ̃sɛs,s for z
 Où est la gare ?,u ɛst la ɡaʁ,silent letters said
-"Je prends du pain, du lait et du fromage",ʒə pʁɑ̃ dy pɛ̃ dy lɛt e dy fʁomaʒe,vowel added at the end
+"Je prends un café, un jus et une eau",ʒə pʁɑ̃z œ̃ kafe œ̃ ʒu e yn o,ou for u
 un café et une bière,œ̃ kafe et yn bjɛʁ,forbidden link
 un homme et une femme,œ̃n ɔm et yn fam,forbidden link
 un homme et une femme,œ̃n ɔm e yn fɛm,femme read as written
@@ -306,3 +311,30 @@ Je regarde un film,ʒə ʁəɡaʁd œ̃ filəm,vowel put between
 Je regarde un film,ʒə ʁeɡaʁd œ̃ film,é for the relaxed e
 Je cherche le parking,ʒə tʃɛʁtʃ lə paʁkiŋ,tch for ch
 Je cherche le parking,ʒə ʃɛʁʃ le paʁkiŋ,é for the relaxed e
+Il part en juillet,il paʁ ɑ̃ ʒyilɛ,l for y
+Il part en juillet,il paʁ ɑ̃ ʒyilɛt,silent t said
+Il part en juillet,il paʁ ɑ̃ ʒulaj,English vowels
+Il part en juillet,il paʁ ɑ̃ ʒujɛ,ou for u
+Il part en juillet,il paʁ ɑ̃ ʒyjɛ,i left out
+au mois d'août,o mwa daut,silent a said
+au mois d'août,o mwa dot,o for ou
+au mois d'août,o mwa daust,English August
+C'est mercredi,sɛ mɛʁkʁedi,é for the relaxed e
+C'est mercredi,sɛ mɛʁkədi,r left out
+C'est aujourd'hui,sɛt oʒuʁdi,i for ui
+C'est aujourd'hui,sɛt oʒuʁdwi,ou-i for ui
+C'est aujourd'hui,sɛt oʒudyi,r left out
+C'est un ami,sɛt yn ami,une for un
+C'est un ami,sɛt ɛn ami,no nasal vowel
+C'est une amie,sɛt œ̃n ami,un for une
+C'est une amie,sɛt un ami,ou for u
+C'est une amie,sɛt in ami,i for u
+C'est une amie,sɛt ynə ami,a small e added
+C'est une collègue,sɛt œ̃ kɔlɛɡ,un for une
+C'est une collègue,sɛt un kɔlɛɡ,ou for u
+C'est une collègue,sɛt in kɔlɛɡ,i for u
+C'est une collègue,sɛt y kɔlɛɡ,n left out
+J'ai un fils et une fille,ʒe œ̃ fis e œ̃ fij,un for une
+J'ai un fils et une fille,ʒe yn fis e yn fij,une for un
+J'ai un fils et une fille,ʒe œ̃ fis e un fij,ou for u
+J'ai un fils et une fille,ʒe œ̃n fis e yn fij,n after un
