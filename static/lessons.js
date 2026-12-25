@@ -7,20 +7,26 @@
 // The situations in phrases.json are shown like the "Say" step of a lesson that checks the whole phrase.
 // "melody": true draws the line of the voice, without judging it.
 // "guess": false is for pairs that another word gives away, and "praise" is for what the app cannot judge.
-// "mixed" says which other word it is when these sounds are heard, and "fast" plays the pairs at normal speed.
+// "mixed" says which other word it is when these sounds are heard, and "fast" plays the pairs at the voice's own speed.
+// "needs" names sounds that this lesson is about. Without them, the phrase earns no star.
+// "silent" corrects a letter said aloud before anything else. "full" is how the full form of a phrase starts, and "words" can be pressed on the first step.
 
 // Where to begin. Then come SECOND, the lessons that are hard for this first language, and the others in the order of the file.
 const FIRST = {
-  "": ["relaxed-e", "silent-letters", "u-ou", "an", "rhythm", "liaison"],
+  "": ["relaxed-e", "silent-letters", "u-ou", "an", "rhythm", "linking"],
   Arabic: ["silent-letters", "u-ou", "p-b", "e-acute", "an", "rhythm"],
-  Chinese: ["silent-letters", "p-b", "d-t", "j-ch", "r", "in"],
+  Chinese: ["silent-letters", "p-b", "d-t", "j-ch", "r", "s-z"],
   English: ["silent-letters", "relaxed-e", "u-ou", "an", "r", "rhythm"],
-  German: ["silent-letters", "j-ch", "s-z", "rhythm", "an", "liaison"],
+  German: ["silent-letters", "j-ch", "s-z", "rhythm", "an", "linking"],
   Portuguese: ["silent-letters", "relaxed-e", "u-ou", "r", "d-t", "in"],
   Spanish: ["silent-letters", "relaxed-e", "u-ou", "v-f", "s-z", "j-ch"],
 };
-const SECOND = ["rhythm", "liaison", "melody"]; // they matter in every phrase
-const SPEAKERS = 2; // recordings of each word in "real"
+const SECOND = ["rhythm", "linking", "liaison", "no-liaison", "melody", "verb-endings"]; // they matter in every phrase
+const SPEAKERS = 4; // recordings of each word in "real"
+const FEWER_SPEAKERS = { // not enough good ones
+  douce: 2, loi: 2, monde: 2, plomb: 2, pont: 2, roi: 2, règne: 2, teinte: 2, vent: 2,
+  assis: 3, basse: 3, chant: 3, cheveux: 3, cou: 3, feuille: 3, foule: 3, grise: 3, jure: 3, monte: 3, pain: 3, selle: 3,
+};
 const GAME_ROUNDS = 10;
 const FIRST_RULES = 3; // the others are folded away
 const GOOD_GUESSES = 0.8; // of all rounds, for the star
@@ -63,7 +69,7 @@ function explain(tag, text) {
       meaning.hidden = true;
       const word = button(part, () => {
         meaning.hidden = false;
-        say(part, true);
+        say(part, "slow");
       }, "word-button sound");
       word.lang = "fr";
       const quoted = element("span", "quoted");
@@ -84,18 +90,26 @@ function list(items) {
 function alphabet() {
   const node = element("div", "alphabet");
   node.append(...Object.entries(lesson.letters).map(([letter, name]) => {
-    const key = button("", () => say(`la lettre ${letter}`, true), "sound");
+    const key = button("", () => say(`la lettre ${letter}`, "slow"), "sound");
     key.append(element("span", "french", letter), " ", element("span", "meaning", name));
     return key;
   }));
   return node;
 }
 
+function wordKeys(words) {
+  const node = element("div", "alphabet words");
+  node.append(...words.map((word) => frenchButton(word, () => say(word, "slow"), "sound")));
+  return node;
+}
+
 // A word said by a real person, someone else each time. "sœur" is in voices/soeur-1.mp3 and so on.
+// A last "é" is written "ee", so that "préféré" is not "préfère".
 const turns = {};
 function realVoice(word) {
-  const name = word.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace("œ", "oe");
-  turns[word] = ((turns[word] ?? Math.floor(Math.random() * SPEAKERS)) + 1) % SPEAKERS;
+  const name = word.replace(/é$/, "ee").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace("œ", "oe");
+  const speakers = FEWER_SPEAKERS[word] ?? SPEAKERS;
+  turns[word] = ((turns[word] ?? Math.floor(Math.random() * speakers)) + 1) % speakers;
   return play(`voices/${name}-${turns[word] + 1}.mp3`);
 }
 
@@ -109,7 +123,10 @@ function load() {
     const saved = JSON.parse(localStorage.getItem("progress"));
     if (saved && typeof saved === "object" && !Array.isArray(saved)) progress = saved;
   } catch { /* no storage: the progress is lost when the page closes */ }
-  if (typeof progress.lessons !== "object" || !progress.lessons) progress.lessons = {};
+  if (typeof progress.lessons !== "object" || !progress.lessons || Array.isArray(progress.lessons)) progress.lessons = {};
+  for (const [id, mine] of Object.entries(progress.lessons)) { // something else may have damaged it
+    if (!mine || typeof mine !== "object" || (mine.said && !Array.isArray(mine.said))) delete progress.lessons[id];
+  }
 }
 
 function save(change) {
@@ -123,11 +140,10 @@ function save(change) {
 const hasGuess = (item) => Boolean(item.pairs) && item.guess !== false;
 const saidWell = (item, text) => Boolean(progress.lessons[item.id]?.said?.includes(text));
 
-// Stars are only won, never lost.
+// Stars are only won, never lost: the phrases of a lesson may change, and those said before still count.
 function starsOf(item) {
-  const said = item.say.filter((text) => saidWell(item, text)).length;
-  const { guess, said: before } = progress.lessons[item.id] || {};
-  return [...(hasGuess(item) ? [Boolean(guess)] : []), Boolean(before?.length), said === item.say.length];
+  const { guess, said } = progress.lessons[item.id] || {};
+  return [...(hasGuess(item) ? [Boolean(guess)] : []), Boolean(said?.length), new Set(said).size >= item.say.length];
 }
 const count = (stars) => stars.filter(Boolean).length;
 
@@ -147,17 +163,18 @@ function earn(change) {
   return count(starsOf(lesson)) - before;
 }
 
-function drawNewStar(node, stars, text = "") {
+function drawNewStar(node, stars, text = "", reason = "") {
   node.hidden = !stars && !text;
-  node.replaceChildren(...(stars ? [element("span", "", "★".repeat(stars)), stars > 1 ? " Two new stars! " : " A new star! "] : []), text);
+  node.replaceChildren(...(stars ? [element("span", "", "★".repeat(stars)), stars > 1 ? " Two new stars" : " A new star", reason, "! "] : []), text);
 }
 
 // --- The first page ----------------------------------------------------------
 
 const byId = (id) => lessons.find((item) => item.id === id);
-const firstLessons = () => FIRST[$("tongue").value].map(byId);
+const tongueNow = () => ($("tongue").value === "other" ? "" : $("tongue").value);
+const firstLessons = () => FIRST[tongueNow()].map(byId);
 const isHardFor = (item, tongue) => Boolean(item.hard_for?.includes(tongue));
-const inOrder = () => [...new Set([...firstLessons(), ...SECOND.map(byId), ...lessons.filter((item) => isHardFor(item, $("tongue").value)), ...lessons])];
+const inOrder = () => [...new Set([...firstLessons(), ...SECOND.map(byId), ...lessons.filter((item) => isHardFor(item, tongueNow())), ...lessons])];
 const following = (item) => inOrder()[inOrder().indexOf(item) + 1];
 const address = (item, name = "Learn") => `#/lesson/${item.id}/${name.toLowerCase()}`;
 
@@ -167,7 +184,7 @@ function drawPlate(node, item) {
 }
 
 function drawHome() {
-  const tongue = $("tongue").value;
+  const tongue = tongueNow();
   const first = firstLessons();
   const isHard = (item) => !first.includes(item) && isHardFor(item, tongue);
   const hardText = `also often hard for ${tongue} speakers`;
@@ -211,9 +228,10 @@ function drawHome() {
   let at = goOn ? steps.indexOf(progress.last.step) : begun ? steps.indexOf(hasGuess(next) ? "Guess" : "Say") : 0;
   if (steps[at] === "Guess" && progress.lessons[next.id]?.guess) at += 1; // that step is done
   if (steps[at] === "Say" && next.say.every((text) => saidWell(next, text))) at += 1;
-  $("continue").textContent = `${!last && !count(all) ? "Start" : starsOf(next).includes(false) || goOn ? "Continue" : "Practise again"}: ${next.title}`;
+  $("continue").textContent = !last && !count(all) ? "Start the first lesson" : `${starsOf(next).includes(false) || goOn ? "Continue" : "Practise again"}: ${next.title}`;
   $("continue").href = address(next, steps[at]);
-  $("total").textContent = count(all) ? `You have ${count(all) === all.length ? "all" : `${count(all)} of`} ${all.length} stars${count(all) === all.length ? ". Well done!" : "."}` : "Win up to three stars in each lesson: for guessing well, for your first good phrase and for all the phrases.";
+  $("total").textContent = count(all) ? `You have ${count(all) === all.length ? "all" : `${count(all)} of`} ${all.length} stars${count(all) === all.length ? ". Well done!" : "."}` : "";
+  $("about").open = !last && !count(all); // for new visitors, and folded away later
   $("best").textContent = progress.best ? `Your best: ${progress.best} of ${GAME_ROUNDS}` : `${GAME_ROUNDS} rounds with real voices`;
 }
 
@@ -262,7 +280,7 @@ const shuffled = (items) => items.map((item) => [Math.random(), item]).sort(([a]
 function quiz(box, rounds, finish, answers = []) {
   const { pair, real } = rounds[answers.length];
   const kind = real ? "clip" : "sound";
-  const playWord = (word, slow) => (real ? realVoice(word) : say(word, slow));
+  const playWord = (word, slow) => (real ? realVoice(word) : say(word, lesson?.fast ? "fast" : slow ? "slow" : "normal"));
   const answer = pair[Math.floor(Math.random() * pair.length)];
   const feedback = element("p", "answer");
   feedback.setAttribute("role", "status");
@@ -302,7 +320,8 @@ const tally = (answers) => `You got ${answers.filter(({ right }) => right).lengt
 
 function openGame() {
   const rounds = lessons.filter(hasGuess).flatMap((item) => (item.real || []).map((pair) => ({ pair, item, real: true })));
-  quiz($("round"), shuffled(rounds).slice(0, GAME_ROUNDS), (end, answers) => {
+  const once = new Map(rounds.map((round) => [[...round.pair].sort().join(), round])); // some pairs are in two lessons
+  quiz($("round"), shuffled([...once.values()]).slice(0, GAME_ROUNDS), (end, answers) => {
     const right = answers.filter((answer) => answer.right).length;
     load(); // another tab may have a better score
     const record = right > (progress.best || 0);
@@ -383,12 +402,13 @@ const draw = {
   Learn() {
     const mouths = element("div", "mouths");
     mouths.append(...(lesson.mouths || []).map(([word, sound]) => mouth(word, sound)));
-    const tongue = $("tongue").value;
+    const tongue = tongueNow();
     const isForMe = (text) => !tongue || !text.startsWith("If you speak ") || text.startsWith(`If you speak ${tongue},`);
     const rules = list(lesson.learn.filter(isForMe));
     const canPress = lesson.mouths || rules.querySelector(".word-button");
     $("step").replaceChildren(...(lesson.mouths ? [mouths] : []),
       ...(canPress ? [element("p", "muted", "Press an underlined word to hear it.")] : []), rules,
+      ...(lesson.words || []).map(wordKeys),
       ...(lesson.letters ? [element("p", "", "Press a letter to hear it."), alphabet()] : []));
   },
 
@@ -400,7 +420,7 @@ const draw = {
     });
     $("step").replaceChildren(
       element("p", "", "Press one word, then the other, and listen for the difference."),
-      ...rows(lesson.pairs, "sound", (word) => say(word, !lesson.fast)),
+      ...rows(lesson.pairs, "sound", (word) => say(word, lesson.fast ? "fast" : "slow")),
       ...(lesson.real ? [element("p", "", "Now real people. Press a word again to hear someone else."), ...rows(lesson.real, "clip", realVoice)] : []));
   },
 
@@ -455,8 +475,8 @@ const draw = {
   },
 };
 
-// What to say about the sound of the lesson, and whether the phrase counts as said well.
-function judge({ score, words, extras, tips, too_long: tooLong }) {
+// What to say about the sound of the lesson, whether the phrase counts as said well, and whether this replaces the tip.
+function judge({ score, words, extras, tips, heard: sounds, too_long: tooLong }) {
   const phones = words.flatMap((word) => word.phones);
   if (!lesson.sounds) {
     const perfect = !extras.length && phones.every(({ status }) => status === "good");
@@ -464,10 +484,18 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
     const lost = words.some((word) => word.phones.filter(({ status }) => ["wrong", "missing"].includes(status)).length > word.phones.length / 2);
     for (const { text, phones: heard } of words) {
       const other = lesson.mixed?.[text]?.[heard.map((phone) => phone.heard || "").join("").normalize("NFC")];
-      if (other) return [`I heard “${other}”, but the phrase has “${text}”. Listen to it, then record it again.`, false];
+      if (other) return [`I heard “${other}”, but the phrase has “${text}”. Listen to it, then record it again.`, false, true];
+    }
+    if (lesson.silent && extras.length && score >= 45) return [`${extras[0].what} ${inLesson(extras[0].advice)}${UNSURE_NOTE}`, false, true];
+    if (lesson.full?.[lessonPhrase] && RegExp(`^${lesson.full[lessonPhrase]}`).test(sounds)) {
+      return ["That was the full form, and it is correct too. For the star, say the fast form.", false, true];
+    }
+    for (const { text, phones: heard } of words) {
+      const missing = heard.find(({ phone, status }) => lesson.needs?.[text]?.[phone] && ["wrong", "missing"].includes(status));
+      if (missing && score >= 45) return [`${missing.what} ${lesson.needs[text][missing.phone]}`, false, true];
     }
     const well = score >= 70 && !tooLong && !extras.length && !lost;
-    if (!well && score >= 70 && !lesson.situation) return ["No star for this one yet. Listen to it, then record it again.", false];
+    if (!well && score >= 70 && !lesson.situation) return ["Listen to it, then record it again.", false];
     return [perfect && lesson.praise ? lesson.praise : "", well];
   }
   const checked = phones.filter(({ phone }) => phone in lesson.sounds);
@@ -476,7 +504,7 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
   const extra = extras.find(({ phone }) => phone in (lesson.extras || {}));
   // "janvier" with its "r" also has another vowel, but the "r" is the mistake to correct.
   const readsTheR = missed?.phone === "e" && extra?.phone === "ʁ";
-  if (tooLong && score >= 25) return [`${tips[0].what} ${tips[0].advice}`, false];
+  if (tooLong) return [`${tips[0].what} ${tips[0].advice}`, false];
   // With a strong accent the whole phrase scores low, but the sound of the lesson may still be clear.
   if (missed && !readsTheR && (score >= 45 || (score >= 25 && missed.heard))) {
     const { said, also, fix } = lesson.sounds[missed.phone];
@@ -558,10 +586,14 @@ function renderLesson(result) {
     }
   }
   if (!lesson) return;
-  let text;
-  [text, good] = judge(result);
+  let text, replacesTip;
+  [text, good, replacesTip] = judge(result);
+  if (replacesTip) $("tips").replaceChildren();
+  if (!good && result.score >= 70 && !lesson.sounds && !lesson.situation) $("score").textContent = "Nearly there, but no star yet";
   const { learner, french } = result.melody || {};
-  if (text === lesson.praise && lessonPhrase.endsWith("?") && learner?.end === "down" && french.end === "up") {
+  let fell = false;
+  if (text === lesson.praise && /^(?!où|qu|comment|combien|pourquoi).*\?$/i.test(lessonPhrase) && learner?.end === "down" && french.end === "up") {
+    fell = true;
     $("score").textContent = "The sounds are right";
     text = "Now the melody. This question goes up at the end, and your voice went down. Listen, then try it once more.";
   }
@@ -591,7 +623,7 @@ function renderLesson(result) {
     if (!good) mine.missed = lessonPhrase;
     else if (missedBefore) delete mine.missed;
   });
-  drawNewStar($("star"), stars, good && missedBefore && !text.startsWith("Nearly there") && (lesson.sounds || !result.tips.length) ? "You missed it before, and this time you got it." : "");
+  drawNewStar($("star"), stars, good && missedBefore && !text.startsWith("Nearly there") && (lesson.sounds || !result.tips.length) ? "You missed it before, and this time you got it." : "", fell ? " for the sounds" : "");
   if (stars && count(starsOf(lesson)) === stars) { // the first star lights the sign, which may be off the screen
     const sign = $("sign").cloneNode(true);
     sign.removeAttribute("id");
@@ -639,6 +671,12 @@ function openPage() {
   opened = now;
 }
 
+function showTongue() {
+  load();
+  $("tongue").value = progress.tongue || "";
+  if ($("tongue").selectedIndex < 0) $("tongue").value = ""; // a language that is no longer offered
+}
+
 async function start() {
   try {
     let book;
@@ -650,10 +688,13 @@ async function start() {
     setTimeout(start, 1500);
     return;
   }
-  load();
-  $("tongue").value = progress.tongue || "";
-  if ($("tongue").selectedIndex < 0) $("tongue").value = ""; // a language that is no longer offered
+  showTongue();
+  $("see").innerHTML = frontView(MOUTHS.y.lips) + sideView(MOUTHS.y);
   addEventListener("hashchange", openPage);
+  addEventListener("storage", () => { // changed in another tab
+    showTongue();
+    if (opened === "home") drawHome();
+  });
   openPage();
 }
 start();

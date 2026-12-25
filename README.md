@@ -1,6 +1,6 @@
 # French Pronunciation Coach
 
-Learn the sounds of French with 47 short lessons, from single sounds to rhythm, melody, liaison, numbers and fast French. It is for beginners and intermediate learners, and the explanations are in English.
+Learn the sounds of French with 49 short lessons, from single sounds to rhythm, melody, liaison, numbers and fast French. It is for beginners and intermediate learners, and the explanations are in English.
 
 - **A lesson** shows how to make a sound, with pictures of the lips and the tongue for many sounds. Most lessons also let you hear and guess the difference between two words. Then the app checks you when you say a phrase, and the lesson explains how the sound is written. Choose your first language to begin with the lessons that help its speakers most.
 - **Stars** show what you have done: one for guessing well, one for the first phrase you say well, and one for saying them all. You never lose a star.
@@ -8,7 +8,7 @@ Learn the sounds of French with 47 short lessons, from single sounds to rhythm, 
 - **Phrases** has 100 everyday phrases for ten situations, such as the café, the train and the doctor. You can listen to each one and say it.
 - **Check a phrase** lets you type any French phrase and say it. It shows which sounds to work on.
 
-Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your progress (stars, phrases said well, best score, last lesson) and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
+Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your progress (stars, phrases said well, the last phrase you missed in each lesson, best score, last lesson) and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
 
 The app is free for private and other non-commercial use. The speech recogniser does not allow commercial use, so a school that charges fees should first ask its makers. You need no account, and there are no adverts or purchases. The [License](#license) section has the details.
 
@@ -16,7 +16,7 @@ The app is free for private and other non-commercial use. The speech recogniser 
 
 You need about 3 GB of free disk space and 3 GB of free memory, and on a Mac, macOS 14.5 or newer with an up-to-date browser.
 
-First get the code. On GitHub, press **Code**, then **Download ZIP**, and unpack the file (on Windows, right-click it and choose **Extract All**). Then open a terminal in the folder that contains `app.py` (Windows may show it as `app`), because the commands below are typed there:
+First get the code. On GitHub, press **Code**, then **Download ZIP**, and unpack the file (on Windows, right-click it and choose **Extract All**). A terminal is a window where you type commands. You paste one line and press Enter. Open one in the folder that contains `app.py` (Windows may show it as `app`):
 
 - **Windows:** right-click inside the folder and choose **Open in Terminal**. On Windows 10, type `powershell` in the address bar of the folder window and press Enter.
 - **Mac:** right-click the folder and choose **Services**, then **New Terminal at Folder**.
@@ -33,7 +33,7 @@ The first start downloads Python and the packages (up to 450 MB) and the speech 
 
 ### With uv (macOS, Windows, Linux)
 
-On an Intel Mac or on Windows on ARM, use Docker instead (see below), because some of the packages are not available for them.
+On an Intel Mac or on Windows on ARM, use Docker instead (see below), because some of the packages are not available for them. To check, open **About This Mac** in the Apple menu, or **Settings**, **System**, **About** on Windows.
 
 1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/). It installs the right Python and all the packages for you. On Windows:
 
@@ -56,7 +56,7 @@ On an Intel Mac or on Windows on ARM, use Docker instead (see below), because so
    uv run app.py
    ```
 
-3. Open <http://localhost:8000> and allow the microphone. Keep the terminal open while you use the app. The buttons stay grey until the speech models are loaded. The microphone is only on between Record and Stop, for 29 seconds at most.
+3. Wait until the terminal says "The speech models are ready", then open <http://localhost:8000>. When you press Record for the first time, the browser asks for the microphone. Allow it. Keep the terminal open while you use the app. The microphone is only on between Record and Stop, for 29 seconds at most.
 
 Next time, open a terminal in the folder and type `uv run app.py` again. You can ignore warnings about `HF_TOKEN` and symlinks.
 
@@ -80,7 +80,7 @@ To update it, run `git pull`, or unpack a new ZIP file into a new folder and del
 
 - **It says ``Failed to spawn: `app.py` ``:** the terminal is in the wrong folder. Close it, open the folder that contains `app.py`, and open the terminal there. After you unpack a ZIP file, this is often a folder inside a folder of the same name.
 - **uv shows an error about `pyproject.toml` or `uv.lock`:** your uv is too old. Install it again as in step 1.
-- **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, use `PORT=8001 docker compose up` or `$env:PORT=8001; docker compose up`, and open that port in the browser, whatever the app prints.
+- **Port 8000 is taken:** start the app with `PORT=8001 uv run app.py` (macOS, Linux) or `$env:PORT=8001; uv run app.py` (Windows PowerShell). With Docker, use `PORT=8001 docker compose up` or `$env:PORT=8001; docker compose up`, and open that port in the browser, whatever the app prints. Your progress is saved for each port, so use the same one every time.
 - **Windows says that a DLL is missing or could not be loaded:** install the [Microsoft Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe) and try again.
 - **The models do not download:** some school and work networks block part of Hugging Face. Start the app with `HF_HUB_DISABLE_XET=1 uv run app.py` (macOS, Linux) or `$env:HF_HUB_DISABLE_XET=1; uv run app.py` (Windows PowerShell). With Docker, write `docker compose up` instead of `uv run app.py`.
 - **The app worked before, but now the speech models do not load:** a file may be damaged, or the disk full. Delete the folders `models--Cnam-LMSSC--wav2vec2-french-phonemizer-v2` and `models--rhasspy--piper-voices` in the `.cache/huggingface/hub` folder of your home folder, and start the app again with an internet connection. With Docker, run `docker compose down -v` instead.

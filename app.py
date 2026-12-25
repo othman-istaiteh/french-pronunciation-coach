@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
 import numpy as np
 import uvicorn
@@ -58,7 +59,7 @@ class Coach:
             self.recogniser = Recogniser()
             self.voice = Voice()
             self.state, self.message = "ready", ""
-            log.info("Speech models are ready.")
+            print("  The speech models are ready.", flush=True)
         except Exception as error:
             log.exception("Could not load the speech models")
             self.state = "error"
@@ -152,8 +153,8 @@ model_thread = ThreadPoolExecutor(max_workers=1)
 
 
 @lru_cache(maxsize=64)
-def speak(text: str, slow: bool) -> bytes:
-    return model_thread.submit(coach.voice.speak, phonetics.for_voice(text), slow).result()
+def speak(text: str, speed: str) -> bytes:
+    return model_thread.submit(coach.voice.speak, phonetics.for_voice(text), speed).result()
 
 
 @app.get("/api/status")
@@ -162,11 +163,11 @@ async def status():
 
 
 @app.get("/api/speak")
-def get_speech(text: str, slow: bool = False):
+def get_speech(text: str, speed: Literal["slow", "normal", "fast"] = "normal"):
     text = clean_text(text)
     require_models()
     # no-store and access_log=False: what people type should not stay behind in a cache or a log.
-    return Response(speak(text, slow), media_type="audio/wav", headers={"Cache-Control": "no-store"})
+    return Response(speak(text, speed), media_type="audio/wav", headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/check")
@@ -221,7 +222,7 @@ def compare_melody(text: str, words: list[dict], audio: np.ndarray) -> dict | No
         return model_thread.submit(melody.measure, sounds, audio, coach.recogniser).result()
 
     learner = measure(audio)
-    french = learner and measure(melody.read_voice(speak(text, False)))
+    french = learner and measure(melody.read_voice(speak(text, "normal")))
     return {"learner": learner, "french": french} if french else None
 
 
@@ -247,7 +248,8 @@ def main():
                 "Otherwise close the other program, or set PORT to another number, such as 8001."
             )
     print(f"\n  Open http://localhost:{port} in your browser. Press Ctrl+C to stop.\n", flush=True)
-    uvicorn.run(app, host=host, port=port, access_log=False)
+    # At the address 127.0.0.1, which uvicorn would print, the browser does not find the progress of localhost.
+    uvicorn.run(app, host=host, port=port, access_log=False, log_level="warning")
 
 
 if __name__ == "__main__":
