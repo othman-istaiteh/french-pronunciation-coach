@@ -158,6 +158,7 @@ def test_lesson_phrases(models, lesson):
             marked = {p["phone"] for p in phones if p["phone"] in sounds and p["status"] != "good"}
             assert marked == ({sound} if sound else set()), f"{phrase}: heard /{result['heard']}/"
             assert sound or result["score"] >= 85, f"{phrase}: heard /{result['heard']}/"
+            assert sounds or not result["extras"], f"{phrase}: no star, heard /{result['heard']}/"
 
 
 @lessons()

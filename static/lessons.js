@@ -1,6 +1,6 @@
 // The pages: the lessons on the first one, one lesson, the listening game and "Check a phrase".
 // The address says which one is open (#/lesson/u-ou/say), so the Back button and reloading work.
-// It shares phrase(), say(), run() and element() with app.js.
+// The code for listening, recording and results is in app.js, and the pictures of the mouth are in mouths.js.
 //
 // In lessons.json, "hard_for" names the first languages whose speakers find the lesson hard.
 // Lessons without "pairs" have nothing to compare, and those without "sounds" check the whole phrase.
@@ -8,16 +8,17 @@
 
 // Where to begin. The other lessons follow in the order of the file.
 const FIRST = {
-  "": ["relaxed-e", "silent-letters", "u-ou", "e-acute", "nasal-or-not", "liaison"],
-  Arabic: ["silent-letters", "u-ou", "p-b", "e-acute", "nasal-or-not", "clusters"],
+  "": ["relaxed-e", "silent-letters", "u-ou", "e-acute", "an", "liaison"],
+  Arabic: ["silent-letters", "u-ou", "p-b", "e-acute", "an", "clusters"],
   Chinese: ["silent-letters", "p-b", "d-t", "j-ch", "r", "in"],
-  English: ["silent-letters", "relaxed-e", "u-ou", "e-acute", "r", "nasal-or-not"],
-  German: ["silent-letters", "j-ch", "s-z", "ui", "nasal-or-not", "liaison"],
+  English: ["silent-letters", "relaxed-e", "u-ou", "e-acute", "r", "an"],
+  German: ["silent-letters", "j-ch", "s-z", "ui", "an", "liaison"],
   Portuguese: ["silent-letters", "relaxed-e", "u-ou", "r", "d-t", "in"],
   Spanish: ["silent-letters", "relaxed-e", "u-ou", "v-f", "s-z", "j-ch"],
 };
 const SPEAKERS = 2; // recordings of each word in "real"
 const GAME_ROUNDS = 10;
+const FIRST_RULES = 3; // the others are folded away
 const GOOD_GUESSES = 0.8; // of all rounds, for the star
 let meanings = {}; // French to English
 let opened = null; // the page on screen
@@ -60,7 +61,9 @@ function explain(tag, text) {
         say(part, true);
       }, "word-button sound");
       word.lang = "fr";
-      node.append("“", word, "”", meaning);
+      const quoted = element("span", "quoted");
+      quoted.append("“", word, "”");
+      node.append(quoted, meaning);
     }
   });
   return node;
@@ -88,7 +91,7 @@ let progress = {};
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem("progress"));
-    if (saved && typeof saved === "object") progress = saved;
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) progress = saved;
   } catch { /* no storage: the progress is lost when the page closes */ }
   if (typeof progress.lessons !== "object" || !progress.lessons) progress.lessons = {};
 }
@@ -102,12 +105,13 @@ function save(change) {
 }
 
 const hasGuess = (item) => Boolean(item.pairs) && item.guess !== false;
-const saidWell = (item, text) => [progress.lessons[item.id]?.said].flat().includes(text);
+const saidWell = (item, text) => Boolean(progress.lessons[item.id]?.said?.includes(text));
 
 // Stars are only won, never lost.
 function starsOf(item) {
   const said = item.say.filter((text) => saidWell(item, text)).length;
-  return [...(hasGuess(item) ? [Boolean(progress.lessons[item.id]?.guess)] : []), said > 0, said === item.say.length];
+  const { guess, said: before } = progress.lessons[item.id] || {};
+  return [...(hasGuess(item) ? [Boolean(guess)] : []), Boolean(before?.length), said === item.say.length];
 }
 const count = (stars) => stars.filter(Boolean).length;
 
@@ -151,7 +155,7 @@ function drawHome() {
   const hardText = `often hard for ${tongue} speakers`;
   $("key").textContent = hardText;
   $("key").hidden = !lessons.some(isHard);
-  const groups = new Map([["Your first lessons", first]]);
+  const groups = new Map([[tongue ? `First lessons for ${tongue} speakers` : "First lessons", first]]);
   for (const item of lessons) if (!first.includes(item)) groups.set(item.group, [...(groups.get(item.group) || []), item]);
   $("map").replaceChildren(...[...groups].flatMap(([name, items]) => {
     const tiles = element("ul");
@@ -181,10 +185,12 @@ function drawHome() {
   const all = lessons.flatMap(starsOf);
   const last = byId(progress.last?.id);
   const goOn = last && progress.last.step !== "Remember";
-  const next = goOn ? last : (last && following(last)) || inOrder().find((item) => starsOf(item).includes(false)) || lessons[0];
-  $("continue").textContent = `${last ? "Continue" : "Start"}: ${next.title}`;
+  const order = inOrder();
+  const unfinished = [...order.slice(order.indexOf(last) + 1), ...order].find((item) => starsOf(item).includes(false));
+  const next = goOn ? last : unfinished || order[0];
+  $("continue").textContent = `${!last ? "Start" : starsOf(next).includes(false) || goOn ? "Continue" : "Practise again"}: ${next.title}`;
   $("continue").href = address(next, goOn ? progress.last.step : "Learn");
-  $("total").textContent = count(all) ? `You have ${count(all)} of ${all.length} stars.` : "Each sign lights up with your first star.";
+  $("total").textContent = count(all) ? `You have ${count(all) === all.length ? "all" : `${count(all)} of`} ${all.length} stars${count(all) === all.length ? ". Well done!" : "."}` : "Each sign lights up with your first star. Win stars for guessing well, for your first good phrase and for all the phrases.";
   $("best").textContent = progress.best ? `Your best: ${progress.best} of ${GAME_ROUNDS}` : `${GAME_ROUNDS} rounds with real voices`;
 }
 
@@ -232,7 +238,7 @@ function quiz(box, rounds, finish, answers = []) {
   const row = element("div", "pair");
   row.append(...choices);
   box.replaceChildren(
-    element("p", "count", `${answers.length + 1} of ${rounds.length}${real ? " · a real person" : ""}`),
+    element("p", "muted", `${answers.length + 1} of ${rounds.length}${real ? " · a real person" : ""}`),
     element("p", "", "Press Play. Which one do you hear?"), listen, row, feedback, end);
   refresh();
 }
@@ -240,6 +246,7 @@ function quiz(box, rounds, finish, answers = []) {
 const tally = (answers) => `You got ${answers.filter(({ right }) => right).length} of ${answers.length}.`;
 
 function openGame() {
+  load(); // another tab may have a better score
   const rounds = lessons.filter(hasGuess).flatMap((item) => (item.real || []).map((pair) => ({ pair, item, real: true })));
   quiz($("round"), shuffled(rounds).slice(0, GAME_ROUNDS), (end, answers) => {
     const right = answers.filter((answer) => answer.right).length;
@@ -316,7 +323,7 @@ const draw = {
     const mouths = element("div", "mouths");
     mouths.append(...(lesson.mouths || []).map(([word, sound]) => mouth(word, sound)));
     $("step").replaceChildren(...(lesson.mouths ? [mouths] : []), list(lesson.learn),
-      element("p", "count", "Press an underlined word to hear it."));
+      element("p", "muted", "Press an underlined word to hear it."));
     if (!$("step").querySelector(".word-button")) $("step").lastChild.remove();
   },
 
@@ -338,14 +345,17 @@ const draw = {
       $("next").classList.add("main");
       const right = answers.filter((answer) => answer.right).length;
       const enough = right >= GOOD_GUESSES * rounds.length;
+      const saved = progress.lessons[lesson.id]?.guess;
       const star = element("p", "new-star");
       drawNewStar(star, enough ? earn((mine) => { mine.guess = true; }) : 0);
       end.setAttribute("role", "status");
-      end.append(element("p", "answer", tally(answers)), star, button("Guess again", () => {
+      const goal = saved || enough ? "" : ` ${Math.ceil(GOOD_GUESSES * rounds.length)} of ${rounds.length} wins the star.`;
+      end.append(element("p", "answer", tally(answers) + goal), star, button("Guess again", () => {
         quiet();
         draw.Guess();
         $("step").focus();
       }, "clip"));
+      $("next").scrollIntoView({ block: "nearest" });
     });
   },
 
@@ -365,7 +375,16 @@ const draw = {
   Remember() {
     const more = element("p", "", "These rules cover most words, not all. To hear a word, type it in ");
     more.append(link("Check a phrase", "#/check"), ".");
-    $("step").replaceChildren(element("p", "", "Good to know:"), list(lesson.remember), more);
+    const rest = element("details");
+    rest.append(element("summary", "", "More rules"), list(lesson.remember.slice(FIRST_RULES)));
+    const open = [];
+    if (hasGuess(lesson) && !progress.lessons[lesson.id]?.guess) open.push("Guess");
+    if (lesson.say.some((text) => !saidWell(lesson, text))) open.push("Say");
+    const left = element("p", "muted", "You can still win stars in ");
+    open.forEach((name, i) => left.append(i ? " and " : "", link(name, address(lesson, name))));
+    left.append(".");
+    $("step").replaceChildren(element("p", "", "Good to know:"), list(lesson.remember.slice(0, FIRST_RULES)),
+      ...(lesson.remember.length > FIRST_RULES ? [rest] : []), more, ...(open.length ? [left] : []));
   },
 };
 
@@ -374,7 +393,7 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
   const phones = words.flatMap((word) => word.phones);
   if (!lesson.sounds) {
     const perfect = !extras.length && phones.every(({ status }) => status === "good");
-    return [perfect && lesson.praise ? lesson.praise : "", score >= 70 && !tooLong];
+    return [perfect && lesson.praise ? lesson.praise : "", score >= 70 && !tooLong && !extras.length];
   }
   const checked = phones.filter(({ phone }) => phone in lesson.sounds);
   const mistakes = checked.filter(({ status }) => status !== "good");
@@ -387,7 +406,7 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
   if (missed && !readsTheR && (score >= 45 || (score >= 25 && missed.heard))) {
     const { said, also, fix } = lesson.sounds[missed.phone];
     const expected = !missed.heard || missed.heard === said || missed.heard === also; // the mistake this lesson is about
-    const nearly = score >= 45 && mistakes.every(({ status }) => status === "close");
+    const nearly = score >= 45 && mistakes.every(({ status, phone }) => status === "close" && !phone.endsWith("\u0303")); // "on" for "an" is another word
     return [`${nearly ? "Nearly there, and that counts. " : ""}${missed.what} ${missed.special || !expected || !fix ? missed.advice : fix}${missed.unsure ? UNSURE_NOTE : ""}`, nearly];
   }
   if ((!missed || readsTheR) && extra && score >= 25) return [`${extra.what} ${lesson.extras[extra.phone] || extra.advice}`, false];
@@ -397,14 +416,24 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
   return ["That was too different from the phrase. Listen and try again.", false];
 }
 
+// The lesson that helps with a mistake.
+function lessonAbout({ what, advice }, phones) {
+  const at = phones.findIndex((mark) => mark.what === what);
+  const { phone } = phones[at] || {};
+  if (what.includes("the link between")) return byId("liaison");
+  if (what.includes("the ending of")) return byId("verb-endings");
+  if (advice.includes("silent here")) return byId("silent-letters");
+  if (phone === "y" && phones[at + 1]?.phone === "i") return byId("ui");
+  if (phone === "a" && phones[at - 1]?.phone === "w") return byId("oi");
+  return lessons.find(({ id, sounds }) => id !== "liaison" && sounds && phone in sounds);
+}
+
 function renderLesson(result) {
   $("lesson-result").hidden = $("star").hidden = true;
   $("practise").hidden = true;
   if (!lesson) {
-    // The lesson about the mistake. A tip about how two words join has no single sound to practise.
     const [tip] = result.tips;
-    const mark = tip && result.words.flatMap((word) => word.phones).find(({ what }) => what === tip.what);
-    const help = mark && !mark.special && lessons.find(({ id, sounds }) => id !== "liaison" && sounds && mark.phone in sounds);
+    const help = tip && lessonAbout(tip, result.words.flatMap((word) => word.phones));
     if (help && result.score >= 25) {
       $("practise").replaceChildren("Practise it in the lesson ", link(help.title, address(help)));
       $("practise").hidden = false;
@@ -422,7 +451,14 @@ function renderLesson(result) {
     if (good && isNew) mine.said = [...(mine.said || []), lessonPhrase];
     mine.missed = !good;
   });
-  drawNewStar($("star"), stars, good && missedBefore ? "You missed it before, and this time you got it." : "");
+  drawNewStar($("star"), stars, good && missedBefore && (lesson.sounds || !result.tips.length) ? "You missed it before, and this time you got it." : "");
+  if (stars && count(starsOf(lesson)) === stars) { // the first star lights the sign, which may be off the screen
+    const sign = $("sign").cloneNode(true);
+    sign.removeAttribute("id");
+    sign.dataset.sign = sign.textContent; // drawn by the style sheet, so that it is not read aloud
+    sign.textContent = "";
+    $("star").prepend(sign);
+  }
   if (good) $("step").querySelector("[aria-pressed=true]").className = "said";
   drawNext();
 }
@@ -432,6 +468,7 @@ function renderLesson(result) {
 function openPage() {
   leave();
   good = false;
+  lessonPhrase = "";
   const [, page, id, name] = location.hash.split("/");
   lesson = (page === "lesson" && byId(id)) || null;
   const view = lesson ? "lesson" : ["game", "check"].includes(page) ? page : "home";

@@ -425,7 +425,7 @@ def test_words_in_an_explanation_can_be_heard(page):
     with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
         page.locator("#step .word-button").first.click()
     assert answer.value.ok
-    expect(page.locator("#step .word-button + span").first).not_to_be_empty()
+    expect(page.locator("#step .quoted + span").first).not_to_be_empty()
 
 
 def test_letters_with_accents(page):
@@ -440,7 +440,7 @@ def test_the_listening_game(page):
     page.click("#play-game")
     names = []
     for number in range(1, 11):
-        expect(page.locator("#round .count")).to_contain_text(f"{number} of 10")
+        expect(page.locator("#round .muted")).to_contain_text(f"{number} of 10")
         with page.expect_response(lambda response: "/voices/" in response.url) as answer:
             page.get_by_role("button", name="Play", exact=True).click()
         assert answer.value.ok
@@ -454,7 +454,7 @@ def test_the_listening_game(page):
     assert progress(page).get("best", 0) == right
     expect(result.locator("a")).to_have_count(page.locator("#round li").count())
     page.get_by_role("button", name="Play again").click()
-    expect(page.locator("#round .count")).to_contain_text("1 of 10")
+    expect(page.locator("#round .muted")).to_contain_text("1 of 10")
 
 
 def test_a_lesson_that_checks_the_whole_phrase(page, recogniser):
@@ -776,3 +776,41 @@ def test_the_mouth_pictures_show_the_tongue_in_every_lesson_that_has_them(page):
         expect(page.locator("#lesson h1")).to_have_text(lesson["title"])
         expect(page.locator("figure .side")).to_have_count(len(lesson["mouths"]))
         expect(page.locator("figcaption").first).to_contain_text("Tongue:")
+
+
+def test_a_silent_letter_that_is_said_wins_no_star(page, recogniser):
+    open_lesson(page, "silent-letters", "say")
+    recogniser.hears = "ilɛtʁotaʁd"
+    record(page, 0.5)
+    expect(page.locator("#tips")).to_contain_text("silent here")
+    expect(page.locator("#star")).to_be_hidden()
+    expect(page.locator("#stars")).to_have_attribute("aria-label", "0 of 3 stars")
+    recogniser.hears = "ilɛtʁotaʁ"
+    record(page, 0.5)
+    expect(page.locator("#star")).to_contain_text("A new star! You missed it before")
+
+
+def test_continue_offers_a_lesson_with_stars_left(page):
+    done = "Object.fromEntries(lessons.map((item) => [item.id, { guess: true, said: item.say }]))"
+    page.evaluate(
+        f"localStorage.setItem('progress', JSON.stringify({{ last: {{ id: 'u-ou', step: 'Remember' }}, lessons: {{ ...{done}, gn: {{}} }} }}))"
+    )
+    page.goto(page.url.split("#")[0] + "#/")
+    page.reload()
+    expect(page.locator("#continue")).to_have_text("Continue: “gn”, as in montagne")
+    page.evaluate(
+        f"localStorage.setItem('progress', JSON.stringify({{ last: {{ id: 'gn', step: 'Remember' }}, lessons: {done} }}))"
+    )
+    page.reload()
+    expect(page.locator("#continue")).to_contain_text("Practise again")
+    expect(page.locator("#total")).to_contain_text("You have all")
+
+
+def test_first_lessons_exist_for_every_language(page):
+    page.goto(page.url.split("#")[0] + "#/")
+    for language in page.locator("#tongue option").evaluate_all("(all) => all.map((node) => node.value)"):
+        page.select_option("#tongue", language)
+        expect(page.locator("#map h2").first).to_have_text(
+            f"First lessons for {language} speakers" if language else "First lessons"
+        )
+        expect(page.locator("#map ul").first.locator("li")).to_have_count(6)

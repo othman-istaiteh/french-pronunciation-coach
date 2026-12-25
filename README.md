@@ -2,12 +2,12 @@
 
 Learn the sounds of French with 39 short lessons, from single sounds to liaison, rhythm and reading.
 
-- **A lesson** shows how to make a sound, lets you hear and guess the difference between two words, checks you when you say a phrase, and explains how the sound is written. Choose your first language to begin with the lessons that help its speakers most.
+- **A lesson** shows how to make a sound, with pictures of the lips and the tongue for many sounds. Most lessons also let you hear and guess the difference between two words. Then the app checks you when you say a phrase, and the lesson explains how the sound is written. Choose your first language to begin with the lessons that help its speakers most.
 - **Stars** show what you have done: one for guessing well, one for the first phrase you say well, and one for saying them all. You never lose a star.
 - **Which word do you hear?** is a quick game with the voices of real people.
 - **Check a phrase** listens to anything you type and say, and shows which sounds to work on.
 
-Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your stars, your last lesson and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
+Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your progress (stars, phrases said well, best score, last lesson) and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
 
 The app is free for private and other non-commercial use. The speech recogniser does not allow commercial use, so a school that charges fees should first ask its makers. You need no account, and there are no adverts or purchases. The [License](#license) section has the details.
 
@@ -86,7 +86,7 @@ To update it, run `git pull`, or unpack a new ZIP file into a new folder and del
 
 ### Remove it
 
-Stop the app with Ctrl+C, then delete this folder. To make the browser forget your stars, your last lesson and your first language, clear its data for `localhost`, and remove the microphone permission in the site settings. uv keeps a copy of the packages, which `uv cache clean` removes, but do not run it if you use uv for other projects. The same goes for `uv python uninstall 3.12`, which removes the Python that uv installed. The speech models stay in `~/.cache/huggingface` (on Windows `%USERPROFILE%\.cache\huggingface`), which other programs may use too, so delete that folder only if you do not need it for anything else. To remove uv as well, follow [its own steps](https://docs.astral.sh/uv/getting-started/installation/#uninstallation). With Docker, run `docker compose down -v --rmi local` before you delete the folder. Then `docker builder prune` frees the space that the build used, also for your other projects.
+Stop the app with Ctrl+C, then delete this folder. To make the browser forget your progress and your first language, clear its data for `localhost`, and remove the microphone permission in the site settings. uv keeps a copy of the packages, which `uv cache clean` removes, but do not run it if you use uv for other projects. The same goes for `uv python uninstall 3.12`, which removes the Python that uv installed. The speech models stay in `~/.cache/huggingface` (on Windows `%USERPROFILE%\.cache\huggingface`), which other programs may use too, so delete that folder only if you do not need it for anything else. To remove uv as well, follow [its own steps](https://docs.astral.sh/uv/getting-started/installation/#uninstallation). With Docker, run `docker compose down -v --rmi local` before you delete the folder. Then `docker builder prune` frees the space that the build used, also for your other projects.
 
 ## How it works
 

@@ -21,7 +21,7 @@ function show(message, isError = false) {
   $("message").classList.toggle("error", isError);
   if ($("message").textContent === message) return; // a screen reader would say it again
   $("message").textContent = message;
-  if (isError) $("message").scrollIntoView({ block: "nearest" });
+  if (isError || recorder) $("message").scrollIntoView({ block: "nearest" });
 }
 
 function hideResult() {
@@ -47,13 +47,15 @@ function leave() {
 
 function refresh() {
   const recording = recorder !== null;
-  $("listen").disabled = $("listen-slowly").disabled = !ready || busy || recording;
+  // The pressed button keeps the focus, or a screen reader says its name again over the voice.
+  const held = busy && !recording ? document.activeElement : null;
   $("record").disabled = !ready || busy;
   $("record").textContent = recording ? "Stop" : "Record";
   $("record").classList.toggle("recording", recording);
   $("text").disabled = busy || recording;
-  for (const button of document.querySelectorAll("#next, #letters button, .choices button, .phrases button, .clip")) button.disabled = busy || recording;
-  for (const button of document.querySelectorAll(".sound")) button.disabled = !ready || busy || recording;
+  for (const button of document.querySelectorAll("#next, #letters button, .choices button, .phrases button")) button.disabled = busy || recording;
+  for (const button of document.querySelectorAll(".clip")) button.disabled = (busy && button !== held) || recording;
+  for (const button of document.querySelectorAll(".sound, #listen, #listen-slowly")) button.disabled = !ready || (busy && button !== held) || recording;
 }
 
 // Run one task at a time and show anything that goes wrong. The answer is whether it worked,
@@ -64,6 +66,7 @@ function giveFocusBack() {
 }
 
 async function run(message, task) {
+  if (busy) return false;
   if (document.activeElement !== document.body) focused = document.activeElement;
   const here = place;
   busy = true;
@@ -137,10 +140,11 @@ function quiet() {
 // --- Listening ---------------------------------------------------------------
 
 const say = (text, slow) => play("/api/speak" + query(text) + "&slow=" + slow);
-const play = (path) => run("Preparing the voice…", async () => {
+const play = (path) => run("", async () => {
   quiet();
   const here = place;
-  const blob = await api(path, "blob");
+  const hint = setTimeout(() => { if (here === place) show("Preparing the voice…"); }, 1000); // a screen reader would talk over it
+  const blob = await api(path, "blob").finally(() => clearTimeout(hint));
   if (here !== place) return;
   URL.revokeObjectURL(voice.src);
   voice.src = URL.createObjectURL(blob);
@@ -171,7 +175,8 @@ const NO_ANSWER = "The microphone was not allowed in time. Press Record again, a
 async function askForMicrophone() {
   const question = navigator.mediaDevices.getUserMedia({ audio: true });
   // Only when the browser really asks: a screen reader would talk into an open microphone.
-  const hint = setTimeout(() => show("Waiting for the microphone. Allow it if your browser asks."), 1000);
+  const here = place;
+  const hint = setTimeout(() => here === place && show("Waiting for the microphone. Allow it if your browser asks."), 1000);
   let timer;
   const noAnswer = new Promise((_, reject) => {
     timer = setTimeout(() => {
@@ -265,9 +270,10 @@ async function check(recording) {
   render(result);
   answeredAt = performance.now();
   renderLesson(result);
-  $("spoken").textContent = ["score", "lesson-result", "star", "tips"]
+  $("spoken").textContent = ["score", "lesson-result", "star", "tips", "practise"]
     .filter((id) => $(id).checkVisibility()).flatMap((id) => (id === "tips" ? [...$(id).children] : [$(id)]))
     .map((node) => node.textContent).join(". ");
+  if (lesson) $("next").scrollIntoView({ block: "nearest" });
   $("result").scrollIntoView({ block: "nearest" });
   URL.revokeObjectURL(playbackUrl);
   playbackUrl = URL.createObjectURL(body);
@@ -372,6 +378,7 @@ function render(result) {
   $("caution").textContent = "The app may not notice a mistake, so compare your recording with Listen as well."
     + (result.tips.length && !lesson?.sounds ? " It can also be wrong about a correct sound: even French speakers often get a tip." : "")
     + (result.tips.length && !lesson?.sounds && result.starts_in_speech ? CUT_NOTE : "");
+  $("caution").hidden = Boolean(lesson?.sounds && lesson.note); // the note above the phrases says it
   if (result.unchecked.length) {
     const names = result.unchecked.map((word) => `“${word}”`).join(", ");
     $("tips").append(element("li", "", `I did not check ${names}, because I cannot judge its sounds.`));
@@ -394,7 +401,6 @@ $("playback").onplay = () => {
   else voice.pause();
 };
 $("text").oninput = forgetResult;
-$("text").onkeydown = (event) => { if (event.key === "Enter" && !event.repeat && !event.isComposing) $("listen").click(); };
 $("letters").append(...[..."éèêëàâçîïôœùû"].map((letter) => {
   const node = element("button", "", letter);
   node.type = "button";

@@ -5,7 +5,7 @@
     "example": "le",
     "group": "Vowels",
     "title": "The relaxed “e”, as in le",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "English", "Portuguese", "Spanish"],
     "learn": [
       "To say “le”, start from “les” and round your lips a little. First say “les”, like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling. (“e”, “a”, “i”, “o” and “u” make vowels, the open sounds. The other letters make consonants.)",
       "Keep your tongue where it is and round your lips a little. You are now saying “le”.",
@@ -68,7 +68,7 @@
     "example": "mère",
     "group": "Vowels",
     "title": "“è”, as in mère",
-    "hard_for": ["Arabic", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "Spanish"],
     "learn": [
       "Say “é”, the vowel of “les”, and open your mouth a little more.",
       "It is close to the “e” in English “bed”.",
@@ -94,7 +94,7 @@
     "example": "tu, tout",
     "group": "Vowels",
     "title": "“u” and “ou”, as in tu and tout",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "English", "Portuguese", "Spanish"],
     "learn": [
       "For “tu”, say “ee” as in “see”, then make a small circle with your lips. First hold the “ee”, and feel your tongue high at the front.",
       "Without moving your tongue, make a small circle with your lips, as for “oo” in “food”. That is the French “u”.",
@@ -126,7 +126,7 @@
     "example": "deux, fleur",
     "group": "Vowels",
     "title": "“eu”, as in deux and fleur",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "English", "Portuguese", "Spanish"],
     "learn": [
       "Say “des” and hold the vowel. Now round your lips without moving your tongue: “deux”.",
       "For “fleur”, start from the “e” in “bed” and round your lips. The mouth is a little more open.",
@@ -224,7 +224,7 @@
     "example": "blanc",
     "group": "Nasal vowels",
     "title": "“an”, as in blanc",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
     "learn": [
       "“an” is “ah” said through your nose, with no “n”. Open your mouth, with your tongue low and a little back, and your throat relaxed.",
       "Let the air go through your mouth and your nose. To check, hold your nose closed: the sound should change.",
@@ -249,7 +249,7 @@
     "example": "bon",
     "group": "Nasal vowels",
     "title": "“on”, as in bon",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
     "learn": [
       "“on” is the “eau” of “beau” said through your nose, with no “n”. Make your lips small and round.",
       "Let the air go through your nose as well.",
@@ -275,7 +275,7 @@
     "example": "vin",
     "group": "Nasal vowels",
     "title": "“in” and “un”, as in vin",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Portuguese", "Spanish"],
     "learn": [
       "“in” is “è” said through your nose, with no “n”. Say “è” like the “e” in “bed”, with your lips slightly spread.",
       "Let the air go through your nose as well.",
@@ -304,7 +304,7 @@
     "topic": "Nasal or not",
     "group": "Nasal vowels",
     "title": "Nasal or not, as in Jean and Jeanne",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "English", "German", "Spanish"],
     "learn": [
       "In “Jean”, the vowel goes through the nose and there is no “n”.",
       "In “Jeanne”, the vowel is normal and you do say the “n”.",
@@ -355,7 +355,7 @@
       "“-ien”, “-yen” and “-éen” are said with “in”: bien, vient, moyen, européen. But client has “an”."
     ],
     "extras": {"d": "", "t": "", "s": "", "k": "", "n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
     "note": "The app may not notice a small “n” after a nasal vowel, and “in” and “an” mixed up, so compare your recording with Listen as well."
   },
   {
@@ -387,7 +387,7 @@
     "example": "rue",
     "group": "Consonants",
     "title": "“r”, as in rue",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "Portuguese", "Spanish"],
     "learn": [
       "You make the French “r” at the back of your mouth. Leave the tip of your tongue down, behind your bottom teeth.",
       "Raise the back of your tongue, as if to say “k”, but let the air pass.",
@@ -414,7 +414,7 @@
     "example": "Jean, chant",
     "group": "Consonants",
     "title": "“j” and “ch”, as in Jean and chant",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
     "learn": [
       "For “ch”, say “sh”, or start from “s” and pull your tongue back. Push your lips forward.",
       "For “j”, do the same and add your voice, like the “s” in “television”.",
@@ -454,7 +454,7 @@
       "With an “e” after it, you say it: grande, petite.",
       "“th” is just “t”: thé."
     ],
-    "hard_for": ["English", "Spanish"],
+    "hard_for": ["Chinese", "English", "Spanish"],
     "note": "The app cannot hear strong air after a consonant, and it may not notice a small “m” or “n” before one, so listen for both in your own recording. Do not whisper, because your voice makes the difference between these sounds and the app may not notice.",
     "extras": {
       "n": "",
@@ -466,7 +466,7 @@
     "example": "vous, fou",
     "group": "Consonants",
     "title": "“v” and “f”, as in vous and fou",
-    "hard_for": ["Arabic", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "Spanish"],
     "learn": [
       "For both, your top teeth touch your bottom lip.",
       "For “f”, only air comes out.",
@@ -502,7 +502,7 @@
     "example": "poisson, poison",
     "group": "Consonants",
     "title": "“s” and “z”, as in poisson and poison",
-    "hard_for": ["Spanish"],
+    "hard_for": ["German", "Spanish"],
     "learn": [
       "One “s” between two vowels is “z”, as in “maison”. “ss” is “s”, as in “tasse”. For “s”, say a long “sss”. Your throat does not buzz.",
       "For “z”, add your voice, as in “zoo”.",
@@ -526,7 +526,7 @@
     "example": "pain, bain",
     "group": "Consonants",
     "title": "“p” and “b”, as in pain and bain",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "Spanish"],
     "learn": [
       "Close your lips for both.",
       "For “p”, your throat does not buzz, and no strong air comes out. A sheet of paper in front of your mouth should hardly move.",
@@ -549,7 +549,7 @@
     "example": "classe, glace",
     "group": "Consonants",
     "title": "“k” and “g”, as in classe and glace",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "Spanish"],
     "learn": [
       "The back of your tongue touches the top of your mouth for both.",
       "For “k”, open without strong air.",
@@ -575,7 +575,7 @@
     "example": "montagne",
     "group": "Consonants",
     "title": "“gn”, as in montagne",
-    "hard_for": ["Arabic"],
+    "hard_for": ["Arabic", "German"],
     "learn": [
       "Press the middle of your tongue against the top of your mouth and let your voice out through your nose.",
       "Let go into the next vowel, or without a vowel at the end of a word, as in “montagne”. It is like the “ny” in “canyon”.",
@@ -622,7 +622,7 @@
     "topic": "Two consonants",
     "group": "Consonants",
     "title": "Two consonants together, as in trois and propre",
-    "hard_for": ["Arabic", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "Spanish"],
     "learn": [
       "Say the two consonants together, with no vowel between them: “trois”, not “te-rois”.",
       "Do not add a vowel at the start either: “station”, not “estation”.",
@@ -665,7 +665,7 @@
     "example": "nuit",
     "group": "Half-vowels",
     "title": "“ui”, as in nuit",
-    "hard_for": ["Arabic", "English", "Spanish"],
+    "hard_for": ["Arabic", "English", "German", "Portuguese", "Spanish"],
     "learn": [
       "Say the “u” of “tu”, then slide quickly into “ee” by spreading your lips.",
       "For the “u”, say “ee” and make a small circle with your lips.",
@@ -749,7 +749,7 @@
       "Some words block the link: “les haricots” with no “z”, and “en haut” with no “n” before “haut”. With a “z”, “les héros” (heroes) would become “les zéros”."
     ],
     "pairs": [["les eaux", "les hauts"], ["l'auteur", "la hauteur"]],
-    "say": ["C'est l'hiver", "un homme et une femme", "Les hôtels sont grands", "en haut de la tour"],
+    "say": ["C'est l'hiver", "un homme et une femme", "Les hôtels sont grands", "J'aime les haricots"],
     "remember": [
       "Common words that block the link: haricot, héros, haut, huit, honte, hasard, Hollande. So do onze, oui and yaourt. In dix-huit and vingt-huit, “huit” still links.",
       "Dictionaries mark these words, often with * or ' .",
