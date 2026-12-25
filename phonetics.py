@@ -142,7 +142,8 @@ _RESPELL = [
     (r"\b(?:le|au|du) (?P<word>mans)\b", ["ment"]),
     (r"\bau cas (?P<word>où)\b", ["où", "hou"]),
     (r"\w[bcdfghjlmnprstvw]?ou(?P<word>es|ent)\b", ["e"]),  # les roues, ils jouent: espeak forgets the vowel
-    (r"\b(?P<word>août)\b", ["août", "ou"]),
+    (r"\b(?P<word>ao[uû]t)\b", ["août", "ou"]),
+    (r"\b(?P<word>abbaye)(?=s?\b)", ["abéi", "abaille"]),  # the recogniser always writes /abaj/
     (r"\b(?P<word>exact)\b", ["exact", "exa"]),
     (r"\b(?P<word>persil)\b", ["persi", "persil"]),
     (r"\b(?P<word>vingt)(?=\W*$)", ["vingt", "vinte"]),  # Belgium, Switzerland and eastern France
@@ -207,6 +208,7 @@ _RESPELL = [
     (r"\b(?P<word>cayenne)\b", ["caïenne", "cayenne"]),
     (r"\b(?P<word>mayenne)\b", ["maïenne", "mayenne"]),
     (r"\b(?P<word>bayonne)\b", ["baïonne", "bayonne"]),
+    (r"\b(?P<word>tkt)\b", ["t'inquiète"]),
     (r"\b(?P<word>rdv)\b", ["rendez-vous"]),
     (r"\b(?P<word>bcp)\b", ["beaucoup"]),
     (r"\b(?P<word>appt)\b", ["appartement"]),
@@ -249,7 +251,7 @@ _RESPELL = [
     ),
     (r"\bqu'(?P<word>h)(?=[aeiouyàâéèêîïôûœ])", [""]),  # espeak reads "qu'habite" as English
     (r"\b(?:qu|d|jusqu)'(?P<word>aujourd'hui)\b", ["aujourdui"]),
-    (r"^(?P<word>l'est)(?= (?:de|du|des)\b)", ["leste"]),
+    (r"^(?P<word>l'est)(?= (?:de|du|des)\b)", ["leste", "l'est"]),
     (rf"\b(?:en|de) (?P<word>plus)(?= (?!en\b){_VOWEL})", ["plusse", "plus"]),
     (r"\ble (?P<word>plus)(?= est\b)", ["plusse", "plus"]),
     (rf"\b(?P<word>t'es)(?= {_VOWEL})", ["tè", "t'es"]),
@@ -306,6 +308,7 @@ _RESPELL = [
     (rf"\b(?:le|un|au|du|mon|ton|son|notre|votre|leur|ce) (?P<word>prochain)(?= {_LINKED})", ["prochaine", "prochain"]),
     (rf"\b(?P<word>certain)(?= {_LINKED})", ["certaine", "certain"]),
     (r"\b(?P<word>moyen)(?=[ -](?:âge|orient)\b)", ["moyenne", "moyen"]),
+    (r"\b(?:au|du|de ce) (?P<word>fait)\b", ["fait", "faite"]),
     (r"(?:^|[,;:.!?] |\b(?:est|mais|et|car|que) )en (?P<word>fait)\b", ["faite", "fait"]),
     (r"\b(?<!il )(?<!elle )(?<!on )(?<!qui )(?<!ça )(?<!')en (?P<word>fait)\b", ["fait", "faite"]),
     (r"\bchamps-(?P<word>élysées)\b", ["zélysées", "élysées"]),
@@ -634,6 +637,8 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             and is_foreign(words[word + 1])
         ):
             status = "good"  # ce week-end
+        if (want, got) == ("u", "o") and word == len(words) - 1 and _letters(words[word]["text"]) == "où":
+            status = "good"  # tu habites où ?: the recogniser often writes "o" at the end
         if (want, got) == ("w", "ɥ") and _letters(words[word]["text"]) == "oui":
             status = "good"
         if (want, got) == ("n", "ɲ") and _letters(words[word]["text"]).replace("’", "'") == "n'y":
@@ -696,7 +701,7 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
         for quiet, loud in _BUZZ.items()
     },
     **{
-        (loud, quiet): "Start your voice before the sound. You should feel your throat buzz."
+        (loud, quiet): "Keep humming through this sound. Your throat should buzz all the time."
         for quiet, loud in _BUZZ.items()
     },
     ("v", "w"): "Put your top teeth on your bottom lip. Do not round your lips.",
@@ -724,7 +729,7 @@ _STARTS_WITH_VOWEL = re.compile("[aeiouyhàâäéèêëîïôöûüœæ]", re.IG
 _MUST_LINK = set(
     "les des ces mes tes ses nos vos leurs aux nous vous ils elles deux trois six dix vingt quelques plusieurs "
     "certains quels quelles autres petit petits petites grand grands grandes gros bons bonnes beaux belles vieux "
-    "chez dans sans sous en très quand tout certaines toutes jeunes nouveaux nouvelles premiers premières "
+    "chez dans sans sous en très quand tout certaines toutes jeunes jœunes nouveaux nouvelles premiers premières "
     "derniers dernières mauvais mauvaises chers chères mêmes différents différentes".split()
 )
 _NO_LINK_NEEDED = set("et ou à au aux aussi ici avec".split())  # beaux et grands, chez nous à Paris

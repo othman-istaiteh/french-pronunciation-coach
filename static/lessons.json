@@ -4,7 +4,7 @@
     "title": "The relaxed “e”, as in le",
     "hard_for": ["Arabic", "English", "Spanish"],
     "learn": [
-      "Say “les”, like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling.",
+      "To say “le”, start from “les” and round your lips a little. First say “les”, like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling. (“e”, “a”, “i”, “o” and “u” make vowels, the open sounds. The other letters make consonants.)",
       "Keep your tongue where it is and round your lips a little. You are now saying “le”.",
       "Make it short and light. This one sound shows if you mean one book, “le livre”, or more, “les livres”."
     ],
@@ -84,7 +84,7 @@
     "title": "“u” and “ou”, as in tu and tout",
     "hard_for": ["Arabic", "English", "Spanish"],
     "learn": [
-      "Say “ee” as in “see” and hold it. Feel your tongue high at the front.",
+      "For “tu”, say “ee” as in “see”, then make a small circle with your lips. First hold the “ee”, and feel your tongue high at the front.",
       "Without moving your tongue, make a small circle with your lips, as for “oo” in “food”. That is the French “u”.",
       "For “ou”, the lips are just as round, but the tongue moves to the back, as in “food”."
     ],
@@ -199,14 +199,14 @@
     "title": "“an”, as in blanc",
     "hard_for": ["Arabic", "English", "Spanish"],
     "learn": [
-      "Say “ah” with your mouth open, your tongue low and a little back, and your throat relaxed.",
-      "Let the air go through your nose as well. To check, hold your nose closed: the sound should change.",
+      "“an” is “ah” said through your nose, with no “n”. Open your mouth, with your tongue low and a little back, and your throat relaxed.",
+      "Let the air go through your mouth and your nose. To check, hold your nose closed: the sound should change.",
       "Stop before you reach an “n”. Your tongue must not touch the top of your mouth."
     ],
     "mouths": [["blanc", "open"], ["blond", "round"]],
     "pairs": [["il est blanc", "il est blond"], ["sans toi", "son toit"], ["sans sel", "son sel"]],
     "real": [["sang", "son"], ["banc", "bon"]],
-    "sounds": {"ɑ̃": {"said": "ɔ̃", "fix": "Open your mouth more, with your lips relaxed."}},
+    "sounds": {"ɑ̃": {"said": "ɔ̃", "fix": "Let the air go through your nose, and open your mouth more, with your lips relaxed."}},
     "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
     "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”. The app may not notice “on” or “in” said instead of “an”, and a small “n” at the end, so compare your recording with Listen as well.",
     "say": ["les enfants", "une orange", "Maman attend", "les parents"],
@@ -221,7 +221,7 @@
     "title": "“on”, as in bon",
     "hard_for": ["Arabic", "English", "Spanish"],
     "learn": [
-      "Say the “eau” of “beau”, with small, round lips.",
+      "“on” is the “eau” of “beau” said through your nose, with no “n”. Make your lips small and round.",
       "Let the air go through your nose as well.",
       "Keep your lips round until the end, and do not finish with an “n”."
     ],
@@ -244,7 +244,7 @@
     "title": "“in” and “un”, as in vin",
     "hard_for": ["Arabic", "English", "Spanish"],
     "learn": [
-      "Say “è”, like the “e” in “bed”, with your lips slightly spread.",
+      "“in” is “è” said through your nose, with no “n”. Say “è” like the “e” in “bed”, with your lips slightly spread.",
       "Let the air go through your nose as well.",
       "Do not finish with an “n”."
     ],
@@ -303,7 +303,7 @@
     "pairs": [["le bain", "le bon"], ["les bancs", "les bons"], ["le pain", "le pont"]],
     "real": [["vin", "vent"], ["bon", "banc"], ["son", "sans"]],
     "sounds": {
-      "ɑ̃": {"said": "ɔ̃", "fix": "Open your mouth more, with your lips relaxed."},
+      "ɑ̃": {"said": "ɔ̃", "fix": "Let the air go through your nose, and open your mouth more, with your lips relaxed."},
       "ɔ̃": {"said": "ɑ̃", "fix": "Make the opening of your lips smaller and rounder."},
       "ɛ̃": {"said": "ɑ̃", "fix": "Spread your lips and close your mouth a little."},
       "œ̃": {"said": "ɑ̃", "fix": "Close your mouth a little."}
@@ -444,7 +444,7 @@
     "title": "“s” and “z”, as in poisson and poison",
     "hard_for": ["Spanish"],
     "learn": [
-      "For “s”, say a long “sss”. Your throat does not buzz.",
+      "One “s” between two vowels is “z”, as in “maison”. “ss” is “s”, as in “tasse”. For “s”, say a long “sss”. Your throat does not buzz.",
       "For “z”, add your voice, as in “zoo”.",
       "It changes the meaning: “poisson” is fish, “poison” is poison."
     ],
@@ -563,8 +563,8 @@
     "group": "Half-vowels",
     "title": "“oi”, as in trois",
     "learn": [
-      "Round your lips tightly, as for “ou”.",
-      "Slide at once into the next vowel. “oi” is said “wa”, so “moi” is “mwa”.",
+      "“oi” is said “wa”, so “moi” is “mwa”.",
+      "Round your lips tightly, as for “ou”, and slide at once into “a”.",
       "It is all one syllable: “moi” is one beat."
     ],
     "pairs": [["le bois", "le bas"], ["le roi", "le rat"], ["le toit", "le tas"]],
@@ -584,8 +584,8 @@
     "title": "“ui”, as in nuit",
     "hard_for": ["Arabic", "English", "Spanish"],
     "learn": [
-      "Say the “u” of “tu”: say “ee” and make a small circle with your lips.",
-      "Slide quickly into “i” by spreading your lips.",
+      "Say the “u” of “tu”, then slide quickly into “ee” by spreading your lips.",
+      "For the “u”, say “ee” and make a small circle with your lips.",
       "Do not move your tongue. If it goes back, “lui” turns into “Louis”."
     ],
     "pairs": [["la cuisine", "la cousine"], ["la muette", "la mouette"], ["la buée", "la bouée"]],
@@ -607,16 +607,16 @@
     "group": "Half-vowels",
     "title": "“ill”, as in fille",
     "learn": [
-      "Say “i”, then raise the middle of your tongue even higher, as in “yes”, with the tip down.",
+      "“fille” is “fee” with the “y” of “yes” after it, and no “l”. Say “ee” as in “see”, then raise the middle of your tongue even higher, with the tip down.",
       "At the end of a word, let that “y” sound be heard clearly.",
-      "Do not say an “l”: “fille” is “fee” with the “y” of “yes” after it.",
       "“y” between two vowels usually works like two letters “i”: “crayon” is “crai” and “yon”, said “crè-yon”. “payer” is “pè-yé”. Inside a word, “i” before a vowel sound usually gives this sound too: “hier”, “bien”. In “client” you say both: “i”, then “y”. In “vie” the “e” is silent, so there is no “y”."
     ],
     "pairs": [["la bille", "la bile"], ["la paille", "la pale"], ["la maille", "la malle"]],
     "real": [["fille", "fil"]],
-    "sounds": {"j": {"said": "", "also": "l", "fix": "Make a clear “y” here, as in “yes”, and no “l”."}},
+    "sounds": {"j": {"said": "", "also": "l", "fix": "Make a clear “y” here, as in “yes”, and no “l”."},
+      "i": {"said": "a", "fix": "Say “ee” here, as in “see”. It does not sound like “eye”."}},
     "extras": {"l": "There is no “l” sound here."},
-    "note": "The app may not notice an “l” said instead of the “y” sound, so compare your recording with Listen as well.",
+    "note": "The app may not notice an “l” said instead of the “y” sound, or a wrong “eu” in “feuilles”, so compare your recording with Listen as well.",
     "say": ["C'est ma fille", "les feuilles", "la vieille dame", "Hier il a payé"],
     "remember": [
       "“ill” is usually this sound: fille, famille, billet.",
@@ -654,7 +654,7 @@
     "learn": [
       "The French “h” is never said. Start directly with the vowel.",
       "Most words link as if the “h” were not there: “l'hôtel”, “les hôtels” with a “z”.",
-      "Some words block the link: “les haricots” with no “z”. With a “z”, “les héros” (heroes) would become “les zéros”."
+      "Some words block the link: “les haricots” with no “z”, and “en haut” with no “n” before “haut”. With a “z”, “les héros” (heroes) would become “les zéros”."
     ],
     "pairs": [["les eaux", "les hauts"], ["l'auteur", "la hauteur"]],
     "say": ["C'est l'hiver", "un homme et une femme", "Les hôtels sont grands", "en haut de la tour"],
@@ -765,7 +765,7 @@
     "group": "Reading French",
     "title": "Numbers, as in six, dix and huit",
     "learn": [
-      "The end of some numbers changes with the next word.",
+      "The end of some numbers changes with the next word: “huit” loses its “t” in “huit jours”, said “ui jours”.",
       "Alone, “six” and “dix” end in “s”. Before a consonant the “x” is silent: “dix minutes”.",
       "Before a vowel it becomes “z”: “dix ans” is said “di-zan”, with the “an” of “blanc”.",
       "The “f” of “neuf” becomes “v” in “neuf ans” and “neuf heures”."
@@ -809,7 +809,7 @@
     "group": "Reading French",
     "title": "The letter “x”, as in taxi and examen",
     "learn": [
-      "“x” is usually said “ks”: “taxi”.",
+      "“x” is usually said “ks”, as in “taxi”, but it is silent in “prix”.",
       "At the start of a word, “ex” before a vowel is said “egz”, with the “e” of “bed”: “examen”, “exemple”.",
       "At the end of a word it is usually silent: “deux”, “prix”, “heureux”.",
       "It is “z” in “deuxième”, “sixième” and “dixième”."

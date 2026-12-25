@@ -112,19 +112,20 @@ class Recogniser:
         heard = [symbol for symbol, _ in sounds]
         for i, (symbol, frame) in enumerate(sounds):
             nasal = i + 1 < len(sounds) and sounds[i + 1][0] == NASAL
+            in_jusque = [sound for sound, _ in sounds[max(0, i - 1) : i + 2]] == ["ʒ", "y", "s"]  # often correct
             for wanted, said in SWAPS:
-                if symbol + NASAL * nasal == wanted and self._check(wanted + said, around(frames, frame)):
+                limit = 3 if in_jusque else 1  # at 0, real voices saying a correct vowel failed too often
+                if symbol + NASAL * nasal == wanted and self._check(wanted + said, around(frames, frame), limit):
                     heard[i] = said[0]
         for place, part in reversed(after_plu(sounds)):
-            if self._check("plus", frames[part]):
+            if self._check("plus", frames[part], limit=0):
                 heard.insert(place, "s")
         return heard
 
-    def _check(self, name: str, frames: np.ndarray) -> bool:
+    def _check(self, name: str, frames: np.ndarray, limit: int) -> bool:
         if name not in self.checks:
             return False
         bias, weights = self.checks[name][0], self.checks[name][1:]
-        limit = 0 if name == "plus" else 1  # at 0, real voices saying a correct vowel failed too often
         return bool((frames @ weights + bias).max() > limit)
 
 
