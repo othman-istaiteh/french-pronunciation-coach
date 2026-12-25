@@ -288,7 +288,7 @@ def test_a_lesson(page, recogniser):
     expect(page.locator("#next")).to_contain_text("Next lesson")
 
     page.click("header >> text=Lessons")
-    expect(page.locator("#total")).to_have_text("You have 3 of 136 stars.")
+    expect(page.locator("#total")).to_have_text("You have 3 of 139 stars.")
     expect(page.locator("#map .lit")).to_have_text(["e"])
     expect(page.locator("#continue")).to_contain_text("Silent letters")
 

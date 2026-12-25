@@ -346,6 +346,38 @@
     "note": "The app may not notice a small “n” after a nasal vowel, and “in” and “an” mixed up, so compare your recording with the French voice."
   },
   {
+    "id": "un-une",
+    "sign": "un · une",
+    "topic": "A man or a woman",
+    "group": "Nasal vowels",
+    "title": "“un” and “une”, as in un ami and une amie",
+    "hard_for": ["Arabic", "English", "Portuguese", "Spanish"],
+    "learn": [
+      "“un” goes through the nose, and before a consonant there is no “n”: “un garçon”.",
+      "“une” has the “u” of “tu”, and you always say its “n”: “une fille”.",
+      "Before a vowel, both have an “n”: “un ami” is “un” plus “nami”, and “une amie” is “u” plus “namie”. Only the first vowel tells you if it is a man or a woman."
+    ],
+    "pairs": [
+      ["un artiste", "une artiste"],
+      ["un collègue", "une collègue"],
+      ["un enfant", "une enfant"],
+      ["un livre", "une livre"],
+      ["un tour", "une tour"]
+    ],
+    "sounds": {
+      "y": {"said": "œ̃", "fix": "“une” starts with the “u” of “tu”: say “ee” and round your lips. Then say the “n”."},
+      "œ̃": {"said": "y", "fix": "“un” goes through the nose, like the “in” of “vin”."}
+    },
+    "note": "The app may not notice “i” said for the “u” of “une”, or an extra “n” in “un fils”, so compare your recording with the French voice.",
+    "say": ["C'est un ami", "C'est une amie", "C'est une collègue", "un fils et une fille"],
+    "remember": [
+      "With some words, “un” and “une” change the meaning: “un livre” is a book, but “une livre” is a pound.",
+      "“mon ami” sounds the same for a man and for a woman (mon amie), and so does “l'artiste”. So learn a new word with un or une in front of it.",
+      "aucun and aucune, chacun and chacune work in the same way.",
+      "Many people say “un” like the “in” of “vin”, and others with rounder lips. Both are right."
+    ]
+  },
+  {
     "id": "all-nasals",
     "sign": "un bon vin",
     "topic": "All together",
