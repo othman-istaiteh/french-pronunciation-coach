@@ -855,6 +855,14 @@ def test_the_first_page_explains_the_app_to_new_visitors(page):
     expect(page.locator("#about ol")).to_be_visible()
 
 
+def test_a_changed_phrase_does_not_take_a_star_away(page):
+    page.evaluate(
+        "save(({ lessons: saved }) => { saved.clusters = { guess: true, said: [...byId('clusters').say.slice(1), 'une station de ski'] }; })"
+    )
+    page.click("header >> text=Lessons")
+    assert page.evaluate("starsOf(byId('clusters'))") == [True, True, True]
+
+
 def test_every_drawing_of_a_mouth_has_its_own_parts(page):
     """Two drawings with the same id share their clip paths, and the lips are gone when the first one is hidden."""
     for lesson in ("u-ou", "un-une", "oi", "ui"):
@@ -1317,6 +1325,28 @@ def test_fast_french_is_played_fast(page):
     with page.expect_request("**/api/speak?*") as request:
         page.locator(".pair button").last.click()
     assert request.value.url.endswith("&speed=fast")
+
+    open_lesson(page, "fast-french", "guess")
+    page.get_by_role("button", name="Play", exact=True).click()
+    page.locator("#step .pair button").first.click()
+    with page.expect_request("**/api/speak?*") as request:  # to compare them after the answer
+        page.locator("#step .pair button").last.click()
+    assert request.value.url.endswith("&speed=fast")
+
+
+def test_no_pair_comes_twice_in_the_game(page):
+    page.click("header >> text=Lessons")
+    page.click("#play-game")
+    pairs = page.evaluate(
+        "lessons.filter(hasGuess).flatMap(({ real }) => real || []).map((pair) => [...pair].sort().join())"
+    )
+    assert len(set(pairs)) < len(pairs)  # some are in two lessons
+    page.evaluate(
+        "() => { quiz = (box, rounds) => { window.asked = rounds.map(({ pair }) => [...pair].sort().join()); }; }"
+    )
+    for _ in range(40):
+        asked = page.evaluate("() => { openGame(); return window.asked; }")
+        assert len(asked) == len(set(asked)) == 10
 
 
 def test_the_app_doubts_only_once(page, recogniser):

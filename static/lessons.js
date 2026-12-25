@@ -140,11 +140,10 @@ function save(change) {
 const hasGuess = (item) => Boolean(item.pairs) && item.guess !== false;
 const saidWell = (item, text) => Boolean(progress.lessons[item.id]?.said?.includes(text));
 
-// Stars are only won, never lost.
+// Stars are only won, never lost: the phrases of a lesson may change, and those said before still count.
 function starsOf(item) {
-  const said = item.say.filter((text) => saidWell(item, text)).length;
-  const { guess, said: before } = progress.lessons[item.id] || {};
-  return [...(hasGuess(item) ? [Boolean(guess)] : []), Boolean(before?.length), said === item.say.length];
+  const { guess, said } = progress.lessons[item.id] || {};
+  return [...(hasGuess(item) ? [Boolean(guess)] : []), Boolean(said?.length), new Set(said).size >= item.say.length];
 }
 const count = (stars) => stars.filter(Boolean).length;
 
@@ -281,7 +280,7 @@ const shuffled = (items) => items.map((item) => [Math.random(), item]).sort(([a]
 function quiz(box, rounds, finish, answers = []) {
   const { pair, real } = rounds[answers.length];
   const kind = real ? "clip" : "sound";
-  const playWord = (word, slow) => (real ? realVoice(word) : say(word, slow ? "slow" : lesson?.fast ? "fast" : "normal"));
+  const playWord = (word, slow) => (real ? realVoice(word) : say(word, lesson?.fast ? "fast" : slow ? "slow" : "normal"));
   const answer = pair[Math.floor(Math.random() * pair.length)];
   const feedback = element("p", "answer");
   feedback.setAttribute("role", "status");
@@ -321,7 +320,8 @@ const tally = (answers) => `You got ${answers.filter(({ right }) => right).lengt
 
 function openGame() {
   const rounds = lessons.filter(hasGuess).flatMap((item) => (item.real || []).map((pair) => ({ pair, item, real: true })));
-  quiz($("round"), shuffled(rounds).slice(0, GAME_ROUNDS), (end, answers) => {
+  const once = new Map(rounds.map((round) => [[...round.pair].sort().join(), round])); // some pairs are in two lessons
+  quiz($("round"), shuffled([...once.values()]).slice(0, GAME_ROUNDS), (end, answers) => {
     const right = answers.filter((answer) => answer.right).length;
     load(); // another tab may have a better score
     const record = right > (progress.best || 0);
