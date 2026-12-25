@@ -167,11 +167,11 @@ une pomme rouge,yn pɔn ʁuʒ,"r for l, n for m, l for n"
 quatre livres,katɛʁ livɛʁ,a full vowel put between or before
 trop de bruit,tiʁo də biʁyi,a full vowel put between or before
 une autre table,yn otɛʁ tabɛl,a full vowel put between or before
-une station de ski,yn ɛstasjɔ̃ də ɛski,a full vowel put between or before
+la station de ski,la ɛstasjɔ̃ də ɛski,a full vowel put between or before
 quatre livres,katəʁ livəʁ,relaxed e put between
 trop de bruit,təʁo də bəʁyi,relaxed e put between
 une autre table,yn otəʁ tabəl,relaxed e put between
-une station de ski,yn sətasjɔ̃ də səki,relaxed e put between
+la station de ski,la sətasjɔ̃ də səki,relaxed e put between
 Cette voiture est noire,sɛt vɔjtyʁ ɛ nɔjʁ,oi read as oy
 ce soir,sə sɔjʁ,oi read as oy
 toi et moi,tɔj e mɔj,oi read as oy
@@ -202,6 +202,11 @@ Il parle avec elle,il paʁlə avɛkə ɛl,a small e added
 avec elle,avɛkə ɛl,a small e added
 avec un ami,avɛkə œ̃nə ami,a small e added
 pour une amie,puʁə ynə ami,a small e added
+pour une amie,puʁ y ami,end consonant left out
+Il habite ici,ilə abitə isi,a small e added
+Il habite ici,il abi isi,end consonant left out
+Il habite ici,i abit isi,end consonant left out
+Il habite ici,il ʔabit ʔisi,a small stop before the vowel
 Il a été malade,il a jete malad,"y or w put between, eu read as in deux"
 Il va au marché,il va wo maʁʃe,"y or w put between, eu read as in deux"
 Tu as froid,ty ja fʁwa,"y or w put between, eu read as in deux"
@@ -306,3 +311,30 @@ Je regarde un film,ʒə ʁəɡaʁd œ̃ filəm,vowel put between
 Je regarde un film,ʒə ʁeɡaʁd œ̃ film,é for the relaxed e
 Je cherche le parking,ʒə tʃɛʁtʃ lə paʁkiŋ,tch for ch
 Je cherche le parking,ʒə ʃɛʁʃ le paʁkiŋ,é for the relaxed e
+Il part en juillet,il paʁ ɑ̃ ʒyilɛ,l for y
+Il part en juillet,il paʁ ɑ̃ ʒyilɛt,silent t said
+Il part en juillet,il paʁ ɑ̃ ʒulaj,English vowels
+Il part en juillet,il paʁ ɑ̃ ʒujɛ,ou for u
+Il part en juillet,il paʁ ɑ̃ ʒyjɛ,i left out
+au mois d'août,o mwa daut,silent a said
+au mois d'août,o mwa dot,o for ou
+au mois d'août,o mwa daust,English August
+C'est mercredi,sɛ mɛʁkʁedi,é for the relaxed e
+C'est mercredi,sɛ mɛʁkədi,r left out
+C'est aujourd'hui,sɛt oʒuʁdi,i for ui
+C'est aujourd'hui,sɛt oʒuʁdwi,ou-i for ui
+C'est aujourd'hui,sɛt oʒudyi,r left out
+C'est un ami,sɛt yn ami,une for un
+C'est un ami,sɛt ɛn ami,no nasal vowel
+C'est une amie,sɛt œ̃n ami,un for une
+C'est une amie,sɛt un ami,ou for u
+C'est une amie,sɛt in ami,i for u
+C'est une amie,sɛt ynə ami,a small e added
+C'est une collègue,sɛt œ̃ kɔlɛɡ,un for une
+C'est une collègue,sɛt un kɔlɛɡ,ou for u
+C'est une collègue,sɛt in kɔlɛɡ,i for u
+C'est une collègue,sɛt y kɔlɛɡ,n left out
+J'ai un fils et une fille,ʒe œ̃ fis e œ̃ fij,un for une
+J'ai un fils et une fille,ʒe yn fis e yn fij,une for un
+J'ai un fils et une fille,ʒe œ̃ fis e un fij,ou for u
+J'ai un fils et une fille,ʒe œ̃n fis e yn fij,n after un

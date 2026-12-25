@@ -60,7 +60,7 @@ TIPS = {
     "ə": ("e in “le”", "Say “é”, round your lips a little, and keep it short and light."),
     "ɑ̃": ("an in “sans”", "Pull your tongue back and say “ah” through your nose. Do not finish with an “n”."),
     "ɛ̃": ("in in “vin”", "Say “è” through your nose, with your lips slightly spread. Do not finish with an “n”."),
-    "œ̃": ("un in “brun”", "Say it like the “in” of “vin”: “è” through your nose, with no “n”."),
+    "œ̃": ("un in “lundi”", "Say it like the “in” of “vin”: “è” through your nose, with no “n”."),
     "ɔ̃": ("on in “bon”", "Round your lips and say “oh” through your nose. Do not finish with an “n”."),
     "ʁ": (
         "r in “Paris”",
@@ -671,6 +671,14 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             status = "good"  # tu habites où ?: the recogniser often writes "o" at the end
         if (want, got) == ("w", "ɥ") and _letters(words[word]["text"]) == "oui":
             status = "good"
+        if want == "y" and got in ("w", "u") and _letters(words[word]["text"]) == "juin":
+            status = "good"  # common, and not a mistake
+        if (want, got) == ("ʃ", "ʒ") and _letters(words[word]["text"]) == "chais":
+            status = "good"  # j'sais
+        if (want, got) == ("ʃ", "s") and _letters(words[word]["text"]) == "chais":
+            status = "close"  # "ch" and "s" have become one sound here, and correct voices were corrected
+        if (want, got) == ("y", "w") and _letters(words[word]["text"]) == "juillet":
+            status = "close"
         if (want, got) == ("n", "ɲ") and _letters(words[word]["text"]).replace("’", "'") == "n'y":
             status = "good"  # il n'y a: "il nya"
         if (want, got) == ("s", "z") and _letters(words[word]["text"]).endswith(("sme", "smes")):
@@ -937,6 +945,9 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         what = f"{place} I heard {_sound(heard, text)}. It should be {_sound(phone, text)}."
     if text.lower() == "un" and heard == "y":
         what, special, first = "This sounded like “une”. Here it is “un”.", TIPS[phone][1], True
+        if phones[i + 1 : i + 2] == ["n"] and _link(words, word, i + 1):
+            following = _plain(words[word + 1])
+            special = f"Say it like the “in” of “vin”, then start “{following}” with the “n”: “un n{following}”."
     elif (
         _is_nasal(phone)
         and heard
@@ -1055,6 +1066,7 @@ def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
             "t'es",
             "es",
             "sais",
+            "chais",
             "vais",
             "j'sais",
             "jesais",
@@ -1235,6 +1247,8 @@ def _is_often_imagined(problem: dict) -> bool:
         return True
     if phone == "a" and not problem["special"]:
         return True
+    if (phone, heard, problem["status"]) == ("ʃ", "s", "close"):
+        return True  # chais pas
     return not _is_vowel(phone) and phone not in "jwɥʁ" and (phone, heard) not in _BETTER
 
 
@@ -1255,6 +1269,7 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
             _is_a_small_e(p),
             _is_often_imagined(p),
             p["advice"] == _LEAVE_IT_OUT,
+            p["status"] == "extra" and not _is_vowel(p["phone"]),  # "habité ici" gets an extra "t" and "é"
             -often[p["advice"]],
             p.get("unsure", False),
         ),
