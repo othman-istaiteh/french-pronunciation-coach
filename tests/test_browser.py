@@ -1174,6 +1174,32 @@ def test_every_situation_opens_on_a_small_screen(page):
         assert page.evaluate("document.documentElement.scrollWidth") <= 320
 
 
+@pytest.mark.parametrize(
+    "name, phrase, heard, advice",
+    [
+        ("linking", "Il parle avec elle", "il paʁl ave ɛl", "start “elle” with it: “a-vè-kèl”"),
+        ("linking", "Il habite ici", "il abi isi", "start “ici” with it: “a-bi-ti-ci”"),
+        ("days-months", "C'est aujourd'hui", "sɛtoʒuʁdi", "Say “dui” at the end, not “di”."),
+    ],
+)
+def test_no_star_without_the_sound_that_the_lesson_is_about(page, recogniser, name, phrase, heard, advice):
+    recogniser.hears = heard
+    open_lesson(page, name, "say")
+    page.get_by_role("button", name=phrase).click()
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text(advice)
+    expect(page.locator("#star")).to_be_hidden()
+
+
+def test_the_app_does_not_expect_a_rising_voice_in_every_question(page, recogniser, monkeypatch):
+    melody_is(monkeypatch, DOWN, UP)
+    recogniser.hears = "uɛlaɡaʁ"
+    open_lesson(page, "melody", "say")
+    page.get_by_role("button", name="Où est la gare ?").click()
+    record(page, 0.5)
+    expect(page.locator("#lesson-result")).to_contain_text("I do not judge")
+
+
 def test_a_failed_phrase_leads_to_the_ones_after_it(page, recogniser):
     recogniser.hears = "bɔ̃"
     open_lesson(page, "melody", "say")
@@ -1191,9 +1217,11 @@ def test_the_order_of_the_lessons(page, language):
     order = page.evaluate("inOrder().map(({ id }) => id)")
     hard = page.evaluate("(tongue) => lessons.filter((item) => isHardFor(item, tongue)).map(({ id }) => id)", language)
     assert sorted(order) == sorted(page.evaluate("lessons.map(({ id }) => id)"))
-    assert {"rhythm", "linking", "liaison", "melody"} <= set(order[:10])
-    assert order.index("linking") < order.index("liaison")  # a liaison is a special case of it
-    assert set(hard) <= set(order[: 10 + len(hard)])
+    assert {"rhythm", "linking", "liaison", "no-liaison", "melody", "verb-endings"} <= set(order[:12])
+    # A liaison is a special case of linking, and without the next lesson people link too much.
+    assert order.index("linking") < order.index("liaison") == order.index("no-liaison") - 1
+    assert order.index("nasal-or-not") > max(order.index("an"), order.index("on"))
+    assert set(hard) <= set(order[: 12 + len(hard)])
 
 
 def melody_is(monkeypatch, *answers):

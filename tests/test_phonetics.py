@@ -541,6 +541,12 @@ def test_every_word_of_the_lessons_has_a_meaning():
         assert {*lesson["say"], *(word for pair in pairs for word in pair)} <= set(meanings), lesson["title"]
 
 
+def test_un_keeps_its_n_before_a_vowel():
+    """The advice for "un garçon", "with no n", would cost the learner the link."""
+    assert "“un nami”" in assess("C'est un ami", "sɛtynami")["tips"][0]["advice"]
+    assert "with no “n”" in assess("un garçon", "ynɡaʁsɔ̃")["tips"][0]["advice"]
+
+
 def test_the_everyday_phrases():
     situations = json.loads((STATIC / "phrases.json").read_text(encoding="utf-8"))
     phrases = [phrase for situation in situations for phrase, meaning in situation["say"] if meaning]

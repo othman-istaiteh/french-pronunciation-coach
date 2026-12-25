@@ -5,7 +5,7 @@
     "example": "le",
     "group": "Vowels",
     "title": "The relaxed “e”, as in le",
-    "hard_for": ["Arabic", "English", "Portuguese", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "Portuguese", "Spanish"],
     "learn": [
       "To say “le”, start from “les” and round your lips. First say “les”, like a short English “lay”, but stop before your mouth moves. Your lips are spread, almost smiling. (“e”, “a”, “i”, “o” and “u” make vowels, the open sounds. The other letters make consonants.)",
       "Keep your tongue where it is and round your lips. You are now saying “le”.",
@@ -236,7 +236,7 @@
     "example": "blanc",
     "group": "Nasal vowels",
     "title": "“an”, as in blanc",
-    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Portuguese", "Spanish"],
     "learn": [
       "“an” is “ah” said through your nose, with no “n”. Open your mouth, with your tongue low and a little back, and your throat relaxed.",
       "Let the air go through your mouth and your nose. To check, hold your nose closed: the sound should change.",
@@ -266,7 +266,7 @@
     "example": "bon",
     "group": "Nasal vowels",
     "title": "“on”, as in bon",
-    "hard_for": ["Arabic", "Chinese", "English", "German", "Spanish"],
+    "hard_for": ["Arabic", "Chinese", "English", "German", "Portuguese", "Spanish"],
     "learn": [
       "“on” is the “eau” of “beau” said through your nose, with no “n”. Make your lips small and round.",
       "Let the air go through your nose as well.",
@@ -357,6 +357,7 @@
       "“une” has the “u” of “tu”, and you always say its “n”: “une fille”.",
       "Before a vowel, both have an “n”: “un ami” is “un” plus “nami”, and “une amie” is “u” plus “namie”. Only the first vowel tells you if it is a man or a woman."
     ],
+    "mouths": [["v[in]", "ɛ̃"], ["t[u]", "y"]],
     "pairs": [
       ["un artiste", "une artiste"],
       ["un collègue", "une collègue"],
@@ -369,7 +370,7 @@
       "œ̃": {"said": "y", "fix": "“un” goes through the nose, like the “in” of “vin”."}
     },
     "note": "The app may not notice “i” said for the “u” of “une”, or an extra “n” in “un fils”, so compare your recording with the French voice.",
-    "say": ["C'est un ami", "C'est une amie", "C'est une collègue", "un fils et une fille"],
+    "say": ["C'est un ami", "C'est une amie", "C'est une collègue", "J'ai un fils et une fille"],
     "remember": [
       "With some words, “un” and “une” change the meaning: “un livre” is a book, but “une livre” is a pound.",
       "“mon ami” sounds the same for a man and for a woman (mon amie), and so does “l'artiste”. So learn a new word with un or une in front of it.",
@@ -870,7 +871,7 @@
     "hard_for": ["Arabic", "German"],
     "learn": [
       "When a word ends with a consonant you can hear, it moves to the next vowel and starts a new beat.",
-      "“il aime” is said “i-lème”, “une amie” is said “u-na-mie”, and “avec elle” is said “a-vè-kèl”.",
+      "“il aime” is said “i-lème”, with the “i” of “vie”. “une amie” is said “u-na-mie”, with the “u” of “tu”, and “avec elle” is said “a-vè-kèl”.",
       "So a word can seem to start with a sound that it does not have. This is why it is hard to hear where one French word ends and the next one starts."
     ],
     "pairs": [
@@ -880,6 +881,12 @@
       ["elle aime", "elle m'aime"],
       ["quel âge", "quelle page"]
     ],
+    "needs": {
+      "avec": {"k": "Say the “c” of “avec” and start “elle” with it: “a-vè-kèl”."},
+      "une": {"n": "Say the “n” of “une” and start “amie” with it: “u-na-mie”."},
+      "habite": {"t": "Say the “t” of “habite” and start “ici” with it: “a-bi-ti-ci”."},
+      "Il": {"l": "Say the “l” of “il” and start the next word with it: “i-la-bite”."}
+    },
     "note": "The app cannot hear a small pause between words, or a small “e” that you add there, so listen for it in your own recording.",
     "say": ["avec elle", "pour une amie", "Il habite ici", "Il parle avec elle"],
     "remember": [
@@ -1256,13 +1263,14 @@
   },
   {
     "id": "days-months",
+    "needs": {"aujourd'hui": {"y": "Say “dui” at the end, not “di”. It ends like “nuit”."}},
     "mixed": {"mercredi": {"maʁdi": "mardi"}, "juillet": {"ʒɥɛ̃": "juin", "ʒyɛ̃": "juin"}},
     "sign": "août",
     "topic": "Days and months",
     "group": "Numbers and names",
     "title": "Days and months, as in juillet and août",
     "learn": [
-      "“juillet” is said “jui-yè”: the “u” of “tu” slides into “i”, and the “ll” is like the “y” in “yes”. “juin” starts in the same way and slides into the “in” of “vin”.",
+      "“juillet” is said “jui-yè”: the “u” of “tu” slides into “i”, and the “ll” is like the “y” in “yes”. The “j” is soft, as in “je”, and the “t” is silent. “juin” starts in the same way and slides into the “in” of “vin”.",
       "“août” is one beat, said “oute” or “ou”, with the “ou” of “vous”. Both are right. The “a” is silent.",
       "“mercredi” and “vendredi” have three beats, because you keep the “e” in the middle: “mer-cre-di”. “samedi” usually has two: “sam'di”.",
       "“aujourd'hui” is said “o-jour-dui”, and it ends like “nuit”."
@@ -1333,7 +1341,7 @@
     "group": "Everyday French",
     "title": "Fast French, as in chais pas",
     "learn": [
-      "In fast speech, “je sais pas” becomes “chais pas”. The “e” disappears, and “j” sounds like “ch” before the “s”.",
+      "In fast speech, “je sais pas” becomes “chais pas”. The “e” disappears, and “j” and “s” become one “ch”.",
       "In the same way, “je suis” becomes “chuis” and “tu as” becomes “t'as”.",
       "“il” often loses its “l” before a consonant: “i' vient demain”.",
       "Learn this to understand people. You can always use the full forms yourself."
@@ -1343,7 +1351,7 @@
       ["Je sais pas comment faire", "Chais pas comment faire"],
       ["Je suis à la gare", "Chuis à la gare"],
       ["Il fait pas beau", "I' fait pas beau"],
-      ["J'ai pas compris", "T'as pas compris"]
+      ["Tu as pas compris", "T'as pas compris"]
     ],
     "note": "The app may not notice a sound that you should drop, so compare your recording with the French voice.",
     "say": ["J'ai pas le temps", "T'as compris ?", "T'as raison", "Chais pas quoi faire"],

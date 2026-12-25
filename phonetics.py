@@ -936,6 +936,9 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         what = f"{place} I heard {_sound(heard, text)}. It should be {_sound(phone, text)}."
     if text.lower() == "un" and heard == "y":
         what, special, first = "This sounded like “une”. Here it is “un”.", TIPS[phone][1], True
+        if phones[i + 1 : i + 2] == ["n"] and _link(words, word, i + 1):
+            following = _plain(words[word + 1])
+            special = f"Say it like the “in” of “vin”, then start “{following}” with the “n”: “un n{following}”."
     elif (
         _is_nasal(phone)
         and heard

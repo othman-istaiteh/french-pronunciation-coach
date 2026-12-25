@@ -8,18 +8,19 @@
 // "melody": true draws the line of the voice, without judging it.
 // "guess": false is for pairs that another word gives away, and "praise" is for what the app cannot judge.
 // "mixed" says which other word it is when these sounds are heard, and "fast" plays the pairs at normal speed.
+// "needs" names sounds that this lesson is about. Without them, the phrase earns no star.
 
 // Where to begin. Then come SECOND, the lessons that are hard for this first language, and the others in the order of the file.
 const FIRST = {
   "": ["relaxed-e", "silent-letters", "u-ou", "an", "rhythm", "linking"],
   Arabic: ["silent-letters", "u-ou", "p-b", "e-acute", "an", "rhythm"],
-  Chinese: ["silent-letters", "p-b", "d-t", "j-ch", "r", "in"],
+  Chinese: ["silent-letters", "p-b", "d-t", "j-ch", "r", "s-z"],
   English: ["silent-letters", "relaxed-e", "u-ou", "an", "r", "rhythm"],
   German: ["silent-letters", "j-ch", "s-z", "rhythm", "an", "linking"],
   Portuguese: ["silent-letters", "relaxed-e", "u-ou", "r", "d-t", "in"],
   Spanish: ["silent-letters", "relaxed-e", "u-ou", "v-f", "s-z", "j-ch"],
 };
-const SECOND = ["rhythm", "linking", "liaison", "melody"]; // they matter in every phrase
+const SECOND = ["rhythm", "linking", "liaison", "no-liaison", "melody", "verb-endings"]; // they matter in every phrase
 const SPEAKERS = 2; // recordings of each word in "real"
 const GAME_ROUNDS = 10;
 const FIRST_RULES = 3; // the others are folded away
@@ -466,6 +467,10 @@ function judge({ score, words, extras, tips, too_long: tooLong }) {
       const other = lesson.mixed?.[text]?.[heard.map((phone) => phone.heard || "").join("").normalize("NFC")];
       if (other) return [`I heard “${other}”, but the phrase has “${text}”. Listen to it, then record it again.`, false];
     }
+    for (const { text, phones: heard } of words) {
+      const missing = heard.find(({ phone, status }) => lesson.needs?.[text]?.[phone] && ["wrong", "missing"].includes(status));
+      if (missing && score >= 45) return [`${missing.what} ${lesson.needs[text][missing.phone]}`, false];
+    }
     const well = score >= 70 && !tooLong && !extras.length && !lost;
     if (!well && score >= 70 && !lesson.situation) return ["No star for this one yet. Listen to it, then record it again.", false];
     return [perfect && lesson.praise ? lesson.praise : "", well];
@@ -561,7 +566,7 @@ function renderLesson(result) {
   let text;
   [text, good] = judge(result);
   const { learner, french } = result.melody || {};
-  if (text === lesson.praise && lessonPhrase.endsWith("?") && learner?.end === "down" && french.end === "up") {
+  if (text === lesson.praise && /^(?!où|qu|comment|combien|pourquoi).*\?$/i.test(lessonPhrase) && learner?.end === "down" && french.end === "up") {
     $("score").textContent = "The sounds are right";
     text = "Now the melody. This question goes up at the end, and your voice went down. Listen, then try it once more.";
   }
