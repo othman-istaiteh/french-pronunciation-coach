@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A street sign, like the lessons, with the sign for the French u. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:fillColor="#2f6d52" android:pathData="M6,2h36a4,4 0 0 1 4,4v36a4,4 0 0 1 -4,4h-36a4,4 0 0 1 -4,-4v-36a4,4 0 0 1 4,-4z" />
+    <path android:fillColor="#1f449c" android:pathData="M8,6h32a2,2 0 0 1 2,2v32a2,2 0 0 1 -2,2h-32a2,2 0 0 1 -2,-2v-32a2,2 0 0 1 2,-2z" />
+    <path android:strokeColor="#ffffff" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M16,14l8,17M32,14l-9,20q-1.5,3 -5,3" />
+</vector>
