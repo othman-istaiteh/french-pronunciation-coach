@@ -35,6 +35,7 @@ pytestmark = pytest.mark.models
 
 PHRASES = Path(__file__).with_name("phrases.csv")
 ACCENTS = Path(__file__).with_name("accents.csv")
+MISTAKES = Path(__file__).with_name("mistakes.csv")
 LISTEN = 1.35  # the speed of the Listen button
 LESSONS = Path(__file__).parents[1] / "static" / "lessons.json"
 
@@ -125,6 +126,21 @@ def test_typical_accents(models):
     )
     assert caught >= 0.75 * total
     assert wrongly_marked <= 0.1 * total
+
+
+def test_mistakes_in_the_lesson_phrases(models):
+    """Mistakes that reviewers of the lessons collected, written in phonetic signs."""
+    recogniser, voice = models
+    rows = list(csv.DictReader(MISTAKES.open(encoding="utf-8")))
+    missed = []
+    for row in rows:
+        result = assess(row["phrase"], recogniser.transcribe(say(voice, f"[[{row['said']}]]", LISTEN)))
+        phones = [p for word in result["words"] for p in word["phones"]]
+        if not result["extras"] and all(p["status"] == "good" for p in phones):
+            missed.append(row)
+            print(f"MISSED {row['mistake']}  {row['phrase']}  said /{row['said']}/  heard /{result['heard']}/")
+    print(f"{len(rows) - len(missed)} of {len(rows)} mistakes in the lesson phrases were marked")
+    assert len(missed) <= 0.2 * len(rows)
 
 
 @pytest.mark.parametrize("phrase", ["Il ne travaille plus ici", "Je ne mange plus de pain", "Il n'y a plus de lait"])
