@@ -566,7 +566,7 @@
     "real": [["toit", "tas"], ["bois", "bas"]],
     "sounds": {"a": {"said": "i", "also": "u", "fix": "Slide from “ou” into a clear “a”."}, "w": {"said": "v", "fix": "Start with tightly round lips, as for “ou”, then slide."}},
     "note": "The app can miss an “è” or “o” said instead of the “a” sound of “oi”, and it does not check “oui” or “Louis” here, so compare your recording with Listen as well.",
-    "say": ["ce soir", "toi et moi", "une boîte", "Cette voiture est noire"],
+    "say": ["ce soir", "toi et moi", "le roi et moi", "Cette voiture est noire"],
     "remember": [
       "“oi” is almost always “wa”: moi, voiture.",
       "“oin” is “w” plus the vowel of “vin”: loin, moins.",
