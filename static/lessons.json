@@ -1332,7 +1332,13 @@
       "“il” often loses its “l” before a consonant: “i' vient demain”.",
       "Learn this to understand people. You can always use the full forms yourself."
     ],
-    "pairs": [["je sais pas", "chais pas"], ["je suis là", "chuis là"], ["il vient demain", "i' vient demain"]],
+    "pairs": [
+      ["je sais pas", "chais pas"],
+      ["Je sais pas comment faire", "Chais pas comment faire"],
+      ["Je suis à la gare", "Chuis à la gare"],
+      ["Il fait pas beau", "I' fait pas beau"],
+      ["J'ai pas compris", "T'as pas compris"]
+    ],
     "note": "The app may not notice a sound that you should drop, so compare your recording with the French voice.",
     "say": ["J'ai pas le temps", "T'as compris ?", "T'as raison", "Chais pas quoi faire"],
     "remember": [
