@@ -79,7 +79,7 @@
     "pairs": [["le père", "le pire"], ["la mère", "la mire"], ["elle mange", "il mange"], ["été", "était"]],
     "real": [["père", "pire"], ["terre", "tir"], ["cette", "site"]],
     "sounds": {"ɛ": {"said": "i", "fix": "Open your mouth a little more, as in “bed”."}},
-    "say": ["ma mère", "la boulangère", "Elle aime la neige", "Mon père est belge"],
+    "say": ["ma mère", "une chaise", "Elle aime la neige", "Mon père est belge"],
     "remember": [
       "It is written “è” or “ê”: mère, tête.",
       "“ai” and “ei” often sound the same: aime, neige. But “j'ai” is usually said with “é”, and in faisait and nous faisons “ai” is the relaxed “e” of le.",
@@ -890,10 +890,11 @@
       "avec": {"k": "Say the “c” of “avec” and start “elle” with it: “a-vè-kèl”."},
       "une": {"n": "Say the “n” of “une” and start “amie” with it: “u-na-mie”."},
       "habite": {"t": "Say the “t” of “habite” and start “ici” with it: “a-bi-ti-ci”."},
-      "Il": {"l": "Say the “l” of “il” clearly, with the tip of your tongue behind your top teeth."}
+      "chaque": {"k": "Say the “que” of “chaque” as “k” and start “année” with it: “cha-ka-né”."},
+      "Elle": {"l": "Say the “l” of “elle” clearly, with the tip of your tongue behind your top teeth."}
     },
     "praise": "The sounds are right. Did you stop between the words? Play your recording and listen.",
-    "say": ["avec elle", "pour une amie", "Il habite ici", "Il parle avec elle"],
+    "say": ["avec elle", "chaque année", "Elle habite ici", "Elle a une amie"],
     "remember": [
       "Here you always say the consonant, even when the word is alone: il, une, avec. In a liaison, a silent letter comes back before a vowel and then moves in the same way: les amis.",
       "Do not add a small stop before the vowel, as German, Arabic and English often do.",
@@ -979,7 +980,7 @@
       "Your voice goes on without stopping: “tu as”, “à Orléans”.",
       "Each vowel keeps its own sound and its own beat."
     ],
-    "say": ["Tu as froid", "Il va au marché", "Il a été malade", "J'ai eu mal"],
+    "say": ["Tu es là", "Tu as une idée", "J'ai acheté du pain", "J'ai eu mal"],
     "remember": [
       "The French name is “enchaînement vocalique”.",
       "The same happens inside some words: théâtre.",
@@ -999,7 +1000,7 @@
       "In everyday speech people drop more: “tu as” becomes “t'as”, and the “ne” of “ne … pas” disappears."
     ],
     "pairs": [["tu es là", "t'es là"], ["il y a du pain", "y a du pain"], ["je ne sais pas", "je sais pas"]],
-    "say": ["J'ai froid", "C'est l'heure", "T'as pas compris", "C'est pas vrai"],
+    "say": ["J'ai faim", "C'est l'hôtel", "T'as raison", "T'as pas compris"],
     "remember": [
       "A rule for je, me, te, se, le, la, de, ne and que before a vowel, or before most words with “h”: j'ai, l'hôtel. But le haricot, le onze, and after a verb with a hyphen: donne-le à Marie.",
       "“si” only does it before il and ils: s'il vous plaît.",
@@ -1157,7 +1158,7 @@
       ["Il travaille plus", "Il ne travaille plus"],
       ["Elle mange plus", "Elle ne mange plus"]
     ],
-    "say": ["J'en veux plus", "Elle est plus grande", "C'est plus utile", "Il ne travaille plus"],
+    "say": ["J'en veux plus", "C'est plus petit", "C'est plus utile", "Il ne travaille plus"],
     "remember": [
       "Say the “s” in maths: deux plus deux.",
       "In “plus de pain” meaning “more bread”, many people say the “s” to be clear. In “plus de” before a number there is none: plus de dix ans.",
@@ -1215,7 +1216,7 @@
     ],
     "pairs": [["six heures", "seize heures"], ["deux ans", "douze ans"], ["treize", "trente"]],
     "real": [["six", "seize"], ["treize", "trente"], ["deux", "douze"]],
-    "say": ["Il reste huit jours", "J'ai dix ans", "Elle a neuf ans", "Il en reste six"],
+    "say": ["Il reste huit jours", "J'ai six ans", "Il est neuf heures", "Il en reste six"],
     "remember": [
       "“huit” loses its “t” before a consonant: huit jours.",
       "“vingt” has a “t” sound in vingt ans and from vingt et un to vingt-neuf, but not from 81 to 99. Alone it usually has none, but some people in Belgium, Switzerland and eastern France say it.",
@@ -1267,7 +1268,6 @@
   {
     "id": "days-months",
     "needs": {
-      "aujourd'hui": {"y": "Say “dui” at the end. It ends like “nuit”."},
       "juillet": {"y": "Start with the “u” of “tu”, and say the “ll” like the “y” in “yes”: “jui-yè”."}
     },
     "words": [
@@ -1292,7 +1292,7 @@
       ["en décembre", "en septembre"],
       ["en mars", "en mai"]
     ],
-    "say": ["Il part en juillet", "au mois d'août", "C'est mercredi", "C'est aujourd'hui"],
+    "say": ["C'est mercredi", "C'est vendredi", "C'est en juillet", "C'est en août"],
     "remember": [
       "You say the “s” of mars, the “l” of avril and the “p” of septembre.",
       "septembre, novembre and décembre end with the “an” of “blanc” and “br”, not with “em” as in English.",
@@ -1311,7 +1311,7 @@
       "“-ing” ends as in English: parking, camping. But “shampoing” is said “chan-poin”, with two nasal vowels.",
       "Names of cities follow their own rules. The “s” of “Paris” is silent, but you say it in “Reims”, which sounds like “rinss”, with the “in” of “vin”."
     ],
-    "say": ["Je viens de Paris", "Je vais à Bruxelles", "Je regarde un film", "Je cherche le parking"],
+    "say": ["Je viens de Paris", "Il va à Lyon", "Je vais à Bruxelles", "Je cherche le parking"],
     "remember": [
       "“x” is said “ss” in Bruxelles, and “tz” is said “ss” in Metz. “Caen” sounds like “quand”.",
       "“w” is “v” in wagon, but as in English in week-end and sandwich. “wifi” is said “oui-fi”.",

@@ -31,6 +31,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with: { gradle-version: "9.9.4" }
       - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.31.6" > /dev/null
+      - name: Take the key that signs the app
+        env:
+          ANDROID_KEY: ${{ secrets.ANDROID_KEY }}
+        run: |
+          if [ -n "$ANDROID_KEY" ]; then
+            printf %s "$ANDROID_KEY" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/app.keystore"
+            echo "ANDROID_KEY_FILE=$RUNNER_TEMP/app.keystore" >> "$GITHUB_ENV"
+          else
+            echo "::notice::There is no secret ANDROID_KEY, so a phone cannot update an older version of the app with this one."
+          fi
       - name: For phones
         working-directory: android
         run: gradle :app:assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk ../phone.apk
@@ -41,7 +51,7 @@ jobs:
         run: |
           ls -l *.apk
           tools="$ANDROID_HOME/build-tools/36.0.0"
-          "$tools/apksigner" verify --verbose phone.apk
+          "$tools/apksigner" verify --verbose --print-certs phone.apk
           "$tools/zipalign" -c -P 16 4 phone.apk
       - uses: actions/upload-artifact@v7
         with: { path: phone.apk, archive: false } # without a zip file, which some phones unpack wrongly

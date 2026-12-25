@@ -319,7 +319,7 @@ _RESPELL = [
     (rf"\b(?:le|un|au|du|mon|ton|son|notre|votre|leur|ce) (?P<word>prochain)(?= {_LINKED})", ["prochaine", "prochain"]),
     (rf"\b(?P<word>certain)(?= {_LINKED})", ["certaine", "certain"]),
     (r"\b(?P<word>moyen)(?=[ -](?:âge|orient)\b)", ["moyenne", "moyen"]),
-    (r"\b(?:au|du|de ce) (?P<word>fait)\b", ["fait", "faite"]),
+    (r"\b(?:au|du|de ce|(?<!['’])un) (?P<word>fait)\b", ["fait", "faite"]),
     (r"(?:^|[,;:.!?] |\b(?:est|mais|et|car|que) )en (?P<word>fait)\b", ["faite", "fait"]),
     (r"\b(?<!il )(?<!elle )(?<!on )(?<!qui )(?<!ça )(?<!')en (?P<word>fait)\b", ["fait", "faite"]),
     (r"\bchamps-(?P<word>élysées)\b", ["zélysées", "élysées"]),
@@ -1000,6 +1000,8 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     """What went wrong with an expected sound."""
     phones, text = words[word]["phones"], _plain(words[word])
     phone, special, first = phones[i], None, False
+    added_t = phone == "e" and text.lower() == "et" and heard in ("t", "d")
+    added_t = added_t and _STARTS_WITH_VOWEL.match(_next_word(words, word))
     heard = heard if heard in TIPS else SAME.get(heard, heard)  # the recogniser sometimes writes ɑ or ʊ
     if (
         heard
@@ -1011,7 +1013,9 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     what = f"{place} I did not hear {_sound(phone, text)}."
     if heard:
         what = f"{place} I heard {_sound(heard, text)}. It should be {_sound(phone, text)}."
-    if text.lower() == "un" and heard == "y":
+    if added_t:  # "thé et-t-un": the "é" is not lost, it runs into the one before
+        what, special = f"I heard “t” between “{text}” and “{_plain(words[word + 1])}”.", "Say them without it here."
+    elif text.lower() == "un" and heard == "y":
         what, special, first = "This sounded like “une”. Here it is “un”.", TIPS[phone][1], True
         if phones[i + 1 : i + 2] == ["n"] and _link(words, word, i + 1) == "must":  # but not "un | aussi"
             following = _plain(words[word + 1])
@@ -1030,6 +1034,10 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     elif _is_nasal(phone) and heard and not _is_nasal(heard):
         what = f"{place} I did not hear {_sound(phone, text)}. It sounded like a normal vowel or an “n”."
         special = "Hold the sound and let air out through your nose. Do not close your tongue or lips at the end."
+        if (phone, heard) == ("ɛ̃", "i"):  # "important" as in English
+            special = (
+                "Say “è”, not “i”, and let air out through your nose. Do not close your tongue or lips at the end."
+            )
     elif heard and _is_nasal(heard) and phones[i + 1 : i + 2] in (["n"], ["m"]) and not _is_nasal(phone):
         special = f"Keep the air out of your nose during the vowel, and say the “{phones[i + 1]}” clearly after it."
     elif phone == "ə" and text.lower() == "monsieur":
@@ -1327,10 +1335,17 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
     if not problems:
         return []
     often = Counter(p["advice"] for p in problems)
+    # "un grand | hôtel": the vowel after a missing link is often lost too, and "tch" said twice is no accident.
+    links = [
+        m
+        for m, after in itertools.pairwise(marks)
+        if "the link between" in m.get("what", "") and after["status"] == "missing"
+    ]
+    twice = [p for p in problems if p["advice"].startswith("Let the air flow") and often[p["advice"]] > 1]
     first = min(
         problems,
         key=lambda p: (
-            not p.get("first"),
+            not (p.get("first") or p in links or p in twice),
             (p["phone"], p.get("heard")) != ("ʃ", "s"),  # "sa" for "chat" is another word
             p.get("name", False),  # espeak often guesses how a name is said
             {p["phone"], p.get("heard")} != {"y", "u"},  # native speakers hardly ever get this one

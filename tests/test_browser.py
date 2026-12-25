@@ -610,7 +610,7 @@ def test_the_listening_game(page):
             "I heard “soixante”, but the phrase has “soixante-dix”.",
         ),
         ("days-months", "C'est mercredi", "sɛ maʁdi", "I heard “mardi”, but the phrase has “mercredi”."),
-        ("days-months", "Il part en juillet", "il paʁ ɑ̃ ʒɥɛ̃", "I heard “juin”, but the phrase has “juillet”."),
+        ("days-months", "C'est en juillet", "sɛt ɑ̃ ʒɥɛ̃", "I heard “juin”, but the phrase has “juillet”."),
         ("no-liaison", "un restaurant italien", "œ̃ ʁɛstoʁɑ̃t italjɛ̃", "Listen to it, then record it again."),
     ],
 )
@@ -1210,8 +1210,8 @@ def test_advice_for_another_language_is_not_shown(page):
 
 def test_a_lesson_does_not_ask_to_type_an_accent(page, recogniser):
     open_lesson(page, "linking", "say")
-    page.click("text=Il habite ici")
-    recogniser.hears = "ilabite isi"
+    page.click("text=Elle habite ici")
+    recogniser.hears = "ɛlabite isi"
     record(page, 0.5)
     expect(page.locator("#result")).to_contain_text("The “e” is silent.")
     expect(page.locator("#result")).not_to_contain_text("type the accent")
@@ -1253,6 +1253,14 @@ def test_record_stays_on_the_screen_below_the_score(page, recogniser, size, lett
     assert 0 <= buttons["y"] and buttons["y"] + buttons["height"] <= size[1] + 1
     assert buttons["height"] < 80  # one row
     assert score["y"] >= buttons["y"] + buttons["height"] or score["y"] + score["height"] <= buttons["y"]
+
+
+def test_the_phrases_of_a_lesson_fit_above_record_on_a_small_phone(page):
+    page.set_viewport_size({"width": 360, "height": 640})
+    for lesson in ("u-ou", "days-months", "c-g"):
+        open_lesson(page, lesson, "say")
+        last, buttons = page.locator(".phrases button").last.bounding_box(), page.locator("#actions").bounding_box()
+        assert last["y"] + last["height"] <= buttons["y"]
 
 
 def test_praise_after_a_miss_is_for_the_same_phrase(page, recogniser):
@@ -1402,10 +1410,10 @@ def test_every_situation_opens_on_a_small_screen(page):
 @pytest.mark.parametrize(
     "name, phrase, heard, advice",
     [
-        ("linking", "Il parle avec elle", "il paʁl ave ɛl", "start “elle” with it: “a-vè-kèl”"),
-        ("linking", "Il habite ici", "il abi isi", "start “ici” with it: “a-bi-ti-ci”"),
-        ("days-months", "C'est aujourd'hui", "sɛtoʒuʁdi", "Say “dui” at the end."),
-        ("days-months", "Il part en juillet", "il paʁ ɑ̃ ʒulje", "Start with the “u” of “tu”"),
+        ("linking", "avec elle", "ave ɛl", "start “elle” with it: “a-vè-kèl”"),
+        ("linking", "Elle habite ici", "ɛl abi isi", "start “ici” with it: “a-bi-ti-ci”"),
+        ("linking", "chaque année", "ʃa ane", "start “année” with it: “cha-ka-né”"),
+        ("days-months", "C'est en juillet", "sɛt ɑ̃ ʒulje", "Start with the “u” of “tu”"),
         ("verb-endings", "Vous allez manger", "vuzali mɑ̃ʒi", "The “-ez” sounds like “é”"),
         ("verb-endings", "Ils partent demain", "il paʁ dəmɛ̃", "Say the “t”: “part”"),
         ("verb-endings", "Ils prennent le train", "il pʁɛ̃ lə tʁɛ̃", "Say the “n”: “prenn”"),
@@ -1460,9 +1468,9 @@ def test_no_pair_comes_twice_in_the_game(page):
 
 
 def test_the_app_doubts_only_once(page, recogniser):
-    recogniser.hears = "il abite isi"
+    recogniser.hears = "ɛl abite isi"
     open_lesson(page, "linking", "say")
-    page.get_by_role("button", name="Il habite ici").click()
+    page.get_by_role("button", name="Elle habite ici").click()
     record(page, 0.5)
     expect(page.locator("#tips")).to_contain_text("The app is sometimes wrong about this sound.")
     expect(page.locator("#caution")).not_to_contain_text("can also be wrong")
