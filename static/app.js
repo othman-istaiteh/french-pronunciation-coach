@@ -2,6 +2,7 @@ const $ = (id) => document.getElementById(id);
 const SAMPLE_RATE = 16000;
 const MAX_SECONDS = 29; // the server accepts 30
 const PATIENCE = 60000; // milliseconds to wait for an answer
+const MAX_MARKS = 25; // as on the server
 
 let ready = false;
 let status = ["", false]; // what the server says about the models: message, is it an error
@@ -194,7 +195,8 @@ async function startRecording() {
   if (!phrase().trim()) throw new Error("Type a French word or phrase first.");
   if (/\d|\b[IVX]{2,}e?\b/.test(phrase())) throw new Error("Please write numbers as words, for example “vingt”.");
   if (!/\p{L}/u.test(phrase())) throw new Error("Type a French word or phrase first.");
-  if (!/\p{Script=Latin}/u.test(phrase())) throw new Error("Please type French letters.");
+  if (/(?!\p{Script=Latin})\p{L}/u.test(phrase())) throw new Error("Please type French letters.");
+  if (phrase().match(/[^\p{L}\p{M}\d\s_]/gu)?.length > MAX_MARKS) throw new Error("Please use fewer punctuation marks.");
   if (!navigator.mediaDevices) throw new Error("The microphone only works on the computer that runs the app, at http://localhost.");
   quiet();
 
@@ -328,10 +330,10 @@ function element(tag, className, text) {
 const CUT_NOTE = " Your recording starts in the middle of speech or noise. Press Record, wait a moment, then speak.";
 const UNSURE_NOTE = " The app is sometimes wrong about this sound.";
 
-function verdict({ score, words, extras, tips }) {
+function verdict({ score, words, extras, tips, unchecked }) {
   // One wrong sound can change the meaning (dessus, dessous), whatever the score.
   const mistakes = extras.length + words.flatMap((word) => word.phones).filter((p) => p.status === "wrong" || p.status === "missing").length;
-  if (score >= 90 && !mistakes) return tips.length ? "Very good" : "Well done, I found no mistake";
+  if (score >= 90 && !mistakes) return unchecked.length ? "No mistake in what I checked" : tips.length ? "Very good" : "Well done, I found no mistake";
   if (score >= 70 && (lesson || mistakes < 3 || score >= 85)) return "Good, nearly there";
   if (score >= 45) return "Partly right";
   return "Listen and try again";
@@ -376,7 +378,7 @@ function render(result) {
       tip.unsure ? UNSURE_NOTE : "");
     return item;
   }));
-  if (!lesson?.sounds && result.score < 25) $("tips").replaceChildren(element("li", "", "That was too different from the phrase."));
+  if (!lesson?.sounds && result.score < 25 && !result.too_long) $("tips").replaceChildren(element("li", "", "That was too different from the phrase."));
   $("caution").textContent = (lesson?.note && !lesson.situation ? "" : "The app may not notice a mistake, such as a missing link between two words, so compare your recording with the French voice.") // the note says it
     + (result.tips.length && !lesson?.sounds ? " The app can also be wrong about a correct sound. Even French speakers are often corrected." : "")
     + (result.tips.length && !lesson?.sounds && result.starts_in_speech ? CUT_NOTE : "");
@@ -403,6 +405,11 @@ $("playback").onplay = () => {
   else voice.pause();
 };
 $("text").oninput = forgetResult;
+$("text").onpaste = (event) => {
+  const { value, selectionStart, selectionEnd, maxLength } = $("text");
+  const length = value.length - (selectionEnd - selectionStart) + event.clipboardData.getData("text").length;
+  if (length > maxLength) setTimeout(() => ready && show(`Only the first ${maxLength} characters fit here.`));
+};
 $("letters").append(...[..."éèêëàâçîïôœùû"].map((letter) => {
   const node = element("button", "", letter);
   node.type = "button";
