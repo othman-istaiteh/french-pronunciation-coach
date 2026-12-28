@@ -29,7 +29,10 @@ function show(message, isError = false) {
 }
 
 function hideResult() {
-  $("result").hidden = true;
+  for (const id of ["result", "after", "more-below"]) $(id).hidden = true;
+  drawPhrase([]);
+  $("said").classList.toggle("long", phrase().length > 60);
+  $("now").classList.toggle("later", !lesson); // a typed phrase is large only with its result, but has its place before
   $("spoken").textContent = "";
 }
 
@@ -57,7 +60,7 @@ function refresh() {
   $("record").textContent = recording ? "Stop" : "Record";
   $("record").classList.toggle("recording", recording);
   $("text").disabled = busy || recording;
-  for (const button of document.querySelectorAll("#next, #letters button, .choices button, .phrases button")) button.disabled = busy || recording;
+  for (const button of document.querySelectorAll("#hear, #next, #letters button, .phrases button")) button.disabled = busy || recording;
   for (const button of document.querySelectorAll(".clip")) button.disabled = (busy && button !== held) || recording;
   for (const button of document.querySelectorAll(".sound, #listen, #listen-slowly")) button.disabled = !ready || (busy && button !== held) || recording;
 }
@@ -175,7 +178,7 @@ $("record").onclick = (event) => {
   else run("", startRecording).then((worked) => {
     if (!worked || !recorder) return;
     $("message").setAttribute("aria-live", "off"); // a screen reader would talk into the microphone
-    show(`Recording with ${microphone}. Say “${phrase().trim()}”, then press Stop.`);
+    show("Speak now, then press Stop.");
   });
 };
 
@@ -287,7 +290,7 @@ async function startRecording() {
 }
 
 addEventListener("resize", () => { // the phone was turned
-  if (recorder) $("record").scrollIntoView({ block: "nearest" });
+  if (recorder) $("now").scrollIntoView();
 });
 
 if (ON_PHONE) document.addEventListener("visibilitychange", () => {
@@ -314,9 +317,8 @@ async function check(recording) {
   renderLesson(result);
   $("spoken").textContent = ["score", "fix", "tip", "practise", "melody-text", "caution"]
     .filter((id) => $(id).getClientRects().length).map((id) => $(id).textContent).join(". ");
-  if (lesson) $("next").scrollIntoView({ block: "nearest" });
-  const fits = $("result").offsetHeight < innerHeight - 170; // Record keeps 84 pixels above or below
-  $("result").scrollIntoView({ block: innerHeight < 500 || !fits ? "start" : "nearest" });
+  // On most screens all of it is in sight already.
+  if ($("now").getBoundingClientRect().top < 0 || $("after").getBoundingClientRect().bottom > innerHeight) $("now").scrollIntoView();
   URL.revokeObjectURL(playbackUrl);
   playbackUrl = URL.createObjectURL(body);
   $("playback").src = playbackUrl;
@@ -371,15 +373,6 @@ const UNSURE_NOTE = " The app is sometimes wrong about this sound.";
 
 const inLesson = (advice) => advice.replace(/^If the word is written.* If not, the/, "The"); // nothing can be typed there
 
-function verdict({ score, words, extras, tips, unchecked }) {
-  // One wrong sound can change the meaning (dessus, dessous), whatever the score.
-  const mistakes = extras.length + words.flatMap((word) => word.phones).filter((p) => p.status === "wrong" || p.status === "missing").length;
-  if (score >= 90 && !mistakes) return unchecked.length ? "No mistake in what I checked" : tips.length ? "Very good" : "Well done, I found no mistake";
-  if (score >= 70 && (mistakes < 3 || score >= 85)) return "Good, nearly there";
-  if (score >= 45) return "Partly right";
-  return "Listen and try again";
-}
-
 // The first sentence of an advice, or two when the first is very short. "More" has all of it.
 function shortened(advice) {
   const [first, second = ""] = advice.split(/(?<=[.!?]”?)\s+(?=[A-Z“])/);
@@ -394,9 +387,12 @@ const mistakesIn = ({ words, extras }) => [
 const sameLetters = (a, b) => a.word === b.word && a.at?.[0] < b.at?.[1] && b.at?.[0] < a.at?.[1];
 
 // One mistake: the phrase with its letters in red, what was said and what is right, and a short tip.
-// The same mistake is red in every place, and the other ones are listed under "More about this result".
+// The same mistake is red in every place, and the other ones are listed in the closed part. A headline is only for a result without a mistake to show.
 function showResult(headline, mark, tip = "", explained = "", mistakes = []) {
+  const isGood = headline && headline !== "Try again";
   $("score").textContent = headline;
+  $("score").hidden = !headline;
+  $("score").className = isGood ? "good" : "";
   drawPhrase(mark ? [mark, ...mistakes.filter(({ same }) => same === mark.same)] : []);
   $("fix").hidden = !mark;
   if (mark) {
@@ -411,9 +407,11 @@ function showResult(headline, mark, tip = "", explained = "", mistakes = []) {
   $("tip").hidden = !tip;
   $("more").textContent = explained;
   $("more").hidden = !explained;
-  const others = mistakes.filter((other) => other.same !== mark?.same && !sameLetters(other, mark || {}));
-  $("marks").replaceChildren(...[...new Set(others.map(({ what }) => what))].map((what) => element("li", "", what)));
+  const others = [...new Set(mistakes.filter((other) => other.same !== mark.same && !sameLetters(other, mark)).map(({ what }) => what))];
+  $("marks").replaceChildren(...others.map((what) => element("li", "", what)));
   $("marks").hidden = !others.length;
+  $("sounds").hidden = isGood;
+  $("sounds").querySelector("summary").textContent = others.length ? `${others.length} more mistake${others.length > 1 ? "s" : ""}` : "More about this result";
 }
 
 function drawPhrase(marks) {
@@ -465,21 +463,21 @@ function render(result) {
     : "";
 
   if (!lesson) {
-    const headline = result.too_long ? "No score this time" : `${result.score}% · ${verdict(result)}`;
     const [tip] = result.tips;
-    if (result.too_long) showResult(headline, null, `${tip.what} ${tip.advice}`);
-    else if (result.score < 25) showResult(headline, null, "That was too different from the phrase.");
-    else {
+    if (result.too_long) showResult("Try again", null, `${tip.what} ${tip.advice}`);
+    else if (result.score < 25) showResult("Try again", null, "That was too different from the phrase.");
+    else if (tip) {
       const mistakes = mistakesIn(result);
-      showResult(headline, tip && mistakes.find(({ what }) => what === tip.what), tip && shortened(tip.advice), tip && `${tip.what} ${tip.advice}${tip.unsure ? UNSURE_NOTE : ""}`, mistakes);
-    }
+      showResult("", mistakes.find(({ what }) => what === tip.what), shortened(tip.advice), `${tip.what} ${tip.advice}${tip.unsure ? UNSURE_NOTE : ""}`, mistakes);
+    } else showResult(result.unchecked.length ? "No mistake in what I checked" : "Well done", null);
   }
   const notes = [];
   if (result.starts_in_speech && result.tips.length) notes.push(CUT_NOTE);
   if (result.unchecked.length) notes.push(`I did not check ${result.unchecked.map((word) => `“${word}”`).join(", ")}, because I cannot judge its sounds.`);
   $("caution").textContent = notes.join(" ");
   $("caution").hidden = !notes.length;
-  $("result").hidden = false;
+  for (const id of ["result", "after", "more-below"]) $(id).hidden = false;
+  $("now").classList.remove("later");
 }
 
 // --- Start-up ----------------------------------------------------------------
@@ -491,9 +489,10 @@ function forgetResult() {
   hideResult();
 }
 
-$("playback").onplay = () => {
-  if (busy || recorder) $("playback").pause();
-  else voice.pause();
+$("hear").onclick = () => {
+  quiet();
+  $("playback").currentTime = 0;
+  $("playback").play().catch(() => {}); // it was stopped by another press
 };
 $("text").oninput = forgetResult;
 $("text").onpaste = (event) => {
@@ -512,12 +511,6 @@ $("letters").append(...[..."éèêëàâçîïôœùû"].map((letter) => {
   };
   return node;
 }));
-for (const button of $("examples").children) {
-  button.onclick = () => {
-    $("text").value = button.textContent;
-    forgetResult();
-  };
-}
 
 async function waitUntilReady() {
   try {

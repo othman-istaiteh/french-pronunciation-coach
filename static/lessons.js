@@ -1,4 +1,4 @@
-// The pages: the lessons on the first one, one lesson, the everyday phrases, the listening game and "Check a phrase".
+// The pages: the lessons on the first one, one lesson, the everyday phrases, "Listening practice" and "Check a phrase".
 // The address says which one is open (#/lesson/u-ou/say), so the Back button and reloading work.
 // The code for listening, recording and results is in app.js, and the pictures of the mouth are in mouths.js.
 //
@@ -7,9 +7,10 @@
 // The situations in phrases.json are shown like the "Say" step of a lesson that checks the whole phrase.
 // "melody": true draws the line of the voice, without judging it.
 // "guess": false is for pairs that another word gives away, and "praise" is for what the app cannot judge.
+// "remember" has the rules that are folded away at the end of the first step.
 // "mixed" says which other word it is when these sounds are heard, and "fast" plays the pairs at the voice's own speed.
 // "needs" names sounds that this lesson is about. Without them, the phrase does not count as said well.
-// "silent" corrects a letter said aloud before anything else. "full" is how the full form of a phrase starts, and "words" can be pressed on the first step.
+// "silent" corrects a letter said aloud before anything else. "full" is how the full form of a phrase starts, and "words" can be pressed on the first step, with one list for each sound.
 
 // Where to begin. Then come SECOND, the lessons that are hard for this first language, and the others in the order of the file.
 const FIRST = {
@@ -28,13 +29,17 @@ const FEWER_SPEAKERS = { // not enough good ones
   assis: 3, basse: 3, chant: 3, cheveux: 3, cou: 3, feuille: 3, foule: 3, grise: 3, jure: 3, monte: 3, pain: 3, selle: 3,
 };
 const GAME_ROUNDS = 10;
-const FIRST_RULES = 3; // the others are folded away
+const LESSON_ROUNDS = 8; // at most
+const FIRST_PAIRS = 4; // the others are folded away
+const ENOUGH = 4; // phrases said well finish a lesson, which had only four once
+const SAME_SOUND = { sang: "sans", cent: "sans", gens: "Jean", champ: "chant" }; // words with a real voice that sound the same
 const NEXT_ROUND = 1200; // milliseconds after a right answer
 let meanings = {}; // French to English
 let situations = []; // for the everyday phrases
 let opened = null; // the page on screen
 const scrolled = {}; // how far down each page was
-let step = "";
+let step = ""; // Learn, Listen, Guess (the second part of Listen) or Say
+const OLD_STEPS = { hear: "listen", remember: "learn" }; // of version 1, in saved addresses
 let good = false; // whether the last recording was
 
 function button(text, onclick, className = "") {
@@ -102,9 +107,26 @@ function alphabet() {
   return node;
 }
 
+// "t[u]" is the word "tu" with the letters that make the sound.
+const unmarked = (word) => word.replace(/[[\]]/g, "");
+
+// How a single word is heard: from a real person where there is a recording.
+function wordVoice(word) {
+  const real = lessons.some((item) => item.real?.flat().includes(word));
+  return [real ? "clip" : "sound", () => (real ? realVoice(word) : say(word, "slow"))];
+}
+
+// The example words for one sound.
 function wordKeys(words) {
   const node = element("div", "alphabet words");
-  node.append(...words.map((word) => frenchButton(word, () => say(word, "slow"), "sound")));
+  node.append(...words.map((marked) => {
+    const word = unmarked(marked);
+    const [kind, play] = wordVoice(word);
+    const key = frenchButton(word, play, kind);
+    const [before, letters, after] = marked.split(/[[\]]/);
+    if (letters) key.firstChild.replaceChildren(before, element("b", "", letters), after);
+    return key;
+  }));
   return node;
 }
 
@@ -145,7 +167,7 @@ function save(change) {
 const hasGuess = (item) => Boolean(item.pairs) && item.guess !== false;
 const saidWell = (item, text) => Boolean(progress.lessons[item.id]?.said?.includes(text));
 
-const isDone = (item) => item.say.every((text) => saidWell(item, text));
+const isDone = ({ id }) => (progress.lessons[id]?.said || []).length >= ENOUGH; // also with phrases that the lesson no longer has
 
 // --- The first page ----------------------------------------------------------
 
@@ -156,11 +178,6 @@ const isHardFor = (item, tongue) => Boolean(item.hard_for?.includes(tongue));
 const inOrder = () => [...new Set([...firstLessons(), ...SECOND.map(byId), ...lessons.filter((item) => isHardFor(item, tongueNow())), ...lessons])];
 const following = (item) => inOrder()[inOrder().indexOf(item) + 1];
 const address = (item, name = "Learn") => `#/lesson/${item.id}/${name.toLowerCase()}`;
-
-function drawPlate(node, item) {
-  node.className = `plate${item.sign.length > 6 ? " long" : ""}`;
-  node.textContent = item.sign;
-}
 
 function drawHome() {
   const tongue = tongueNow();
@@ -175,9 +192,7 @@ function drawHome() {
     const tiles = element("ul");
     tiles.append(...items.map((item) => {
       const tile = link("", address(item));
-      const plate = element("span");
-      plate.lang = "fr";
-      drawPlate(plate, item);
+      const plate = french("span", `plate${item.sign.length > 6 ? " long" : ""}`, item.sign);
       plate.setAttribute("aria-hidden", "true");
       const label = element("span", "", item.topic || item.example);
       if (item.example) label.lang = "fr";
@@ -204,7 +219,6 @@ function drawHome() {
   const begun = last || lessons.some(({ id }) => progress.lessons[id]?.said?.length);
   $("continue").textContent = !begun ? "Start the first lesson" : `${isDone(next) ? "Practise again" : "Continue"}: ${next.title}`;
   $("continue").href = address(next, step);
-  $("about").open = !begun; // for new visitors, and folded away later
 }
 
 $("tongue").onchange = () => {
@@ -220,128 +234,133 @@ $("tongue").onchange = () => {
 function drawPhrases() {
   $("situations").replaceChildren(...situations.flatMap((situation) => {
     const list = element("div", "phrases");
-    list.append(...situation.say.map((text) => frenchButton(text, () => {
-      situation.at = text;
-      location.hash = `#/phrases/${situation.id}`;
-    }, saidWell(situation, text) ? "said" : "")));
+    list.append(...situation.say.map((text) => frenchButton(text, () => openPhrase(situation, text), saidWell(situation, text) ? "said" : "")));
     return [element("h2", "", situation.title), list];
   }));
-}
-
-function openSituation() {
-  step = "Say";
-  $("lesson").querySelector("h1").textContent = lesson.title;
-  $("step").setAttribute("aria-label", lesson.title);
-  draw.Say();
-  drawNext();
 }
 
 // --- Guessing ----------------------------------------------------------------
 
 const shuffled = (items) => items.map((item) => [Math.random(), item]).sort(([a], [b]) => a - b).map(([, item]) => item);
 
-// Ask the rounds one after the other, then call finish() with what was answered. Each round has one try.
-function quiz(box, rounds, finish, answers = []) {
-  const { pair, real } = rounds[answers.length];
+// All pairs of a lesson, those with real voices first.
+const pairsOf = (item) => [...(item.real || []).map((pair) => ({ pair, item, real: true })), ...(item.pairs || []).map((pair) => ({ pair, item }))];
+
+// Some of the questions, and none twice: "sang" and "son" sound like "cent" and "son".
+function pick(questions, count) {
+  const key = ({ pair }) => pair.map((word) => SAME_SOUND[word] ?? word).sort().join();
+  return [...new Map(shuffled(questions).map((question) => [key(question), question])).values()].slice(0, count);
+}
+
+const playWord = (item, word, real, speed) => (real ? realVoice(word) : say(word, item.fast ? "fast" : speed));
+
+// Ask the questions one after the other, with one try for each. After the last one, finish() gets those that were
+// answered wrong and gives the main button and what comes below it.
+function quiz(box, questions, finish, number = 0, missed = []) {
+  const { pair, item, real } = questions[number];
   const kind = real ? "clip" : "sound";
-  const playWord = (word, slow) => (real ? realVoice(word) : say(word, lesson?.fast ? "fast" : slow ? "slow" : "normal"));
+  const isLast = number === questions.length - 1;
   const answer = pair[Math.floor(Math.random() * pair.length)];
-  const feedback = element("div");
-  feedback.setAttribute("role", "status");
-  const end = element("div");
+  const status = (className) => {
+    const node = element("p", className);
+    node.setAttribute("role", "status");
+    return node;
+  };
+  const [verdict, main, again, why, end] = [status("answer"), element("div"), element("div", "pair again"), status(), element("div")];
   const next = () => {
-    if (!feedback.getClientRects().length) return; // the learner went to another page
+    if (!verdict.getClientRects().length) return; // the learner went to another page
     quiet();
-    quiz(box, rounds, finish, answers);
+    quiz(box, questions, finish, number + 1, missed);
     box.focus({ preventScroll: true });
     box.querySelector(".play").click();
   };
   const choices = pair.map((word) => frenchButton(word, async () => {
     const right = word === answer;
-    answers = [...answers, { ...rounds[answers.length], answer, right }];
-    const isLast = answers.length === rounds.length;
+    if (!right) missed = [...missed, questions[number]];
     question.hidden = listen.hidden = row.hidden = true;
-    if (right) feedback.append(french("p", "answer good", `✓ ${answer}`));
-    else {
-      const both = element("p", "answer");
-      both.append("You chose ", french("span", "wrong", word), ". It was ", french("span", "good", answer), ".");
-      const again = element("div", "pair");
-      again.append(...[word, answer].map((text) => button(`Listen: ${text}`, () => playWord(text, true), kind)));
-      feedback.append(both);
-      end.append(again);
-      if (!isLast) end.append(button("Next word", next, "main clip"));
-      refresh();
-      try {
-        const { why } = await api(`/api/difference?right=${encodeURIComponent(answer)}&other=${encodeURIComponent(word)}`, "json");
-        if (why) both.after(element("p", "", why));
-      } catch { /* the two words can still be compared */ }
-    }
-    if (isLast) finish(end, answers);
-    else if (right) setTimeout(next, NEXT_ROUND);
+    if (right) verdict.append(french("span", "good", `✓ ${answer}`));
+    else verdict.append("You chose ", french("span", "wrong", word), ". It was ", french("span", "good", answer), ".");
+    if (isLast) {
+      const [first, ...below] = finish(missed);
+      verdict.append(element("span", "last", "That was the last word."));
+      main.append(first);
+      end.append(...below);
+    } else if (right) setTimeout(next, NEXT_ROUND);
+    else main.append(button("Next word", next, "main clip"));
+    (main.firstChild || box).focus({ preventScroll: true });
+    if (right) return;
+    again.append(...[word, answer].map((text) => {
+      const node = frenchButton(text, () => playWord(item, text, real, "slow"), kind);
+      node.prepend(element("span", "visually-hidden", "Listen: "));
+      return node;
+    }));
+    refresh();
+    try {
+      why.textContent = (await api(`/api/difference?right=${encodeURIComponent(answer)}&other=${encodeURIComponent(word)}`, "json")).why;
+    } catch { /* the two words can still be compared */ }
   }));
   choices.forEach((node) => { node.disabled = true; }); // until the word was played
   const listen = button("Play", async () => {
-    if (!await playWord(answer, false)) return;
+    if (!await playWord(item, answer, real, "normal")) return;
     choices.forEach((node) => { node.className = kind; });
+    listen.classList.remove("main"); // now it is time to choose
     refresh();
   }, `${kind} play main`);
-  const question = element("p", "", "Which one do you hear?");
+  const question = element("p", "", "Which word do you hear?");
   const row = element("div", "pair");
   row.append(...choices);
-  box.replaceChildren(
-    element("p", "muted", `${answers.length + 1} of ${rounds.length}${real ? " · a real person" : ""}`),
-    question, listen, row, feedback, end);
+  box.replaceChildren(element("p", "small", `${number + 1} of ${questions.length}${real ? " · a real person" : ""}`),
+    question, listen, row, verdict, main, again, why, end);
   refresh();
 }
 
-const tally = (answers) => `You got ${answers.filter(({ right }) => right).length} of ${answers.length}.`;
-
 function openGame() {
-  const rounds = lessons.filter(hasGuess).flatMap((item) => (item.real || []).map((pair) => ({ pair, item, real: true })));
-  const once = new Map(rounds.map((round) => [[...round.pair].sort().join(), round])); // some pairs are in two lessons
-  quiz($("round"), shuffled([...once.values()]).slice(0, GAME_ROUNDS), (end, answers) => {
-    const missed = [...new Set(answers.filter((answer) => !answer.right).map(({ item }) => item))];
+  const questions = lessons.filter(hasGuess).flatMap(pairsOf).filter(({ real }) => real);
+  quiz($("round"), pick(questions, GAME_ROUNDS), (missed) => {
     const links = element("ul");
-    links.append(...missed.map((item) => {
+    links.append(...[...new Set(missed.map(({ item }) => item))].map((item) => {
       const row = element("li");
       row.append(link(item.title, address(item)));
       return row;
     }));
-    end.setAttribute("role", "status");
-    end.append(
-      element("p", "answer", tally(answers)),
-      ...(missed.length ? [element("p", "", "These lessons help with the ones you missed:"), links] : []),
-      button("Play again", () => {
+    return [
+      button("10 more words", () => {
         quiet();
         openGame();
         $("round").focus();
-      }, "main clip"));
+      }, "main clip"),
+      ...(missed.length ? [element("p", "", "These lessons help with the words that you missed:"), links] : [])];
   });
 }
 
 // --- A lesson ----------------------------------------------------------------
 
-const stepsOf = (item) => ["Learn", ...(item.pairs ? ["Hear"] : []), ...(hasGuess(item) ? ["Guess"] : []), "Say", "Remember"];
+const tabsOf = (item) => ["Learn", ...(item.pairs ? ["Listen"] : []), "Say"];
 
 function openLesson(name) {
-  const steps = stepsOf(lesson);
-  step = steps.find((item) => item.toLowerCase() === name) || steps[0];
-  save((saved) => { saved.last = { id: lesson.id, step }; });
+  const tabs = tabsOf(lesson);
+  const wanted = OLD_STEPS[name] ?? name;
+  step = lesson.situation ? "Say" : [...tabs, ...(hasGuess(lesson) ? ["Guess"] : [])].find((item) => item.toLowerCase() === wanted) || tabs[0];
+  if (!lesson.situation) save((saved) => { saved.last = { id: lesson.id, step }; });
   document.querySelector("#lesson h1").textContent = lesson.title;
-  drawPlate($("sign"), lesson);
-  $("steps").replaceChildren(...steps.map((item) => {
+  $("steps").replaceChildren(...tabs.map((item) => {
     const node = link(item, address(lesson, item));
     node.onclick = (event) => {
       if (!ON_PHONE) return;
       event.preventDefault();
       openStep(item);
     };
-    if (item === step) node.setAttribute("aria-current", "step");
+    if (item === (step === "Guess" ? "Listen" : step)) node.setAttribute("aria-current", "step");
     return node;
   }));
   $("step").setAttribute("aria-label", `${lesson.title}, ${step}`);
+  $("step").hidden = step === "Say";
   draw[step]();
-  drawNext();
+  if (step === "Learn" || step === "Listen") {
+    const next = step === "Learn" ? tabs[1] : hasGuess(lesson) ? "Guess" : "Say";
+    $("go").firstChild.textContent = next === "Guess" ? "Next: Guess the word" : `Next: ${next}`;
+    $("go").firstChild.onclick = (event) => { if (event.detail < 2) openStep(next); }; // a double click would skip a step
+  }
 }
 
 // In the Android app, Back leaves the lesson. In a browser it goes to the step before.
@@ -350,25 +369,26 @@ function openStep(name) {
   else location.hash = address(lesson, name);
 }
 
+// The button after a result: the next word or phrase without a ✓, or what comes after this lesson or situation.
+// When a lesson is finished, a link leads to the next one, before all its phrases are said.
 function drawNext() {
-  const steps = stepsOf(lesson);
-  const next = !lesson.situation && steps[steps.indexOf(step) + 1];
-  const nextSituation = situations[situations.indexOf(lesson) + 1];
+  const all = lesson.situation ? situations : inOrder();
+  const after = all[all.indexOf(lesson) + 1];
   const at = lesson.say.indexOf(lessonPhrase);
-  const others = lesson.situation ? [...lesson.say.slice(at + 1), ...lesson.say.slice(0, at)] : good ? lesson.say : lesson.say.slice(at + 1);
-  const unsaid = step === "Say" && (lesson.situation || !$("result").hidden) && others.find((text) => !saidWell(lesson, text));
-  const go = (text, action) => {
-    $("next").textContent = text;
-    $("next").onclick = (event) => { if (event.detail < 2) action(); }; // a double click would skip a step
+  const others = [...lesson.say.slice(at + 1), ...(lesson.situation || good ? lesson.say.slice(0, at) : [])];
+  const unsaid = others.find((text) => !saidWell(lesson, text));
+  const [name, page] = lesson.situation ? ["situation", "phrases"] : ["lesson", ""];
+  $("next").textContent = unsaid ? (lesson.situation ? "Next phrase" : "Next") : after ? `Next ${name}` : `All ${name}s`;
+  $("next").onclick = (event) => {
+    if (event.detail > 1) return; // a double click would skip one
+    if (unsaid) choose(unsaid);
+    else if (after?.situation) openPhrase(after, "");
+    else location.hash = after ? address(after) : `#/${page}`;
   };
-  if (unsaid) go(`Next phrase: ${unsaid}`, () => choose(unsaid));
-  else if (next) go(`Next: ${next}`, () => openStep(next));
-  else if (lesson.situation && nextSituation) go(`Next: ${nextSituation.title}`, () => { location.hash = `#/phrases/${nextSituation.id}`; });
-  else if (lesson.situation) go("All situations", () => { location.hash = "#/phrases"; });
-  else if (following(lesson)) go(`Next lesson: ${following(lesson).title}`, () => { location.hash = address(following(lesson)); });
-  else go("All lessons", () => { location.hash = "#/"; });
-  $("next").classList.toggle("main", good || !["Guess", "Say"].includes(step)); // those have a main button of their own
-  $("record").classList.toggle("main", !lesson || !good);
+  $("finished").hidden = !unsaid || !after || lesson.situation || !isDone(lesson);
+  if (after) $("finished").lastElementChild.href = address(after);
+  $("next").classList.toggle("main", good);
+  $("record").classList.toggle("main", !good);
 }
 
 function choose(text) {
@@ -376,74 +396,78 @@ function choose(text) {
   good = false;
   forgetResult();
   draw.Say();
-  drawNext();
   refresh();
-  $("step").querySelector("[aria-pressed=true]").focus();
+  scrollTo(0, 0);
+  $("now").focus();
+}
+
+function openPhrase(situation, text) {
+  situation.at = text;
+  location.hash = `#/phrases/${situation.id}`;
 }
 
 const draw = {
   Learn() {
     const mouths = element("div", "mouths");
+    const more = element("details");
+    const rest = element("p", "", "These rules cover most words, not all. To hear another word, type it in ");
+    rest.append(link("Check a phrase", "#/check"), ".");
+    more.append(element("summary", "", "More rules"), list(lesson.remember), rest);
     mouths.append(...(lesson.mouths || []).map(([word, sound]) => mouth(word, sound)));
     const tongue = tongueNow();
     const isForMe = (text) => !text.startsWith("If you speak ") || text.startsWith(`If you speak ${tongue},`);
     const rules = list(lesson.learn.filter(isForMe));
     const canPress = lesson.mouths || rules.querySelector(".word-button");
-    $("step").replaceChildren(...(lesson.mouths ? [mouths] : []),
-      ...(canPress ? [element("p", "muted", "Press an underlined word to hear it.")] : []), rules,
-      ...(lesson.words || []).map(wordKeys),
-      ...(lesson.letters ? [element("p", "", "Press a letter to hear it."), alphabet()] : []));
+    $("step").replaceChildren(...(canPress ? [element("p", "muted", "Press an underlined word to hear it.")] : []),
+      ...(lesson.mouths ? [mouths] : []), rules,
+      ...(lesson.words ? [element("p", "muted", "Press a word to hear it."), ...lesson.words.map(wordKeys)] : []),
+      ...(lesson.letters ? [element("p", "", "Press a letter to hear it."), alphabet()] : []), more);
   },
 
-  Hear() {
-    const rows = (pairs, kind, playWord) => pairs.map((pair) => {
+  Listen() {
+    const rows = pairsOf(lesson).map(({ pair, real }) => {
       const row = element("div", "pair");
-      row.append(...pair.map((word) => frenchButton(word, () => playWord(word), kind)));
+      row.append(...pair.map((word) => frenchButton(word, () => playWord(lesson, word, real, "slow"), real ? "clip" : "sound")));
       return row;
     });
-    $("step").replaceChildren(
-      element("p", "", "Press one word, then the other, and listen for the difference."),
-      ...rows(lesson.pairs, "sound", (word) => say(word, lesson.fast ? "fast" : "slow")),
-      ...(lesson.real ? [element("p", "", "Now real people. Press a word again to hear someone else."), ...rows(lesson.real, "clip", realVoice)] : []));
+    const more = element("details");
+    more.append(element("summary", "", "More pairs"), ...rows.slice(FIRST_PAIRS));
+    $("step").replaceChildren(element("p", "", "Press both words. Hear the difference."), ...rows.slice(0, FIRST_PAIRS),
+      ...(rows.length > FIRST_PAIRS ? [more] : []));
   },
 
   Guess() {
-    const rounds = [...lesson.pairs.map((pair) => ({ pair })), ...(lesson.real || []).map((pair) => ({ pair, real: true }))];
-    quiz($("step"), rounds, (end, answers) => {
-      $("next").classList.add("main");
-      end.append(element("p", "answer", tally(answers)), button("Guess again", () => {
+    quiz($("step"), pick(pairsOf(lesson), LESSON_ROUNDS), () => [
+      button("Next: Say", () => openStep("Say"), "main clip"),
+      button("Guess again", () => {
         quiet();
         draw.Guess();
         $("step").focus();
-      }, "clip"));
-      $("next").scrollIntoView({ block: "nearest" });
-    });
+      }, "clip")]);
   },
 
   Say() {
-    if (!lessonPhrase && lesson.at && !saidWell(lesson, lesson.at)) lessonPhrase = lesson.at; // back from another page
+    if (!lessonPhrase) lessonPhrase = lesson.at; // chosen on the page with all phrases
     if (!lesson.say.includes(lessonPhrase)) lessonPhrase = lesson.say.find((text) => !saidWell(lesson, text)) || lesson.say[0];
     if (lesson.situation) lesson.at = lessonPhrase;
-    const phrases = element("div", "phrases");
-    phrases.append(...lesson.say.map((text) => {
-      const node = frenchButton(text, () => choose(text), saidWell(lesson, text) ? "said" : "");
-      node.setAttribute("aria-pressed", text === lessonPhrase);
-      return node;
-    }));
-    const intro = "Listen, record yourself, and compare."
-      + (lesson.sounds ? " Only this sound is checked." : "");
-    $("step").replaceChildren(element("p", "", intro), phrases, ...(lesson.note ? [explain("p", lesson.note)] : []));
-  },
-
-  Remember() {
-    const more = element("p", "", "These rules cover most words, not all. To hear another word, type it in ");
-    more.append(link("Check a phrase", "#/check"), ".");
-    const rest = element("details");
-    rest.append(element("summary", "", "More rules"), list(lesson.remember.slice(FIRST_RULES)));
-    $("step").replaceChildren(element("p", "", "Good to know:"), list(lesson.remember.slice(0, FIRST_RULES)),
-      ...(lesson.remember.length > FIRST_RULES ? [rest] : []), more);
+    hideResult();
+    $("count").textContent = `${lesson.say.indexOf(lessonPhrase) + 1} of ${lesson.say.length}`;
+    $("means").textContent = meanings[lessonPhrase];
+    $("note").replaceChildren(...[lesson.note, lesson.sounds && "Only the sound of this lesson is checked."].filter(Boolean).map((text) => explain("p", text)));
+    if (lesson.situation) $("list").replaceChildren(link("All phrases", "#/phrases"));
+    else drawList();
+    drawNext();
   },
 };
+
+// The phrases of the lesson, under the one that is being said.
+function drawList() {
+  $("list").replaceChildren(...lesson.say.map((text) => {
+    const node = frenchButton(text, () => choose(text), saidWell(lesson, text) ? "said" : "");
+    if (text === lessonPhrase) node.setAttribute("aria-current", "true");
+    return node;
+  }));
+}
 
 // Whether the phrase counts as said well ("well"), and what to say: a "text", or a "mark" (a mistake) and the advice for it.
 function judge({ score, words, extras, tips, heard: sounds, too_long: tooLong }) {
@@ -550,27 +574,29 @@ function renderLesson(result) {
   if (!lesson || lesson.situation) {
     const help = tip && lessonAbout(tip, result.words.flatMap((word) => word.phones));
     if (help && result.score >= 25) {
-      $("practise").replaceChildren("Practise it in the lesson ", link(help.title, address(help)));
+      const to = link("Practise this sound", address(help));
+      to.append(element("span", "visually-hidden", ` in the lesson ${help.title}`));
+      $("practise").replaceChildren(to);
       $("practise").hidden = false;
     }
   }
   if (!lesson) return;
   const { well = false, text = "", mark, advice } = judge(result);
-  good = well;
   const { learner, french: voice } = result.melody || {};
   const isYesOrNo = /^(?!où|qu|comment|combien|pourquoi).*\?$/i.test(lessonPhrase);
-  if (well && !mark && isYesOrNo && learner?.end === "down" && voice.end === "up") {
+  const fell = well && !mark && isYesOrNo && learner?.end === "down" && voice.end === "up";
+  good = well && !mark && !fell; // otherwise one more try comes first, also when the phrase counts as said well
+  if (mark) {
+    showResult("", mark, shortened(inLesson(advice)), `${mark.what} ${inLesson(advice)}${tip?.unsure && tip.what === mark.what ? UNSURE_NOTE : ""}`, mistakesIn(result));
+  } else if (fell) {
     showResult("The sounds are right", null, "Now the melody. This question goes up at the end, and your voice went down. Listen, then try it once more.");
-  } else {
-    const headline = well ? (mark ? "Good. One thing to make it better:" : "Well done") : mark ? "Not quite yet" : "Try again";
-    showResult(headline, mark, mark ? shortened(inLesson(advice)) : text, mark && `${mark.what} ${inLesson(advice)}${tip?.unsure && tip.what === mark.what ? UNSURE_NOTE : ""}`, mark && mistakesIn(result));
-  }
+  } else showResult(well ? "Well done" : "Try again", null, text);
   if (well) {
     save(({ lessons: saved }) => {
       const mine = saved[lesson.id] ??= {};
       if (!saidWell(lesson, lessonPhrase)) mine.said = [...(mine.said || []), lessonPhrase];
     });
-    $("step").querySelector("[aria-pressed=true]").className = "said";
+    if (!lesson.situation) drawList();
   }
   drawNext();
 }
@@ -581,24 +607,32 @@ function openPage() {
   const back = history.state?.seen; // this page was open before, and the learner went back to it
   history.replaceState({ seen: true }, "");
   scrolled[opened] = scrollY;
-  leave();
   good = false;
   lessonPhrase = "";
   const [, page, id, name] = location.hash.split("/");
   lesson = (page === "lesson" && byId(id)) || (page === "phrases" && situations.find((item) => item.id === id)) || null;
+  leave();
   const view = lesson ? "lesson" : ["phrases", "game", "check"].includes(page) ? page : "home";
-  for (const section of document.querySelectorAll("main > section:not(#result)")) section.hidden = section.id !== view;
-  document.body.classList.toggle("teaching", Boolean(lesson?.sounds));
-  $("next").hidden = !lesson;
+  for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== view;
+  document.body.classList.toggle("inside", view !== "home");
   load();
+  $("note").replaceChildren();
+  $("list").replaceChildren();
   if (view === "home") drawHome();
   if (view === "phrases") drawPhrases();
   if (view === "game") openGame();
-  $("sign").hidden = $("steps").hidden = Boolean(lesson?.situation);
-  if (lesson?.situation) openSituation();
-  else if (lesson) openLesson(name);
-  if (!lesson) $("record").classList.add("main");
-  $("actions").hidden = !(view === "check" || (lesson && step === "Say"));
+  $("steps").hidden = Boolean(lesson?.situation);
+  if (lesson) openLesson(name);
+  const speaking = view === "check" || (lesson && step === "Say");
+  for (const part of ["now", "todo", "actions"]) $(part).hidden = !speaking;
+  $("todo").textContent = lesson ? "Listen, then press Record and say it." : "Type the accents too: “café”, not “cafe”.";
+  $("go").hidden = !lesson || !["Learn", "Listen"].includes(step);
+  $("next").hidden = !lesson;
+  if (!speaking || !lesson) $("finished").hidden = true;
+  if (!lesson) {
+    $("count").textContent = $("means").textContent = "";
+    $("record").classList.add("main");
+  }
   for (const node of document.querySelectorAll("header nav a")) {
     if (node.hash === (["phrases", "check"].includes(page) ? `#/${page}` : "#/")) node.setAttribute("aria-current", view === "lesson" || view === "game" ? "true" : "page");
     else node.removeAttribute("aria-current");
@@ -608,9 +642,10 @@ function openPage() {
   const heading = $(view).querySelector("h1");
   document.title = `${lesson && !lesson.situation ? `${lesson.title}, ${step}` : heading.textContent} · French Pronunciation Coach`;
   const now = lesson ? lesson.id : view;
-  if (opened === now) $("step").focus({ preventScroll: true });
+  if (opened === now) $(speaking ? "now" : "step").focus({ preventScroll: true });
   else if (opened) heading.focus({ preventScroll: true });
-  if (opened) scrollTo(0, (back && !lesson && scrolled[now]) || 0);
+  const isBack = back || (view === "phrases" && situations.some((item) => item.id === opened));
+  if (opened) scrollTo(0, (isBack && !lesson && scrolled[now]) || 0);
   opened = now;
 }
 
@@ -632,7 +667,6 @@ async function start() {
     return;
   }
   showTongue();
-  $("see").innerHTML = frontView(MOUTHS.y.lips) + sideView(MOUTHS.y);
   history.scrollRestoration = "manual"; // the browser would do it before the page is drawn
   addEventListener("hashchange", openPage);
   addEventListener("storage", () => { // changed in another tab
