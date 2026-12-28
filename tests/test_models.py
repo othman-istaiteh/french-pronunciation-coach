@@ -168,7 +168,9 @@ def test_the_french_voice_gets_a_line_in_the_melody_lesson(models):
         line = melody.measure(sounds, say(voice, for_voice(phrase), LISTEN), recogniser)
         ends[phrase] = line and line["end"]
     assert None not in ends.values()
-    assert [ends[phrase] for phrase in (phrases[0], phrases[1], phrases[3])] == ["up", "up", "down"]
+    others = ("Où est la gare ?", "Tu pars à quelle heure ?")  # these questions can go down
+    assert {end for phrase, end in ends.items() if phrase.endswith("?") and phrase not in others} == {"up"}
+    assert {end for phrase, end in ends.items() if not phrase.endswith("?")} == {"down"}
 
 
 def move_at_the_end(audio):
