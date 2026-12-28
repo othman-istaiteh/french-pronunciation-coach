@@ -181,6 +181,7 @@ function drawHome() {
   $("key").hidden = !lessons.some(isHard);
   const groups = new Map([[tongue ? `First lessons for ${tongue} speakers` : "First lessons", first]]);
   for (const item of lessons) if (!first.includes(item)) groups.set(item.group, [...(groups.get(item.group) || []), item]);
+  const practice = $("practice");
   $("map").replaceChildren(...[...groups].flatMap(([name, items]) => {
     const tiles = element("ul");
     tiles.append(...items.map((item) => {
@@ -200,7 +201,7 @@ function drawHome() {
       cell.append(tile);
       return cell;
     }));
-    return [element("h2", "", name), tiles];
+    return [element("h2", "", name), tiles, ...(items === first ? [practice] : [])];
   }));
 
   const last = byId(progress.last?.id);

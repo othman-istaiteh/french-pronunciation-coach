@@ -42,7 +42,7 @@ button:disabled { opacity: .45; cursor: default; }
 /* The first page */
 #lead { margin: 0 0 16px; }
 #continue { display: block; margin-top: 12px; }
-#practice { display: block; margin-top: 28px; }
+#map #practice { display: block; margin-top: 20px; text-align: start; text-decoration: underline; color: var(--accent); }
 #map ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 16px 12px; margin: 0; padding: 0; list-style: none; }
 #map a { display: block; color: inherit; text-align: center; text-decoration: none; font-size: .9rem; line-height: 1.3; }
 .plate { display: grid; place-items: center; min-height: 68px; margin-bottom: 6px; padding: 4px; font-size: 1.35rem; font-weight: 700; line-height: 1.1; color: var(--accent); border: 1px solid var(--line); border-radius: 8px; }
@@ -102,7 +102,7 @@ figure .side { border-radius: 8px; background: light-dark(#e3ebf3, #2b323a); }
 figcaption span { display: block; font-size: .85rem; line-height: 1.35; }
 .meaning { display: block; font-size: .85rem; font-weight: 400; color: var(--muted); }
 .pair button { padding: 10px 8px; }
-#round button:not(.pair *), #step button:is(.main, .clip):not(.pair *, .words *, .word-button) { width: 100%; margin-bottom: 12px; }
+#round button:not(.pair *), #step button:is(.play, .main, .clip):not(.pair *, .words *, .word-button) { width: 100%; margin-bottom: 12px; }
 .again .french::before { content: "▶\00a0" / ""; }
 .last { display: block; font-weight: 400; }
 .phrases { border-top: 1px solid var(--line); }

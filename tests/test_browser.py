@@ -1856,6 +1856,25 @@ def test_another_step_of_the_lesson_keeps_the_phrase(page):
     expect(page.locator("#count")).to_contain_text("9 of")
 
 
+def test_play_keeps_its_place(page):
+    """The two words must not move when the learner is about to choose one."""
+    page.evaluate("byId('u-ou').real = []")  # the app's own voice
+    open_lesson(page, "u-ou", "guess")
+    parts = page.locator("#step .play, #step .pair button")
+    places = [part.bounding_box() for part in parts.all()]
+    page.click("#step .play")
+    expect(page.locator("#step .pair button:enabled")).to_have_count(2)
+    assert places == [part.bounding_box() for part in parts.all()]
+
+
+def test_listening_practice_comes_after_the_first_lessons(page):
+    page.click("header >> text=Lessons")
+    for language in ("Arabic", "Spanish"):
+        page.select_option("#tongue", language)
+        order = page.locator("#map h2, #practice").all_inner_texts()
+        assert order[0].startswith("First lessons") and order[1].startswith("Listening practice")
+
+
 def test_the_groups_of_example_words_have_a_heading(page):
     """Where the blue letters alone do not tell what the difference is."""
     open_lesson(page, "silent-letters", "learn")
