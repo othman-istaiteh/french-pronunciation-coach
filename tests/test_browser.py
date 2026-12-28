@@ -365,7 +365,7 @@ def test_a_phrase_said_well_stays_done(page, recogniser):
 def test_every_lesson_opens(page):
     page.click("header >> text=Lessons")
     expect(page.locator("#map .plate").first).to_be_visible()
-    titles = page.locator("#map a").evaluate_all("(all) => all.map((node) => node.children[1].textContent)")
+    titles = page.locator("#map li a").evaluate_all("(all) => all.map((node) => node.children[1].textContent)")
     assert len(titles) == len(set(titles)) >= 30
     on_the_map, titles = titles, page.evaluate("inOrder().map(({ title }) => title)")
     assert sorted(titles) == sorted(on_the_map)
@@ -1330,7 +1330,8 @@ def test_record_stays_on_the_screen_below_the_score(page, recogniser, size, lett
     page.set_viewport_size({"width": size[0], "height": size[1]})
     page.evaluate("(space) => { document.body.style.letterSpacing = space; }", letters)
     open_lesson(page, "silent-letters", "say")
-    recogniser.hears = "sɛ tʁɔp pəti"
+    choose(page, "C'est trop petit")
+    recogniser.hears = "sɛ tʁo pəti"
     record(page, 0.5)
     score, buttons = page.locator("#score").bounding_box(), page.locator("#actions").bounding_box()
     assert 0 <= buttons["y"] and buttons["y"] + buttons["height"] <= size[1] + 1

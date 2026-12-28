@@ -407,7 +407,8 @@ function showResult(headline, mark, tip = "", explained = "", mistakes = []) {
   $("tip").hidden = !tip;
   $("more").textContent = explained;
   $("more").hidden = !explained;
-  const others = mistakes.filter((other, i) => other.same !== mark.same && ![mark, ...mistakes.slice(0, i)].some((one) => sameLetters(other, one))); // one for each place
+  const others = mistakes.filter((other, i) => other.same !== mark.same && !sameLetters(other, mark)
+    && !(["n", "m", "ɲ", "ŋ"].includes(other.phone) && mistakes.slice(0, i).some((one) => one.same === other.same && one.word === other.word))); // "ine" for "in" is one mistake
   $("marks").replaceChildren(...[...new Set(others.map(({ what }) => what))].map((what) => element("li", "", what)));
   $("marks").hidden = !others.length;
   $("sounds").hidden = isGood;
