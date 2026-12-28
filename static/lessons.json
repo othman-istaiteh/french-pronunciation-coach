@@ -142,8 +142,8 @@
       "u": {"said": "y", "fix": "Pull your tongue back and keep your lips round, as for “oo” in “food”."}
     },
     "say": [
-      "jour", "toujours", "la rue", "la lune", "la soupe", "la route", "la poule", "la purée", "la minute", "la figure",
-      "la musique", "Tu es où ?", "Il court vite", "Le mur est rouge", "La lune est belle"
+      "jour", "toujours", "la rue", "la soupe", "la route", "la poule", "la purée", "la minute", "la figure", "la musique",
+      "la culture", "Tu es où ?", "Il court vite", "Le mur est rouge", "La lune est belle"
     ],
     "remember": [
       "“u” is usually the “tu” sound: rue, lune, salut. But “au”, “eau” and “eu” are other sounds: beau, deux. After “q” it is almost always silent: qui, musique. But “un” is usually nasal, said through the nose, at the end of a word or before a consonant: un, lundi. So is the “um” of parfum. In album and forum it is said “omme”.",
@@ -185,7 +185,7 @@
     "extras": {"ʁ": "Stop on the vowel. There is no “r” after it, as in English “blur”."},
     "note": "The closed and the open “eu” are both fine here.",
     "say": [
-      "seul", "ma sœur", "deux jeux", "J'ai peur", "Il est seul", "Je veux bien", "Il est vieux", "Je suis heureux",
+      "ma sœur", "deux jeux", "J'ai peur", "Il est seul", "Je veux bien", "Il est vieux", "Je suis heureux",
       "Il est généreux", "Il pleut beaucoup", "des fleurs bleues", "Elle est heureuse", "un jeune professeur",
       "Le feu est bleu", "La fleur est bleue", "Il est neuf heures vingt"
     ],
@@ -218,7 +218,7 @@
     "real": [["folle", "foule"], ["corps", "cour"], ["Paul", "poule"]],
     "say": [
       "à gauche", "la porte", "la poste", "d'accord", "le bateau", "le château", "le chocolat", "le téléphone",
-      "c'est drôle", "Il est fort", "Il dort encore", "Ferme la porte", "L'eau est bonne", "Il fait trop chaud",
+      "c'est drôle", "Il dort encore", "Ferme la porte", "L'eau est bonne", "Il fait trop chaud", "Le chapeau est beau",
       "Paul adore le chocolat", "Paul est à l'école"
     ],
     "remember": [
@@ -252,8 +252,8 @@
       "e": "Leave out this “é”. It is not said here."
     },
     "say": [
-      "ville", "la vie", "le riz", "à midi", "un taxi", "une île", "la fille", "J'ai fini", "C'est ici", "C'est petit",
-      "Il est midi", "Il est petit", "un stylo gris", "Il part samedi", "Philippe est ici", "Il habite à Nice"
+      "la vie", "le riz", "à midi", "un taxi", "la fille", "J'ai fini", "C'est ici", "C'est petit", "Il est petit",
+      "un stylo gris", "Il part samedi", "Philippe est ici", "Il habite à Nice"
     ],
     "remember": [
       "It is written “i”, “î” or “y”: “vie”, île, “stylo”.",
@@ -281,7 +281,7 @@
     "note": "“ç” is said “s”.",
     "say": [
       "ami", "À table", "le chat", "la carte", "la tasse", "la banane", "le canapé", "ma cravate", "Papa travaille",
-      "Il a mal", "Ça va mal", "Papa est là", "Ça ne va pas", "Il va à la gare", "Il y a un chat là-bas"
+      "Ça va mal", "Papa est là", "Ça ne va pas", "Il va à la gare", "Il y a un chat là-bas"
     ],
     "remember": [
       "It is written “a”, “à” or “â”: “chat”, “là”, “pâte”.",
@@ -316,9 +316,9 @@
     "extras": {"n": "", "m": ""},
     "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”.",
     "say": [
-      "ensemble", "ma tante", "le client", "en avance", "une orange", "la chambre", "mon enfant", "les enfants",
-      "les parents", "Maman chante", "dans la chambre", "J'ai trente ans", "Elle attend un client", "Il y a du vent",
-      "Ma tante habite en France", "Ma tante rentre en décembre"
+      "ensemble", "ma tante", "une orange", "la chambre", "mon enfant", "les enfants", "les parents", "Maman chante",
+      "dans la chambre", "J'ai trente ans", "Elle attend un client", "Il y a du vent", "Ma tante habite en France",
+      "Ma tante rentre en décembre"
     ],
     "remember": [
       "It is written “an”, “am”, “en” or “em”: blanc, chambre, vent, temps, client. But “-ien”, “-yen” and “-éen” usually have the vowel of “vin”: bien, vient, moyen, européen. The “-ent” of ils parlent is silent.",
@@ -347,8 +347,8 @@
     "sounds": {"ɔ̃": {"said": "ɑ̃", "fix": "Make the opening of your lips smaller and rounder."}},
     "extras": {"n": "", "m": ""},
     "say": [
-      "un avion", "la maison", "un ballon", "le balcon", "la réunion", "une chanson", "ta question", "un bon garçon",
-      "Elles sont là", "le ballon rouge", "Le garçon mange", "C'est mon garçon", "Il chante une chanson"
+      "un avion", "la maison", "le balcon", "la réunion", "une chanson", "ta question", "un bon garçon", "Elles sont là",
+      "le ballon rouge", "Le garçon mange", "C'est mon garçon", "Il chante une chanson"
     ],
     "remember": [
       "It is written “on”, or “om” before p and b: “bon”, “nombre”. Also in nom and prénom.",
@@ -383,7 +383,7 @@
     },
     "extras": {"n": "", "m": ""},
     "say": [
-      "chacun", "important", "le train", "le lapin", "un jardin", "un voisin", "le chemin", "demain matin",
+      "chacun", "le train", "le lapin", "un jardin", "un voisin", "le chemin", "le timbre", "demain matin",
       "un petit cousin", "Il vient demain", "J'ai très faim", "Je prends le train", "Le jardin est grand",
       "Le lapin est dans le jardin"
     ],
@@ -421,9 +421,9 @@
     },
     "extras": {"d": "", "n": "", "m": ""},
     "say": [
-      "certain", "certaine", "le voisin", "un copain", "ma voisine", "une copine", "bonne année", "Il est bon", "le bon vin",
-      "Jean et Jeanne", "Il est canadien", "une bonne année", "mon grand cousin", "Jean vient demain", "une bonne semaine",
-      "Elle est canadienne"
+      "certain", "certaine", "la lune", "le voisin", "un copain", "ma voisine", "Il est bon", "le bon vin", "Jean et Jeanne",
+      "Il est canadien", "une bonne année", "mon grand cousin", "Jean vient demain", "une bonne semaine",
+      "Elle est canadienne", "Ma cousine est américaine"
     ],
     "remember": [
       "A vowel plus “n” or “m” is usually nasal at the end of a word or before a consonant: “bon”, grand.",
@@ -462,7 +462,7 @@
       "œ̃": {"said": "y", "fix": "“un” goes through the nose, like the “in” of “vin”."}
     },
     "say": [
-      "un garçon", "une salade", "une banane", "un problème", "une semaine", "C'est un ami", "Il a une amie",
+      "une salade", "une banane", "un problème", "une semaine", "C'est un ami", "Il a une amie", "J'ai un frère",
       "C'est une amie", "C'est un livre", "C'est une école", "C'est une banane", "J'ai une question", "C'est une collègue",
       "J'ai un fils et une fille"
     ],
@@ -502,9 +502,8 @@
       "œ̃": {"said": "ɑ̃", "fix": "Close your mouth a little."}
     },
     "say": [
-      "longtemps", "le jardin", "le jambon", "la viande", "le pantalon", "le restaurant", "le grand pont", "dans le train",
-      "du pain blanc", "dans le jardin", "un pantalon blanc", "un bon vin blanc", "Il vient en avion",
-      "Le restaurant est grand"
+      "le jardin", "le jambon", "la viande", "le restaurant", "le grand pont", "dans le train", "du pain blanc",
+      "dans le jardin", "un pantalon blanc", "un bon vin blanc", "Il vient en avion", "Le restaurant est grand"
     ],
     "remember": [
       "an, am, en, em: “blanc”, “chambre”, enfant, “temps”.",
@@ -580,7 +579,7 @@
     "sounds": {"ʒ": {"said": "ʃ"}, "ʃ": {"said": "s", "fix": "Pull your tongue back and push your lips forward."}},
     "extras": {"i": "Stop on the consonant. There is no “i” after it.", "t": "", "d": ""},
     "say": [
-      "jeudi", "manger", "marché", "bonjour", "la plage", "Je mange", "la machine", "un chocolat", "Elle cherche",
+      "jeudi", "manger", "marché", "bonjour", "la plage", "Je mange", "la machine", "un chocolat", "une affiche",
       "un gros chat", "La girafe mange", "La plage est jolie", "J'achète une chemise", "Je change de chemise"
     ],
     "remember": [
@@ -669,9 +668,8 @@
     "note": "Do not whisper, because only your voice makes these sounds different.",
     "extras": {"i": "Stop on the consonant. There is no “i” after it."},
     "say": [
-      "avril", "l'hiver", "la vache", "Je finis", "une photo", "mon frère", "la voiture", "un village", "C'est neuf",
-      "Il va vite", "Je vais bien", "Elle va finir", "Il fait froid", "La vie est belle", "Deux verres de vin",
-      "Il ouvre la fenêtre"
+      "la vache", "Je finis", "une photo", "mon frère", "la voiture", "un village", "C'est neuf", "C'est vrai", "Il va vite",
+      "Je vais bien", "Elle va finir", "Il fait froid", "La vie est belle", "Deux verres de vin", "Il ouvre la fenêtre"
     ],
     "remember": [
       "“v” is never said like “b”.",
@@ -705,7 +703,7 @@
     "note": "Do not whisper, because only your voice makes these sounds different.",
     "extras": {"i": "Stop on the consonant. There is no “i” after it.", "t": ""},
     "say": [
-      "salut", "chose", "poisson", "du sel", "un musée", "la maison", "la salade", "une tasse", "la saison", "un magasin",
+      "salut", "poisson", "du sel", "un musée", "la maison", "la salade", "une tasse", "la saison", "un magasin",
       "Elle est assise", "Voici ma cousine", "un dessert français", "Le poisson est dans la cuisine"
     ],
     "remember": [
@@ -739,7 +737,7 @@
     "sounds": {"p": {"said": "b"}, "b": {"said": "p"}},
     "say": [
       "le bus", "le père", "la pomme", "la boîte", "la bouche", "du papier", "le poulet", "Je peux payer", "un petit pain",
-      "Pierre boit peu", "Il part à Paris", "Le bus est parti", "Pierre habite à Bordeaux"
+      "Pierre boit peu", "Il part à Paris", "Le bus est parti"
     ],
     "remember": [
       "A final “p” is usually silent: “trop”, “beaucoup”. It is also silent in compter, “temps” and sept.",
@@ -770,9 +768,9 @@
     "real": [["classe", "glace"], ["car", "gare"], ["crise", "grise"]],
     "sounds": {"k": {"said": "ɡ"}, "ɡ": {"said": "k"}},
     "say": [
-      "regarder", "quarante", "la gare", "la cave", "le lycée", "la gauche", "la cuisine", "la galerie",
-      "la dernière classe", "Il a un cadeau", "Il garde le sac", "Le gâteau est bon", "Il regarde la carte",
-      "Elle regarde un garçon", "Il joue de la guitare", "Le garçon regarde la carte"
+      "regarder", "quarante", "la gare", "la cave", "le lycée", "la gauche", "un garçon", "la galerie", "la dernière classe",
+      "Il a un cadeau", "Il garde le sac", "Le gâteau est bon", "Il regarde la carte", "Elle regarde un garçon",
+      "Il joue de la guitare", "Le garçon regarde la carte"
     ],
     "remember": [
       "“c” before a, o and u is usually “k”: “café”, comment.",
@@ -809,7 +807,7 @@
     "extras": {"ɡ": ""},
     "say": [
       "accompagner", "la montagne", "le vigneron", "la signature", "une campagne", "un champignon", "les montagnes",
-      "J'ai gagné", "Il a gagné", "Il va gagner", "la signature du client", "Il va à la montagne"
+      "J'ai gagné", "Il a gagné", "Il va gagner", "la signature du client"
     ],
     "remember": [
       "It is written “gn”: “Espagne”, “gagner”, champignon.",
@@ -845,8 +843,8 @@
       "ɡ": ""
     },
     "say": [
-      "salle", "école", "salade", "Madame", "la mère", "le mari", "le métro", "le journal", "C'est long", "C'est normal",
-      "Il mange mal", "une pomme rouge", "une bonne semaine"
+      "salle", "salade", "Madame", "la mère", "le mari", "le métro", "le journal", "la cuisine", "C'est long",
+      "C'est normal", "Il mange mal", "une pomme rouge", "une bonne semaine"
     ],
     "remember": [
       "“ll”, “mm” and “nn” sound like one letter: “elle”, pomme, bonne.",
@@ -876,8 +874,8 @@
     "real": [["train", "terrain"], ["prix", "Paris"], ["trois", "toit"]],
     "say": [
       "autre", "la France", "ma montre", "votre place", "le problème", "quatre livres", "quatre places", "trois croissants",
-      "C'est propre", "trop de bruit", "le livre bleu", "une autre table", "un grand problème", "deux stylos bleus",
-      "la station de ski", "Il prend le livre"
+      "trop de bruit", "le livre bleu", "une autre table", "un grand problème", "deux stylos bleus", "la station de ski",
+      "Il prend le livre"
     ],
     "remember": [
       "In everyday speech, this “-re” or “-le” often drops: “quatre livres” becomes “quat' livres”.",
@@ -951,7 +949,7 @@
     },
     "say": [
       "le bruit", "ta cuisine", "un parapluie", "C'est lui", "Il est minuit", "C'est la nuit", "Je vais en Suisse",
-      "J'habite en Suisse", "Il est huit heures"
+      "J'habite en Suisse"
     ],
     "remember": [
       "It is written “ui”: “huit”, “cuisine”, “depuis”.",
@@ -1070,8 +1068,8 @@
     ],
     "note": "The app checks the sounds. When it can measure your voice, it also draws a line of it above the line of the French voice, so that you can compare the melody.",
     "say": [
-      "Tu viens ?", "Vraiment ?", "Merci !", "Ça va ?", "Et toi ?", "C'est ça", "Tu es prêt ?", "C'est vrai ?",
-      "Tu as compris ?", "Vous êtes prêt ?", "Elle arrive demain ?", "Où est la gare ?", "Vous aimez le café ?",
+      "Tu viens ?", "Merci !", "Ça va ?", "Et toi ?", "C'est ça", "Tu es prêt ?", "Tu as compris ?", "Vous êtes prêt ?",
+      "Il est français ?", "Vous avez compris ?", "Elle arrive demain ?", "Où est la gare ?", "Vous aimez le café ?",
       "Je rentre à la maison", "Tu pars à quelle heure ?", "Je prends un café, un jus et une eau"
     ],
     "remember": [
@@ -1117,8 +1115,8 @@
     },
     "praise": "The sounds are right. Did you stop between the words? Listen to your voice.",
     "say": [
-      "cet ami", "sept ans", "Il entre", "avec elle", "bonne idée", "chaque année", "Il est grand", "Elle habite ici",
-      "une fille aimable", "Elle a une amie"
+      "cet ami", "sept ans", "Il entre", "avec elle", "chaque année", "Il est grand", "Elle habite ici", "une fille aimable",
+      "Elle a une amie"
     ],
     "remember": [
       "Here you always say the consonant, even when the word is alone: il, une, “avec”. In a liaison, a silent letter comes back before a vowel and then moves in the same way: “les amis”.",
@@ -1210,9 +1208,9 @@
     ],
     "pairs": [["les eaux", "les hauts"], ["l'auteur", "la hauteur"], ["l'eau", "le haut"]],
     "say": [
-      "malheureux", "un hôtel", "dix heures", "Il habite ici", "L'homme arrive", "un homme important",
-      "un homme intelligent", "C'est l'hiver", "L'hôtel est grand", "J'aime les haricots", "Les hôtels sont chers",
-      "Les hôtels sont grands", "un homme et une femme", "C'est l'heure du thé"
+      "un hôtel", "dix heures", "L'homme arrive", "un homme important", "un homme intelligent", "C'est l'hiver",
+      "L'hôtel est grand", "J'aime les haricots", "Les hôtels sont chers", "Les hôtels sont grands", "un homme et une femme",
+      "C'est l'heure du thé"
     ],
     "remember": [
       "Common words that block the link: haricot, héros, haut, huit, honte, hasard, Hollande. So do onze, oui and yaourt. In dix-huit and vingt-huit, “huit” still links.",
@@ -1233,9 +1231,8 @@
       "Each vowel keeps its own sound and its own beat."
     ],
     "say": [
-      "Tu es", "Tu es là", "J'ai oublié", "J'ai étudié", "Tu es grand", "Tu arrives demain", "J'ai eu mal", "J'ai un frère",
-      "Tu as une idée", "Tu aimes le thé", "Tu habites à Paris", "Tu aimes le pain ?", "Il va à l'école",
-      "J'ai aimé le film", "J'ai acheté du pain", "Il a acheté du pain"
+      "Tu es", "Tu es là", "J'ai oublié", "J'ai étudié", "Tu es grand", "Tu arrives demain", "J'ai eu mal", "Tu as une idée",
+      "Tu aimes le thé", "Tu habites à Paris", "Tu aimes le pain ?", "J'ai acheté du pain", "Il a acheté du pain"
     ],
     "remember": [
       "The French name is “enchaînement vocalique”.",
@@ -1267,9 +1264,8 @@
       ["tu as une idée", "t'as une idée"]
     ],
     "say": [
-      "J'ai faim", "Je l'aime", "T'as raison", "Il m'écoute", "L'enfant dort", "T'es content ?", "C'est l'été",
-      "Y a du pain", "C'est l'hôtel", "C'est l'école", "C'est l'heure", "T'as pas compris", "L'eau est froide",
-      "Je m'appelle Paul", "T'as une voiture ?", "Je n'ai pas faim"
+      "J'ai faim", "Je l'aime", "T'as raison", "L'enfant dort", "T'es content ?", "C'est l'été", "Y a du pain",
+      "C'est l'hôtel", "C'est l'école", "C'est l'heure", "T'as pas compris", "L'eau est froide", "Je n'ai pas faim"
     ],
     "remember": [
       "A rule for je, me, te, se, le, la, de, ne and que before a vowel, or before most words with “h”: “j'ai”, “l'hôtel”. But le haricot, le onze, and after a verb with a hyphen: donne-le à Marie.",
@@ -1297,8 +1293,8 @@
     "pairs": [["français", "française"], ["ouvert", "ouverte"], ["froid", "froide"]],
     "real": [["petit", "petite"], ["ouvert", "ouverte"], ["grand", "grande"]],
     "say": [
-      "sept", "le jour", "le prix", "l'argent", "mon bras", "deux chats", "un petit chat", "Il est content",
-      "Je suis français", "beaucoup de lait", "Vous parlez trop", "Je ne veux pas", "C'est trop petit", "Il est trop grand",
+      "sept", "le jour", "le prix", "l'argent", "deux chats", "un petit chat", "Il est content", "Je suis français",
+      "beaucoup de lait", "Vous parlez trop", "Je ne veux pas", "C'est trop petit", "Il est trop grand",
       "Il fait très froid"
     ],
     "remember": [
@@ -1331,8 +1327,8 @@
     "real": [["vient", "viennent"], ["sort", "sortent"], ["devient", "deviennent"]],
     "say": [
       "vous mangez", "Ils arrivent", "ils viennent", "J'ai mangé", "Vous aimez Paris", "Vous allez manger",
-      "Ils partent demain", "Ils finissent tard", "Elles partent demain", "Vous parlez français", "Elles travaillent ici",
-      "Elles parlent français", "Ils sortent ce soir", "Ils prennent le train"
+      "Ils partent demain", "Ils finissent tard", "Elles partent demain", "Elles travaillent ici", "Elles parlent français",
+      "Ils sortent ce soir", "Ils prennent le train"
     ],
     "remember": [
       "“-ais”, “-ait” and “-aient” all sound the same, like “è”: je parlais, ils parlaient. In the south of France, many people say “é”.",
@@ -1347,7 +1343,6 @@
       "partent": {"t": "Say the “t”: “part”. Without it, people hear “il part”, one person."},
       "prennent": {"n": "Say the “n”: “prenn”. Without it, people hear “il prend”, one person."},
       "mangez": {"e": "The “-ez” sounds like “é”, never like “ee”: “man-jé”."},
-      "parlez": {"e": "The “-ez” sounds like “é”, never like “ee”: “par-lé”."},
       "mangé": {"e": "The “é” is never like “ee”: “man-jé”."},
       "viennent": {"n": "Say the “n”: “vienn”. Without it, people hear “il vient”, one person."},
       "finissent": {"s": "Say the “ss”: “finiss”. Without it, people hear “il finit”, one person."},
@@ -1373,8 +1368,8 @@
     "pairs": [["achète", "acheté"], ["répète", "répété"], ["espère", "espéré"], ["sale", "salé"]],
     "real": [["complète", "complété"], ["préfère", "préféré"]],
     "say": [
-      "déjà", "récemment", "prochainement", "à côté", "du maïs", "la forêt", "la leçon", "une femme", "une école",
-      "un hôpital", "Bonjour, monsieur Martin", "C'est un beau pays", "la soupe à l'oignon", "J'ai acheté des pêches",
+      "déjà", "prochainement", "à côté", "du maïs", "la forêt", "une femme", "une école", "un hôpital", "le français",
+      "Bonjour, monsieur Martin", "C'est un beau pays", "la soupe à l'oignon", "J'ai acheté des pêches",
       "Ma femme est à l'hôpital"
     ],
     "remember": [
@@ -1451,9 +1446,8 @@
       ["deu[x]ième", "si[x]ième", "di[x]ième"]
     ],
     "say": [
-      "six ans", "un texte", "les yeux", "le dixième", "le deuxième", "deux heures", "les cheveux", "Il est heureux",
-      "le deuxième jour", "le sixième étage", "C'est le prix", "J'ai un examen", "le prix du taxi", "C'est un exemple",
-      "J'ai soixante ans", "Elle prend un taxi"
+      "six ans", "les yeux", "le deuxième", "les cheveux", "le deuxième jour", "le sixième étage", "C'est le prix",
+      "J'ai un examen", "le prix du taxi", "C'est un exemple", "J'ai soixante ans", "Elle prend un taxi"
     ],
     "remember": [
       "“x” is “s” in soixante and Bruxelles, and in six and dix said alone.",
@@ -1526,8 +1520,8 @@
     ],
     "note": "Here you say the letters in a phrase. To practise your own name, type it in Check a phrase with commas, such as “S, A, R, A, H”.",
     "say": [
-      "la lettre H", "la lettre K", "la lettre G", "la lettre D", "la lettre V", "la lettre L", "la lettre B", "la lettre A",
-      "la lettre R", "la lettre U", "la lettre X", "Il prend le TGV", "Ça commence par un A", "Ça s'écrit avec un J",
+      "la lettre H", "la lettre K", "la lettre G", "la lettre D", "la lettre L", "la lettre B", "la lettre R", "la lettre U",
+      "la lettre X", "la lettre S", "la lettre J", "Il prend le TGV", "Ça commence par un A", "Ça s'écrit avec un J",
       "Ça s'écrit avec un K", "Ça s'écrit avec deux T"
     ],
     "remember": [
@@ -1559,7 +1553,7 @@
     "pairs": [["six heures", "seize heures"], ["deux ans", "douze ans"], ["treize", "trente"]],
     "real": [["six", "seize"], ["treize", "trente"], ["deux", "douze"]],
     "say": [
-      "dix", "dix-neuf", "cinq minutes", "six semaines", "J'ai six ans", "J'ai dix ans", "J'ai huit ans", "Il a deux ans",
+      "dix-neuf", "cinq minutes", "six semaines", "J'ai six ans", "J'ai dix ans", "J'ai huit ans", "Il a deux ans",
       "J'ai vingt ans", "Il en reste six", "Il est neuf heures", "Il reste huit jours", "Il est trois heures"
     ],
     "remember": [
@@ -1601,10 +1595,9 @@
     ],
     "real": [["quatorze", "quarante"], ["trois", "treize"], ["treize", "trente"]],
     "say": [
-      "soixante-dix", "trois heures", "le premier mai", "C'est six euros", "Il est dix heures", "Ça fait dix euros",
-      "Ça fait vingt euros", "Ça fait soixante-dix euros", "Il est midi et demi", "Il est dix heures trente",
-      "Il est quatorze heures trente", "Il est trois heures et quart", "Le film commence à deux heures",
-      "Le train part à huit heures vingt"
+      "soixante-dix", "deux heures", "le premier mai", "C'est six euros", "Ça fait dix euros", "Ça fait vingt euros",
+      "Ça fait soixante-dix euros", "Il est midi et demi", "Il est dix heures trente", "Il est quatorze heures trente",
+      "Il est trois heures et quart", "Le film commence à deux heures", "Le train part à huit heures vingt"
     ],
     "remember": [
       "Cents come after “euros”, without “et”: 3,50 € is “trois euros cinquante”.",
@@ -1667,9 +1660,8 @@
       ["Pari[s]", "Ly[on]", "Mar[s]eille", "Bru[x]elles", "Bordeau[x]", "Toulou[s]e", "Ni[c]e", "Nant[es]"]
     ],
     "say": [
-      "Thomas", "Marseille", "le Maroc", "à Genève", "la Belgique", "Il va à Lyon", "Michel va à Metz", "Je viens de Paris",
-      "Je viens de Genève", "Je vais à Bruxelles", "Il s'appelle Julien", "Je vais à Marseille", "J'habite à Marseille",
-      "Je cherche le parking"
+      "Thomas", "Marseille", "le Maroc", "à Genève", "la Belgique", "Il va à Lyon", "Je viens de Paris",
+      "Je viens de Genève", "Je vais à Bruxelles", "Il s'appelle Julien", "J'habite à Marseille", "Je cherche le parking"
     ],
     "remember": [
       "“x” is said “ss” in Bruxelles, and “tz” is said “ss” in Metz. “Caen” sounds like “quand”.",
@@ -1731,8 +1723,8 @@
       ["Tu es fatigué", "T'es fatigué"]
     ],
     "say": [
-      "Pas mal", "Chais pas", "Y a rien", "T'as raison", "Je veux pas", "T'as fini ?", "Il veut pas", "Y a personne",
-      "Il vient pas", "T'as compris ?", "Pas de problème", "C'est pas moi", "C'est pas facile", "T'as compris ça ?",
+      "Chais pas", "Y a rien", "T'as raison", "Je veux pas", "T'as fini ?", "Il veut pas", "Y a personne", "Il vient pas",
+      "T'as compris ?", "Pas de problème", "C'est pas moi", "C'est pas vrai", "C'est pas facile", "T'as compris ça ?",
       "Chais pas quoi faire", "J'ai pas le temps"
     ],
     "remember": [
