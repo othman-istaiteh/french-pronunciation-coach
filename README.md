@@ -2,11 +2,11 @@
 
 Learn the sounds of French with 49 short lessons, from single sounds to rhythm, melody, liaison, numbers and fast French. It is for beginners and intermediate learners, and the explanations are in English.
 
-- **A lesson** shows how to make a sound, with pictures of the lips and the tongue for many sounds. Most lessons also let you hear and guess the difference between two words. Then the app checks you when you say a phrase, and the lesson explains how the sound is written. Choose your first language to begin with the lessons that help its speakers most.
-- **A mistake** is red in the phrase you said. Under it you see what you said, what is right, and one short tip. A ✓ marks the phrases you have said well.
-- **Which word do you hear?** is a short listening exercise with the voices of real people.
+- **A lesson** has up to three steps. **Learn** shows how to make a sound, with pictures of the lips and the tongue for many sounds, and has the spelling rules under "More rules". **Listen** lets you hear two words that differ in one sound, and then guess which one you hear. In **Say** you record one phrase after the other, as often as you like. Choose your first language to begin with the lessons that help its speakers most.
+- **A mistake** is red in the phrase you said. Under it you see what you said, what is right, and one short tip. The app shows one mistake at a time, and the others are folded away. A ✓ marks the phrases you have said well, and the lessons with four of them.
+- **Listening practice** plays words said by real people, and you choose which one you hear.
 - **Phrases** has 100 everyday phrases for ten situations, such as the café, the train and the doctor. You can listen to each one and say it.
-- **Check a phrase** lets you type any French phrase and say it. It shows which sounds to work on.
+- **Check a phrase** lets you type any French phrase and say it. It shows which sound to work on.
 
 Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your progress (phrases said well and the last lesson) and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
 
@@ -106,9 +106,9 @@ Stop the app with Ctrl+C, then delete this folder. To make the browser forget yo
 
 1. [espeak-ng](https://github.com/espeak-ng/espeak-ng) turns the phrase into the sounds a French speaker would make.
 2. A [wav2vec2 model](https://huggingface.co/Cnam-LMSSC/wav2vec2-french-phonemizer-v2) writes down the sounds in your recording. It tends to correct mistakes by itself, so the app takes a second look inside the model. It compares what was written with the mistakes that learners often make in this phrase, such as a silent letter that is said, a link that is missing or not allowed, or “ou” instead of “u”. It also takes back a correction when the inside of the model clearly holds the right sound.
-3. The app lines the two up, scores them, and explains the main sound to work on.
+3. The app lines the two up, and explains the main sound to work on.
 
-The score is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. On 763 recordings of French volunteers, more than half of the correct sentences got no correction, but about four in ten got at least one. The app teaches one standard French, close to what you hear on the national news. In the south of France, Belgium, Switzerland and Quebec some sounds are different. They are correct there, but the app may mark them. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”, a rolled “r”, or “on” said without the nose. It often misses “é” said for the “e” of “le”, “i” said for “é”, and vowels that glide as in English, such as “ay” for “é”. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist. It can miss a liaison that you left out or added, sometimes hears one that you did not make, and may not notice a short word that is missing, such as “Je” at the start or “le” in “Elle le lave”.
+The result is a guide and not an exam. The recogniser makes mistakes too, especially with background noise. On 763 recordings of French volunteers, more than half of the correct sentences got no correction, but about four in ten got at least one. The app teaches one standard French, close to what you hear on the national news. In the south of France, Belgium, Switzerland and Quebec some sounds are different. They are correct there, but the app may mark them. It is less reliable on single short words, and it can still miss an English “oo” said instead of “u”, a rolled “r”, or “on” said without the nose. It often misses “é” said for the “e” of “le”, “i” said for “é”, and vowels that glide as in English, such as “ay” for “é”. It often misses the “s” of “plus” at the end of a phrase, so the app accepts both ways of saying it where both exist. It can miss a liaison that you left out or added, sometimes hears one that you did not make, and may not notice a short word that is missing, such as “Je” at the start or “le” in “Elle le lave”.
 
 | File | What it does |
 | --- | --- |
