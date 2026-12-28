@@ -170,6 +170,12 @@ def get_speech(text: str, speed: Literal["slow", "normal", "fast"] = "normal"):
     return Response(speak(text, speed), media_type="audio/wav", headers={"Cache-Control": "no-store"})
 
 
+@app.get("/api/difference")
+def get_difference(right: str, other: str):
+    """Why the word that was chosen in the listening exercise is not the right one."""
+    return {"why": phonetics.difference(clean_text(right), clean_text(other))}
+
+
 @app.post("/api/check")
 async def check(text: str, request: Request, lines: bool = False):
     """Compare a recording (WAV request body) with the expected text, and draw its melody if asked for the lines."""

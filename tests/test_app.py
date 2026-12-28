@@ -63,6 +63,16 @@ def test_the_recogniser_knows_the_phrase(client, monkeypatch):
     assert post(client).json()["score"] == 100
 
 
+def test_the_difference_between_two_words(client):
+    def why(right, other):
+        return client.get("/api/difference", params={"right": right, "other": other}).json()["why"]
+
+    assert why("la rue", "la roue") == "“la rue” has “u” as in “tu”. “la roue” has “ou” as in “vous”."
+    assert why("bois", "bas") == "In “bois” you hear “ou” as in “oui”. In “bas” you do not."
+    assert why("la cuisine", "la table") == ""  # more than one sound
+    assert client.get("/api/difference", params={"right": "", "other": "la roue"}).status_code == 400
+
+
 def test_speak(client):
     response = client.get("/api/speak", params={"text": "bonjour"})
     assert response.headers["content-type"] == "audio/wav"

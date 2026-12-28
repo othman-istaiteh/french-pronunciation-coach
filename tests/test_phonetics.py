@@ -14,6 +14,7 @@ from phonetics import (
     align,
     assess,
     compare,
+    difference,
     doubts,
     for_voice,
     spellings,
@@ -82,7 +83,7 @@ def test_wrong_vowel_is_marked_and_explained():
         ("Maman chante", "mamaʃɑ̃t", "a normal vowel or an “n”", "through your nose"),
         ("Il est blanc", "ilɛblɔ̃", "I heard “on”", "through your nose"),
         ("Ils disent bonjour", "ildizebɔ̃ʒuʁ", "ending of “disent”", "silent"),
-        ("C'est un taxi", "sɛtœ̃tasi", "In “taxi”", "“k”"),
+        ("C'est un taxi", "sɛtœ̃tasi", "In “taxi”", "“ks”"),
         ("la ville", "labil", "It should be “v”", "Your lips must not close"),
         ("je mange", "dʒəmɑ̃ʒ", "“d” before the “j”", "from the start"),
         ("Ils prennent", "ilpʁɛ", "“n” at the end of “prennent”", "The “-ent” after it is silent"),
@@ -93,13 +94,13 @@ def test_wrong_vowel_is_marked_and_explained():
         ("J'en veux un e-mail demain", "ʒɑ̃vøœ̃imɛlmɛ̃", "In “demain”", "teeth"),
         ("Je crois qu'elles aiment", "ʒəkʁwakɛlɛm", "between “qu'elles” and “aiment”", "together"),
         ("d'autres amis", "dotʁami", "between “d'autres” and “amis”", "together"),
-        ("Qu'est-ce que c'est ?", "kɛskəzsɛ", "in “Qu'est-ce que”", "leave it out"),
+        ("Qu'est-ce que c'est ?", "kɛskəzsɛ", "in “Qu'est-ce que”", "with no “z”"),
         ("N'importe quoi", "ɛ̃pɔʁtkwa", "In “N'importe”", "nnn"),
         ("Ils prennent le train", "ilpʁɑ̃lətʁɛ̃", "“n” at the end of “prennent”", "clearly"),
         ("le livre", "lulivʁ", "I heard “ou”", "Then only round your lips"),
-        ("la plage", "laplaj", "at the end of “plage”", "Say “sh”"),
+        ("la plage", "laplaj", "I heard “y” as in “yeux”. It should be “j”", "Say “sh”"),
         ("une station de ski", "ynstasjɔ̃dəiski", "before “ski”", "with nothing before it"),
-        ("trop de bruit", "tʁodəbʁuji", "“ou” as in “vous”. It should be “u” as in “tu”", ""),
+        ("trop de bruit", "tʁodəbʁuji", "I heard “oui”. It should be “ui”", "“u” of “tu”"),
         ("Le livre", "lelivʁ", "It should be “e”.", "round your lips"),
         ("La rose est belle", "laʁuzɛbɛl", "“ou” as in “vous”", "open your mouth"),
         ("J'ai dix ans", "ʒɛdiɑ̃", "link between “dix” and “ans”", "together"),
@@ -543,6 +544,26 @@ def test_every_word_of_the_lessons_has_a_meaning():
         assert {*lesson["say"], *(word for pair in pairs for word in pair)} <= set(meanings), lesson["title"]
 
 
+def test_the_letters_of_the_example_words_are_marked():
+    meanings = json.loads((STATIC / "meanings.json").read_text(encoding="utf-8"))
+    for lesson in LESSONS:
+        marked = [word for words in lesson.get("words", []) for word in words]
+        words = [re.sub(r"\[(.+)\]", r"\1", word) for word in marked]
+        assert not any(letter in word for word in words for letter in "[]"), lesson["title"]  # one part of each word
+        assert set(words) <= set(meanings), lesson["title"]
+        assert len(set(words)) == len(words), lesson["title"]
+        if lesson["id"] not in ("days-months", "prices"):  # their words are to be learned whole
+            assert all("[" in word for word in marked), lesson["title"]
+    with_words = [lesson["id"] for lesson in LESSONS if "words" in lesson]
+    assert {lesson["id"] for lesson in LESSONS if "sounds" in lesson} <= set(with_words)
+
+
+def test_only_a_few_phrases_are_in_two_lessons():
+    phrases = [phrase for lesson in LESSONS for phrase in lesson["say"]]
+    twice = {"la maison", "une bonne semaine", "un homme et une femme", "T'as raison"}
+    assert {phrase for phrase in phrases if phrases.count(phrase) > 1} == twice
+
+
 def test_everyday_forms_are_not_corrected():
     for text, heard in [
         ("Chais pas quoi faire", "ʒe pa kwa fɛʁ"),
@@ -582,24 +603,20 @@ def real_words():
     return {word for lesson in LESSONS for pair in lesson.get("real", []) for word in pair}
 
 
-def test_every_real_word_has_its_recordings():
-    """The files are named the way realVoice() in lessons.js looks for them."""
-    page = (STATIC / "lessons.js").read_text(encoding="utf-8")
-    fewer = dict(re.findall(r"(\w+): (\d)", re.search(r"FEWER_SPEAKERS = \{(.*?)\}", page, re.DOTALL)[1]))
-    speakers = re.search(r"SPEAKERS = (\d)", page)[1]
-    assert set(fewer) <= real_words()
+def test_every_real_word_has_one_recording():
+    """One for each word, named the way realVoice() in lessons.js looks for it."""
     wanted = []
     for word in real_words():
         letters = unicodedata.normalize("NFD", re.sub("é$", "ee", word).lower().replace("œ", "oe"))
         name = "".join(letter for letter in letters if not unicodedata.combining(letter))
-        wanted += [f"{name}-{number}.mp3" for number in range(1, int(fewer.get(word, speakers)) + 1)]
+        wanted.append(f"{name}.mp3")
     assert sorted(wanted) == sorted(file.name for file in (STATIC / "voices").glob("*.mp3"))
     sources = (STATIC / "voices" / "sources.tsv").read_text(encoding="utf-8").splitlines()[1:]
     assert sorted(wanted) == [line.split("\t")[0] for line in sources]
 
 
 def test_the_real_voices_stay_small():
-    assert sum(file.stat().st_size for file in (STATIC / "voices").iterdir()) < 3_000_000
+    assert sum(file.stat().st_size for file in (STATIC / "voices").iterdir()) < 1_500_000
 
 
 def test_only_the_sound_of_the_lesson_tells_the_real_words_apart():
@@ -917,3 +934,144 @@ def test_the_t_of_un_fait(phrase, right):
     ]
     assert (assess(phrase, heard)["score"] == 100) == right
     assert assess("C'est un fait", "sɛtœ̃fɛ")["score"] == 100
+
+
+def correction(text, heard):
+    """What the page shows: the phrase with the letters of the main mistake in [], what was said and what is right."""
+    result = assess(text, heard)
+    marks = [mark | {"word": w} for w, word in enumerate(result["words"]) for mark in word["phones"] if "at" in mark]
+    mistakes = marks + result["extras"]
+    main = next(mistake for mistake in mistakes if mistake["what"] == result["tips"][0]["what"])
+    words = [word["text"] for word in result["words"]]
+    places = {(mistake["word"], *mistake["at"]) for mistake in mistakes if mistake["same"] == main["same"]}
+    for word, start, end in sorted(places, reverse=True):
+        words[word] = f"{words[word][:start]}[{words[word][start:end]}]{words[word][end:]}"
+    return f"{' '.join(words)}: {main['wrong']} → {main['right']}"
+
+
+@pytest.mark.parametrize(
+    ("text", "heard", "shown"),
+    [
+        ("la rue", "laʁu", "la r[u]e: ou → u"),
+        ("la rue", "laʁo", "la r[u]e: o → u"),
+        ("J'ai deux chats", "ʒedʃa", "J'ai d[eu]x chats: nothing → eu"),
+        ("un grand hôtel", "œ̃ɡʁɑ̃otɛl", "un gran[d] hôtel: grand | hôtel → grand‿t‿hôtel"),
+        ("Les hôtels sont grands", "leʁotɛlsɔ̃ɡʁɑ̃", "Le[s] hôtels sont grands: Les | hôtels → Les‿z‿hôtels"),
+        ("Les hôtels sont grands", "lehotɛlsɔ̃ɡʁɑ̃", "Le[s] hôtels sont grands: Les | hôtels → Les‿z‿hôtels"),
+        ("cet ami", "sitami", "c[e]t ami: i → è"),
+        ("un client important", "œ̃klijɑ̃tɛ̃pɔʁtɑ̃", "un clien[t] important: client‿t‿important → client | important"),
+        ("C'est l'heure", "sɛləœʁ", "C'est [l'heure]: le heure → l'heure"),
+        ("T'as raison", "tyaʁɛzɔ̃", "[T'as] raison: tu as → t'as"),
+        ("Tu as raison", "taʁɛzɔ̃", "T[u] as raison: t'as → tu as"),
+        ("Je ne veux pas", "ʒəvøpa", "Je [ne] veux pas: nothing → ne"),
+        # the same mistake in every place
+        ("Il part à Paris", "ilbaʁabaʁi", "Il [p]art à [P]aris: b → p"),
+        ("la télé", "latili", "la t[é]l[é]: i → é"),
+        ("les enfants", "lezɔ̃fɔ̃", "les [en]f[an]ts: on → en (an)"),
+        # the right one of several letters
+        ("la semaine", "lasimɛn", "la s[e]maine: i → e (le)"),
+        ("la station", "lastakjɔ̃", "la sta[t]ion: k → s"),
+        ("madame", "madɛm", "mad[a]me: è → a"),
+        ("Elle travaille", "ɛltʁavɛj", "Elle trav[a]ille: è → a"),
+        ("Il en reste six", "ilɑ̃ʁɛstsik", "Il en reste si[x]: k → s"),
+        ("la clé", "laklɛ", "la cl[é]: è (mère) → é (été)"),
+        # a consonant for "y" or "ou", and the other way round
+        ("C'est ma fille", "sɛmafil", "C'est ma fi[ll]e: l → y"),
+        ("bonjour", "bɔ̃juʁ", "bon[j]our: y → j"),
+        ("la rue", "lahy", "la [r]ue: h → r"),
+        # sounds that are written together
+        ("ce soir", "səsvaʁ", "ce s[oi]r: va → oi (wa)"),
+        ("ce soir", "səsɔjʁ", "ce s[oi]r: oy → oi (wa)"),
+        ("ce soir", "səsaʁ", "ce s[oi]r: a → oi (wa)"),
+        ("C'est lui", "sɛlwi", "C'est l[ui]: oui → ui"),
+        ("la cuisine", "lakuzin", "la c[ui]sine: ou → ui"),
+        ("C'est un ami", "sɛtynami", "C'est [un] ami: une → un"),
+        ("C'est une amie", "sɛtœ̃nami", "C'est [un]e amie: un → une"),
+        ("un taxi", "œ̃tasi", "un ta[x]i: s → x (ks)"),
+        # a vowel and an "n"
+        ("Maman chante", "mamanʃɑ̃t", "Mam[an] chante: anne → an"),
+        ("Je suis en retard", "ʒəsyizɛnʁətaʁ", "Je suis [en] retard: ène → en (an)"),
+        ("Bonsoir", "bɔnswaʁ", "B[on]soir: onne → on"),
+        ("Bonne journée", "bɔ̃ʒuʁne", "B[onn]e journée: on → onne"),
+        ("bon", "bɔ̃n", "b[on]: on-n → on"),
+        # an added sound, with its neighbour and in its own word
+        ("la clé", "laklej", "la cl[é]: éy → é"),
+        ("à gauche", "aɡowʃ", "à g[au]che: ow → o"),
+        ("Il fait trop chaud", "ilfɛtʃʁoʃo", "Il fait [t]rop chaud: tch → t"),
+        ("Il fait trop chaud", "ilfejtʁoʃo", "Il f[ai]t trop chaud: éy → è"),
+        ("la vie", "lavɛi", "la v[i]e: è-i → i"),
+        ("Il part", "ilmpaʁ", "Il [p]art: mp → p"),
+        ("C'est en août", "sɛtɑ̃naut", "C'est en [aoû]t: a-ou → ou"),
+        ("la montagne", "lamɔ̃taɡn", "la monta[gn]e: g-n → gn (ny)"),
+        ("la station", "laestasjɔ̃", "la [s]tation: é-s → s"),
+        # silent letters
+        ("C'est trop petit", "sɛtʁopətit", "C'est trop peti[t]: t → silent"),
+        ("C'est le prix", "sɛləpʁiks", "C'est le pri[x]: ks → silent"),
+        ("Elles parlent français", "ɛlpaʁlɛntfʁɑ̃sɛ", "Elles parl[ent] français: ent → silent"),
+        ("Mon frère habite ici", "mɔ̃fʁɛʁhabitisi", "Mon frère [h]abite ici: h → silent"),
+        ("sept euros", "sɛptøʁo", "se[p]t euros: p → silent"),
+        ("Il va manger", "ilvamɑ̃ʒeʁ", "Il va mange[r]: r → silent"),
+    ],
+)
+def test_what_the_page_shows_of_a_mistake(text, heard, shown):
+    assert correction(text, heard) == shown
+
+
+@pytest.mark.parametrize(
+    ("text", "heard", "what", "advice"),
+    [
+        ("la rue", "laʁi", "I heard “i”", "Your tongue is right. Now make a small circle"),
+        ("ce soir", "səsɔjʁ", "I heard “oy”. It should be “oi”, said “wa”", "Say “wa”, in one beat"),
+        ("C'est une amie", "sɛtœ̃nami", "This sounded like “un”", "starts with the “u” of “tu”"),
+        ("Maman chante", "mamanʃɑ̃t", "“an” as in “sans”", "stop before your tongue touches"),
+        ("la clé", "laklej", "extra “y” in “clé”", "There is no “y” there"),
+        ("à gauche", "aɡowʃ", "extra “w” in “gauche”", "Keep your lips still"),
+        ("Il fait trop chaud", "ilfɛtʃʁoʃo", "extra “ch” in “trop”", "Say a clean “t”"),
+        ("la vie", "lavɛi", "extra “è” in “vie”", "Say only “i”, with no “è” before it"),
+        ("Il part", "ilmpaʁ", "extra “m” in “part”", "out of your nose"),
+        ("Mon frère habite ici", "mɔ̃fʁɛʁhabitisi", "“h” in “habite”", "The “h” is never said"),
+        ("C'est trop petit", "sɛtʁopətit", "at the end of “petit”", "Do not say this letter"),
+    ],
+)
+def test_the_tip_fits_the_letters_that_are_shown(text, heard, what, advice):
+    [tip] = assess(text, heard)["tips"]
+    assert what in tip["what"] and advice in tip["advice"]
+
+
+def test_every_correction_of_the_lessons_can_be_read():
+    """Each sound of each phrase left out, replaced by another one, or with another one before it."""
+    for text in {phrase for lesson in LESSONS for phrase in lesson["say"]}:
+        words = text_to_words(text)
+        sounds = [phone for word in words for phone in word["phones"]]
+        for i, said in itertools.product(range(len(sounds)), ("", "t", "n", "ʁ", "i", "ɛ", "ɑ̃", "w", "j")):
+            for heard in ([*sounds[:i], said, *sounds[i + 1 :]], [*sounds[:i], said, *sounds[i:]]):
+                result = compare(words, "".join(heard))
+                marks = [mark for word in result["words"] for mark in word["phones"]]
+                for mistake in [mark for mark in marks if "what" in mark] + result["extras"]:
+                    wrong, right, (start, end) = mistake["wrong"], mistake["right"], mistake["at"]
+                    assert wrong and right and mistake["advice"] and wrong != right and start < end, (text, heard)
+                    silent = "silent here" in mistake["advice"] or "never said." in mistake["advice"]
+                    assert silent <= (right == "silent") or "|" in wrong + right, (text, heard, mistake)
+
+
+@pytest.mark.parametrize(
+    ("right", "other", "why"),
+    [
+        ("Jean", "Jeanne", "“Jeanne” ends with a clear “n”. “Jean” does not."),
+        ("une livre", "un livre", "“une” starts like “tu” and has an “n”. “un” goes through the nose."),
+        ("le dessert", "le désert", "“le dessert” has “s” as in “sac”. “le désert” has “z” as in “zéro”."),
+        ("préfère", "préféré", "“préféré” ends with “é” as in “été”. “préfère” does not."),
+        ("il entre", "il rentre", "“il rentre” has one more “r” than “il entre”."),
+        ("Tu viens.", "Tu viens ?", "“Tu viens ?” goes up at the end."),
+        ("je ne sais pas", "je sais pas", "“je ne sais pas” has “ne”. “je sais pas” does not."),
+        ("trente euros", "treize euros", "“treize” has “è” and a “z”. “trente” has “an” and a “t”."),
+    ],
+)
+def test_why_two_words_are_not_the_same(right, other, why):
+    assert difference(right, other) == why
+
+
+def test_every_pair_of_the_lessons_has_a_reason():
+    for lesson in LESSONS:
+        for right, other in lesson.get("pairs", []) + lesson.get("real", []):
+            assert difference(right, other) and difference(other, right), (right, other)

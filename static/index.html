@@ -20,124 +20,97 @@
   <main>
     <section id="home" hidden>
       <h1 tabindex="-1">Learn to pronounce French</h1>
-      <p id="lead">Short lessons teach you the sounds of French, one at a time. You listen, you say a phrase, and the app tells you which sound to work on.</p>
-      <div id="start">
-        <div>
-          <label for="tongue">My first language</label>
-          <select id="tongue">
-            <option value="">Choose your language</option>
-            <option>Arabic</option>
-            <option>Chinese</option>
-            <option>English</option>
-            <option>German</option>
-            <option>Portuguese</option>
-            <option>Spanish</option>
-            <option value="other">Another language</option>
-          </select>
-        </div>
-        <a id="continue" class="main button" href="#/"></a>
-      </div>
-      <p id="total"></p>
+      <p id="lead">Hear a sound, say it, and see what to change.</p>
+      <label for="tongue">My first language</label>
+      <select id="tongue">
+        <option value="">Choose your language</option>
+        <option>Arabic</option>
+        <option>Chinese</option>
+        <option>English</option>
+        <option>German</option>
+        <option>Portuguese</option>
+        <option>Spanish</option>
+        <option value="other">Another language</option>
+      </select>
+      <a id="continue" class="main button" href="#/"></a>
+      <p class="small">You need a microphone. Your recordings are never saved or sent.</p>
+      <p id="key" class="key small" hidden></p>
+      <div id="map"></div>
+      <a id="practice" href="#/game"><strong>Listening practice</strong> <span class="small">10 words with real voices</span></a>
       <details id="about">
-        <summary>How it works</summary>
-        <ol>
-          <li>
-            <span id="see" class="demo" aria-hidden="true"></span>
-            <strong>See and hear a sound</strong>
-            In many lessons, pictures show what the lips and the tongue do. Press a word to hear it.
-          </li>
-          <li>
-            <span class="demo" lang="fr" aria-hidden="true"><span class="choice">rue</span><span class="choice">roue</span></span>
-            <strong>Guess the word</strong>
-            Two words differ in one sound. Which one do you hear?
-          </li>
-          <li>
-            <span class="demo" lang="fr" aria-hidden="true"><span class="said-word"><span class="wrong">ou</span> → <span class="good">u</span></span></span>
-            <strong>Say it</strong>
-            Record a phrase. If a sound is not right yet, the app tells you what to change.
-          </li>
-        </ol>
-        <p>Each lesson has up to three stars: for guessing well, for your first good phrase and for all the phrases. You never lose a star.</p>
-        <h2>Good to know</h2>
+        <summary>About this app</summary>
         <ul>
           <li>It is for beginners and for people who already speak some French. Choose your first language, and the lessons that help its speakers most come first.</li>
-          <li>You need a microphone and a quiet room. Your recordings stay on your device and are never saved or sent anywhere.</li>
-          <li>It is free, without an account or adverts.</li>
+          <li>A ✓ shows the phrases that you have said well and the lessons that you have finished.</li>
           <li>The app helps you, but it can miss a mistake or correct a sound that was right. So always compare your voice with the French voice.</li>
+          <li>Use it in a quiet room. Your recordings and the phrases that you type stay on your device.</li>
+          <li>It is free, without an account or adverts.</li>
         </ul>
       </details>
-      <a id="play-game" class="card" href="#/game">
-        <strong>Which word do you hear?</strong>
-        <span id="best" class="muted"></span>
-      </a>
-      <a class="card" href="#/phrases">
-        <strong>Everyday phrases</strong>
-        <span class="muted">100 phrases for the café, the train, the doctor and more</span>
-      </a>
-      <p id="key" class="key muted" hidden></p>
-      <div id="map"></div>
     </section>
 
     <section id="lesson" hidden>
-      <div id="heading">
-        <span id="sign" class="plate" lang="fr" aria-hidden="true"></span>
-        <div>
-          <h1 tabindex="-1"></h1>
-          <p id="stars" class="stars"></p>
-        </div>
-      </div>
+      <h1 tabindex="-1"></h1>
       <nav id="steps" aria-label="Steps of this lesson"></nav>
       <div id="step" role="group" tabindex="-1"></div>
     </section>
 
     <section id="phrases" hidden>
       <h1 tabindex="-1">Everyday phrases</h1>
-      <p>Choose a situation, listen to the phrases and say them. Say “vous” to people you do not know, and “tu” to friends, family and children.</p>
-      <p id="phrases-total" class="muted"></p>
-      <ul id="situations"></ul>
+      <p>Choose a phrase, listen and say it. Say “vous” to people you do not know, and “tu” to friends, family and children.</p>
+      <div id="situations"></div>
     </section>
 
     <section id="game" hidden>
-      <h1 tabindex="-1">Which word do you hear?</h1>
-      <div id="round" role="group" aria-label="The game" tabindex="-1"></div>
+      <h1 tabindex="-1">Listening practice</h1>
+      <div id="round" role="group" aria-label="Which word do you hear?" tabindex="-1"></div>
     </section>
 
     <section id="check" hidden>
       <h1 tabindex="-1">Check a phrase</h1>
       <label for="text">Type a French word or phrase</label>
-      <input id="text" type="search" lang="fr" maxlength="200" value="Bonjour madame" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="hint">
+      <input id="text" type="search" lang="fr" maxlength="200" value="Bonjour madame" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="todo">
       <div id="letters" role="group" aria-label="Letters with accents" lang="fr"></div>
-      <p id="hint">Type the accents too: “café”, not “cafe”. Write names as they sound in French: “Youssouf”, not “Yusuf”.</p>
-      <div id="examples" class="choices" role="group" aria-label="Examples" lang="fr">
-        <button type="button">Je voudrais un café</button>
-        <button type="button">Tu as vu la rue ?</button>
-        <button type="button">Un bon vin blanc</button>
-        <button type="button">Les amis sont arrivés</button>
-      </div>
     </section>
 
+    <!-- One phrase to say: on the last step of a lesson, in a situation and in "Check a phrase". -->
+    <div id="now" role="group" aria-labelledby="count said means" tabindex="-1" hidden>
+      <p id="count" class="small"></p>
+      <p id="said" lang="fr"></p>
+      <p id="means" class="small"></p>
+    </div>
+    <div id="area">
+      <p id="message" role="status"></p>
+      <section id="result" aria-label="Your result" hidden>
+        <p id="score"></p>
+        <p id="fix" hidden></p>
+        <p id="tip" hidden></p>
+        <p id="practise" hidden></p>
+      </section>
+      <p id="todo" class="muted" hidden></p>
+    </div>
+    <p id="spoken" class="visually-hidden" role="status"></p>
     <div id="actions" hidden>
       <button type="button" id="listen" disabled>Listen</button>
-      <button type="button" id="listen-slowly" disabled>Listen slowly</button>
+      <button type="button" id="listen-slowly" aria-label="Listen slowly" disabled>Slowly</button>
       <button type="button" id="record" class="main" disabled>Record</button>
     </div>
-    <p id="message" role="status"></p>
-    <p id="spoken" class="visually-hidden" role="status"></p>
-
-    <section id="result" aria-label="Your result" hidden>
-      <p id="score"></p>
-      <p id="lesson-result" hidden></p>
-      <p id="star" class="new-star" hidden></p>
-      <ul id="tips"></ul>
-      <p id="practise" hidden></p>
+    <div id="after" hidden>
+      <button type="button" id="hear">Hear my voice</button>
+      <button type="button" id="next"></button>
+      <audio id="playback"></audio>
+    </div>
+    <p id="finished" hidden>You have finished this lesson. <a href="#/">Go to the next lesson</a></p>
+    <div id="more-below" hidden>
       <div id="melody" hidden>
         <p id="melody-text"></p>
         <div id="lines" aria-hidden="true"></div>
-        <p class="muted">The thin line is the middle of each voice. The French voice is one example, not a rule.</p>
+        <p class="small">The thin line is the middle of each voice. The French voice is one example, not a rule.</p>
       </div>
-      <audio id="playback" controls aria-label="Your recording"></audio>
+      <p id="caution" class="small" hidden></p>
       <details id="sounds">
-        <summary>What I heard, sound by sound</summary>
+        <summary>More about this result</summary>
+        <p id="more" hidden></p>
         <div id="words"></div>
         <p id="legend">
           <span class="good">good</span> <span class="close">almost</span>
@@ -146,9 +119,10 @@
         <ul id="marks" aria-hidden="true" hidden></ul>
         <p>I heard <span id="heard" class="ipa"></span><span id="extras"></span></p>
       </details>
-      <p id="caution"></p>
-    </section>
-    <button type="button" id="next" hidden>Next</button>
+    </div>
+    <div id="note"></div>
+    <div id="list" class="phrases"></div>
+    <div id="go" hidden><button type="button" class="main"></button></div>
   </main>
 
   <footer>Free for private and non-commercial use. The voices, the speech recogniser and some examples come from other projects. <a href="licences.html">Credits and licences</a></footer>

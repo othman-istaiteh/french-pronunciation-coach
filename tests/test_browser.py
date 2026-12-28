@@ -7,6 +7,7 @@ import datetime
 import json
 import os
 import re
+import sys
 import threading
 import time
 import unicodedata
@@ -20,6 +21,7 @@ from playwright.sync_api import expect, sync_playwright
 from test_app import tone
 
 import app as server
+import phonetics
 
 LESSONS = Path(__file__).parent.parent / "static/lessons.json"
 
@@ -129,7 +131,25 @@ def wait_until(page, condition):
 
 def open_lesson(page, name, step="learn"):
     page.evaluate("(path) => { location.hash = path; }", f"#/lesson/{name}/{step}")
-    expect(page.locator("#steps [aria-current]")).to_have_text(step.capitalize())
+    expect(page.locator("#steps [aria-current]")).to_have_text("Listen" if step == "guess" else step.capitalize())
+    expect(page.get_by_role("group", name=f", {step.capitalize()}")).to_have_count(int(step != "say"))
+
+
+def choose(page, phrase):
+    """Another phrase of the open lesson."""
+    page.locator("#list").get_by_role("button", name=phrase).click()
+    expect(page.locator("#said")).to_have_text(phrase)
+
+
+def open_phrase(page, phrase):
+    page.evaluate("location.hash = '#/phrases'")
+    page.locator("#situations").get_by_role("button", name=phrase).first.click()
+    expect(page.locator("#said")).to_have_text(phrase)
+
+
+def said_right(phrase):
+    """What the recogniser hears when the phrase is said without a mistake."""
+    return "".join(phone for word in phonetics.text_to_words(phrase) for phone in word["phones"])
 
 
 def record(page, seconds=1.0):
@@ -145,8 +165,11 @@ def record(page, seconds=1.0):
 
 def test_recording_a_perfect_try(page, recogniser):
     record(page)
-    expect(page.locator("#score")).to_have_text("100% · Well done, I found no mistake")
-    expect(page.locator("#tips li")).to_have_count(0)
+    expect(page.locator("#score")).to_have_text("Well done")
+    expect(page.locator("#said")).to_have_text(PHRASE)
+    expect(page.locator("#said .wrong")).to_have_count(0)
+    expect(page.locator("#fix, #tip, #more")).to_have_count(3)
+    assert not any(page.locator(id).is_visible() for id in ("#fix", "#tip", "#more"))
     # The recording can be played back.
     wait_until(page, "document.querySelector('#playback').duration > 0.5")
 
@@ -157,11 +180,23 @@ def test_recording_a_perfect_try(page, recogniser):
     assert strongest == pytest.approx(PITCH, rel=0.02)
 
 
-def test_a_mistake_gets_one_tip(page, recogniser):
+def test_a_mistake_is_red_and_gets_one_tip(page, recogniser):
     recogniser.hears = "təmɛ̃matɔ̃"
     record(page, 0.5)
     expect(page.locator("#words .wrong")).to_have_text(["d", "ɛ̃"])
-    expect(page.locator("#tips li")).to_have_count(1)
+    # The whole phrase with one mistake in red, and always what was said before what is right.
+    expect(page.locator("#said")).to_have_text(PHRASE)
+    expect(page.locator("#said .wrong")).to_have_text(["D"])
+    expect(page.locator("#fix")).to_have_text("You said t → d")
+    expect(page.locator("#tip")).to_have_text("Use your voice. Your throat should buzz.")
+    expect(page.locator("#score, #more")).to_have_count(2)
+    assert not page.locator("#score").is_visible() and not page.locator("#more").is_visible()
+    expect(page.locator("#sounds summary")).to_have_text("More about this result")
+    page.click("#sounds summary")
+    expect(page.locator("#more")).to_contain_text("In “Demain” I heard “t” as in “temps”.")
+    expect(page.locator("#marks li")).to_have_text(  # the other mistake
+        "In “matin” I heard “on” as in “bon”. It should be “in” as in “vin”."
+    )
 
     page.fill("#text", "Bonjour")
     expect(page.locator("#result")).to_be_hidden()
@@ -172,8 +207,10 @@ def test_a_screen_reader_gets_the_whole_result(page, recogniser):
     page.fill("#text", "Tu as vu la rue")
     record(page)
     expect(page.locator("#words")).to_contain_text("(In “rue” I heard “ou”")
-    expect(page.locator("#spoken")).to_contain_text(page.locator("#score").inner_text())
-    expect(page.locator("#spoken")).to_contain_text(page.locator("#tips li").inner_text())
+    parts = [page.locator(f"#{name}").text_content() for name in ("fix", "tip", "practise")]
+    assert page.inner_text("#spoken").startswith(". ".join(parts))  # once, in the order on the screen
+    places = [page.locator(f"#{name}").bounding_box()["y"] for name in ("now", "fix", "tip", "practise", "actions")]
+    assert places == sorted(places)
     expect(page.locator("#words [lang=fr]")).to_have_count(5)
     open_lesson(page, "relaxed-e")
     expect(page.get_by_role("group", name="The relaxed “e”, as in le, Learn")).to_be_visible()
@@ -192,7 +229,7 @@ def test_choosing_another_phrase_stops_your_recording(page):
     record(page)
     page.evaluate("document.querySelector('#playback').loop = true")
     page.evaluate("document.querySelector('#playback').play()")
-    page.click("#examples button >> nth=0")
+    page.fill("#text", "Je voudrais un café")
     expect(page.locator("#result")).to_be_hidden()
     assert page.evaluate("document.querySelector('#playback').paused")
 
@@ -213,6 +250,14 @@ def test_blocked_microphone(page):
     expect(page.locator("#record")).to_be_enabled()
 
 
+def said_well(page, number):
+    """How many phrases of the open lesson or situation have a ✓. Only a lesson shows them under the phrase."""
+    if "/lesson/" in page.url:
+        expect(page.locator("#list .said")).to_have_count(number)
+    else:
+        assert page.evaluate("lesson.say.filter((text) => saidWell(lesson, text)).length") == number
+
+
 def progress(page):
     return page.evaluate("JSON.parse(localStorage.getItem('progress'))")
 
@@ -223,106 +268,104 @@ def test_a_lesson(page, recogniser):
     page.click("#continue")
     expect(page.locator("#step figure")).to_have_count(2)
     expect(page.locator("#actions")).to_be_hidden()
-    expect(page.locator("#sign")).not_to_have_class(re.compile("lit"))
 
-    page.click("#next")
+    page.click("text=Next: Listen")
     with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
         page.get_by_role("button", name="les livres").click()
     assert answer.value.ok and answer.value.url.endswith("&speed=slow")
 
-    # Guess every pair right: the test looks at which one was really played.
-    page.click("#next")
-    for left in (4, 3, 2, 1, 0):
-        sound = "/api/speak" if left else "/voices/"  # the last pair is said by a real person
-        with page.expect_response(lambda response, sound=sound: sound in response.url) as answer:
-            page.get_by_role("button", name="Play", exact=True).click()
+    # Guess every pair right: the test looks at which one was really played. Then the next one plays by itself.
+    rounds = min(8, page.evaluate("pick(pairsOf(lesson), 99).length"))
+    page.click("text=Next: Guess the word")
+    guess = page.get_by_role("button", name="Play", exact=True)
+    for number in range(1, rounds + 1):
+        with page.expect_response(
+            lambda response: "/voices/" in response.url or "/api/speak" in response.url
+        ) as answer:
+            guess.click()
         url = answer.value.url
-        played = parse_qs(urlsplit(url).query)["text"][0] if left else re.search(r"/voices/(.+)-\d", url)[1]
-        guess = page.locator("#step .pair button", has=page.get_by_text(played, exact=True))
-        expect(guess).to_be_enabled()
-        guess.click()
-        expect(page.locator("#step p.answer").first).to_contain_text(f"Yes, it was “{played}”")
-        another = page.get_by_role("button", name="Another one")
-        expect(another).to_have_count(1 if left else 0)
-        if left:
-            another.click()
-    expect(page.locator("#step")).to_contain_text("You got 5 of 5.")
-    expect(page.locator("#step")).to_contain_text("A new star!")
-    expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")
-    expect(page.locator("#sign")).to_have_class(re.compile("lit"))
+        expect(page.locator("#step .small")).to_contain_text(f"{number} of {rounds}")
+        expect(page.locator("#step .pair button:enabled")).to_have_count(2)
+        words = page.locator("#step .pair .french").all_inner_texts()
+        if "/api/speak" in url:
+            played = words.index(parse_qs(urlsplit(url).query)["text"][0])
+        else:
+            played = [plain(word) for word in words].index(re.search(r"/voices/(.+)\.mp3", url)[1])
+        expect(page.get_by_role("button", name=re.compile("^Next"))).to_have_count(0)  # it would leave the exercise
+        guess = page.locator("#step .pair button").nth(played)
+    guess.click()
+    expect(page.locator("#step .answer")).to_contain_text("That was the last word.")
+    expect(page.locator("#step")).not_to_contain_text("You got")
 
     # Only the sound of the lesson counts.
-    page.click("#next")
-    expect(page.locator("#step")).to_contain_text("the book")
+    page.click("text=Next: Say")
+    phrases = page.evaluate("lesson.say")
+    expect(page.locator("#now")).to_contain_text("the book")
+    expect(page.locator("#count")).to_have_text(f"1 of {len(phrases)}")
+    expect(page.locator("#next")).to_be_hidden()
     recogniser.hears = "le livʁ"
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text(
-        "In “le” I heard “é” as in “été”. It should be “e”. Keep the tongue"
-    )
-    expect(page.locator("#star")).to_be_hidden()
-    expect(page.locator("#next")).to_have_text("Next phrase: ce matin")
+    expect(page.locator("#more")).to_contain_text("In “le” I heard “é” as in “été”. It should be “e”. Keep the tongue")
+    expect(page.locator("#said .wrong")).to_have_text("e")
+    expect(page.locator("#fix")).to_have_text("You said é (été) → e (le)")
+    said_well(page, 0)
+    expect(page.locator("#next")).to_have_text("Next phrase")
     recogniser.hears = "livʁ"
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text("I did not hear the sound of this lesson")
+    expect(page.locator("#result")).to_contain_text("I did not hear the sound of this lesson")
+    expect(page.locator("#score")).to_have_text("Try again")
     recogniser.hears = "lə lifʁ"
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text("Well done")
-    expect(page.locator("#star")).to_contain_text("A new star! You missed it before")
+    expect(page.locator("#result")).to_contain_text("Well done")
     expect(page.locator("#words .wrong, #words .close")).to_have_count(0)
-    expect(page.locator("#score")).to_be_hidden()
+    said_well(page, 1)
 
-    # The other phrases, one after the other, give the last star.
-    for phrase, heard in [
-        ("ce matin", "sə matɛ̃"),
-        ("le petit frère", "lə pəti fʁɛʁ"),
-        ("Je te vois demain", "ʒə tə vwa dəmɛ̃"),
-    ]:
-        expect(page.locator("#next")).to_have_text(f"Next phrase: {phrase}")
-        page.click("#next")
-        expect(page.locator("#step [aria-pressed=true]")).to_contain_text(phrase)
-        recogniser.hears = heard
+    # The others come one after the other. Four are enough for the ✓ of the lesson.
+    next_one = page.get_by_role("button", name="Next phrase")
+    for number, phrase in enumerate(phrases[1:], 2):
+        next_one.click()
+        expect(page.locator("#said")).to_have_text(phrase)
+        expect(page.locator("#now")).to_be_focused()
+        assert page.evaluate("isDone(lesson)") == (number > 4)
+        assert page.get_by_role("link", name="Go to the next lesson").is_visible() == (4 < number < len(phrases))
+        recogniser.hears = said_right(phrase)
         record(page, 0.5)
-        expect(page.locator("#lesson-result")).to_contain_text("Well done")
-    expect(page.locator("#stars")).to_have_attribute("aria-label", "3 of 3 stars")
-
-    page.click("#next")
-    expect(page.locator("#step")).to_contain_text("je, me, te, se, le")
-    expect(page.locator("#next")).to_contain_text("Next lesson")
+        expect(page.locator("#result")).to_contain_text("Well done")
+        said_well(page, number)
+    expect(page.locator("#finished")).to_be_hidden()  # now the button leads there
+    page.click("text=Next lesson")
+    expect(page.locator("#lesson h1")).to_contain_text("Silent letters")
 
     page.click("header >> text=Lessons")
-    expect(page.locator("#total")).to_have_text("You have 3 of 139 stars.")
-    expect(page.locator("#map .lit")).to_have_text(["e"])
+    expect(page.locator("#map a", has_text="✓")).to_have_count(1)
+    expect(page.locator("#map a", has_text="✓")).to_contain_text("The relaxed “e”")
     expect(page.locator("#continue")).to_contain_text("Silent letters")
 
     # Checking a phrase looks at every sound.
     page.click("header >> text=Check a phrase")
-    expect(page.locator("#next")).to_be_hidden()
     expect(page.locator("#text")).to_have_value(PHRASE)
     recogniser.hears = PERFECT
     record(page, 0.5)
-    expect(page.locator("#score")).to_have_text("100% · Well done, I found no mistake")
-    expect(page.locator("#lesson-result")).to_be_hidden()
+    expect(page.locator("#score")).to_have_text("Well done")
+    expect(page.locator("#next")).to_be_hidden()
+    assert "%" not in page.inner_text("main") + page.inner_text("#spoken")
 
 
-def test_a_star_is_never_lost(page, recogniser):
+def test_a_phrase_said_well_stays_done(page, recogniser):
     open_lesson(page, "relaxed-e", "say")
-    recogniser.hears = "lə livʁ"
-    record(page, 0.5)
-    expect(page.locator("#star")).to_have_text("★ A new star! ")
-    recogniser.hears = "le livʁ"
-    record(page, 0.5)
-    expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")
-    recogniser.hears = "lə livʁ"
-    record(page, 0.5)
-    expect(page.locator("#star")).to_have_text("You missed it before, and this time you got it.")
+    for heard in ("lə livʁ", "le livʁ"):
+        recogniser.hears = heard
+        record(page, 0.5)
+        said_well(page, 1)
+    expect(page.locator("#fix")).to_have_text("You said é (été) → e (le)")
     page.reload()
-    expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")
+    said_well(page, 1)
 
 
 def test_every_lesson_opens(page):
     page.click("header >> text=Lessons")
     expect(page.locator("#map .plate").first).to_be_visible()
-    titles = page.locator("#map a").evaluate_all("(all) => all.map((node) => node.children[1].textContent)")
+    titles = page.locator("#map li a").evaluate_all("(all) => all.map((node) => node.children[1].textContent)")
     assert len(titles) == len(set(titles)) >= 30
     on_the_map, titles = titles, page.evaluate("inOrder().map(({ title }) => title)")
     assert sorted(titles) == sorted(on_the_map)
@@ -334,26 +377,58 @@ def test_every_lesson_opens(page):
             expect(page.locator("#lesson h1")).to_have_text(title)
         for step in page.locator("#steps a").all_inner_texts():
             expect(page.locator("#steps [aria-current]")).to_have_text(step)
-            assert page.inner_text("#step").strip()
-            if step != "Remember":
-                page.click("#next")
-        page.click("#next")
-    expect(page.locator("#home")).to_be_visible()
+            assert page.inner_text("#now" if step == "Say" else "#step").strip()
+            if step == "Learn":  # nothing of the old last step is lost
+                rules = page.locator("#step details").last
+                expect(rules.locator("summary")).to_have_text("More rules")
+                expect(rules).not_to_have_attribute("open", "")
+                assert rules.locator("li").count() == page.evaluate("lesson.remember.length")
+            page.click(f"#steps >> text={'Say' if step != 'Learn' else page.inner_text('#go').split(': ')[1]}")
+        if number < len(titles):
+            page.evaluate("location.hash = address(following(lesson))")
 
 
 def test_the_page_opens_where_the_learner_stopped(page):
-    open_lesson(page, "liaison", "hear")
+    open_lesson(page, "liaison", "listen")
     page.reload()
     expect(page.locator("#lesson h1")).to_have_text("Liaison, as in les amis")
-    expect(page.locator("#steps [aria-current]")).to_have_text("Hear")
-    page.click("#next")
-    expect(page.locator("#steps [aria-current]")).to_have_text("Guess")
+    expect(page.locator("#steps [aria-current]")).to_have_text("Listen")
+    page.click("text=Next: Guess the word")
+    expect(page.locator("#step .play")).to_be_visible()
     page.go_back()
-    expect(page.locator("#steps [aria-current]")).to_have_text("Hear")
+    expect(page.locator("#step .play")).to_have_count(0)
+    page.click("text=Next: Guess the word")
     page.click("header >> text=Lessons")
     expect(page.locator("#continue")).to_have_text("Continue: Liaison, as in les amis")
     page.click("#continue")
-    expect(page.locator("#steps [aria-current]")).to_have_text("Hear")
+    expect(page.locator("#step .play")).to_be_visible()
+
+
+@pytest.mark.parametrize(
+    "old, new, text", [("Hear", "Listen", "Press both words"), ("Remember", "Learn", "More rules")]
+)
+def test_an_old_address_and_the_progress_of_version_1(page, old, new, text):
+    """The two steps with these names are gone."""
+    before = {"tongue": "German", "last": {"id": "r", "step": old}, "lessons": {"r": {"said": ["la mer", "gone now"]}}}
+    page.evaluate("(progress) => localStorage.setItem('progress', JSON.stringify(progress))", before)
+    page.goto(page.url.split("#")[0] + "#/")
+    page.reload()
+    expect(page.locator("#tongue")).to_have_value("German")
+    if old == "Hear":
+        page.click("text=Continue: “r”, as in rue")
+    else:  # that was the end of a lesson, so another one comes next
+        expect(page.locator("#continue")).to_have_text("Continue: “d” and “t”, as in dans and temps")
+        page.evaluate("location.hash = '#/lesson/r/remember'")
+    expect(page.locator("#steps [aria-current]")).to_have_text(new)
+    expect(page.locator("#step")).to_contain_text(text)
+    assert progress(page)["lessons"] == before["lessons"]
+
+
+def test_four_phrases_said_in_version_1_still_finish_a_lesson(page):
+    page.evaluate('localStorage.setItem(\'progress\', \'{"lessons": {"r": {"said": ["la mer", "b", "c", "d"]}}}\')')
+    page.goto(page.url.split("#")[0] + "#/")
+    page.reload()
+    expect(page.locator("#map a", has_text="✓")).to_have_count(1)
 
 
 def test_the_list_of_lessons_opens_where_it_was(page):
@@ -383,8 +458,10 @@ def phone(browser, address, recogniser):
 
 def test_back_leaves_the_lesson_on_a_phone(phone):
     phone.locator("#map a").first.click()
-    phone.click("#next")
-    expect(phone.locator("#steps [aria-current]")).to_have_text("Hear")
+    phone.click("#go button")
+    expect(phone.locator("#steps [aria-current]")).to_have_text("Listen")
+    phone.click("#go button")
+    expect(phone.locator("#step .play")).to_be_visible()
     phone.click("#steps >> text=Say")
     expect(phone.locator("#steps [aria-current]")).to_have_text("Say")
     phone.go_back()
@@ -413,7 +490,7 @@ def test_a_phone_records_the_voice_as_it_is_from_the_first_to_the_last_sound(pho
         MediaDevices.prototype.getUserMedia = async (wanted) => { window.wanted = wanted; return ask(); };
     }""")
     record(phone, 0.5)
-    expect(phone.locator("#score")).to_contain_text("100%")
+    expect(phone.locator("#score")).to_have_text("Well done")
     assert phone.evaluate("Object.values(wanted.audio)") == [False, False, False]  # no echo, noise or volume control
     assert len(recogniser.recordings[-1]) / 16_000 > 1  # it began before the page said so, and ended a little later
 
@@ -472,7 +549,8 @@ def test_broken_progress_does_no_harm(page, saved):
     page.reload()
     expect(page.locator("#map a").first).to_be_visible()
     open_lesson(page, "relaxed-e", "say")
-    expect(page.locator("#stars")).to_have_attribute("aria-label", "0 of 3 stars")
+    expect(page.locator(".phrases button").first).to_be_visible()
+    said_well(page, 0)
 
 
 def test_the_first_language_chooses_where_to_start(page):
@@ -487,8 +565,8 @@ def test_the_first_language_chooses_where_to_start(page):
     assert sorted(signs.all_inner_texts()) == everything
     page.reload()
     expect(page.locator("#tongue")).to_have_value("Spanish")
-    open_lesson(page, "relaxed-e", "remember")
-    expect(page.locator("#next")).to_have_text("Next lesson: “u” and “ou”, as in tu and tout")
+    open_lesson(page, "relaxed-e")
+    assert page.evaluate("following(lesson).id") == "u-ou"
 
 
 def test_leaving_the_page_stops_the_recording(page, recogniser):
@@ -501,7 +579,7 @@ def test_leaving_the_page_stops_the_recording(page, recogniser):
     open_lesson(page, "relaxed-e", "say")
     page.click("#record")
     expect(page.locator("#record")).to_have_text("Stop")
-    expect(page.locator("#next")).to_be_disabled()
+    expect(page.locator("#list button").first).to_be_disabled()
     page.click("header >> text=Lessons")
     wait_until(page, "window.stream.getTracks()[0].readyState === 'ended'")
     open_lesson(page, "relaxed-e", "say")
@@ -569,34 +647,36 @@ def plain(word):
     return "".join(letter for letter in word if not unicodedata.combining(letter))
 
 
-def test_the_listening_game(page):
+def test_listening_practice(page):
     page.click("header >> text=Lessons")
-    page.click("#play-game")
+    page.click("text=Listening practice")
     missed = []
+    next_word = page.get_by_role("button", name="Play", exact=True)
     for number in range(1, 11):
-        expect(page.locator("#round .muted")).to_contain_text(f"{number} of 10")
         with page.expect_response(lambda response: "/voices/" in response.url) as answer:
-            page.get_by_role("button", name="Play", exact=True).click()
+            if next_word:  # after a right answer, it comes by itself
+                next_word.click()
+        next_word = None
+        expect(page.locator("#round .small")).to_contain_text(f"{number} of 10")
         assert answer.value.ok
         pair = page.locator("#round .pair button")
-        words = [pair.nth(i).inner_text().split("\n")[0].strip() for i in (0, 1)]
-        said = re.search(r"/voices/(.+)-\d", answer.value.url)[1]
+        words = page.locator("#round .pair .french").all_inner_texts()
+        said = re.search(r"/voices/(.+)\.mp3", answer.value.url)[1]
         if plain(words[0]) != said:  # the first word is pressed, so this one is wrong
             missed.append(words)
         pair.first.click()
-        if number < 10:
-            page.get_by_role("button", name="Another one").click()
-    result = page.locator("#round [role=status]").last
-    expect(result).to_contain_text("of 10")
-    right = int(re.search(r"You got (\d+)", result.inner_text())[1])
-    assert (progress(page) or {}).get("best", 0) == right  # nothing is saved for 0
-    assert right == 10 - len(missed)
+        if missed[-1:] == [words]:
+            next_word = page.get_by_role("button", name="Next word")
+            expect(next_word).to_have_count(int(number < 10))
+    result = page.locator("#round")
+    expect(result).to_contain_text("That was the last word.")
+    expect(result).not_to_contain_text("You got")
     lessons = {lesson["id"]: lesson.get("real", []) for lesson in json.loads(LESSONS.read_text(encoding="utf-8"))}
     links = [link.get_attribute("href").split("/")[2] for link in result.locator("a").all()]
     assert all(any(sorted(words) in map(sorted, lessons[name]) for name in links) for words in missed)
     assert all(any(sorted(words) in map(sorted, lessons[name]) for words in missed) for name in links)
-    page.get_by_role("button", name="Play again").click()
-    expect(page.locator("#round .muted")).to_contain_text("1 of 10")
+    page.get_by_role("button", name="10 more words").click()
+    expect(page.locator("#round .small")).to_contain_text("1 of 10")
 
 
 @pytest.mark.parametrize(
@@ -611,17 +691,21 @@ def test_the_listening_game(page):
         ),
         ("days-months", "C'est mercredi", "sɛ maʁdi", "I heard “mardi”, but the phrase has “mercredi”."),
         ("days-months", "C'est en juillet", "sɛt ɑ̃ ʒɥɛ̃", "I heard “juin”, but the phrase has “juillet”."),
-        ("no-liaison", "un restaurant italien", "œ̃ ʁɛstoʁɑ̃t italjɛ̃", "Listen to it, then record it again."),
+        (
+            "no-liaison",
+            "un restaurant italien",
+            "œ̃ ʁɛstoʁɑ̃t italjɛ̃",
+            "Say them without it: these two words are not linked.",
+        ),
     ],
 )
-def test_no_star_for_another_letter_or_number(page, recogniser, lesson, phrase, heard, tip):
+def test_another_letter_or_number_does_not_count(page, recogniser, lesson, phrase, heard, tip):
     open_lesson(page, lesson, "say")
-    page.get_by_role("button", name=phrase).click()
+    choose(page, phrase)
     recogniser.hears = unicodedata.normalize("NFD", heard)
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text(tip)
-    expect(page.locator("#star")).to_be_hidden()
-    expect(page.locator("#stars")).to_have_attribute("aria-label", re.compile("^0 of"))
+    expect(page.locator("#more-below")).to_contain_text(tip)
+    said_well(page, 0)
 
 
 def test_every_letter_can_be_heard(page):
@@ -634,34 +718,56 @@ def test_every_letter_can_be_heard(page):
 
 def test_a_lesson_that_checks_the_whole_phrase(page, recogniser):
     open_lesson(page, "joining-vowels", "say")
-    expect(page.locator("#steps a")).to_have_text(["Learn", "Say", "Remember"])
+    choose(page, "Tu es là")
+    expect(page.locator("#steps a")).to_have_text(["Learn", "Say"])
     recogniser.hears = "tu"  # only half of it
     record(page, 0.5)
-    expect(page.locator("#score")).to_have_text("Listen and try again")
-    expect(page.locator("#lesson-result")).to_be_hidden()
-    expect(page.locator("#stars")).to_have_attribute("aria-label", "0 of 2 stars")
+    expect(page.locator("#score")).to_have_text("Try again")
+    said_well(page, 0)
     recogniser.hears = "tuɛla"  # one mistake in the whole phrase is good enough to go on
     record(page, 0.5)
     expect(page.locator("#words .wrong")).to_have_text(["y"])
-    expect(page.locator("#score")).to_have_text("Good, nearly there")
-    expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 2 stars")
+    expect(page.locator("#fix")).to_be_visible()
+    expect(page.locator("#record")).to_have_class("main")  # but first there is something to correct
+    expect(page.locator("#next")).not_to_have_class("main")
+    said_well(page, 1)
 
 
 def test_every_marked_sound_is_explained(page, recogniser):
-    recogniser.hears = "təmɛ̃matɔ̃"
+    recogniser.hears = "təmɛ̃matɔ̃t"
     record(page, 0.5)
-    expect(page.locator("#marks li")).to_have_count(2)
+    expect(page.locator("#marks li")).to_have_count(2)  # besides the one that the tip is about
     recogniser.hears = "təmɛ̃matɛ̃"
     record(page, 0.5)
     expect(page.locator("#marks")).to_be_hidden()  # the tip already says it
 
 
+def test_a_lesson_shows_the_same_mistake_in_every_place(page, recogniser):
+    open_lesson(page, "p-b", "say")
+    page.get_by_role("button", name="Il part à Paris").click()
+    recogniser.hears = "ilbaʁabaʁi"
+    record(page, 0.5)
+    expect(page.locator("#said .wrong")).to_have_text(["p", "P"])
+    expect(page.locator("#fix")).to_have_text("You said b → p")
+    expect(page.locator("#marks")).to_be_hidden()
+
+
+def test_a_lesson_lists_the_other_mistakes(page, recogniser):
+    open_lesson(page, "silent-letters", "say")
+    choose(page, "C'est trop petit")
+    recogniser.hears = "sətʁopətit"
+    record(page, 0.5)
+    expect(page.locator("#fix")).to_have_text("You said t → silent")
+    page.click("#sounds summary")
+    expect(page.locator("#marks li")).to_have_text("In “C'est” I heard “e” as in “le”. It should be “è” as in “mère”.")
+
+
 def test_a_lesson_hears_an_extra_sound(page, recogniser):
     open_lesson(page, "j-ch", "say")
-    page.get_by_role("button", name="un gros chat").click()
+    choose(page, "un gros chat")
     recogniser.hears = "œ̃ɡʁotʃa"
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text("I heard “t” before the “ch” of “chat”")
+    expect(page.locator("#more-below")).to_contain_text("I heard “t” before the “ch” of “chat”")
 
 
 def test_the_keyboard_can_stop_a_recording(page):
@@ -672,8 +778,8 @@ def test_the_keyboard_can_stop_a_recording(page):
     expect(page.locator("#record")).to_be_focused()
     time.sleep(0.5)
     page.keyboard.press("Space")
-    expect(page.locator("#score")).to_have_text("100% · Well done, I found no mistake")
-    expect(page.locator("#spoken")).to_have_text("100% · Well done, I found no mistake")
+    expect(page.locator("#score")).to_have_text("Well done")
+    expect(page.locator("#spoken")).to_have_text("Well done")
 
 
 def test_guess_needs_listening_first(page):
@@ -689,7 +795,7 @@ def test_messages_go_away_but_a_model_error_stays(page, monkeypatch):
     page.route("**/api/speak*", lambda route: route.fulfill(status=500, json={"detail": "No voice"}))
     page.click("#listen")
     expect(page.locator("#message")).to_have_text("No voice")
-    page.click("#next")
+    page.locator("#list button").last.click()
     expect(page.locator("#message")).to_be_empty()
 
     monkeypatch.setattr(server.coach, "state", "error")
@@ -701,47 +807,32 @@ def test_messages_go_away_but_a_model_error_stays(page, monkeypatch):
 
 
 def test_real_people_say_the_words(page):
-    open_lesson(page, "an", "hear")
-    word = page.get_by_role("button", name="sang blood", exact=True)
-    heard = set()
-    for _ in range(4):
+    open_lesson(page, "an", "listen")
+    expect(page.locator("#step > .pair")).to_have_count(4)  # those with real voices first
+    expect(page.locator("#step > .pair .clip")).to_have_count(2 * page.evaluate("lesson.real.length"))
+    more = page.locator("#step details .pair")
+    expect(more.first).to_be_hidden()
+    page.click("text=More pairs")
+    expect(more).to_have_count(page.evaluate("pairsOf(lesson).length") - 4)
+    expect(more.first).to_be_visible()
+    for name, file in (("an", "sang"), ("accents", "prefere"), ("accents", "preferee"), ("in", "vent")):
+        open_lesson(page, name, "listen")
+        words = page.locator("#step .clip .french")
+        word = [plain(text) for text in words.all_inner_texts()].index(file)
         with page.expect_response(lambda response: "/voices/" in response.url) as answer:
-            word.click()
-        assert answer.value.ok
-        heard.add(answer.value.url.rsplit("/", 1)[1])
-        expect(page.locator("#next")).to_be_enabled()  # a press while a sound starts does nothing
-        expect(page.locator("#message")).to_be_empty()  # the browser can play it
-    assert heard == {f"sang-{number}.mp3" for number in range(1, 5)}
-
-    open_lesson(page, "accents", "hear")  # two words with the same letters
-    for name, file in (("préfère prefers", "prefere-"), ("préféré favourite", "preferee-")):
-        with page.expect_response(lambda response: "/voices/" in response.url) as answer:
-            page.get_by_role("button", name=name, exact=True).click()
-        assert answer.value.ok and f"/{file}" in answer.value.url
-        expect(page.locator("#next")).to_be_enabled()
-
-    open_lesson(page, "in", "hear")  # a word with fewer recordings than the others
-    word = page.get_by_role("button", name="vent wind", exact=True)
-    heard = []
-    for _ in range(4):
-        with page.expect_response(lambda response: "/voices/" in response.url) as answer:
-            word.click()
+            words.nth(word).click()
         assert answer.value.status in (200, 304)  # Firefox asks again for a file it has: "not modified"
-        heard.append(answer.value.url.rsplit("/", 1)[1])
-        expect(page.locator("#next")).to_be_enabled()  # a press while a sound starts does nothing
-        expect(page.locator("#message")).to_be_empty()
-    assert sorted(heard) == ["vent-1.mp3", "vent-1.mp3", "vent-2.mp3", "vent-2.mp3"]
+        assert answer.value.url.endswith(f"/voices/{file}.mp3")
+        expect(page.locator("#step .clip").first).to_be_enabled()
+        expect(page.locator("#message")).to_be_empty()  # the browser can play it
 
+    page.evaluate("() => { Math.random = () => 0.99; }")  # the first pair with its second word
     open_lesson(page, "an", "guess")
-    for _ in range(3):  # the computer voice comes first
-        page.get_by_role("button", name="Play", exact=True).click()
-        page.locator("#step .pair button").first.click()
-        page.get_by_role("button", name="Another one").click()
-    expect(page.locator("#step")).to_contain_text("a real person")
     with page.expect_response(lambda response: "/voices/" in response.url):
         page.get_by_role("button", name="Play", exact=True).click()
+    expect(page.locator("#step")).to_contain_text("a real person")
     page.locator("#step .pair button").first.click()
-    expect(page.locator("#step [role=status]").first).to_contain_text("it was")
+    expect(page.locator("#step .answer").first).to_contain_text("It was")
 
 
 def test_a_recording_that_is_too_long_says_so(page):
@@ -774,8 +865,8 @@ def test_a_phrase_said_twice_gets_no_score(page):
     answer = {"score": 50, "words": [], "extras": [], "tips": [tip], "too_long": True, "heard": "", "unchecked": []}
     page.route("**/api/check*", lambda route: route.fulfill(status=200, json=answer))
     record(page)
-    expect(page.locator("#score")).to_have_text("No score this time")
-    expect(page.locator("#tips")).to_contain_text("Say it once")
+    expect(page.locator("#score")).to_have_text("Try again")
+    expect(page.locator("#result")).to_contain_text("Say it once")
 
 
 def test_an_answer_without_a_result(page):
@@ -812,12 +903,14 @@ def test_the_old_result_is_gone_for_screen_readers_too(page):
 def test_a_double_click_on_next_only_moves_one_step(page):
     page.set_viewport_size({"width": 375, "height": 700})
     open_lesson(page, "relaxed-e")
-    for step in ("Hear", "Guess", "Say"):
-        page.locator("#next").dblclick()
-        expect(page.locator("#steps [aria-current]")).to_have_text(step)
-        page.wait_for_timeout(700)
-        assert page.inner_text("#record") == "Record"
-        page.mouse.click(2, 2)
+    page.locator("#go button").dblclick()
+    page.wait_for_timeout(700)
+    expect(page.locator("#step > p")).to_have_text("Press both words. Hear the difference.")
+    page.mouse.click(2, 2)
+    page.locator("#go button").dblclick()
+    page.wait_for_timeout(700)
+    expect(page.locator("#step .play")).to_be_visible()
+    expect(page.locator("#step .pair button:enabled")).to_have_count(0)
 
 
 def test_holding_enter_on_listen_asks_for_the_voice_once(page):
@@ -885,7 +978,7 @@ def test_a_double_click_on_record_starts_and_keeps_recording(page):
     page.wait_for_timeout(600)
     expect(page.locator("#record")).to_have_text("Stop")
     page.click("#record")
-    expect(page.locator("#score")).to_have_text("100% · Well done, I found no mistake")
+    expect(page.locator("#score")).to_have_text("Well done")
 
 
 def test_a_microphone_that_stops_by_itself(page):
@@ -907,18 +1000,19 @@ def test_another_phrase_is_not_called_too_long(page, recogniser):
     open_lesson(page, "i", "say")
     recogniser.hears = "bɔ̃ʒuʁmadam"
     record(page)
-    expect(page.locator("#lesson-result")).to_contain_text("too different from the phrase")
+    expect(page.locator("#result")).to_contain_text("too different from the phrase")
 
 
 def test_a_phrase_said_many_times_is_not_called_another_one(page, recogniser):
     page.fill("#text", "Bonjour madame")
     recogniser.hears = "bɔ̃ʒuʁmadam" * 6
     record(page)
-    expect(page.locator("#tips")).to_have_text("I heard more than the phrase. Say it once.")
+    expect(page.locator("#tip")).to_have_text("I heard more than the phrase. Say it once.")
     open_lesson(page, "u-ou", "say")
+    choose(page, "la rue")
     recogniser.hears = "laʁy" * 6
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text("I heard more than the phrase. Say it once.")
+    expect(page.locator("#result")).to_contain_text("I heard more than the phrase. Say it once.")
 
 
 def test_no_praise_for_a_phrase_with_an_unchecked_word(page, recogniser):
@@ -926,7 +1020,7 @@ def test_no_praise_for_a_phrase_with_an_unchecked_word(page, recogniser):
     recogniser.hears = "bɔ̃vwajaʒ"
     record(page)
     expect(page.locator("#score")).not_to_contain_text("Well done")
-    expect(page.locator("#tips")).to_contain_text("I did not check “week-end”")
+    expect(page.locator("#more-below")).to_contain_text("I did not check “week-end”")
 
 
 @pytest.mark.parametrize(
@@ -940,27 +1034,17 @@ def test_a_text_that_cannot_be_checked_is_refused_before_recording(page, text, p
     expect(page.locator("#record")).to_have_text("Record")
 
 
-def test_the_first_page_explains_the_app_to_new_visitors(page):
+@pytest.mark.parametrize("size", [(360, 640), (390, 844), (1280, 800)])
+def test_the_first_page_says_what_to_do(page, size):
+    page.set_viewport_size({"width": size[0], "height": size[1]})
     page.click("header >> text=Lessons")
-    expect(page.locator("#lead")).to_contain_text("tells you which sound to work on")
-    expect(page.locator("#about ol li")).to_have_count(3)
-    expect(page.locator("#about")).to_contain_text("never saved or sent anywhere")
-    expect(page.locator("#see svg")).to_have_count(2)
-    page.click("#continue")
-    expect(page.locator("#lesson")).to_be_visible()
-    page.click("header >> text=Lessons")
-    expect(page.locator("#lead")).to_be_visible()
-    expect(page.locator("#about ol")).to_be_hidden()  # folded away, but still there
-    page.click("#about summary")
-    expect(page.locator("#about ol")).to_be_visible()
-
-
-def test_a_changed_phrase_does_not_take_a_star_away(page):
-    page.evaluate(
-        "save(({ lessons: saved }) => { saved.clusters = { guess: true, said: [...byId('clusters').say.slice(1), 'une station de ski'] }; })"
-    )
-    page.click("header >> text=Lessons")
-    assert page.evaluate("starsOf(byId('clusters'))") == [True, True, True]
+    expect(page.locator("#continue")).to_be_in_viewport(ratio=1)
+    if size[1] > 640:
+        expect(page.locator("#map a").first).to_be_in_viewport(ratio=1)
+    expect(page.locator("#home")).to_contain_text("Your recordings are never saved or sent.")
+    expect(page.locator("#about ul")).to_be_hidden()
+    page.click("text=About this app")
+    expect(page.locator("#about")).to_contain_text("it can miss a mistake or correct a sound that was right")
 
 
 def test_every_drawing_of_a_mouth_has_its_own_parts(page):
@@ -968,16 +1052,17 @@ def test_every_drawing_of_a_mouth_has_its_own_parts(page):
     for lesson in ("u-ou", "un-une", "oi", "ui"):
         open_lesson(page, lesson, "learn")
         ids = page.evaluate("[...document.querySelectorAll('clipPath')].map(({ id }) => id)")
-        assert len(ids) == len(set(ids)) > 4
+        assert len(ids) == len(set(ids)) >= 4
 
 
 def test_a_letter_said_aloud_is_corrected_first(page, recogniser):
     recogniser.hears = "sətʁopətit"
     open_lesson(page, "silent-letters", "say")
+    choose(page, "C'est trop petit")
     record(page, 0.5)
-    expect(page.locator("#score")).to_have_text("Nearly there, but no star yet")
-    expect(page.locator("#lesson-result")).to_contain_text("I heard “t” at the end of “petit”.")
-    expect(page.locator("#tips li")).to_have_count(0)
+    expect(page.locator("#said .wrong")).to_have_text("t")
+    expect(page.locator("#fix")).to_have_text("You said t → silent")
+    expect(page.locator("#more-below")).to_contain_text("I heard “t” at the end of “petit”.")
 
 
 def test_another_language(page):
@@ -1030,31 +1115,31 @@ def test_a_restart_during_a_recording(page, monkeypatch):
 
 def test_a_lesson_does_not_praise_a_wrong_sound(page, recogniser):
     open_lesson(page, "ill", "say")
-    page.get_by_role("button", name="C'est ma fille").click()
+    choose(page, "C'est ma fille")
     recogniser.hears = "sɛmafi"  # the mistake of this lesson, so its own advice
     record(page)
-    expect(page.locator("#lesson-result")).to_contain_text("Make a clear “y” here")
+    expect(page.locator("#result")).to_contain_text("Make a clear “y” here")
     recogniser.hears = "sɛmafij"
     record(page)
-    expect(page.locator("#lesson-result")).to_contain_text("Well done")
+    expect(page.locator("#result")).to_contain_text("Well done")
     recogniser.hears = "sulufij"  # the sound is right, but hardly anything else
     record(page)
-    expect(page.locator("#lesson-result")).not_to_contain_text("Well done")
+    expect(page.locator("#result")).not_to_contain_text("Well done")
 
 
 def test_an_unsure_tip_says_so(page, recogniser):
     page.fill("#text", "le chat est là")
     recogniser.hears = "ləʃatɛla"
     record(page)
-    expect(page.locator("#tips")).to_contain_text("The app is sometimes wrong")
+    expect(page.locator("#more-below")).to_contain_text("The app is sometimes wrong")
 
 
 def test_a_lesson_names_the_r_that_was_read_aloud(page, recogniser):
     open_lesson(page, "e-acute", "say")
-    page.get_by_role("button", name="le premier janvier").click()
+    choose(page, "le premier janvier")
     recogniser.hears = "ləpʁəmjeʒɑ̃vjɛʁ"
     record(page)
-    expect(page.locator("#lesson-result")).to_contain_text("“r” at the end of “janvier”")
+    expect(page.locator("#more-below")).to_contain_text("“r” at the end of “janvier”")
 
 
 def test_the_mouth_pictures_show_the_tongue_in_every_lesson_that_has_them(page):
@@ -1112,20 +1197,20 @@ def test_two_pictures_show_a_movement(page, lesson):
     expect(then.locator("svg:not(.side) .before")).to_have_count(int(lesson in ("oi", "ui")))  # where the lips were
 
 
-def test_a_silent_letter_that_is_said_wins_no_star(page, recogniser):
+def test_a_silent_letter_that_is_said_does_not_count(page, recogniser):
     open_lesson(page, "silent-letters", "say")
+    choose(page, "C'est trop petit")
     recogniser.hears = "sɛtʁopətit"
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text("silent here")
-    expect(page.locator("#star")).to_be_hidden()
-    expect(page.locator("#stars")).to_have_attribute("aria-label", "0 of 3 stars")
+    expect(page.locator("#more-below")).to_contain_text("silent here")
+    said_well(page, 0)
     recogniser.hears = "sɛtʁopəti"
     record(page, 0.5)
-    expect(page.locator("#star")).to_contain_text("A new star! You missed it before")
+    said_well(page, 1)
 
 
-def test_continue_offers_a_lesson_with_stars_left(page):
-    done = "Object.fromEntries(lessons.map((item) => [item.id, { guess: true, said: item.say }]))"
+def test_continue_offers_a_lesson_that_is_not_finished(page):
+    done = "Object.fromEntries(lessons.map((item) => [item.id, { said: item.say }]))"
     page.evaluate(
         f"localStorage.setItem('progress', JSON.stringify({{ last: {{ id: 'u-ou', step: 'Remember' }}, lessons: {{ ...{done}, gn: {{}} }} }}))"
     )
@@ -1137,7 +1222,6 @@ def test_continue_offers_a_lesson_with_stars_left(page):
     )
     page.reload()
     expect(page.locator("#continue")).to_contain_text("Practise again")
-    expect(page.locator("#total")).to_contain_text("You have all")
 
 
 def test_first_lessons_exist_for_every_language(page):
@@ -1155,33 +1239,32 @@ def test_first_lessons_exist_for_every_language(page):
 
 def test_the_words_under_the_mouth_pictures_can_be_heard(page):
     open_lesson(page, "in")
-    for word, source in (("vin", "/voices/vin-"), ("vent", "/voices/vent-")):
+    for word, source in (("vin", "/voices/vin.mp3"), ("vent", "/voices/vent.mp3")):
         with page.expect_response(lambda response, source=source: source in response.url) as answer:
             page.click(f"figcaption >> text={word}")
         assert answer.value.ok
 
 
-def test_a_word_left_out_wins_no_star(page, recogniser):
+def test_a_word_left_out_does_not_count(page, recogniser):
     open_lesson(page, "joining-vowels", "say")
-    page.click("text=J'ai eu mal")
+    choose(page, "J'ai eu mal")
     recogniser.hears = "ʒemal"
     record(page, 0.5)
-    expect(page.locator("#star")).to_be_hidden()
+    said_well(page, 0)
     recogniser.hears = "ʒeymal"
     record(page, 0.5)
-    expect(page.locator("#star")).to_contain_text("A new star!")
+    said_well(page, 1)
 
 
-def test_stars_from_another_tab_are_not_new(page, recogniser):
+def test_progress_from_another_tab_is_kept(page, recogniser):
     open_lesson(page, "relaxed-e", "say")
     page.evaluate(
         "localStorage.setItem('progress', JSON.stringify({ lessons: { 'relaxed-e': { said: ['le livre'] } } }))"
     )
-    recogniser.hears = "le livʁ"
+    choose(page, "ce matin")
+    recogniser.hears = "sə matɛ̃"
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_be_visible()
-    expect(page.locator("#star")).to_be_hidden()
-    expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")
+    assert progress(page)["lessons"]["relaxed-e"]["said"] == ["le livre", "ce matin"]
 
 
 def test_continue_after_another_language_or_a_finished_step(page):
@@ -1190,8 +1273,8 @@ def test_continue_after_another_language_or_a_finished_step(page):
         page.goto(page.url.split("#")[0] + "#/")
         page.reload()
 
-    saved({"last": {"id": "relaxed-e", "step": "Guess"}, "lessons": {"relaxed-e": {"guess": True}}})
-    expect(page.locator("#continue")).to_have_attribute("href", "#/lesson/relaxed-e/say")
+    saved({"last": {"id": "relaxed-e", "step": "Guess"}, "lessons": {"relaxed-e": {"said": ["le livre"]}}})
+    expect(page.locator("#continue")).to_have_attribute("href", "#/lesson/relaxed-e/guess")
     page.select_option("#tongue", "Arabic")
     expect(page.locator("#continue")).to_have_text("Continue: Silent letters, as in petit")
 
@@ -1210,11 +1293,11 @@ def test_advice_for_another_language_is_not_shown(page):
 
 def test_a_lesson_does_not_ask_to_type_an_accent(page, recogniser):
     open_lesson(page, "linking", "say")
-    page.click("text=Elle habite ici")
+    choose(page, "Elle habite ici")
     recogniser.hears = "ɛlabite isi"
     record(page, 0.5)
-    expect(page.locator("#result")).to_contain_text("The “e” is silent.")
-    expect(page.locator("#result")).not_to_contain_text("type the accent")
+    expect(page.locator("#more-below")).to_contain_text("The “e” is silent.")
+    expect(page.locator("#more-below")).not_to_contain_text("type the accent")
 
 
 CONTRAST = """(id) => {
@@ -1234,7 +1317,7 @@ def test_stop_can_be_read_after_a_good_try(page, recogniser, colors):
     open_lesson(page, "relaxed-e", "say")
     recogniser.hears = "lə livʁ"
     record(page, 0.5)
-    expect(page.locator("#star")).to_contain_text("A new star!")
+    expect(page.locator("#score")).to_have_text("Well done")
     wait_until(page, "performance.now() - answeredAt > 800")
     page.click("#record")
     expect(page.locator("#record")).to_have_text("Stop")
@@ -1247,44 +1330,13 @@ def test_record_stays_on_the_screen_below_the_score(page, recogniser, size, lett
     page.set_viewport_size({"width": size[0], "height": size[1]})
     page.evaluate("(space) => { document.body.style.letterSpacing = space; }", letters)
     open_lesson(page, "silent-letters", "say")
-    recogniser.hears = "sɛ tʁɔp pəti"
+    choose(page, "C'est trop petit")
+    recogniser.hears = "sɛ tʁo pəti"
     record(page, 0.5)
     score, buttons = page.locator("#score").bounding_box(), page.locator("#actions").bounding_box()
     assert 0 <= buttons["y"] and buttons["y"] + buttons["height"] <= size[1] + 1
     assert buttons["height"] < 80  # one row
     assert score["y"] >= buttons["y"] + buttons["height"] or score["y"] + score["height"] <= buttons["y"]
-
-
-def test_the_phrases_of_a_lesson_fit_above_record_on_a_small_phone(page):
-    page.set_viewport_size({"width": 360, "height": 640})
-    for lesson in ("u-ou", "days-months", "c-g"):
-        open_lesson(page, lesson, "say")
-        last, buttons = page.locator(".phrases button").last.bounding_box(), page.locator("#actions").bounding_box()
-        assert last["y"] + last["height"] <= buttons["y"]
-
-
-def test_praise_after_a_miss_is_for_the_same_phrase(page, recogniser):
-    again = "You missed it before, and this time you got it."
-    open_lesson(page, "e-acute", "say")
-    page.click("text=la clé")
-    recogniser.hears = "la kli"
-    record(page, 0.5)
-    recogniser.hears = "la klɛ"  # close is good enough, but not worth this praise
-    record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text("Nearly there")
-    expect(page.locator("#star")).not_to_contain_text(again)
-    recogniser.hears = "la kli"
-    record(page, 0.5)
-    recogniser.hears = "la kle"
-    record(page, 0.5)
-    expect(page.locator("#star")).to_contain_text(again)
-    recogniser.hears = "la kli"
-    record(page, 0.5)
-    page.click("text=la télé")
-    recogniser.hears = "la tele"
-    record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_be_visible()
-    expect(page.locator("#star")).not_to_contain_text(again)
 
 
 def test_continue_skips_all_that_is_done(page):
@@ -1299,84 +1351,67 @@ def test_continue_skips_all_that_is_done(page):
         return page.get_attribute("#continue", "href")
 
     everything = phrases["relaxed-e"]
-    assert offered("Say", said=everything) == "#/lesson/relaxed-e/remember"
-    assert offered("Say", said=everything[:1], guess=True) == "#/lesson/relaxed-e/say"
-    assert "relaxed-e" not in offered("Learn", said=everything, guess=True)
-    others = {name: {"guess": True, "said": said} for name, said in phrases.items()}
-    others["ui"] = {"said": phrases["ui"]}  # only one star is left
+    assert "relaxed-e" not in offered("Say", said=everything)
+    assert offered("Say", said=everything[:1]) == "#/lesson/relaxed-e/say"
+    others = {name: {"said": said} for name, said in phrases.items()}
+    others["ui"] = {"said": phrases["ui"][:3]}  # one more is needed
     page.evaluate(
         "(lessons) => localStorage.setItem('progress', JSON.stringify({ last: { id: 'r', step: 'Remember' }, lessons }))",
         others,
     )
     page.reload()
-    expect(page.locator("#continue")).to_have_attribute("href", "#/lesson/ui/guess")
-
-
-def test_the_last_page_of_a_lesson(page):
-    open_lesson(page, "silent-letters", "remember")
-    left = page.locator("#step .muted", has_text="You can still win stars in")
-    expect(left.locator("a")).to_have_text(["Guess", "Say"])
-    more = page.locator("#step details li").first
-    expect(more).to_be_hidden()
-    page.click("text=More rules")
-    expect(more).to_be_visible()
-
-
-def test_only_the_first_star_shows_the_lit_sign(page, recogniser):
-    open_lesson(page, "relaxed-e", "say")
-    recogniser.hears = "lə livʁ"
-    record(page, 0.5)
-    expect(page.locator("#star .plate")).to_be_visible()
-    page.evaluate("localStorage.setItem('progress', JSON.stringify({ lessons: { 'relaxed-e': { guess: true } } }))")
-    page.reload()
-    page.evaluate(MICROPHONE, 0.3)
-    record(page, 0.5)
-    expect(page.locator("#star")).to_contain_text("A new star!")
-    expect(page.locator("#star .plate")).to_have_count(0)
+    expect(page.locator("#continue")).to_have_attribute("href", "#/lesson/ui/say")
 
 
 def test_the_everyday_phrases(page, recogniser):
     page.click("header >> text=Lessons")
-    page.click("#home >> text=Everyday phrases")
-    expect(page.locator("#phrases-total")).to_have_text("You have said 0 of 100 phrases well.")
-    expect(page.locator("#situations a")).to_have_count(10)
-    page.click("text=Shopping")
+    page.click("header >> text=Phrases")
+    expect(page.locator("#situations h2")).to_have_count(10)
+    expect(page.locator("#situations button")).to_have_count(
+        100
+    )  # the phrases themselves, not only what they are about
+    page.click("text=C'est trop cher")
     expect(page.locator("#lesson h1")).to_have_text("Shopping")
     expect(page.locator("#steps")).to_be_hidden()
     expect(page.locator("header [aria-current]")).to_have_text("Phrases")
-    page.click("text=C'est trop cher")
+    expect(page.locator("#said")).to_have_text("C'est trop cher")
     with page.expect_response(lambda response: "/api/speak" in response.url) as answer:
         page.click("#listen")
     assert parse_qs(urlsplit(answer.value.url).query)["text"] == ["C'est trop cher"]
     expect(page.locator("#record")).to_be_enabled()
     recogniser.hears = "sɛ tʁo sɛʁ"  # "ch" said as "s"
     record(page, 0.5)
-    expect(page.locator("#tips")).to_contain_text("It should be “ch”")
-    expect(page.locator("#practise a")).to_have_text("“j” and “ch”, as in Jean and chant")
-    expect(page.locator("#stars")).to_have_text("1 of 10 said well")  # one wrong sound is good enough to go on
-    expect(page.locator("#score")).to_have_text("Good, that counts")
-    expect(page.locator("#lesson-result")).to_have_text(
-        "“C'est trop cher” ✓ Clear enough to count (1 of 10 said well). To make it better:"
+    expect(page.locator("#more-below")).to_contain_text("It should be “ch”")
+    expect(page.locator("#practise a")).to_have_text(
+        "Practise this sound in the lesson “j” and “ch”, as in Jean and chant"
     )
-    page.click("text=Next phrase: Je peux l'essayer ?")
+    said_well(page, 1)  # one wrong sound is good enough for the ✓
+    expect(page.locator("#fix")).to_have_text("You said s → ch")
+    page.click("text=Next phrase")
+    expect(page.locator("#said")).to_have_text("Je peux l'essayer ?")
     recogniser.hears = "madam"
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text("“Je peux l'essayer ?” has no ✓ yet.")
-    expect(page.locator("#next")).to_have_text("Next phrase: Vous l'avez en bleu ?")
-    page.click("text=C'est trop cher")
+    expect(page.locator("#score")).to_have_text("Try again")
+    said_well(page, 1)
+    page.click("text=Next phrase")
+    expect(page.locator("#said")).to_have_text("Vous l'avez en bleu ?")
+    page.click("text=All phrases")
+    page.click("text=C'est trop cher")  # also one with a ✓ can be chosen again
+    expect(page.locator("#said")).to_have_text("C'est trop cher")
     recogniser.hears = "sɛ tʁo ʃo"  # chaud
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_have_text("“C'est trop cher”: Listen, then record it again.")
+    expect(page.locator("#fix")).to_be_visible()
+    page.click("text=All phrases")
     page.click("text=Je peux l'essayer ?")
     page.click("header >> text=Lessons")
     page.go_back()
-    expect(page.locator("[aria-pressed=true]")).to_contain_text("Je peux l'essayer ?")
+    expect(page.locator("#said")).to_have_text("Je peux l'essayer ?")
     recogniser.hears = "ʒə pø lesɛje"
     record(page, 0.5)
-    expect(page.locator("#stars")).to_have_text("2 of 10 said well")
-    expect(page.locator("#lesson-result")).to_have_text("“Je peux l'essayer ?” ✓ (2 of 10 said well)")
+    said_well(page, 2)
+    expect(page.locator("#score")).to_have_text("Well done")
     page.click("header >> text=Phrases")
-    expect(page.locator("#situations a").nth(4)).to_have_text("Shopping 2 of 10 said well")
+    expect(page.locator("#situations .said")).to_have_count(2)
     page.click("header >> text=Lessons")
     expect(page.locator("#continue")).to_contain_text("Start")  # the lessons have not begun
 
@@ -1391,19 +1426,19 @@ def test_the_last_phrase_of_a_situation(page, recogniser):
     page.evaluate(MICROPHONE, 0.3)
     recogniser.hears = "kɛs kə ty fɛ"
     record(page, 0.5)
-    expect(page.locator("#star")).to_have_text("You have said all 10 phrases well!")
-    page.click("text=All situations")
-    expect(page.locator("#situations a").last).to_contain_text("✓ 10 of 10")
-    expect(page.locator("#phrases-total")).to_have_text("You have said 10 of 100 phrases well.")
+    said_well(page, 10)
+    page.click("#next >> text=All situations")
+    expect(page.locator("#situations .said")).to_have_count(10)
 
 
 def test_every_situation_opens_on_a_small_screen(page):
     page.set_viewport_size({"width": 320, "height": 568})
     page.click("header >> text=Phrases")
-    expect(page.locator("#situations a")).to_have_count(10)
-    for path in page.locator("#situations a").evaluate_all("(all) => all.map((node) => node.hash)"):
+    expect(page.locator("#situations button").first).to_be_visible()
+    assert page.evaluate("document.documentElement.scrollWidth") <= 320
+    for path in page.evaluate("situations.map(({ id }) => `#/phrases/${id}`)"):
         page.evaluate("(path) => { location.hash = path; }", path)
-        expect(page.locator(".phrases button")).to_have_count(10)
+        expect(page.locator("#count")).to_have_text("1 of 10")
         assert page.evaluate("document.documentElement.scrollWidth") <= 320
 
 
@@ -1420,14 +1455,15 @@ def test_every_situation_opens_on_a_small_screen(page):
         ("fast-french", "Chais pas quoi faire", "ʒə sɛ pa kwa fɛʁ", "That was the full form, and it is correct too."),
     ],
 )
-def test_no_star_without_the_sound_that_the_lesson_is_about(page, recogniser, name, phrase, heard, advice):
+def test_a_phrase_without_the_sound_that_the_lesson_is_about_does_not_count(
+    page, recogniser, name, phrase, heard, advice
+):
     recogniser.hears = heard
     open_lesson(page, name, "say")
-    page.get_by_role("button", name=phrase).click()
+    choose(page, phrase)
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text(advice)
-    expect(page.locator("#star")).to_be_hidden()
-    expect(page.locator("#tips li")).to_have_count(0)  # one advice, not two
+    expect(page.locator("main")).to_contain_text(advice)
+    said_well(page, 0)
 
 
 def test_the_days_and_months_can_be_heard(page):
@@ -1439,40 +1475,102 @@ def test_the_days_and_months_can_be_heard(page):
 
 
 def test_fast_french_is_played_fast(page):
-    open_lesson(page, "fast-french", "hear")
+    open_lesson(page, "fast-french", "listen")
     with page.expect_request("**/api/speak?*") as request:
-        page.locator(".pair button").last.click()
+        page.locator(".pair button").first.click()
     assert request.value.url.endswith("&speed=fast")
 
+    page.evaluate("() => { Math.random = () => 0.99; }")  # the second word is played, so the first one is wrong
     open_lesson(page, "fast-french", "guess")
     page.get_by_role("button", name="Play", exact=True).click()
     page.locator("#step .pair button").first.click()
     with page.expect_request("**/api/speak?*") as request:  # to compare them after the answer
-        page.locator("#step .pair button").last.click()
+        page.get_by_role("button", name="Listen:").last.click()
     assert request.value.url.endswith("&speed=fast")
 
 
-def test_no_pair_comes_twice_in_the_game(page):
+def test_a_wrong_guess_says_why_and_can_be_heard_again(page):
+    page.evaluate("() => { Math.random = () => 0.99; }")  # the second word of the first pair is played
+    open_lesson(page, "u-ou", "guess")
+    first, second = page.evaluate("pairsOf(byId('u-ou'))[0].pair")
+    page.get_by_role("button", name="Play", exact=True).click()
+    choices = page.locator("#step .pair button")
+    expect(choices.first).to_be_enabled()
+    choices.first.click()
+    expect(page.locator("#step .answer")).to_have_text(f"You chose {first}. It was {second}.")
+    expect(page.locator("#step")).to_contain_text(
+        re.compile("has “ou” as in “vous”.* has “u” as in “tu”|has “u”.* has “ou”")
+    )
+    expect(page.get_by_role("button", name=re.compile("^Next"))).to_have_count(1)
+    expect(page.get_by_role("button", name="Next word")).to_be_focused()
+    reason = page.locator("#step p[role=status]", has_text="has “")
+    assert reason.bounding_box()["y"] < page.get_by_role("button", name="Next word").bounding_box()["y"]
+    expect(page.locator("#step .pair .french:visible")).to_have_text([first, second])
+    for word in (first, second):  # to compare them, not to choose again
+        with page.expect_request(re.compile("/api/speak|/voices/")):
+            page.get_by_role("button", name=f"Listen: {word}").click()
+        expect(page.get_by_role("button", name=f"Listen: {word}")).to_be_enabled()
+    expect(page.locator("#step .small").first).to_contain_text("1 of")
+    with page.expect_request(re.compile("/api/speak|/voices/")):  # the next one plays at once
+        page.get_by_role("button", name="Next word").click()
+    expect(page.locator("#step .small").first).to_contain_text("2 of")
+
+
+def sounds(word):
+    return "".join(phone for part in phonetics.text_to_words(word) for phone in part["phones"])
+
+
+def test_listening_practice_asks_nothing_twice(page):
     page.click("header >> text=Lessons")
-    page.click("#play-game")
+    page.click("text=Listening practice")
     pairs = page.evaluate(
-        "lessons.filter(hasGuess).flatMap(({ real }) => real || []).map((pair) => [...pair].sort().join())"
+        "lessons.filter(hasGuess).flatMap(pairsOf).filter(({ real }) => real).map(({ pair }) => pair)"
     )
-    assert len(set(pairs)) < len(pairs)  # some are in two lessons
-    page.evaluate(
-        "() => { quiz = (box, rounds) => { window.asked = rounds.map(({ pair }) => [...pair].sort().join()); }; }"
+    # "sang" and "cent" are two words, but only one to the ear.
+    keys = page.evaluate(
+        "(pairs) => pairs.map((pair) => pair.map((word) => SAME_SOUND[word] ?? word).sort().join())", pairs
     )
+    heard = [frozenset(map(sounds, pair)) for pair in pairs]
+    assert len(set(zip(keys, heard))) == len(set(keys)) == len(set(heard))
+    page.evaluate("() => { quiz = (box, questions) => { window.asked = questions.map(({ pair }) => pair); }; }")
     for _ in range(40):
         asked = page.evaluate("() => { openGame(); return window.asked; }")
-        assert len(asked) == len(set(asked)) == 10
+        assert len({frozenset(map(sounds, pair)) for pair in asked}) == len(asked) == 10
+
+
+def test_a_round_has_at_most_eight_words_and_all_can_come(page):
+    page.click("header >> text=Lessons")
+    for lesson in page.evaluate("lessons.filter(hasGuess).map(({ id }) => id)"):
+        asked, rounds = page.evaluate(
+            """(id) => {
+              const all = Array.from({ length: 60 }, () => pick(pairsOf(byId(id)), LESSON_ROUNDS));
+              return [new Set(all.flat().map(({ pair }) => pair.join())).size, Math.max(...all.map((one) => one.length))];
+            }""",
+            lesson,
+        )
+        assert rounds <= 8
+        assert asked == page.evaluate("(id) => new Set(pairsOf(byId(id)).map(({ pair }) => pair.join())).size", lesson)
+
+
+def test_the_pairs_that_were_not_asked_yet_come_first(page):
+    open_lesson(page, "u-ou", "guess")
+    asked = page.evaluate(
+        """() => {
+          const questions = [..."abcdefghijkl"].map((letter) => ({ pair: [letter, "x"] }));
+          return [1, 2, 3].map(() => pick(questions, LESSON_ROUNDS).map(({ pair }) => pair[0]));
+        }"""
+    )
+    assert [len(set(letters)) for letters in asked] == [8, 8, 8]
+    assert set(asked[0] + asked[1][:4]) == set("abcdefghijkl")
+    assert set(asked[1][4:] + asked[2]) == set("abcdefghijkl")
 
 
 def test_the_app_doubts_only_once(page, recogniser):
     recogniser.hears = "ɛl abite isi"
     open_lesson(page, "linking", "say")
-    page.get_by_role("button", name="Elle habite ici").click()
+    choose(page, "Elle habite ici")
     record(page, 0.5)
-    expect(page.locator("#tips")).to_contain_text("The app is sometimes wrong about this sound.")
+    expect(page.locator("#more-below")).to_contain_text("The app is sometimes wrong about this sound.")
     expect(page.locator("#caution")).not_to_contain_text("can also be wrong")
 
 
@@ -1480,19 +1578,20 @@ def test_the_app_does_not_expect_a_rising_voice_in_every_question(page, recognis
     melody_is(monkeypatch, DOWN, UP)
     recogniser.hears = "uɛlaɡaʁ"
     open_lesson(page, "melody", "say")
-    page.get_by_role("button", name="Où est la gare ?").click()
+    choose(page, "Où est la gare ?")
     record(page, 0.5)
-    expect(page.locator("#lesson-result")).to_contain_text("I do not judge")
+    expect(page.locator("#result")).to_contain_text("I do not judge")
 
 
 def test_a_failed_phrase_leads_to_the_ones_after_it(page, recogniser):
     recogniser.hears = "bɔ̃"
     open_lesson(page, "melody", "say")
     record(page, 0.5)
-    expect(page.locator("#next")).to_have_text("Next phrase: Vous aimez le café ?")
-    page.locator(".phrases button").last.click()
+    page.click("#next")
+    expect(page.locator("#said")).to_have_text(page.evaluate("lesson.say[1]"))
+    page.locator("#list button").last.click()
     record(page, 0.5)
-    expect(page.locator("#next")).to_have_text("Next: Remember")
+    expect(page.locator("#next")).to_have_text("Next lesson")
 
 
 @pytest.mark.parametrize("language", ["", "Arabic", "Chinese", "English", "German", "Portuguese", "Spanish"])
@@ -1546,12 +1645,11 @@ def test_the_melody_is_drawn_and_said_in_words(page, recogniser, monkeypatch, le
         page.locator(f"#lines .{name} path:not(.middle, .tip)").last.get_attribute("d") for name in ("mine", "theirs")
     ]
     assert [float(end.split()[-1]) for end in ends] == [-voice["words"][1][2] for voice in (learner, french)]
-    # The stars are the same as without a line.
+    # The phrase counts, as without a line.
     fell = learner is DOWN
-    expect(page.locator("#score")).to_have_text("The sounds are right" if fell else "Well done, I found no mistake")
-    expect(page.locator("#lesson-result")).to_contain_text("your voice went down" if fell else "I do not judge")
-    expect(page.locator("#star")).to_contain_text("A new star for the sounds!" if fell else "A new star!")
-    expect(page.locator("#stars")).to_have_attribute("aria-label", "1 of 3 stars")
+    expect(page.locator("#score")).to_have_text("The sounds are right" if fell else "Well done")
+    expect(page.locator("#result")).to_contain_text("your voice went down" if fell else "I do not judge")
+    said_well(page, 1)
 
 
 def test_there_is_no_line_when_the_voice_was_not_measured(page, recogniser, monkeypatch):
@@ -1569,8 +1667,312 @@ def test_there_is_no_line_when_the_voice_was_not_measured(page, recogniser, monk
 def test_other_lessons_have_no_line(page, recogniser, monkeypatch):
     recogniser.hears = "ləkanada"
     open_lesson(page, "rhythm", "say")
+    choose(page, "le Canada")
     with page.expect_request("**/api/check*") as request:
         record(page, 0.5)
     assert "lines" not in request.value.url
-    expect(page.locator("#lesson-result")).to_contain_text("Now the rhythm")
+    expect(page.locator("#result")).to_contain_text("cannot check the rhythm")
     expect(page.locator("#melody")).to_be_hidden()
+
+
+SIZES = [(360, 640), (390, 844), (1280, 800)]
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_the_phrase_and_record_are_always_in_sight(page, recogniser, size):
+    """For every phrase, when it opens and after a result. Record does not move."""
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    seen = """(ids) => ids.map((id) => {
+      const { top, bottom } = document.getElementById(id).getBoundingClientRect();
+      return top >= 0 && bottom <= innerHeight + 0.5;
+    })"""
+    both = ["now", "record"]
+    page.evaluate("location.hash = '#/phrases'")
+    phrases = page.locator("#situations button")
+    expect(phrases).to_have_count(100)
+    for number in range(100):
+        if number % 20 == 0:
+            page.reload()  # Safari allows only 100 changes of the address in ten seconds
+            expect(phrases).to_have_count(100)
+        name = phrases.nth(number).locator(".french").inner_text()
+        phrases.nth(number).click()
+        expect(page.locator("#said")).to_have_text(name)
+        assert page.evaluate(seen, both) == [True, True], name
+        page.click("text=All phrases")
+    results = {}
+    for name, phrase in page.evaluate(
+        "[...lessons, ...situations].flatMap(({ id, say }) => say.map((text) => [id, text]))"
+    ):
+        heard = said_right(phrase)
+        wrong = heard.replace("y", "u").replace("ʁ", "l").replace("ɛ", "i").replace("ɑ̃", "ɔ̃").replace("ə", "e")
+        for sounds_heard in (heard, wrong):
+            answer = phonetics.assess(phrase, sounds_heard)
+            results.setdefault(name, []).append([phrase, answer | {"heard": sounds_heard, "unchecked": []}])
+    for number, (name, answers) in enumerate(results.items()):
+        if number % 40 == 0:
+            page.reload()
+            expect(page.locator("main")).to_be_visible()
+            page.wait_for_function("lessons.length && situations.length")
+        kind = "lesson" if page.evaluate("(id) => Boolean(byId(id))", name) else "phrases"
+        page.evaluate("(path) => { location.hash = path; }", f"#/{kind}/{name}" + ("/say" if kind == "lesson" else ""))
+        expect(page.locator("#said")).to_be_visible()
+        for phrase, answer in answers:
+            before, after, visible = page.evaluate(
+                """([phrase, answer, seen, both]) => {
+                  const place = () => $("record").getBoundingClientRect().top;
+                  const inSight = new Function(`return ${seen}`);
+                  choose(phrase);
+                  const before = place();
+                  render(answer);
+                  renderLesson(answer);
+                  return [before, place(), both.map((id) => {
+                    const { top, bottom } = $(id).getBoundingClientRect();
+                    return top >= 0 && bottom <= innerHeight + 0.5;
+                  })];
+                }""",
+                [phrase, answer, seen, both],
+            )
+            assert visible == [True, True], phrase
+            assert before == after, (phrase, page.inner_text("#result"))
+
+
+@pytest.mark.parametrize("size", SIZES)
+def test_record_does_not_move_with_a_typed_phrase(page, recogniser, size):
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    for phrase, heard in (("Un bon vin blanc", "œ̃bovɛ̃bɑ̃"), ("Je voudrais un café et un croissant", "ʒə")):
+        page.fill("#text", phrase)
+        place = "$('record').getBoundingClientRect().top + scrollY"
+        before = page.evaluate(place)
+        page.click("#record")
+        expect(page.locator("#message")).to_have_text("Speak now, then press Stop.")
+        assert page.evaluate(place) == before
+        page.wait_for_timeout(500)
+        page.click("#record")
+        recogniser.hears = heard
+        expect(page.locator("#result")).to_be_visible()
+        assert page.evaluate(place) == before
+        expect(page.locator("#now")).to_be_in_viewport(ratio=1)
+        expect(page.locator("#record")).to_be_in_viewport(ratio=1)
+        page.wait_for_timeout(800)  # just after a result, a press is ignored
+
+
+def test_there_is_one_next_step_on_every_screen(page, recogniser):
+    page.set_viewport_size({"width": 390, "height": 844})
+
+    def check(main):
+        expect(page.locator(".main:visible")).to_have_text([main] if main else [])
+        assert page.get_by_role("button", name=re.compile("^Next")).count() <= 1
+        text = page.inner_text("body") + page.inner_text("#spoken")
+        assert not re.search(r"%|You got|\bpoints?\b|\bscore\b|\bgame\b", text)
+        assert (
+            "game"
+            not in " ".join(
+                page.locator("[aria-label]").evaluate_all("(all) => all.map((node) => node.ariaLabel || '')")
+            ).lower()
+        )
+
+    page.click("header >> text=Lessons")
+    check("Start the first lesson")
+    page.click("#continue")
+    check("Next: Listen")
+    page.click("#go button")
+    check("Next: Guess the word")
+    page.evaluate("() => { Math.random = () => 0.99; }")
+    page.click("#go button")
+    expect(page.locator("#step .play")).to_be_visible()
+    while not page.get_by_text("That was the last word.").is_visible():
+        if page.locator("#step .play.main").is_visible():
+            check("Play")
+            page.click("#step .play")
+        else:
+            check("Next word")
+            page.click("text=Next word")
+        expect(page.locator("#step .pair button:enabled")).to_have_count(2)
+        check("")
+        page.locator("#step .pair button").first.click()
+    check("Next: Say")
+    page.click("text=Next: Say")
+    check("Record")
+    recogniser.hears = "le livʁ"
+    record(page, 0.5)
+    check("Record")
+    recogniser.hears = "lə livʁ"
+    record(page, 0.5)
+    check("Next phrase")
+    page.click("#next")
+    check("Record")
+    open_phrase(page, "C'est trop cher")
+    check("Record")
+    recogniser.hears = "sɛ tʁo sɛʁ"
+    record(page, 0.5)
+    check("Record")
+    recogniser.hears = "sɛ tʁo ʃɛʁ"
+    record(page, 0.5)
+    check("Next phrase")
+    page.click("header >> text=Phrases")
+    check("")
+    page.click("header >> text=Check a phrase")
+    check("Record")
+
+
+def test_a_finished_lesson_leads_to_the_next_one(page, recogniser):
+    """Without saying all of it. The main button still offers the next phrase."""
+    page.evaluate("save((saved) => { saved.lessons.r = { said: ['a', 'b', 'c'] }; })")
+    open_lesson(page, "r", "say")
+    first = page.inner_text("#said")
+    expect(page.locator("#finished")).to_be_hidden()
+    recogniser.hears = said_right(first)
+    record(page, 0.5)
+    expect(page.locator("#next")).to_have_text("Next phrase")
+    expect(page.locator("#next")).to_have_class("main")
+    page.click("text=Go to the next lesson")
+    expect(page.locator("#lesson h1")).to_have_text(page.evaluate("following(byId('r')).title"))
+    expect(page.locator("#steps [aria-current]")).to_have_text("Learn")
+    expect(page.locator("#finished")).to_be_hidden()
+
+
+def test_a_missing_sound(page, recogniser):
+    recogniser.hears = "dəmɛ̃mat"
+    record(page, 0.5)
+    expect(page.locator("#fix")).to_have_text("You did not say in")
+    expect(page.locator("#fix .good")).to_have_attribute("lang", "fr")
+
+
+def test_one_mistake_is_listed_once(page, recogniser):
+    page.fill("#text", "Je pars demain matin")
+    recogniser.hears = "ʒəpaʁdəmɛnmatin"
+    record(page, 0.5)
+    page.click("#sounds summary")
+    expect(page.locator("#marks li")).to_have_count(1)
+    expect(page.locator("#marks li")).to_contain_text("In “matin” I did not hear “in” as in “vin”.")
+
+
+def test_another_step_of_the_lesson_keeps_the_phrase(page):
+    open_lesson(page, "u-ou", "say")
+    page.locator("#list button").nth(8).click()
+    phrase = page.inner_text("#said")
+    page.click("#steps >> text=Learn")
+    page.click("#steps >> text=Say")
+    expect(page.locator("#said")).to_have_text(phrase)
+    expect(page.locator("#count")).to_contain_text("9 of")
+
+
+def test_play_keeps_its_place(page):
+    """The two words must not move when the learner is about to choose one."""
+    page.evaluate("byId('u-ou').real = []")  # the app's own voice
+    open_lesson(page, "u-ou", "guess")
+    parts = page.locator("#step .play, #step .pair button")
+    places = [part.bounding_box() for part in parts.all()]
+    page.click("#step .play")
+    expect(page.locator("#step .pair button:enabled")).to_have_count(2)
+    assert places == [part.bounding_box() for part in parts.all()]
+
+
+def test_listening_practice_comes_after_the_first_lessons(page):
+    page.click("header >> text=Lessons")
+    for language in ("Arabic", "Spanish"):
+        page.select_option("#tongue", language)
+        order = page.locator("#map h2, #practice").all_inner_texts()
+        assert order[0].startswith("First lessons") and order[1].startswith("Listening practice")
+
+
+def test_the_groups_of_example_words_have_a_heading(page):
+    """Where the blue letters alone do not tell what the difference is."""
+    open_lesson(page, "silent-letters", "learn")
+    expect(page.locator(".words > p")).to_have_text(["Not said", "Said"])
+    for lesson in page.evaluate(
+        "lessons.filter(({ heads }) => heads).map(({ heads, words }) => [heads.length, words.length])"
+    ):
+        assert lesson[0] == lesson[1]
+    for keys in page.locator(
+        ".words"
+    ).all():  # words in one row have boxes of the same height, with a real voice or not
+        boxes = [key.bounding_box() for key in keys.locator("button").all()]
+        assert len({round(box["height"]) for box in boxes if box["y"] == boxes[0]["y"]}) == 1
+
+
+def test_the_example_words_for_each_sound(page):
+    page.click("header >> text=Lessons")
+    page.evaluate("byId('u-ou').words = [['t[u]', 'r[u]e'], ['v[ou]s', 'j[ou]r']]")
+    open_lesson(page, "u-ou")
+    groups = page.locator("#step .words")
+    expect(groups).to_have_count(2)
+    expect(groups.nth(1).locator("b")).to_have_text(["ou", "ou"])
+    expect(groups.nth(1).locator(".french")).to_have_text(["vous", "jour"])
+    with page.expect_request("**/api/speak?*") as request:
+        groups.first.get_by_role("button", name=re.compile("^tu ")).click()
+    assert parse_qs(urlsplit(request.value.url).query)["text"] == ["tu"]
+    with page.expect_request("**/voices/jour*"):  # a real person where there is one
+        page.locator("#step .words .clip").click()
+    places = [page.locator(f"#step {part}").first.bounding_box()["y"] for part in ("figure", "ul", ".words", "details")]
+    assert places == sorted(places)
+
+
+def test_the_same_mistake_in_two_places_is_one_correction(page, recogniser):
+    page.fill("#text", "Il part à Paris")
+    recogniser.hears = "ilbaʁabaʁi"
+    record(page, 0.5)
+    expect(page.locator("#said .wrong")).to_have_text(["p", "P"])
+    expect(page.locator("#fix")).to_have_text("You said b → p")
+    expect(page.locator("#sounds summary")).to_have_text("More about this result")
+
+
+def test_my_voice_can_be_heard(page):
+    record(page)
+    page.click("text=Hear my voice")
+    wait_until(page, "$('playback').currentTime > 0.1")
+    page.click("#listen")
+    assert page.evaluate("$('playback').paused")
+
+
+def test_a_lesson_and_a_phrase_with_the_keyboard_only(page, recogniser):
+    """The focus is always on something that can be seen, and never back at the top."""
+    # Safari on a Mac goes to links and buttons only with Option and Tab.
+    tab = "Alt+Tab" if os.getenv("BROWSER") == "webkit" and sys.platform == "darwin" else "Tab"
+
+    def press(text):
+        for _ in range(40):
+            page.keyboard.press(tab)
+            if page.evaluate("document.activeElement.textContent.trim()") == text:
+                break
+        assert page.evaluate("document.activeElement.textContent.trim()") == text
+        page.keyboard.press("Enter")
+
+    def focus_is_visible():
+        assert page.evaluate(
+            "document.activeElement !== document.body && document.activeElement.matches(':focus-visible')"
+        )
+
+    page.click("header >> text=Lessons")
+    page.evaluate("() => { Math.random = () => 0.99; }")
+    press("Start the first lesson")
+    expect(page.locator("#lesson h1")).to_be_focused()
+    press("Next: Listen")
+    expect(page.locator("#step")).to_be_focused()
+    press("Next: Guess the word")
+    expect(page.locator("#step")).to_be_focused()
+    press("Play")
+    last = page.get_by_text("That was the last word.")
+    while not last.is_visible():
+        expect(page.locator("#step .pair button:enabled")).to_have_count(2)
+        page.keyboard.press(tab)
+        while page.evaluate("!document.activeElement.closest('.pair')"):
+            page.keyboard.press(tab)
+        page.keyboard.press("Enter")
+        focus_is_visible()
+        if not last.is_visible():
+            page.keyboard.press("Enter")  # "Next word" has the focus
+            focus_is_visible()
+    page.keyboard.press("Enter")
+    expect(page.locator("#now")).to_be_focused()
+    recogniser.hears = "lə livʁ"
+    press("Record")
+    expect(page.locator("#record")).to_have_text("Stop")
+    page.wait_for_timeout(500)
+    page.keyboard.press("Enter")
+    expect(page.locator("#score")).to_have_text("Well done")
+    expect(page.locator("#record")).to_be_focused()
+    press("Next phrase")
+    expect(page.locator("#count")).to_contain_text("2 of")
+    expect(page.locator("#now")).to_be_focused()
+    focus_is_visible()

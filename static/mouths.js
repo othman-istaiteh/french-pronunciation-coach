@@ -70,7 +70,7 @@ const MOVES = {
 
 // In lessons.json "[ch]ant" marks the letters that make the sound. "w…" is the start of a movement, and "w→a" its end.
 function mouth(marked, sounds) {
-  const word = marked.replace(/[[\]]/g, "");
+  const word = unmarked(marked);
   const letters = marked.match(/\[(.+)\]/)[1];
   const move = MOVES[sounds];
   const [from, to] = move ? sounds.split("→") : [null, sounds.replace("…", "")];
@@ -78,8 +78,8 @@ function mouth(marked, sounds) {
   const figure = element("figure");
   figure.innerHTML = (lips && frontView(lips, move?.lips && MOUTHS[from].lips, move?.lips)) + sideView(MOUTHS[to], move && MOUTHS[from], move?.arrows);
   const caption = element("figcaption");
-  const real = lessons.some((item) => item.real?.flat().includes(word));
-  const name = button(word, () => (real ? realVoice(word) : say(word, "slow")), `word-button ${real ? "clip" : "sound"}`);
+  const [kind, play] = wordVoice(word);
+  const name = button(word, play, `word-button ${kind}`);
   name.lang = "fr";
   const line = (label, text, marked) => (text ? [element("span", marked ? "ringed" : "", `${label}: ${text}`)] : []);
   caption.append(move ? "Then " : sounds.endsWith("…") ? "First " : "", `“${letters}” in `, name,
