@@ -252,7 +252,7 @@
         "fix": "Let the air go through your nose, and open your mouth more, with your lips relaxed."
       }
     },
-    "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
+    "extras": {"n": "", "m": ""},
     "note": "In “les enfants”, the “s” links to the next word as “z”: “lé-zanfan”.",
     "say": ["les enfants", "une orange", "Maman chante", "les parents"],
     "remember": [
@@ -277,7 +277,7 @@
     "pairs": [["le son", "le sang"], ["c'est long", "c'est lent"], ["son café", "sans café"]],
     "real": [["son", "sans"], ["plomb", "plan"]],
     "sounds": {"ɔ̃": {"said": "ɑ̃", "fix": "Make the opening of your lips smaller and rounder."}},
-    "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
+    "extras": {"n": "", "m": ""},
     "say": ["la maison", "une chanson", "un bon garçon", "Il chante une chanson"],
     "remember": [
       "It is written “on”, or “om” before p and b: bon, nombre. Also in nom and prénom.",
@@ -306,7 +306,7 @@
       "ɛ̃": {"said": "ɑ̃", "fix": "Spread your lips and close your mouth a little."},
       "œ̃": {"said": "ɑ̃", "fix": "Close your mouth a little."}
     },
-    "extras": {"n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
+    "extras": {"n": "", "m": ""},
     "say": ["le train", "un jardin", "demain matin", "un petit cousin"],
     "remember": [
       "It has many spellings: vin, simple, pain, faim, plein, sympa.",
@@ -336,7 +336,7 @@
       "ɛ̃": {"said": "ɛn", "fix": "Stop before your tongue touches the top of your mouth."},
       "n": {"said": "", "fix": "Let no air through your nose during the vowel, then say the “n”."}
     },
-    "extras": {"d": "", "n": "Stop before your tongue or lips close.", "m": "Stop before your tongue or lips close."},
+    "extras": {"d": "", "n": "", "m": ""},
     "say": ["Jean et Jeanne", "mon grand cousin", "Jean vient demain", "une bonne semaine"],
     "remember": [
       "A vowel plus “n” or “m” is usually nasal at the end of a word or before a consonant: bon, grand.",
@@ -411,8 +411,8 @@
       "t": "",
       "s": "",
       "k": "",
-      "n": "Stop before your tongue or lips close.",
-      "m": "Stop before your tongue or lips close."
+      "n": "",
+      "m": ""
     },
     "hard_for": ["Arabic", "Chinese", "English", "German", "Portuguese", "Spanish"]
   },
@@ -504,8 +504,8 @@
       "d": "",
       "t": "",
       "i": "Stop on the consonant. There is no “i” after it.",
-      "ʃ": "Say a clean “t” or “d”, with no “ch” or “j” after it.",
-      "ʒ": "Say a clean “t” or “d”, with no “ch” or “j” after it."
+      "ʃ": "",
+      "ʒ": ""
     }
   },
   {
@@ -673,8 +673,8 @@
     "real": [["mort", "nord"], ["même", "mène"]],
     "extras": {
       "i": "Stop on the consonant. There is no “i” after it.",
-      "n": "Stop before your tongue or lips close.",
-      "m": "Stop before your tongue or lips close.",
+      "n": "",
+      "m": "",
       "ɡ": ""
     },
     "say": ["C'est long", "une bonne semaine", "C'est normal", "une pomme rouge"],
