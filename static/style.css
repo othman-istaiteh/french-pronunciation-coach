@@ -67,10 +67,11 @@ button:disabled { opacity: .45; cursor: default; }
 }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px; }
 .alphabet { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; margin-bottom: 12px; }
-.alphabet button { padding: 6px 4px; }
+.alphabet > button { padding: 6px 4px; }
 .alphabet.words { grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); }
 .words + .words { padding-top: 12px; border-top: 1px solid var(--line); } /* another sound */
-.words button { padding-inline: 2px; font-weight: 400; color: inherit; border-color: var(--line); }
+.words > p { grid-column: 1 / -1; margin: 0; }
+.words > button { padding-inline: 2px; font-weight: 400; color: inherit; border-color: var(--line); }
 .words b { color: var(--accent); }
 /* The lips, the tongue and the words beside each other */
 figure { display: grid; grid-template-columns: min(23%, 110px) min(35%, 170px) minmax(0, 1fr); gap: 12px; align-items: center; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--line); }
@@ -101,7 +102,7 @@ figure .side { border-radius: 8px; background: light-dark(#e3ebf3, #2b323a); }
 figcaption span { display: block; font-size: .85rem; line-height: 1.35; }
 .meaning { display: block; font-size: .85rem; font-weight: 400; color: var(--muted); }
 .pair button { padding: 10px 8px; }
-#round button:not(.pair *), #step button:is(.main, .clip):not(.pair *, .word-button) { width: 100%; margin-bottom: 12px; }
+#round button:not(.pair *), #step button:is(.main, .clip):not(.pair *, .words *, .word-button) { width: 100%; margin-bottom: 12px; }
 .again .french::before { content: "▶\00a0" / ""; }
 .last { display: block; font-weight: 400; }
 .phrases { border-top: 1px solid var(--line); }

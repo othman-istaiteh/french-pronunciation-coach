@@ -111,9 +111,10 @@ function wordVoice(word) {
   return [real ? "clip" : "sound", () => (real ? realVoice(word) : say(word, "slow"))];
 }
 
-// The example words for one sound.
-function wordKeys(words) {
+// The example words for one sound. "heads" tells the groups apart when the blue letters do not.
+function wordKeys(words, i) {
   const node = element("div", "alphabet words");
+  if (lesson.heads) node.append(explain("p", lesson.heads[i]));
   node.append(...words.map((marked) => {
     const word = unmarked(marked);
     const [kind, play] = wordVoice(word);
@@ -264,6 +265,8 @@ function quiz(box, questions, finish, number = 0, missed = []) {
     return node;
   };
   const [verdict, main, again, why, end] = [status("answer"), element("div"), element("div", "pair again"), status(), element("div")];
+  const [other] = pair.filter((word) => word !== answer);
+  const reason = api(`/api/difference?right=${encodeURIComponent(answer)}&other=${encodeURIComponent(other)}`, "json").catch(() => ({})); // without it, the two words can still be compared
   const next = () => {
     if (!verdict.getClientRects().length) return; // the learner went to another page
     quiet();
@@ -292,9 +295,7 @@ function quiz(box, questions, finish, number = 0, missed = []) {
       return node;
     }));
     refresh();
-    try {
-      why.textContent = (await api(`/api/difference?right=${encodeURIComponent(answer)}&other=${encodeURIComponent(word)}`, "json")).why;
-    } catch { /* the two words can still be compared */ }
+    why.textContent = (await reason).why || "";
   }));
   choices.forEach((node) => { node.disabled = true; }); // until the word was played
   const listen = button("Play", async () => {
@@ -307,7 +308,7 @@ function quiz(box, questions, finish, number = 0, missed = []) {
   const row = element("div", "pair");
   row.append(...choices);
   box.replaceChildren(element("p", "small", `${number + 1} of ${questions.length}${real ? " · a real person" : ""}`),
-    question, listen, row, verdict, main, again, why, end);
+    question, listen, row, verdict, why, main, again, end);
   refresh();
 }
 
@@ -375,7 +376,7 @@ function drawNext() {
   const others = [...lesson.say.slice(at + 1), ...(lesson.situation || good ? lesson.say.slice(0, at) : [])];
   const unsaid = others.find((text) => !saidWell(lesson, text));
   const [name, page] = lesson.situation ? ["situation", "phrases"] : ["lesson", ""];
-  $("next").textContent = unsaid ? (lesson.situation ? "Next phrase" : "Next") : after ? `Next ${name}` : `All ${name}s`;
+  $("next").textContent = unsaid ? "Next phrase" : after ? `Next ${name}` : `All ${name}s`;
   $("next").onclick = (event) => {
     if (event.detail > 1) return; // a double click would skip one
     if (unsaid) choose(unsaid);
@@ -605,9 +606,10 @@ function openPage() {
   history.replaceState({ seen: true }, "");
   scrolled[opened] = scrollY;
   good = false;
-  lessonPhrase = "";
+  const before = lesson;
   const [, page, id, name] = location.hash.split("/");
   lesson = (page === "lesson" && byId(id)) || (page === "phrases" && situations.find((item) => item.id === id)) || null;
+  if (lesson !== before || lesson?.situation) lessonPhrase = ""; // another step of the same lesson keeps it
   leave();
   const view = lesson ? "lesson" : ["phrases", "game", "check"].includes(page) ? page : "home";
   for (const section of document.querySelectorAll("main > section")) section.hidden = section.id !== view;

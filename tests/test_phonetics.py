@@ -957,6 +957,8 @@ def correction(text, heard):
         ("J'ai deux chats", "ʒedʃa", "J'ai d[eu]x chats: nothing → eu"),
         ("un grand hôtel", "œ̃ɡʁɑ̃otɛl", "un gran[d] hôtel: grand | hôtel → grand‿t‿hôtel"),
         ("Les hôtels sont grands", "leʁotɛlsɔ̃ɡʁɑ̃", "Le[s] hôtels sont grands: Les | hôtels → Les‿z‿hôtels"),
+        ("Les hôtels sont grands", "lehotɛlsɔ̃ɡʁɑ̃", "Le[s] hôtels sont grands: Les | hôtels → Les‿z‿hôtels"),
+        ("cet ami", "sitami", "c[e]t ami: i → è"),
         ("un client important", "œ̃klijɑ̃tɛ̃pɔʁtɑ̃", "un clien[t] important: client‿t‿important → client | important"),
         ("C'est l'heure", "sɛləœʁ", "C'est [l'heure]: le heure → l'heure"),
         ("T'as raison", "tyaʁɛzɔ̃", "[T'as] raison: tu as → t'as"),
