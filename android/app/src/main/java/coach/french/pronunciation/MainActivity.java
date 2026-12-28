@@ -45,7 +45,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         web = new WebView(this);
         web.getSettings().setJavaScriptEnabled(true);
-        web.getSettings().setDomStorageEnabled(true); // the stars
+        web.getSettings().setDomStorageEnabled(true); // the progress
         web.getSettings().setMediaPlaybackRequiresUserGesture(false); // the voice needs a moment after a press on Listen
         web.setWebViewClient(new Links());
         web.setWebChromeClient(new Microphone());
