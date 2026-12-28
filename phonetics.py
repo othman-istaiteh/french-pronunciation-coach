@@ -562,7 +562,14 @@ def assess(text: str, heard_ipa: str) -> dict:
     best["too_long"] = is_said and len(best["extras"]) >= max(2, 0.75 * len(marks))  # said twice, or with other words
     if best["too_long"]:
         best["tips"] = [
-            {"phone": "", "what": "I heard more than the phrase.", "advice": "Say it once.", "unsure": False}
+            {
+                "phone": "",
+                "what": "I heard more than the phrase.",
+                "advice": "Say it once.",
+                "wrong": "",
+                "right": "",
+                "unsure": False,
+            }
         ]
     return best
 
@@ -683,7 +690,8 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
                 continue
             if held or (got == "ə" and not (followed_by_vowel and _breaks_elision(words, expected, here))):
                 continue
-            extras.append({"phone": got, **_explain_extra(words, expected, here, got)})
+            extra = {"phone": got, **_explain_extra(words, expected, here, got)}
+            extras.append(extra | _show_extra(words, expected, here, got, extra["what"]))
             continue
         _, word, i = expected[len(marks)]
         status = _status(want, got) if got else "missing"
@@ -779,7 +787,10 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             "unsure": want in UNSURE and (want, got) != ("y", "u"),
             "name": _is_name(words, word),
         }
-        marks.append(mark if status == "good" else mark | _explain(words, word, i, got))
+        if status != "good":
+            mark |= _explain(words, word, i, got)
+            mark |= _show(words, word, i, got, mark["what"])
+        marks.append(mark)
 
     foreign = [_plain(word) for word in words if is_foreign(word)]
     judged = sum(m["status"] != "" for m in marks)
@@ -1119,6 +1130,121 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     }
 
 
+# How a sound is spelled, to colour its letters. When this fits nowhere or twice in a word, the whole word is coloured.
+_WRITTEN = {
+    "a": "[aàâ](?![iunm])",
+    "e": "é|e[rz]$|(?<=^[ldmtscj])es$|ai$|et$",
+    "ɛ": "è|ê|ai|ei|e(?=lle|tte|rr|st$)|et$",
+    "i": "(?<![aeou])[iîy](?![nm](?![aeiouyénm]))",
+    "o": "eau|au|ô|(?<![e])o(?![uinm])",
+    "ɔ": "o(?![uinm](?![aeiouyénm]))",
+    "u": "o[uùû]",
+    "y": "(?<![aeoqgœ])[uû](?!n$|i)",
+    "ø": "œu|eu",
+    "œ": "œu|eu",
+    "ə": "(?<![aeiouy])e$",
+    "ɑ̃": "[ae][nm](?![aeiouyénm])",
+    "ɛ̃": "(?:[iy]|ai|ei)[nm](?![aeiouyénm])",
+    "œ̃": "u[nm]$",
+    "ɔ̃": "o[nm](?![aeiouyénm])",
+    "ʁ": "rr?",
+    "ʒ": "j|g(?=[eiyé])",
+    "ʃ": "ch",
+    "ɲ": "gn",
+    "ɥ": "u(?=i)",
+    "w": "ou(?=[ie])|oi",
+    "l": "ll?",
+    "p": "pp?",
+    "t": "tt?",
+    "k": "qu|c(?![eiyéèh])|k",
+    "b": "bb?",
+    "d": "dd?",
+    "ɡ": "g(?![eiyén])",
+    "f": "ff?|ph",
+    "v": "v",
+    "s": "ss|ç|c(?=[eiyéè])|^s|(?<![aeiouyé])s(?=[aeiouyé])",
+    "z": "z|(?<=[aeiouyé])s(?=[aeiouyé])",
+    "m": "mm?",
+    "n": "nn?",
+}
+
+
+def _letters_of(text: str, phone: str) -> list[int]:
+    """Where a sound is written in a word, or the whole word when that is not clear."""
+    start = next((i for i, char in enumerate(text) if char.isalnum()), 0)
+    end = max((i + 1 for i, char in enumerate(text) if char.isalnum()), default=len(text))
+    places = list(re.finditer(_WRITTEN.get(phone, "(?!)"), text[start:end].lower()))
+    return [start + places[0].start(), start + places[0].end()] if len(places) == 1 else [start, end]
+
+
+def _show(words: list[dict], word: int, i: int, heard: str | None, what: str) -> dict:
+    """A mistake in short: what was said ("wrong"), what is right, and which letters of the word to colour ("at")."""
+    phone, text = words[word]["phones"][i], _plain(words[word])
+    heard = heard if heard in TIPS else SAME.get(heard, heard)
+    at = _letters_of(words[word]["text"], phone)
+    if word + 1 < len(words) and _link(words, word, i):
+        at = _letters_of(words[word]["text"], "")[1:]
+        at = [at[0] - 1, at[0]]
+        following = _plain(words[word + 1])
+        if "the link between" in what:
+            return {"wrong": f"{text} | {following}", "right": f"{text}‿{_letter(phone)}‿{following}", "at": at}
+    if "between “" in what:  # et-t-un
+        following = _plain(words[word + 1])
+        return {"wrong": f"{text}‿t‿{following}", "right": f"{text} | {following}", "at": at}
+    if not heard or heard not in TIPS or "I did not hear" in what and not _is_nasal(phone):
+        return {"wrong": "", "right": _letter(phone), "at": at}
+    return _named_apart(heard, phone) | {"at": at}
+
+
+def _named_apart(heard: str, phone: str) -> dict:
+    """The letters of two sounds, with an example when both are written in the same way, as in "deux" and "fleur"."""
+    if _letter(heard) != _letter(phone):
+        return {"wrong": _letter(heard), "right": _letter(phone)}
+    wrong, right = (re.sub(" in “(.*)”", r" (\1)", TIPS[sound][0]) for sound in (heard, phone))
+    return {"wrong": wrong, "right": right}
+
+
+def _show_extra(words: list[dict], expected: list[tuple], here: int, heard: str, what: str) -> dict:
+    """The same for a sound that does not belong there. Without a "right", it should be silent."""
+    before = expected[here - 1] if here else None
+    after = expected[here] if here < len(expected) else None
+    letter = _letter(heard)
+    if " before “" in what or " before the “" in what:  # tchat, estation
+        word = after[1]
+        at = _letters_of(words[word]["text"], after[0])
+        return {"wrong": letter + _letter(after[0]), "right": _letter(after[0]), "at": at, "word": word}
+    word = (before or after)[1]
+    text = words[word]["text"]
+    whole = _letters_of(text, "")
+    if "between “" in what:
+        text, following = _plain(words[word]), _plain(words[after[1]])
+        shown = {"wrong": f"{text}‿{letter}‿{following}", "right": f"{text} | {following}"}
+        return shown | {"at": [whole[1] - 1, whole[1]], "word": word}
+    if before and _is_nasal(before[0]) and " after the “" in what:
+        nasal = _letter(before[0])
+        return {"wrong": f"{nasal} + {letter}", "right": nasal, "at": _letters_of(text, before[0]), "word": word}
+    if heard == "ə" and what.startswith("I heard “"):  # le heure
+        said, right = re.search("“(.*)”", what).group(1), _plain(words[after[1]])
+        return {"wrong": said, "right": right, "at": _letters_of(words[after[1]]["text"], ""), "word": after[1]}
+    silent = (
+        re.search(rf"[{_SILENT.get(heard, '-')}](?:es|s)?$", text[: whole[1]].lower()) if "at the end" in what else None
+    )
+    return {"wrong": letter, "right": "", "at": [silent.start(), whole[1]] if silent else whole, "word": word}
+
+
+def difference(right: str, other: str) -> str:
+    """Why two words that a learner mixed up are not the same. Empty when more than one thing is different."""
+    ours, others = ([p for word in text_to_words(text) for p in word["phones"]] for text in (right, other))
+    apart = [(a, b) for a, b in align(ours, others) if a != b]
+    if len(apart) != 1 or any(phone and phone not in TIPS for phone in apart[0]):
+        return ""
+    a, b = apart[0]
+    if a and b:
+        return f"“{right}” has {_sound(a, right)}. “{other}” has {_sound(b, other)}."
+    more, less = (right, other) if a else (other, right)
+    return f"In “{more}” you hear {_sound(a or b, more)}. In “{less}” you do not."
+
+
 def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
     """Before the last syllable, French speakers say "joli" with either "o", and "dessert" with "é" or "è"."""
     if re.match("(?:[ld]['’])?(?:pays|abbaye)", text) and {phones[i], heard} == {"e", "ɛ"}:
@@ -1358,4 +1484,7 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
             p.get("unsure", False),
         ),
     )
-    return [{key: first[key] for key in ("phone", "what", "advice")} | {"unsure": _is_often_imagined(first)}]
+    return [
+        {key: first[key] for key in ("phone", "what", "advice", "wrong", "right")}
+        | {"unsure": _is_often_imagined(first)}
+    ]

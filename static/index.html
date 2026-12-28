@@ -37,7 +37,6 @@
         </div>
         <a id="continue" class="main button" href="#/"></a>
       </div>
-      <p id="total"></p>
       <details id="about">
         <summary>How it works</summary>
         <ol>
@@ -57,7 +56,7 @@
             Record a phrase. If a sound is not right yet, the app tells you what to change.
           </li>
         </ol>
-        <p>Each lesson has up to three stars: for guessing well, for your first good phrase and for all the phrases. You never lose a star.</p>
+        <p>A ✓ shows the phrases that you have said well and the lessons that you have finished.</p>
         <h2>Good to know</h2>
         <ul>
           <li>It is for beginners and for people who already speak some French. Choose your first language, and the lessons that help its speakers most come first.</li>
@@ -68,7 +67,7 @@
       </details>
       <a id="play-game" class="card" href="#/game">
         <strong>Which word do you hear?</strong>
-        <span id="best" class="muted"></span>
+        <span class="muted">10 words with real voices</span>
       </a>
       <a class="card" href="#/phrases">
         <strong>Everyday phrases</strong>
@@ -83,7 +82,6 @@
         <span id="sign" class="plate" lang="fr" aria-hidden="true"></span>
         <div>
           <h1 tabindex="-1"></h1>
-          <p id="stars" class="stars"></p>
         </div>
       </div>
       <nav id="steps" aria-label="Steps of this lesson"></nav>
@@ -92,9 +90,8 @@
 
     <section id="phrases" hidden>
       <h1 tabindex="-1">Everyday phrases</h1>
-      <p>Choose a situation, listen to the phrases and say them. Say “vous” to people you do not know, and “tu” to friends, family and children.</p>
-      <p id="phrases-total" class="muted"></p>
-      <ul id="situations"></ul>
+      <p>Choose a phrase, listen and say it. Say “vous” to people you do not know, and “tu” to friends, family and children.</p>
+      <div id="situations"></div>
     </section>
 
     <section id="game" hidden>
@@ -126,10 +123,11 @@
 
     <section id="result" aria-label="Your result" hidden>
       <p id="score"></p>
-      <p id="lesson-result" hidden></p>
-      <p id="star" class="new-star" hidden></p>
-      <ul id="tips"></ul>
+      <p id="said" lang="fr"></p>
+      <p id="fix" hidden></p>
+      <p id="tip" hidden></p>
       <p id="practise" hidden></p>
+      <p id="caution" hidden></p>
       <div id="melody" hidden>
         <p id="melody-text"></p>
         <div id="lines" aria-hidden="true"></div>
@@ -137,7 +135,8 @@
       </div>
       <audio id="playback" controls aria-label="Your recording"></audio>
       <details id="sounds">
-        <summary>What I heard, sound by sound</summary>
+        <summary>More about this result</summary>
+        <p id="more" hidden></p>
         <div id="words"></div>
         <p id="legend">
           <span class="good">good</span> <span class="close">almost</span>
@@ -146,7 +145,6 @@
         <ul id="marks" aria-hidden="true" hidden></ul>
         <p>I heard <span id="heard" class="ipa"></span><span id="extras"></span></p>
       </details>
-      <p id="caution"></p>
     </section>
     <button type="button" id="next" hidden>Next</button>
   </main>

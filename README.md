@@ -3,12 +3,12 @@
 Learn the sounds of French with 49 short lessons, from single sounds to rhythm, melody, liaison, numbers and fast French. It is for beginners and intermediate learners, and the explanations are in English.
 
 - **A lesson** shows how to make a sound, with pictures of the lips and the tongue for many sounds. Most lessons also let you hear and guess the difference between two words. Then the app checks you when you say a phrase, and the lesson explains how the sound is written. Choose your first language to begin with the lessons that help its speakers most.
-- **Stars** show what you have done: one for guessing well, one for the first phrase you say well, and one for saying them all. You never lose a star.
-- **Which word do you hear?** is a quick game with the voices of real people.
+- **A mistake** is red in the phrase you said. Under it you see what you said, what is right, and one short tip. A ✓ marks the phrases you have said well.
+- **Which word do you hear?** is a short listening exercise with the voices of real people.
 - **Phrases** has 100 everyday phrases for ten situations, such as the café, the train and the doctor. You can listen to each one and say it.
 - **Check a phrase** lets you type any French phrase and say it. It shows which sounds to work on.
 
-Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your progress (stars, phrases said well, the last phrase you missed in each lesson, best score, last lesson) and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
+Everything runs on your own computer. Your recordings and the phrases you type are never saved or sent anywhere. Other computers cannot open the page. It only remembers your progress (phrases said well and the last lesson) and your first language, in your browser, and your last recording stays in the open page until you reload or close it. On a shared computer, close the page when you finish.
 
 The app is free for private and other non-commercial use. The speech recogniser does not allow commercial use, so a school that charges fees should first ask its makers. You need no account, and there are no adverts or purchases. The [License](#license) section has the details.
 
@@ -81,7 +81,7 @@ The Android app has the same lessons and checks, and works without internet. It 
 
 Many Samsung phones block every app that is not from a store, even after you allowed it. Then open **Settings**, **Security and privacy**, **Auto Blocker**, turn it off, install the app, and turn it on again.
 
-To update the app, install the newest one over it. Android refuses this when the two were signed with different keys. Then remove the old one first, but this also deletes your stars. [android/README.md](android/README.md) explains how to build the app yourself.
+To update the app, install the newest one over it. Android refuses this when the two were signed with different keys. Then remove the old one first, but this also deletes your progress. [android/README.md](android/README.md) explains how to build the app yourself.
 
 ### Stop it and update it
 
