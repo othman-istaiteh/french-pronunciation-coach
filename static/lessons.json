@@ -799,7 +799,7 @@
     "words": [
       ["la li[gn]e", "ga[gn]er", "a[gn]eau", "monta[gn]e", "campa[gn]e", "Espa[gn]e", "champi[gn]on", "ma[gn]ifique"]
     ],
-    "pairs": [["l'agneau", "l'anneau"], ["les règnes", "les reines"], ["peigner", "peiner"], ["des peignes", "des peines"], ["saigne", "scène"]],
+    "pairs": [["l'agneau", "l'anneau"], ["les règnes", "les reines"], ["peigner", "peiner"], ["des peignes", "des peines"]],
     "real": [["règne", "reine"]],
     "sounds": {
       "ɲ": {
@@ -1161,7 +1161,7 @@
     "extras": {"s": "", "ɑ̃": ""},
     "say": [
       "mon ami", "les amis", "un enfant", "des idées", "nous avons", "des oranges", "les affaires", "dans un an",
-      "mes enfants", "Ils habitent ici", "Elles aiment Paris", "Ils arrivent demain", "Ils ont deux enfants"
+      "les hommes", "Ils habitent ici", "Elles aiment Paris", "Ils arrivent demain", "Ils ont deux enfants"
     ],
     "remember": [
       "“s”, “x” and “z” become “z”: “les amis”, “deux ans”, chez eux.",
@@ -1212,7 +1212,7 @@
       ["[h]abiter", "[h]eure", "[h]ôtel", "[h]iver", "[h]ôpital", "[h]istoire"],
       ["[h]uit", "[h]aut", "le [h]éros", "[h]aricot"]
     ],
-    "pairs": [["les eaux", "les hauts"], ["l'auteur", "la hauteur"], ["l'eau", "le haut"], ["les auteurs", "les hauteurs"]],
+    "pairs": [["les eaux", "les hauts"], ["l'auteur", "la hauteur"], ["l'eau", "le haut"]],
     "say": [
       "un hôtel", "dix heures", "L'homme arrive", "un homme important", "un homme intelligent", "C'est l'hiver",
       "L'hôtel est grand", "J'aime les haricots", "Les hôtels sont chers", "Les hôtels sont grands", "un homme et une femme",
