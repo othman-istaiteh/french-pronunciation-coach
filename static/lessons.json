@@ -61,7 +61,7 @@
       "So “parler”, “parlé” and “parlez” all sound alike."
     ],
     "extras": {"ʁ": "", "z": "", "j": "", "i": ""},
-    "praise": "Well done, I heard “é”! I cannot always tell if it slid at the end, so play your recording and the French voice one after the other."
+    "praise": "I heard “é”! I cannot always tell if it slid at the end. Compare your voice with the French one."
   },
   {
     "id": "e-grave",
@@ -444,7 +444,7 @@
       "It is said at the end of most words that do not end in “-er”: jour, noir, pour.",
       "It is silent at the end of “-er” verbs, such as parler, and of many longer words in “-er”, such as premier and boulanger. It is also silent in monsieur. But you say it in mer, cher, hier, vers, fier, hiver, enfer and super."
     ],
-    "praise": "I heard an “r” in the right place. I cannot tell a French one from an English one, so play your recording and the French voice one after the other."
+    "praise": "I heard an “r”, but I cannot tell a French one from an English one. Compare your voice with the French one."
   },
   {
     "id": "j-ch",
@@ -815,7 +815,7 @@
       "Keep every vowel clear, also in a short beat. The two “a” sounds of “banane” are the same."
     ],
     "hard_for": ["Arabic", "English", "German", "Portuguese", "Spanish"],
-    "praise": "The sounds are right. Now the rhythm, which I cannot check: play your recording and the French voice one after the other."
+    "praise": "The sounds are right. I cannot check the rhythm. Compare your voice with the French one."
   },
   {
     "id": "long-words",
@@ -865,7 +865,7 @@
       "To show a strong feeling, make the first beat of a word stronger: “C'est FORmidable !”."
     ],
     "melody": true,
-    "praise": "The sounds are right. Now the melody, which I do not judge: play your recording and the French voice one after the other."
+    "praise": "The sounds are right. I do not judge the melody. Compare your voice with the French one."
   },
   {
     "id": "linking",
@@ -893,7 +893,7 @@
       "chaque": {"k": "Say the “que” of “chaque” as “k” and start “année” with it: “cha-ka-né”."},
       "Elle": {"l": "Say the “l” of “elle” clearly, with the tip of your tongue behind your top teeth."}
     },
-    "praise": "The sounds are right. Did you stop between the words? Play your recording and listen.",
+    "praise": "The sounds are right. Did you stop between the words? Listen to your voice.",
     "say": ["avec elle", "chaque année", "Elle habite ici", "Elle a une amie"],
     "remember": [
       "Here you always say the consonant, even when the word is alone: il, une, avec. In a liaison, a silent letter comes back before a vowel and then moves in the same way: les amis.",
@@ -939,7 +939,7 @@
       "After a name, or a word for one person or one thing, do not link: “Thomas | arrive”, “un restaurant | italien”, “un client | important”.",
       "Do not stop there either. Go straight from one vowel to the next."
     ],
-    "praise": "The sounds are right. I often miss a wrong link, so play your recording and listen: is there a “t” or a “z” between the words?",
+    "praise": "The sounds are right, but I often miss a wrong link. Listen to your voice: is there a “t” or a “z” between the words?",
     "say": ["un café et une bière", "un homme et une femme", "un restaurant italien", "un client important"],
     "remember": [
       "Never link after “et”, or before “onze”, “oui” and some words with “h”: les | onze, les | haricots.",

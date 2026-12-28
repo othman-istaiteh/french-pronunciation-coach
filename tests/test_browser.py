@@ -1648,7 +1648,7 @@ def test_other_lessons_have_no_line(page, recogniser, monkeypatch):
     with page.expect_request("**/api/check*") as request:
         record(page, 0.5)
     assert "lines" not in request.value.url
-    expect(page.locator("#result")).to_contain_text("Now the rhythm")
+    expect(page.locator("#result")).to_contain_text("cannot check the rhythm")
     expect(page.locator("#melody")).to_be_hidden()
 
 
@@ -1668,6 +1668,9 @@ def test_the_phrase_and_record_are_always_in_sight(page, recogniser, size):
     phrases = page.locator("#situations button")
     expect(phrases).to_have_count(100)
     for number in range(100):
+        if number % 20 == 0:
+            page.reload()  # Safari allows only 100 changes of the address in ten seconds
+            expect(phrases).to_have_count(100)
         name = phrases.nth(number).locator(".french").inner_text()
         phrases.nth(number).click()
         expect(page.locator("#said")).to_have_text(name)
@@ -1682,7 +1685,11 @@ def test_the_phrase_and_record_are_always_in_sight(page, recogniser, size):
         for sounds_heard in (heard, wrong):
             answer = phonetics.assess(phrase, sounds_heard)
             results.setdefault(name, []).append([phrase, answer | {"heard": sounds_heard, "unchecked": []}])
-    for name, answers in results.items():
+    for number, (name, answers) in enumerate(results.items()):
+        if number % 40 == 0:
+            page.reload()
+            expect(page.locator("main")).to_be_visible()
+            page.wait_for_function("lessons.length && situations.length")
         kind = "lesson" if page.evaluate("(id) => Boolean(byId(id))", name) else "phrases"
         page.evaluate("(path) => { location.hash = path; }", f"#/{kind}/{name}" + ("/say" if kind == "lesson" else ""))
         expect(page.locator("#said")).to_be_visible()
