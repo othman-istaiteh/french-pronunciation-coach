@@ -1,5 +1,6 @@
 import itertools
 import json
+import re
 import time
 import unicodedata
 from pathlib import Path
@@ -13,6 +14,7 @@ from phonetics import (
     align,
     assess,
     compare,
+    doubts,
     for_voice,
     spellings,
     split_phones,
@@ -541,6 +543,26 @@ def test_every_word_of_the_lessons_has_a_meaning():
         assert {*lesson["say"], *(word for pair in pairs for word in pair)} <= set(meanings), lesson["title"]
 
 
+def test_everyday_forms_are_not_corrected():
+    for text, heard in [
+        ("Chais pas quoi faire", "ʒe pa kwa fɛʁ"),
+        ("Chais pas quoi faire", "ʃsɛ pa kwa fɛʁ"),
+        ("en juin", "ɑ̃ ʒwɛ̃"),
+        ("Mon cousin étudie", "mɔ̃kuzɛ̃letydi"),  # the recogniser fills the gap
+    ]:
+        assert assess(text, heard)["score"] == 100
+    assert assess("Chais pas quoi faire", "sɛ pa kwa fɛʁ")["tips"][0]["unsure"]
+    assert assess("Il habite ici", "il abite tisi")["tips"][0]["phone"] == "e"  # not the "t"
+
+
+def test_un_keeps_its_n_before_a_vowel():
+    """The advice for "un garçon", "with no n", would cost the learner the link."""
+    assert "“un nami”" in assess("C'est un ami", "sɛtynami")["tips"][0]["advice"]
+    assert "“un nôtel”" in assess("un hôtel", "yn otɛl")["tips"][0]["advice"]
+    assert "with no “n”" in assess("un garçon", "ynɡaʁsɔ̃")["tips"][0]["advice"]
+    assert "with no “n”" in assess("J'en veux un aussi", "ʒɑ̃vøynosi")["tips"][0]["advice"]
+
+
 def test_the_everyday_phrases():
     situations = json.loads((STATIC / "phrases.json").read_text(encoding="utf-8"))
     phrases = [phrase for situation in situations for phrase, meaning in situation["say"] if meaning]
@@ -556,14 +578,41 @@ def test_every_lesson_has_its_own_sign():
     assert all(("example" in lesson) != ("topic" in lesson) for lesson in LESSONS)
 
 
-def test_every_real_word_has_two_recordings():
+def real_words():
+    return {word for lesson in LESSONS for pair in lesson.get("real", []) for word in pair}
+
+
+def test_every_real_word_has_its_recordings():
     """The files are named the way realVoice() in lessons.js looks for them."""
-    wanted = set()
-    for word in {word for lesson in LESSONS for pair in lesson.get("real", []) for word in pair}:
-        letters = unicodedata.normalize("NFD", word.lower().replace("œ", "oe"))
+    page = (STATIC / "lessons.js").read_text(encoding="utf-8")
+    fewer = dict(re.findall(r"(\w+): (\d)", re.search(r"FEWER_SPEAKERS = \{(.*?)\}", page, re.DOTALL)[1]))
+    speakers = re.search(r"SPEAKERS = (\d)", page)[1]
+    assert set(fewer) <= real_words()
+    wanted = []
+    for word in real_words():
+        letters = unicodedata.normalize("NFD", re.sub("é$", "ee", word).lower().replace("œ", "oe"))
         name = "".join(letter for letter in letters if not unicodedata.combining(letter))
-        wanted |= {f"{name}-1.mp3", f"{name}-2.mp3"}
-    assert wanted == {file.name for file in (STATIC / "voices").glob("*.mp3")}
+        wanted += [f"{name}-{number}.mp3" for number in range(1, int(fewer.get(word, speakers)) + 1)]
+    assert sorted(wanted) == sorted(file.name for file in (STATIC / "voices").glob("*.mp3"))
+    sources = (STATIC / "voices" / "sources.tsv").read_text(encoding="utf-8").splitlines()[1:]
+    assert sorted(wanted) == [line.split("\t")[0] for line in sources]
+
+
+def test_the_real_voices_stay_small():
+    assert sum(file.stat().st_size for file in (STATIC / "voices").iterdir()) < 3_000_000
+
+
+def test_only_the_sound_of_the_lesson_tells_the_real_words_apart():
+    whole_words = {"e-acute", "accents", "numbers", "prices"}  # "quatorze" and "quarante"
+    for lesson in LESSONS:
+        for pair in lesson.get("real", []):
+            first, second = (text_to_words(word)[0]["phones"] for word in pair)
+            assert first != second, pair
+            for _ in range(2):  # without what is the same at the start, then at the end
+                while first and second and first[0] == second[0]:
+                    first, second = first[1:], second[1:]
+                first, second = first[::-1], second[::-1]
+            assert max(len(first), len(second)) <= 2 or lesson["id"] in whole_words, pair
 
 
 @pytest.mark.parametrize("text, heard", [("demain matin", "dəmɛ̃matɛ̃"), ("la rue", "laʁy"), ("oui", "wi")])
@@ -809,3 +858,62 @@ def test_only_some_h_block_a_link(text, blocks):
     said = "".join(sum((word["phones"] for word in text_to_words(text)), []))
     said = said.replace("tʁɛ̃", "tʁɛ̃n")
     assert ("blocks it" in str(assess(text, said))) == blocks
+
+
+@pytest.mark.parametrize(
+    "text, heard, name, changed",
+    [
+        ("un restaurant italien", "œ̃ʁɛstoʁɑ̃italjɛ̃", "+t vowel", "œ̃ʁɛstoʁɑ̃titaljɛ̃"),
+        ("un café et une bière", "œ̃kafeynbjɛʁ", "+t vowel", "œ̃kafetynbjɛʁ"),  # one "é" for the two that meet
+        ("Ça fait vingt euros", "safɛvɛ̃tøʁo", "-t vowel", "safɛvɛ̃øʁo"),
+        ("T'as compris ?", "takɔ̃pʁi", "+s end", "takɔ̃pʁis"),
+        ("les amis", "lezami", "z>s", "lesami"),
+        ("C'est important", "sɛtɛ̃pɔʁtɑ̃", "ɛ̃>im", "sɛtimpɔʁtɑ̃"),
+        ("la rue", "laʁu", "another sound", "laʁy"),
+        ("le soir", "ləswa", "missing or extra", "ləswaʁ"),
+    ],
+)
+def test_what_else_may_have_been_said(text, heard, name, changed):
+    heard = split_phones(heard)
+    found = ["".join(heard[:start] + said + heard[end:]) for n, start, end, said in doubts(text, heard) if n == name]
+    assert unicodedata.normalize("NFD", changed) in found
+
+
+def test_no_likely_mistakes_where_much_was_different():
+    names = {name for name, *_ in doubts("un restaurant italien", split_phones("œ̃ʁɛstlibjɛ̃"))}
+    assert names == {"another sound", "missing or extra"}
+
+
+def test_the_last_letter_of_a_name_may_be_said():
+    names = {name for name, *_ in doubts("Je vais à Saint-Tropez", split_phones("ʒəvɛasɛ̃tʁope"))}
+    assert "+z end" not in names
+
+
+@pytest.mark.parametrize(
+    "phrase, heard, tip",
+    [
+        ("un grand hôtel", "œ̃ɡʁɑ̃tɛl", "I did not hear the link between “grand” and “hôtel”."),
+        ("un thé et un café", "œ̃tɛtœ̃kafe", "I heard “t” between “et” and “un”."),
+        ("un thé et un café", "œ̃tedœ̃kafe", "I heard “t” between “et” and “un”."),
+        ("Je cherche mes chaussures", "ʒətʃɛʁtʃmitʃosyʁ", "I heard “t” before the “ch” of “cherche”."),
+        ("Je cherche mes chaussures", "ʒətʃɛʁtymetʃosyʁ", "I heard “t” before the “ch” of “cherche”."),
+    ],
+)
+def test_the_tip_is_about_the_mistake_and_not_about_what_it_does_to_the_sounds_around_it(phrase, heard, tip):
+    assert assess(phrase, heard)["tips"][0]["what"] == tip
+
+
+def test_the_vowel_of_important():
+    assert "Say “è”, not “i”" in assess("C'est important", "sɛtimpɔʁtɑ̃")["tips"][0]["advice"]
+
+
+@pytest.mark.parametrize(
+    "phrase, right", [("C'est un fait", True), ("Quelqu'un fait du bruit", False), ("Il fait froid", False)]
+)
+def test_the_t_of_un_fait(phrase, right):
+    """The noun is said with or without its "t", the verb always without it."""
+    heard = {"C'est un fait": "sɛtœ̃fɛt", "Quelqu'un fait du bruit": "kɛlkœ̃fɛtdybʁɥi", "Il fait froid": "ilfɛtfʁwa"}[
+        phrase
+    ]
+    assert (assess(phrase, heard)["score"] == 100) == right
+    assert assess("C'est un fait", "sɛtœ̃fɛ")["score"] == 100

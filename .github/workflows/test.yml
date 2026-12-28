@@ -27,6 +27,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: astral-sh/setup-uv@v7
+      - name: Start the app as the README says, and let it say and check a phrase
+        run: python tests/start_app.py
       - run: uv sync --locked
       - run: uv run pytest
       - name: Run the real speech models
