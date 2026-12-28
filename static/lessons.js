@@ -23,11 +23,6 @@ const FIRST = {
   Spanish: ["silent-letters", "relaxed-e", "u-ou", "v-f", "s-z", "j-ch"],
 };
 const SECOND = ["an", "rhythm", "linking", "liaison", "no-liaison", "melody", "verb-endings"]; // they matter in every phrase
-const SPEAKERS = 4; // recordings of each word in "real"
-const FEWER_SPEAKERS = { // not enough good ones
-  douce: 2, loi: 2, monde: 2, plomb: 2, pont: 2, roi: 2, règne: 2, teinte: 2, vent: 2,
-  assis: 3, basse: 3, chant: 3, cheveux: 3, cou: 3, feuille: 3, foule: 3, grise: 3, jure: 3, monte: 3, pain: 3, selle: 3,
-};
 const GAME_ROUNDS = 10;
 const LESSON_ROUNDS = 8; // at most
 const FIRST_PAIRS = 4; // the others are folded away
@@ -130,14 +125,11 @@ function wordKeys(words) {
   return node;
 }
 
-// A word said by a real person, someone else each time. "sœur" is in voices/soeur-1.mp3 and so on.
+// A word said by a real person. "sœur" is in voices/soeur.mp3 and so on.
 // A last "é" is written "ee", so that "préféré" is not "préfère".
-const turns = {};
 function realVoice(word) {
   const name = word.replace(/é$/, "ee").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace("œ", "oe");
-  const speakers = FEWER_SPEAKERS[word] ?? SPEAKERS;
-  turns[word] = ((turns[word] ?? Math.floor(Math.random() * speakers)) + 1) % speakers;
-  return play(`voices/${name}-${turns[word] + 1}.mp3`);
+  return play(`voices/${name}.mp3`);
 }
 
 // --- Progress ----------------------------------------------------------------

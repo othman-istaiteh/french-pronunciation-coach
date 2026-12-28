@@ -289,7 +289,7 @@ def test_a_lesson(page, recogniser):
         if "/api/speak" in url:
             played = words.index(parse_qs(urlsplit(url).query)["text"][0])
         else:
-            played = [plain(word) for word in words].index(re.search(r"/voices/(.+?)(-\d)?\.mp3", url)[1])
+            played = [plain(word) for word in words].index(re.search(r"/voices/(.+)\.mp3", url)[1])
         expect(page.get_by_role("button", name=re.compile("^Next"))).to_have_count(0)  # it would leave the exercise
         guess = page.locator("#step .pair button").nth(played)
     guess.click()
@@ -660,7 +660,7 @@ def test_listening_practice(page):
         assert answer.value.ok
         pair = page.locator("#round .pair button")
         words = page.locator("#round .pair .french").all_inner_texts()
-        said = re.search(r"/voices/(.+?)(-\d)?\.mp3", answer.value.url)[1]
+        said = re.search(r"/voices/(.+)\.mp3", answer.value.url)[1]
         if plain(words[0]) != said:  # the first word is pressed, so this one is wrong
             missed.append(words)
         pair.first.click()
@@ -819,7 +819,7 @@ def test_real_people_say_the_words(page):
         with page.expect_response(lambda response: "/voices/" in response.url) as answer:
             words.nth(word).click()
         assert answer.value.status in (200, 304)  # Firefox asks again for a file it has: "not modified"
-        assert re.search(rf"/{file}(-\d)?\.mp3$", answer.value.url)
+        assert answer.value.url.endswith(f"/voices/{file}.mp3")
         expect(page.locator("#step .clip").first).to_be_enabled()
         expect(page.locator("#message")).to_be_empty()  # the browser can play it
 
@@ -1233,7 +1233,7 @@ def test_first_lessons_exist_for_every_language(page):
 
 def test_the_words_under_the_mouth_pictures_can_be_heard(page):
     open_lesson(page, "in")
-    for word, source in (("vin", "/voices/vin-"), ("vent", "/voices/vent-")):
+    for word, source in (("vin", "/voices/vin.mp3"), ("vent", "/voices/vent.mp3")):
         with page.expect_response(lambda response, source=source: source in response.url) as answer:
             page.click(f"figcaption >> text={word}")
         assert answer.value.ok

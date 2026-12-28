@@ -603,24 +603,20 @@ def real_words():
     return {word for lesson in LESSONS for pair in lesson.get("real", []) for word in pair}
 
 
-def test_every_real_word_has_its_recordings():
-    """The files are named the way realVoice() in lessons.js looks for them."""
-    page = (STATIC / "lessons.js").read_text(encoding="utf-8")
-    fewer = dict(re.findall(r"(\w+): (\d)", re.search(r"FEWER_SPEAKERS = \{(.*?)\}", page, re.DOTALL)[1]))
-    speakers = re.search(r"SPEAKERS = (\d)", page)[1]
-    assert set(fewer) <= real_words()
+def test_every_real_word_has_one_recording():
+    """One for each word, named the way realVoice() in lessons.js looks for it."""
     wanted = []
     for word in real_words():
         letters = unicodedata.normalize("NFD", re.sub("é$", "ee", word).lower().replace("œ", "oe"))
         name = "".join(letter for letter in letters if not unicodedata.combining(letter))
-        wanted += [f"{name}-{number}.mp3" for number in range(1, int(fewer.get(word, speakers)) + 1)]
+        wanted.append(f"{name}.mp3")
     assert sorted(wanted) == sorted(file.name for file in (STATIC / "voices").glob("*.mp3"))
     sources = (STATIC / "voices" / "sources.tsv").read_text(encoding="utf-8").splitlines()[1:]
     assert sorted(wanted) == [line.split("\t")[0] for line in sources]
 
 
 def test_the_real_voices_stay_small():
-    assert sum(file.stat().st_size for file in (STATIC / "voices").iterdir()) < 3_000_000
+    assert sum(file.stat().st_size for file in (STATIC / "voices").iterdir()) < 1_500_000
 
 
 def test_only_the_sound_of_the_lesson_tells_the_real_words_apart():

@@ -149,7 +149,7 @@
     ],
     "mouths": [["d[es]", "e"], ["d[eu]x", "ø"], ["fl[eu]r", "œ"]],
     "words": [
-      ["d[eu]x", "vi[eu]x", "bl[eu]", "monsi[eu]r", "j[eu]", "[eu]ro", "chev[eu]x", "vend[eu]se"],
+      ["d[eu]x", "danger[eu]x", "bl[eu]", "monsi[eu]r", "j[eu]", "[eu]ro", "chev[eu]x", "vend[eu]se"],
       ["la p[eu]r", "fl[eu]r", "s[œu]r", "n[eu]f", "s[eu]l", "h[eu]re", "j[eu]ne", "b[eu]rre"]
     ],
     "pairs": [
@@ -160,7 +160,7 @@
       ["le jeu", "le jus"],
       ["les cheveux", "les chevaux"]
     ],
-    "real": [["sœur", "serre"], ["peur", "paire"], ["deux", "des"], ["cheveux", "chevaux"]],
+    "real": [["sœur", "serre"], ["peur", "paire"], ["deux", "des"], ["cheveux", "chevaux"], ["seul", "sel"]],
     "sounds": {
       "ø": {"said": "e", "fix": "Say “des”, then round your lips."},
       "œ": {"said": "ɛ", "fix": "Say “è”, then round your lips."}
@@ -248,7 +248,7 @@
       ["ch[a]t", "l[à]", "s[a]c", "m[a]l", "[a]mi", "g[a]re", "t[a]ble", "pl[a]ge", "p[â]te", "c[a]fé"]
     ],
     "pairs": [["la balle", "la belle"], ["la salle", "la selle"], ["la mare", "la mère"]],
-    "real": [["salle", "selle"], ["sac", "sec"], ["part", "père"]],
+    "real": [["salle", "selle"], ["sac", "sec"], ["part", "père"], ["basse", "baisse"]],
     "sounds": {"a": {"said": "ɛ", "fix": "Open your mouth wider."}},
     "note": "“ç” is said “s”.",
     "say": ["ma cravate", "Ça ne va pas", "Ça va mal", "Il va à la gare"],
@@ -488,7 +488,7 @@
       ["[r]ue", "[r]iz", "[r]ouge", "t[r]ès", "t[r]ois", "Pa[r]is", "me[r]ci", "me[r]", "jou[r]", "noi[r]", "a[rr]iver"]
     ],
     "pairs": [["le riz", "le lit"], ["les rois", "les lois"], ["la mare", "la malle"], ["pour", "pou"]],
-    "real": [["roi", "loi"], ["corps", "col"], ["part", "pas"], ["cour", "cou"]],
+    "real": [["roi", "loi"], ["corps", "col"], ["part", "pas"], ["cour", "cou"], ["rire", "lire"]],
     "sounds": {"ʁ": {"said": "l", "fix": "Keep the tip of your tongue down and use the back."}},
     "say": ["la mer", "au revoir", "se reposer", "Je préfère le noir"],
     "extras": {"ʁ": ""},
@@ -517,7 +517,7 @@
       ["[ch]at", "[ch]aud", "[ch]er", "[ch]ambre", "va[ch]e", "la bou[ch]e", "mar[ch]é", "a[ch]eter", "diman[ch]e"]
     ],
     "pairs": [["Jean", "chant"], ["la cage", "la cache"], ["la marge", "la marche"], ["cacher", "casser"]],
-    "real": [["Jean", "chant"], ["cage", "cache"], ["gens", "champ"]],
+    "real": [["Jean", "chant"], ["cage", "cache"], ["gens", "champ"], ["choix", "joie"]],
     "sounds": {"ʒ": {"said": "ʃ"}, "ʃ": {"said": "s", "fix": "Pull your tongue back and push your lips forward."}},
     "extras": {"i": "Stop on the consonant. There is no “i” after it.", "t": "", "d": ""},
     "say": ["bonjour", "un gros chat", "J'achète une chemise", "La plage est jolie"],
@@ -631,7 +631,7 @@
       ["cou[s]in", "dou[z]e", "trei[z]e", "cho[s]e", "mai[s]on", "vali[s]e", "mu[s]ique", "cui[s]ine"]
     ],
     "pairs": [["le poisson", "le poison"], ["ils sont", "ils ont"], ["le dessert", "le désert"]],
-    "real": [["poisson", "poison"], ["basse", "base"], ["douce", "douze"]],
+    "real": [["poisson", "poison"], ["basse", "base"], ["douce", "douze"], ["casse", "case"]],
     "sounds": {"s": {"said": "z"}, "z": {"said": "s"}},
     "note": "Do not whisper, because only your voice makes these sounds different.",
     "extras": {"i": "Stop on the consonant. There is no “i” after it.", "t": ""},
@@ -688,8 +688,8 @@
     ],
     "mouths": [["[c]lasse", "k"], ["[g]lace", "g"]],
     "words": [
-      ["[c]afé", "[qu]i", "[qu]atre", "[k]ilo", "é[c]ole", "sa[c]", "ave[c]", "cin[q]", "musi[qu]e"],
-      ["[g]are", "[g]ris", "[g]arçon", "[g]âteau", "[gu]itare", "lé[g]ume", "re[g]arder", "ba[gu]e"]
+      ["[c]afé", "[qu]i", "[qu]atre", "[k]ilo", "é[c]ole", "sa[c]", "ave[c]", "le par[c]", "musi[qu]e"],
+      ["[g]are", "[g]ros", "[g]arçon", "[g]âteau", "[gu]itare", "lé[g]ume", "re[g]arder", "ba[gu]e"]
     ],
     "pairs": [["la classe", "la glace"], ["le camp", "le gant"], ["les coûts", "les goûts"]],
     "real": [["classe", "glace"], ["car", "gare"], ["crise", "grise"]],
@@ -717,7 +717,7 @@
     ],
     "mouths": [["rè[gn]e", "ɲ"], ["rei[n]e", "n"]],
     "words": [
-      ["li[gn]e", "si[gn]e", "ga[gn]er", "a[gn]eau", "monta[gn]e", "campa[gn]e", "Espa[gn]e", "champi[gn]on", "ma[gn]ifique"]
+      ["la li[gn]e", "ga[gn]er", "a[gn]eau", "monta[gn]e", "campa[gn]e", "Espa[gn]e", "champi[gn]on", "ma[gn]ifique"]
     ],
     "pairs": [["l'agneau", "l'anneau"], ["les règnes", "les reines"], ["peigner", "peiner"]],
     "real": [["règne", "reine"]],
@@ -751,7 +751,7 @@
     "mouths": [["e[ll]e", "l"], ["po[mm]e", "m"], ["bo[nn]e", "n"]],
     "words": [
       ["[l]it", "[l]ait", "e[ll]e", "sa[ll]e", "sa[l]ade", "i[l]", "éco[l]e", "anima[l]"],
-      ["[m]oi", "[m]ère", "[m]ain", "a[m]i", "po[mm]e", "ho[mm]e", "mê[m]e"],
+      ["[m]idi", "[m]ère", "[m]ain", "a[m]i", "po[mm]e", "un ho[mm]e", "fe[mm]e"],
       ["[n]on", "[n]ez", "[n]euf", "a[nn]ée", "bo[nn]e", "lu[n]e", "cousi[n]e"]
     ],
     "pairs": [["le lit", "le nid"], ["la motte", "la note"], ["le mien", "le lien"]],
@@ -784,11 +784,11 @@
     ],
     "mouths": [["[t]rois", "t…"], ["t[r]ois", "t→ʁ after t"]],
     "words": [
-      ["[tr]ois", "[pr]ix", "[bl]eu", "[fr]oid", "[cl]é", "[pl]age", "[gr]os", "[sk]i", "[sp]ort", "[st]ylo"],
+      ["[tr]ois", "[pr]ix", "[bl]eu", "[fr]oid", "[cl]é", "[pl]age", "[tr]ain", "[sk]i", "[sp]ort", "[st]ylo"],
       ["qua[tr]e", "au[tr]e", "li[vr]e", "ta[bl]e", "sim[pl]e", "on[cl]e", "octo[br]e"]
     ],
     "pairs": [["le train", "le terrain"], ["le pli", "le poli"], ["un prix", "un pari"]],
-    "real": [["train", "terrain"], ["prix", "Paris"]],
+    "real": [["train", "terrain"], ["prix", "Paris"], ["trois", "toit"]],
     "say": ["une autre table", "quatre livres", "trop de bruit", "la station de ski"],
     "remember": [
       "In everyday speech, this “-re” or “-le” often drops: “quatre livres” becomes “quat' livres”.",
@@ -813,7 +813,7 @@
       ["m[oi]", "t[oi]", "tr[oi]s", "r[oi]", "s[oi]r", "n[oi]r", "fr[oi]d", "b[oi]re", "b[oî]te", "v[oi]ture", "[oi]seau", "ét[oi]le"]
     ],
     "pairs": [["le bois", "le bas"], ["le roi", "le rat"], ["le toit", "le tas"]],
-    "real": [["toit", "tas"], ["bois", "bas"], ["poids", "pas"]],
+    "real": [["toit", "tas"], ["bois", "bas"], ["poids", "pas"], ["voix", "bois"]],
     "sounds": {
       "a": {"said": "i", "also": "u", "fix": "Slide from “ou” into a clear “a”."},
       "w": {
@@ -879,7 +879,7 @@
     "words": [
       ["f[ill]e", "fam[ill]e", "b[ill]et", "feu[ill]e", "vie[ill]e", "ore[ill]e", "boute[ill]e", "sole[il]", "trava[il]", "fauteu[il]"],
       ["[y]eux", "h[i]er", "cra[y]on", "pa[y]er"],
-      ["vi[ll]e", "mi[ll]e", "vi[ll]age", "tranqui[ll]e"]
+      ["vi[ll]e", "mi[ll]ion", "vi[ll]age", "tranqui[ll]e"]
     ],
     "pairs": [["la bille", "la bile"], ["la paille", "la pale"], ["la maille", "la malle"]],
     "real": [["taille", "tas"], ["feuille", "feu"]],
@@ -1073,7 +1073,7 @@
       "Some words block the link: “les haricots” with no “z”, and “en haut” with no “n” before “haut”. With a “z”, “les héros” (heroes) would become “les zéros”."
     ],
     "words": [
-      ["[h]omme", "[h]eure", "[h]ôtel", "[h]iver", "[h]ôpital", "[h]istoire"],
+      ["[h]abiter", "[h]eure", "[h]ôtel", "[h]iver", "[h]ôpital", "[h]istoire"],
       ["[h]uit", "[h]aut", "[h]éros", "[h]aricot"]
     ],
     "pairs": [["les eaux", "les hauts"], ["l'auteur", "la hauteur"]],
@@ -1116,7 +1116,7 @@
       "In everyday speech people drop more: “tu as” becomes “t'as”, and the “ne” of “ne … pas” disappears."
     ],
     "words": [
-      ["[j']ai", "[c']est", "[l']eau", "[l']ami", "[l']heure", "[l']hôtel", "[d']accord", "[qu']il"]
+      ["[j']ai", "[c']est", "[l']eau", "[l']ami", "[l']heure", "[l']hôtel", "[d']accord", "[qu']elle"]
     ],
     "pairs": [["tu es là", "t'es là"], ["il y a du pain", "y a du pain"], ["je ne sais pas", "je sais pas"]],
     "say": ["J'ai faim", "C'est l'hôtel", "T'as raison", "T'as pas compris"],
@@ -1140,8 +1140,8 @@
       "“h” is never said: l'hôtel, l'homme."
     ],
     "words": [
-      ["cha[t]", "peti[t]", "tar[d]", "froi[d]", "tro[p]", "beaucou[p]", "françai[s]", "pri[x]", "heureu[x]", "blan[c]"],
-      ["ave[c]", "hôte[l]", "jou[r]", "neu[f]", "bu[s]", "sep[t]", "cin[q]", "su[d]"]
+      ["cha[t]", "peti[t]", "tar[d]", "froi[d]", "tro[p]", "beaucou[p]", "françai[s]", "le pri[x]", "heureu[x]", "blan[c]"],
+      ["ave[c]", "hôte[l]", "jou[r]", "neu[f]", "bu[s]", "sep[t]", "norma[l]", "hive[r]"]
     ],
     "pairs": [["français", "française"], ["ouvert", "ouverte"], ["froid", "froide"]],
     "real": [["petit", "petite"], ["ouvert", "ouverte"], ["grand", "grande"]],
@@ -1202,8 +1202,8 @@
       "A few very common words are not said as they are written. “femme” is said “fam”, and “monsieur” is said “meu-sieu”, with no “r”."
     ],
     "words": [
-      ["caf[é]", "m[è]re", "for[ê]t", "h[ô]tel", "gar[ç]on", "No[ë]l", "ma[ï]s", "d[é]jà"],
-      ["f[e]mme", "m[on]sieur", "p[ay]s", "a[oû]t", "o[i]gnon", "se[c]ond", "auto[m]ne"]
+      ["caf[é]", "m[è]re", "for[ê]t", "h[ô]tel", "gar[ç]on", "tr[è]s", "ma[ï]s", "d[é]jà"],
+      ["f[e]mme", "m[on]sieur", "le p[ay]s", "un o[i]gnon", "se[c]ond", "auto[m]ne"]
     ],
     "pairs": [["achète", "acheté"], ["répète", "répété"], ["espère", "espéré"]],
     "real": [["complète", "complété"], ["préfère", "préféré"]],
@@ -1396,7 +1396,7 @@
     ],
     "words": [
       ["vingt", "trente", "quarante", "cinquante", "soixante"],
-      ["soixante-dix", "quatre-vingts", "quatre-vingt-dix", "cent", "mille"]
+      ["soixante-dix", "quatre-vingts", "quatre-vingt-dix", "cent", "deux mille"]
     ],
     "pairs": [
       ["soixante-deux", "soixante-douze"],
@@ -1466,8 +1466,7 @@
       "Names of cities follow their own rules. The “s” of “Paris” is silent, but you say it in “Reims”, which sounds like “rinss”, with the “in” of “vin”."
     ],
     "words": [
-      ["Pari[s]", "Ly[on]", "Mar[s]eille", "Bru[x]elles", "Reim[s]"],
-      ["park[ing]", "camp[ing]", "p[u]ll"]
+      ["Pari[s]", "Ly[on]", "Mar[s]eille", "Bru[x]elles", "Bordeau[x]", "Toulou[s]e", "Ni[c]e", "Nant[es]"]
     ],
     "say": ["Je viens de Paris", "Il va à Lyon", "Je vais à Bruxelles", "Je cherche le parking"],
     "remember": [
