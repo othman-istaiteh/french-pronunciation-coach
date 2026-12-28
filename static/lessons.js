@@ -478,7 +478,7 @@ function judge({ score, words, extras, tips, heard: sounds, too_long: tooLong })
     const lost = words.some((word) => word.phones.filter(({ status }) => ["wrong", "missing"].includes(status)).length > word.phones.length / 2);
     for (const { text, phones: heard } of words) {
       const other = lesson.mixed?.[text]?.[heard.map((phone) => phone.heard || "").join("").normalize("NFC")];
-      if (other) return { mark: { ...heard[0], wrong: other, right: text, at: [0, text.length], what: `I heard “${other}”, but the phrase has “${text}”.` }, advice: "Listen to it, then record it again." };
+      if (other) return { mark: { ...heard[0], wrong: other, right: text, same: other, at: [0, text.length], what: `I heard “${other}”, but the phrase has “${text}”.` }, advice: "Listen to it, then record it again." };
     }
     if (lesson.silent && extras.length && score >= 45) return { mark: extras[0], advice: extras[0].advice };
     if (lesson.full?.[lessonPhrase] && RegExp(`^${lesson.full[lessonPhrase]}`).test(sounds)) {
@@ -586,11 +586,11 @@ function renderLesson(result) {
   const isYesOrNo = /^(?!où|qu|comment|combien|pourquoi).*\?$/i.test(lessonPhrase);
   const fell = well && !mark && isYesOrNo && learner?.end === "down" && voice.end === "up";
   good = well && !mark && !fell; // otherwise one more try comes first, also when the phrase counts as said well
-  if (fell) {
-    showResult("The sounds are right", null, "Now the melody. This question goes up at the end, and your voice went down. Listen, then try it once more.", { result });
-  } else if (mark) {
-    showResult("Not quite yet", mark, shortened(inLesson(advice)), { result, explained: `${mark.what} ${inLesson(advice)}${tip?.unsure && tip.what === mark.what ? UNSURE_NOTE : ""}` });
-  } else showResult(well ? "Well done" : "Try again", null, text, { result, isGood: well });
+  if (mark) {
+    showResult("", mark, shortened(inLesson(advice)), `${mark.what} ${inLesson(advice)}${tip?.unsure && tip.what === mark.what ? UNSURE_NOTE : ""}`, mistakesIn(result));
+  } else if (fell) {
+    showResult("The sounds are right", null, "Now the melody. This question goes up at the end, and your voice went down. Listen, then try it once more.");
+  } else showResult(well ? "Well done" : "Try again", null, text);
   if (well) {
     save(({ lessons: saved }) => {
       const mine = saved[lesson.id] ??= {};

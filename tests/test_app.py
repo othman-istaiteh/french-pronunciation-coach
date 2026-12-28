@@ -69,7 +69,7 @@ def test_the_difference_between_two_words(client):
 
     assert why("la rue", "la roue") == "“la rue” has “u” as in “tu”. “la roue” has “ou” as in “vous”."
     assert why("bois", "bas") == "In “bois” you hear “ou” as in “oui”. In “bas” you do not."
-    assert why("la cuisine", "la cousine") == ""  # more than one sound
+    assert why("la cuisine", "la table") == ""  # more than one sound
     assert client.get("/api/difference", params={"right": "", "other": "la roue"}).status_code == 400
 
 

@@ -379,35 +379,39 @@ function shortened(advice) {
   return first.length < 30 || /^(If|Do not|It is not)/.test(first) ? `${first} ${second}`.trim() : first;
 }
 
-const mistakesIn = ({ words, extras }) => [...words.flatMap((word) => word.phones).filter(({ status }) => status === "wrong" || status === "missing"), ...extras];
+// Everything that was not right, but in a lesson about one sound only what that lesson checks.
+const mistakesIn = ({ words, extras }) => [
+  ...words.flatMap((word) => word.phones).filter(({ phone, what }) => what && (!lesson?.sounds || phone in lesson.sounds)),
+  ...extras.filter(({ phone }) => !lesson?.sounds || phone in (lesson.extras || {})),
+];
+const sameLetters = (a, b) => a.word === b.word && a.at?.[0] < b.at?.[1] && b.at?.[0] < a.at?.[1];
 
-// One mistake: the phrase with the wrong letters in red, then what was said and what is right, and one short tip.
-// Without a mistake that can be shown there is a headline. All other mistakes are in the closed part below.
-function showResult(headline, mark, tip, { result, explained = "", isGood = false }) {
-  const all = mistakesIn(result);
-  const isSame = ({ wrong, right }) => wrong === mark.wrong && right === mark.right;
-  const isThere = ({ word, at }) => word === mark.word && at && mark.at && at[0] < mark.at[1] && at[1] > mark.at[0]; // in the same letters
-  const shown = mark ? [mark, ...all.filter(isSame)].filter(({ at }) => at) : [];
+// One mistake: the phrase with its letters in red, what was said and what is right, and a short tip.
+// The same mistake is red in every place, and the other ones are listed in the closed part. A headline is only for a result without a mistake to show.
+function showResult(headline, mark, tip = "", explained = "", mistakes = []) {
+  const isGood = headline && headline !== "Try again";
   $("score").textContent = headline;
+  $("score").hidden = !headline;
   $("score").className = isGood ? "good" : "";
-  $("score").hidden = Boolean(shown.length);
-  drawPhrase(shown);
-  $("fix").hidden = !shown.length;
-  if (shown.length) {
-    const { wrong, right, advice } = mark;
-    const said = element("span", "wrong", wrong || "nothing");
-    const better = element("span", "good", right || (advice.includes("silent") ? "silent" : "nothing"));
-    if (wrong) said.lang = "fr";
-    if (right) better.lang = "fr";
+  drawPhrase(mark ? [mark, ...mistakes.filter(({ same }) => same === mark.same)] : []);
+  $("fix").hidden = !mark;
+  if (mark) {
+    const [said, better] = [["wrong", mark.wrong], ["good", mark.right]].map(([className, text]) => {
+      const node = element("span", className, text);
+      if (!["nothing", "silent"].includes(text)) node.lang = "fr";
+      return node;
+    });
     $("fix").replaceChildren("You said ", said, " → ", better);
   }
   $("tip").textContent = tip;
   $("tip").hidden = !tip;
   $("more").textContent = explained;
   $("more").hidden = !explained;
-  const others = mark && !lesson?.sounds ? all.filter((one) => !isSame(one) && !isThere(one)).length : 0;
+  const others = [...new Set(mistakes.filter((other) => other.same !== mark.same && !sameLetters(other, mark)).map(({ what }) => what))];
+  $("marks").replaceChildren(...others.map((what) => element("li", "", what)));
+  $("marks").hidden = !others.length;
   $("sounds").hidden = isGood;
-  $("sounds").querySelector("summary").textContent = others ? `${others} more mistake${others > 1 ? "s" : ""}` : "More about this result";
+  $("sounds").querySelector("summary").textContent = others.length ? `${others.length} more mistake${others.length > 1 ? "s" : ""}` : "More about this result";
 }
 
 function drawPhrase(marks) {
@@ -453,11 +457,6 @@ function render(result) {
     return box;
   }));
 
-  // The coloured sounds explain themselves only to a mouse or a screen reader, so list them too.
-  const marks = lesson?.sounds ? [] : [...new Set(result.words.flatMap((word) => word.phones.map(({ what }) => what)).filter(Boolean))];
-  $("marks").replaceChildren(...marks.map((what) => element("li", "", what)));
-  $("marks").hidden = marks.length < 2; // the explanation above already has one
-
   $("heard").textContent = `/${result.heard}/`;
   $("extras").textContent = result.extras.length
     ? `, with extra sounds: ${result.extras.map(({ phone }) => `/${phone}/`).join(", ")}`
@@ -465,11 +464,12 @@ function render(result) {
 
   if (!lesson) {
     const [tip] = result.tips;
-    const main = tip && [...result.words.flatMap((word) => word.phones), ...result.extras].find(({ what }) => what === tip.what);
-    if (result.too_long) showResult("Try again", null, `${tip.what} ${tip.advice}`, { result });
-    else if (result.score < 25) showResult("Try again", null, "That was too different from the phrase.", { result });
-    else if (tip) showResult("Not quite yet", main, shortened(tip.advice), { result, explained: `${tip.what} ${tip.advice}${tip.unsure ? UNSURE_NOTE : ""}` });
-    else showResult(result.unchecked.length ? "No mistake in what I checked" : "Well done", null, "", { result, isGood: true });
+    if (result.too_long) showResult("Try again", null, `${tip.what} ${tip.advice}`);
+    else if (result.score < 25) showResult("Try again", null, "That was too different from the phrase.");
+    else if (tip) {
+      const mistakes = mistakesIn(result);
+      showResult("", mistakes.find(({ what }) => what === tip.what), shortened(tip.advice), `${tip.what} ${tip.advice}${tip.unsure ? UNSURE_NOTE : ""}`, mistakes);
+    } else showResult(result.unchecked.length ? "No mistake in what I checked" : "Well done", null);
   }
   const notes = [];
   if (result.starts_in_speech && result.tips.length) notes.push(CUT_NOTE);
