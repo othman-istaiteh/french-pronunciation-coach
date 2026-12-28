@@ -398,20 +398,20 @@ function showResult(headline, mark, tip = "", explained = "", mistakes = []) {
   if (mark) {
     const [said, better] = [["wrong", mark.wrong], ["good", mark.right]].map(([className, text]) => {
       const node = element("span", className, text);
-      if (!["nothing", "silent"].includes(text)) node.lang = "fr";
+      if (text !== "silent") node.lang = "fr";
       return node;
     });
-    $("fix").replaceChildren("You said ", said, " → ", better);
+    $("fix").replaceChildren(...(mark.wrong === "nothing" ? ["You did not say ", better] : ["You said ", said, " → ", better]));
   }
   $("tip").textContent = tip;
   $("tip").hidden = !tip;
   $("more").textContent = explained;
   $("more").hidden = !explained;
-  const others = [...new Set(mistakes.filter((other) => other.same !== mark.same && !sameLetters(other, mark)).map(({ what }) => what))];
-  $("marks").replaceChildren(...others.map((what) => element("li", "", what)));
+  const others = mistakes.filter((other, i) => other.same !== mark.same && !sameLetters(other, mark)
+    && !(["n", "m", "ɲ", "ŋ"].includes(other.phone) && mistakes.slice(0, i).some((one) => one.same === other.same && one.word === other.word))); // "ine" for "in" is one mistake
+  $("marks").replaceChildren(...[...new Set(others.map(({ what }) => what))].map((what) => element("li", "", what)));
   $("marks").hidden = !others.length;
   $("sounds").hidden = isGood;
-  $("sounds").querySelector("summary").textContent = others.length ? `${others.length} more mistake${others.length > 1 ? "s" : ""}` : "More about this result";
 }
 
 function drawPhrase(marks) {

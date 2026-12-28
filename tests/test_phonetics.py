@@ -544,6 +544,26 @@ def test_every_word_of_the_lessons_has_a_meaning():
         assert {*lesson["say"], *(word for pair in pairs for word in pair)} <= set(meanings), lesson["title"]
 
 
+def test_the_letters_of_the_example_words_are_marked():
+    meanings = json.loads((STATIC / "meanings.json").read_text(encoding="utf-8"))
+    for lesson in LESSONS:
+        marked = [word for words in lesson.get("words", []) for word in words]
+        words = [re.sub(r"\[(.+)\]", r"\1", word) for word in marked]
+        assert not any(letter in word for word in words for letter in "[]"), lesson["title"]  # one part of each word
+        assert set(words) <= set(meanings), lesson["title"]
+        assert len(set(words)) == len(words), lesson["title"]
+        if lesson["id"] not in ("days-months", "prices"):  # their words are to be learned whole
+            assert all("[" in word for word in marked), lesson["title"]
+    with_words = [lesson["id"] for lesson in LESSONS if "words" in lesson]
+    assert {lesson["id"] for lesson in LESSONS if "sounds" in lesson} <= set(with_words)
+
+
+def test_only_a_few_phrases_are_in_two_lessons():
+    phrases = [phrase for lesson in LESSONS for phrase in lesson["say"]]
+    twice = {"la maison", "une bonne semaine", "un homme et une femme", "T'as raison"}
+    assert {phrase for phrase in phrases if phrases.count(phrase) > 1} == twice
+
+
 def test_everyday_forms_are_not_corrected():
     for text, heard in [
         ("Chais pas quoi faire", "ʒe pa kwa fɛʁ"),
@@ -583,24 +603,20 @@ def real_words():
     return {word for lesson in LESSONS for pair in lesson.get("real", []) for word in pair}
 
 
-def test_every_real_word_has_its_recordings():
-    """The files are named the way realVoice() in lessons.js looks for them."""
-    page = (STATIC / "lessons.js").read_text(encoding="utf-8")
-    fewer = dict(re.findall(r"(\w+): (\d)", re.search(r"FEWER_SPEAKERS = \{(.*?)\}", page, re.DOTALL)[1]))
-    speakers = re.search(r"SPEAKERS = (\d)", page)[1]
-    assert set(fewer) <= real_words()
+def test_every_real_word_has_one_recording():
+    """One for each word, named the way realVoice() in lessons.js looks for it."""
     wanted = []
     for word in real_words():
         letters = unicodedata.normalize("NFD", re.sub("é$", "ee", word).lower().replace("œ", "oe"))
         name = "".join(letter for letter in letters if not unicodedata.combining(letter))
-        wanted += [f"{name}-{number}.mp3" for number in range(1, int(fewer.get(word, speakers)) + 1)]
+        wanted.append(f"{name}.mp3")
     assert sorted(wanted) == sorted(file.name for file in (STATIC / "voices").glob("*.mp3"))
     sources = (STATIC / "voices" / "sources.tsv").read_text(encoding="utf-8").splitlines()[1:]
     assert sorted(wanted) == [line.split("\t")[0] for line in sources]
 
 
 def test_the_real_voices_stay_small():
-    assert sum(file.stat().st_size for file in (STATIC / "voices").iterdir()) < 3_000_000
+    assert sum(file.stat().st_size for file in (STATIC / "voices").iterdir()) < 1_500_000
 
 
 def test_only_the_sound_of_the_lesson_tells_the_real_words_apart():
@@ -941,6 +957,8 @@ def correction(text, heard):
         ("J'ai deux chats", "ʒedʃa", "J'ai d[eu]x chats: nothing → eu"),
         ("un grand hôtel", "œ̃ɡʁɑ̃otɛl", "un gran[d] hôtel: grand | hôtel → grand‿t‿hôtel"),
         ("Les hôtels sont grands", "leʁotɛlsɔ̃ɡʁɑ̃", "Le[s] hôtels sont grands: Les | hôtels → Les‿z‿hôtels"),
+        ("Les hôtels sont grands", "lehotɛlsɔ̃ɡʁɑ̃", "Le[s] hôtels sont grands: Les | hôtels → Les‿z‿hôtels"),
+        ("cet ami", "sitami", "c[e]t ami: i → è"),
         ("un client important", "œ̃klijɑ̃tɛ̃pɔʁtɑ̃", "un clien[t] important: client‿t‿important → client | important"),
         ("C'est l'heure", "sɛləœʁ", "C'est [l'heure]: le heure → l'heure"),
         ("T'as raison", "tyaʁɛzɔ̃", "[T'as] raison: tu as → t'as"),

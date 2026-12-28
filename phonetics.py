@@ -1036,7 +1036,7 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     added_t = added_t and _STARTS_WITH_VOWEL.match(_next_word(words, word))
     heard = heard if heard in TIPS else SAME.get(heard, heard)  # the recogniser sometimes writes ɑ or ʊ
     heard = heard if _stands_for(phone, heard) else None
-    if heard in ("l", "ʁ") and _link(words, word, i):
+    if heard in ("l", "ʁ", "h") and _link(words, word, i):
         heard = None  # les | hôtels: the recogniser fills the gap, as in _fills_a_gap()
     place = f"In “{text}”"
     what = f"{place} I did not hear {_sound(phone, text)}."
@@ -1163,7 +1163,7 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
 _WRITTEN = {
     "a": "e(?=mm|nn)|[aàâ]",
     "e": "é|e[rz](?!\\w)|ai|a(?=y)|et|es$|e",
-    "ɛ": "è|ê|aî|ai|a(?=y)|e(?=il)|ei|ë|et$|e",
+    "ɛ": "è|ê|aî|ai|a(?=y)|e(?=il)|ei|ë|(?<!^c)et$|e",
     "i": "[iîïy]",
     "o": "eau|au|ô|o",
     "ɔ": "o|au|u(?=m)",
@@ -1521,6 +1521,7 @@ _REASONS = {
     ("trois", "treize"): "“treize” ends with “z”. “trois” ends with “wa”.",
     ("quatorze", "quarante"): "“quatorze” ends with “z”. “quarante” ends with “t”.",
     ("juin", "juillet"): "“juin” ends like “vin”. “juillet” ends with “yè”.",
+    ("novembre", "décembre"): "“novembre” starts with “no”. “décembre” starts with “dé”.",
     ("mardi", "mercredi"): "“mercredi” has “cr” in the middle. “mardi” does not.",
     ("lundi", "jeudi"): "“lundi” starts with “lun”. “jeudi” starts with “jeu”.",
     ("décembre", "septembre"): "“décembre” starts with “dé”. “septembre” starts with “sept”.",
