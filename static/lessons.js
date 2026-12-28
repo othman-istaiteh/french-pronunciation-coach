@@ -246,10 +246,15 @@ const shuffled = (items) => items.map((item) => [Math.random(), item]).sort(([a]
 // All pairs of a lesson, those with real voices first.
 const pairsOf = (item) => [...(item.real || []).map((pair) => ({ pair, item, real: true })), ...(item.pairs || []).map((pair) => ({ pair, item }))];
 
-// Some of the questions, and none twice: "sang" and "son" sound like "cent" and "son".
+// Some of the questions, those that were not asked yet first, and none twice: "sang" and "son" sound like "cent" and "son".
+const asked = {}; // how often each pair was asked since the page was opened
 function pick(questions, count) {
   const key = ({ pair }) => pair.map((word) => SAME_SOUND[word] ?? word).sort().join();
-  return [...new Map(shuffled(questions).map((question) => [key(question), question])).values()].slice(0, count);
+  const times = (question) => asked[key(question)] ?? 0;
+  const inOrder = shuffled(questions).sort((a, b) => times(a) - times(b));
+  const chosen = [...new Map(inOrder.map((question) => [key(question), question])).values()].slice(0, count);
+  for (const question of chosen) asked[key(question)] = times(question) + 1;
+  return chosen;
 }
 
 const playWord = (item, word, real, speed) => (real ? realVoice(word) : say(word, item.fast ? "fast" : speed));

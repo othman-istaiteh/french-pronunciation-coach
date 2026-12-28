@@ -1543,6 +1543,19 @@ def test_a_round_has_at_most_eight_words_and_all_can_come(page):
         assert asked == page.evaluate("(id) => new Set(pairsOf(byId(id)).map(({ pair }) => pair.join())).size", lesson)
 
 
+def test_the_pairs_that_were_not_asked_yet_come_first(page):
+    open_lesson(page, "u-ou", "guess")
+    asked = page.evaluate(
+        """() => {
+          const questions = [..."abcdefghijkl"].map((letter) => ({ pair: [letter, "x"] }));
+          return [1, 2, 3].map(() => pick(questions, LESSON_ROUNDS).map(({ pair }) => pair[0]));
+        }"""
+    )
+    assert [len(set(letters)) for letters in asked] == [8, 8, 8]
+    assert set(asked[0] + asked[1][:4]) == set("abcdefghijkl")
+    assert set(asked[1][4:] + asked[2]) == set("abcdefghijkl")
+
+
 def test_the_app_doubts_only_once(page, recogniser):
     recogniser.hears = "ɛl abite isi"
     open_lesson(page, "linking", "say")

@@ -544,6 +544,26 @@ def test_every_word_of_the_lessons_has_a_meaning():
         assert {*lesson["say"], *(word for pair in pairs for word in pair)} <= set(meanings), lesson["title"]
 
 
+def test_the_letters_of_the_example_words_are_marked():
+    meanings = json.loads((STATIC / "meanings.json").read_text(encoding="utf-8"))
+    for lesson in LESSONS:
+        marked = [word for words in lesson.get("words", []) for word in words]
+        words = [re.sub(r"\[(.+)\]", r"\1", word) for word in marked]
+        assert not any(letter in word for word in words for letter in "[]"), lesson["title"]  # one part of each word
+        assert set(words) <= set(meanings), lesson["title"]
+        assert len(set(words)) == len(words), lesson["title"]
+        if lesson["id"] not in ("days-months", "prices"):  # their words are to be learned whole
+            assert all("[" in word for word in marked), lesson["title"]
+    with_words = [lesson["id"] for lesson in LESSONS if "words" in lesson]
+    assert {lesson["id"] for lesson in LESSONS if "sounds" in lesson} <= set(with_words)
+
+
+def test_only_a_few_phrases_are_in_two_lessons():
+    phrases = [phrase for lesson in LESSONS for phrase in lesson["say"]]
+    twice = {"la maison", "une bonne semaine", "un homme et une femme", "T'as raison"}
+    assert {phrase for phrase in phrases if phrases.count(phrase) > 1} == twice
+
+
 def test_everyday_forms_are_not_corrected():
     for text, heard in [
         ("Chais pas quoi faire", "ʒe pa kwa fɛʁ"),
