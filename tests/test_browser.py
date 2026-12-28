@@ -7,6 +7,7 @@ import datetime
 import json
 import os
 import re
+import sys
 import threading
 import time
 import unicodedata
@@ -1863,10 +1864,12 @@ def test_my_voice_can_be_heard(page):
 
 def test_a_lesson_and_a_phrase_with_the_keyboard_only(page, recogniser):
     """The focus is always on something that can be seen, and never back at the top."""
+    # Safari on a Mac goes to links and buttons only with Option and Tab.
+    tab = "Alt+Tab" if os.getenv("BROWSER") == "webkit" and sys.platform == "darwin" else "Tab"
 
     def press(text):
         for _ in range(40):
-            page.keyboard.press("Tab")
+            page.keyboard.press(tab)
             if page.evaluate("document.activeElement.textContent.trim()") == text:
                 break
         assert page.evaluate("document.activeElement.textContent.trim()") == text
@@ -1889,9 +1892,9 @@ def test_a_lesson_and_a_phrase_with_the_keyboard_only(page, recogniser):
     last = page.get_by_text("That was the last word.")
     while not last.is_visible():
         expect(page.locator("#step .pair button:enabled")).to_have_count(2)
-        page.keyboard.press("Tab")
+        page.keyboard.press(tab)
         while page.evaluate("!document.activeElement.closest('.pair')"):
-            page.keyboard.press("Tab")
+            page.keyboard.press(tab)
         page.keyboard.press("Enter")
         focus_is_visible()
         if not last.is_visible():
