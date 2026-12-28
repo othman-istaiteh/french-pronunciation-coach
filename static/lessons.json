@@ -1493,7 +1493,6 @@
       "G": {"ʒi": "J"},
       "B": {"pe": "P", "ve": "V", "de": "D"},
       "D": {"te": "T", "be": "B"},
-      "V": {"be": "B", "fe": "F"},
       "A": {"aʃ": "H"}
     },
     "sign": "a · b · c",
@@ -1700,7 +1699,7 @@
   {
     "id": "fast-french",
     "fast": true,
-    "full": {"Chais pas quoi faire": "ʒ[əøœe]s", "Chais pas": "ʒ[əøœe]n?[əøœe]?s", "Y a rien": "il", "Y a personne": "il"},
+    "full": {"Chais pas quoi faire": "ʒ[əøœe]s", "Y a rien": "il", "Y a personne": "il"},
     "sign": "chais pas",
     "topic": "Fast French",
     "group": "Everyday French",
