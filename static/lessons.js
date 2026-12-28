@@ -454,7 +454,7 @@ function judge({ score, words, extras, tips, heard: sounds, too_long: tooLong })
     const lost = words.some((word) => word.phones.filter(({ status }) => ["wrong", "missing"].includes(status)).length > word.phones.length / 2);
     for (const { text, phones: heard } of words) {
       const other = lesson.mixed?.[text]?.[heard.map((phone) => phone.heard || "").join("").normalize("NFC")];
-      if (other) return { mark: { ...heard[0], wrong: other, right: text, at: [0, text.length], what: `I heard “${other}”, but the phrase has “${text}”.` }, advice: "Listen to it, then record it again." };
+      if (other) return { mark: { ...heard[0], wrong: other, right: text, same: other, at: [0, text.length], what: `I heard “${other}”, but the phrase has “${text}”.` }, advice: "Listen to it, then record it again." };
     }
     if (lesson.silent && extras.length && score >= 45) return { mark: extras[0], advice: extras[0].advice };
     if (lesson.full?.[lessonPhrase] && RegExp(`^${lesson.full[lessonPhrase]}`).test(sounds)) {
@@ -560,11 +560,10 @@ function renderLesson(result) {
   const { learner, french: voice } = result.melody || {};
   const isYesOrNo = /^(?!où|qu|comment|combien|pourquoi).*\?$/i.test(lessonPhrase);
   if (well && !mark && isYesOrNo && learner?.end === "down" && voice.end === "up") {
-    showResult("The sounds are right", [], "Now the melody. This question goes up at the end, and your voice went down. Listen, then try it once more.");
+    showResult("The sounds are right", null, "Now the melody. This question goes up at the end, and your voice went down. Listen, then try it once more.");
   } else {
     const headline = well ? (mark ? "Good. One thing to make it better:" : "Well done") : mark ? "Not quite yet" : "Try again";
-    const others = lesson.sounds || !mark ? [] : mistakesIn(result);
-    showResult(headline, mark ? [mark, ...others] : [], mark ? shortened(inLesson(advice)) : text, mark && `${mark.what} ${inLesson(advice)}${tip?.unsure && tip.what === mark.what ? UNSURE_NOTE : ""}`);
+    showResult(headline, mark, mark ? shortened(inLesson(advice)) : text, mark && `${mark.what} ${inLesson(advice)}${tip?.unsure && tip.what === mark.what ? UNSURE_NOTE : ""}`, mark && mistakesIn(result));
   }
   if (well) {
     save(({ lessons: saved }) => {

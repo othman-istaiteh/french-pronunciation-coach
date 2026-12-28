@@ -166,12 +166,15 @@ def test_a_mistake_is_red_and_gets_one_tip(page, recogniser):
     expect(page.locator("#words .wrong")).to_have_text(["d", "ɛ̃"])
     # The whole phrase with the wrong letters in red, and always what was said before what is right.
     expect(page.locator("#said")).to_have_text(PHRASE)
-    expect(page.locator("#said .wrong")).to_have_text(["D", "in"])
-    expect(page.locator("#fix")).to_have_text("You said t → d, on → in")
-    expect(page.locator("#tip")).to_have_text("Keep humming through this sound.")
+    expect(page.locator("#said .wrong")).to_have_text("D")
+    expect(page.locator("#fix")).to_have_text("You said t → d")
+    expect(page.locator("#tip")).to_have_text("Use your voice. Your throat should buzz.")
     expect(page.locator("#more")).to_be_hidden()
     page.click("#sounds summary")
     expect(page.locator("#more")).to_contain_text("In “Demain” I heard “t” as in “temps”.")
+    expect(page.locator("#marks li")).to_have_text(  # the other mistake
+        "In “matin” I heard “on” as in “bon”. It should be “in” as in “vin”."
+    )
 
     page.fill("#text", "Bonjour")
     expect(page.locator("#result")).to_be_hidden()
@@ -269,7 +272,7 @@ def test_a_lesson(page, recogniser):
     )
     expect(page.locator("#score")).to_have_text("Not quite yet")
     expect(page.locator("#said .wrong")).to_have_text("e")
-    expect(page.locator("#fix")).to_have_text("You said é → e")
+    expect(page.locator("#fix")).to_have_text("You said é (été) → e (le)")
     said_well(page, 0)
     expect(page.locator("#next")).to_have_text("Next phrase: ce matin")
     recogniser.hears = "livʁ"
@@ -620,7 +623,12 @@ def test_the_listening_game(page):
         ),
         ("days-months", "C'est mercredi", "sɛ maʁdi", "I heard “mardi”, but the phrase has “mercredi”."),
         ("days-months", "C'est en juillet", "sɛt ɑ̃ ʒɥɛ̃", "I heard “juin”, but the phrase has “juillet”."),
-        ("no-liaison", "un restaurant italien", "œ̃ ʁɛstoʁɑ̃t italjɛ̃", "Say them without it here."),
+        (
+            "no-liaison",
+            "un restaurant italien",
+            "œ̃ ʁɛstoʁɑ̃t italjɛ̃",
+            "Say them without it: these two words are not linked.",
+        ),
     ],
 )
 def test_another_letter_or_number_does_not_count(page, recogniser, lesson, phrase, heard, tip):
@@ -655,12 +663,31 @@ def test_a_lesson_that_checks_the_whole_phrase(page, recogniser):
 
 
 def test_every_marked_sound_is_explained(page, recogniser):
-    recogniser.hears = "təmɛ̃matɔ̃"
+    recogniser.hears = "təmɛ̃matɔ̃t"
     record(page, 0.5)
-    expect(page.locator("#marks li")).to_have_count(2)
+    expect(page.locator("#marks li")).to_have_count(2)  # besides the one that the tip is about
     recogniser.hears = "təmɛ̃matɛ̃"
     record(page, 0.5)
     expect(page.locator("#marks")).to_be_hidden()  # the tip already says it
+
+
+def test_a_lesson_shows_the_same_mistake_in_every_place(page, recogniser):
+    open_lesson(page, "p-b", "say")
+    page.get_by_role("button", name="Il part à Paris").click()
+    recogniser.hears = "ilbaʁabaʁi"
+    record(page, 0.5)
+    expect(page.locator("#said .wrong")).to_have_text(["p", "P"])
+    expect(page.locator("#fix")).to_have_text("You said b → p")
+    expect(page.locator("#marks")).to_be_hidden()
+
+
+def test_a_lesson_lists_the_other_mistakes(page, recogniser):
+    open_lesson(page, "silent-letters", "say")
+    recogniser.hears = "sətʁopətit"
+    record(page, 0.5)
+    expect(page.locator("#fix")).to_have_text("You said t → silent")
+    page.click("#sounds summary")
+    expect(page.locator("#marks li")).to_have_text("In “C'est” I heard “e” as in “le”. It should be “è” as in “mère”.")
 
 
 def test_a_lesson_hears_an_extra_sound(page, recogniser):
@@ -978,8 +1005,8 @@ def test_a_letter_said_aloud_is_corrected_first(page, recogniser):
     open_lesson(page, "silent-letters", "say")
     record(page, 0.5)
     expect(page.locator("#score")).to_have_text("Not quite yet")
-    expect(page.locator("#said .wrong")).to_have_text(["e", "t"])
-    expect(page.locator("#fix")).to_have_text("You said t → silent, e → è")
+    expect(page.locator("#said .wrong")).to_have_text("t")
+    expect(page.locator("#fix")).to_have_text("You said t → silent")
     expect(page.locator("#result")).to_contain_text("I heard “t” at the end of “petit”.")
 
 

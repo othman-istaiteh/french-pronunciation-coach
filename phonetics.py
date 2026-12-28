@@ -49,10 +49,10 @@ TIPS = {
     "ɛ": ("è in “mère”", "Like the “e” in English “bed”, with the mouth a bit more open than for é."),
     "i": ("i in “lit”", "Like “ee” in “see”, but shorter and with the lips spread."),
     "o": (
-        "eau in “beau”",
+        "o in “vélo”",
         "Round your lips, a little more open than for “ou”, and do not move them. It must not become “oh-oo”.",
     ),
-    "ɔ": ("o in “porte”", "Say “eau” as in “beau”, then open your lips a little more. Keep it short."),
+    "ɔ": ("o in “porte”", "Say “o” as in “vélo”, then open your lips a little more. Keep it short."),
     "u": ("ou in “vous”", "Like “oo” in “food”, with the lips pushed forward and the tongue pulled back."),
     "y": ("u in “tu”", "Say “ee”, do not move your tongue, and push your lips into a small circle."),
     "ø": ("eu in “deux”", "Say “é” as in “été”, do not move your tongue, and round your lips."),
@@ -502,6 +502,15 @@ def _makes_a_syllable(phone: str) -> bool:
     return phone[0] in VOWELS or phone[0] in "œə"
 
 
+def _stands_for(phone: str, heard: str | None) -> bool:
+    """Whether this sound was said for the right one. A vowel for a consonant only means that it was not recognised."""
+    if not heard or heard not in TIPS and heard not in ("h", "θ", "ð"):
+        return False
+    if phone == "j" and _makes_a_syllable(heard):
+        return heard in "iyue"
+    return phone in "jwɥ" or heard in "jwɥnm" or _is_vowel(phone) == _is_vowel(heard)
+
+
 @lru_cache(maxsize=5_000)
 def _swap_cost(expected: str, heard: str) -> float:
     status = _status(expected, heard)
@@ -659,7 +668,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
     expected = [(phone, word, i) for word, w in enumerate(words) for i, phone in enumerate(w["phones"])]
     heard = split_phones(heard_ipa)
 
-    marks, extras = [], []
+    marks, extras, steps = [], [], []  # the steps are both, in the order in which they were said
     position = 0  # in the heard sounds
     pairs = align([phone for phone, _, _ in expected], heard)
     belongs = [want is not None for want, got in pairs if got is not None]  # for every heard sound
@@ -690,8 +699,8 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
                 continue
             if held or (got == "ə" and not (followed_by_vowel and _breaks_elision(words, expected, here))):
                 continue
-            extra = {"phone": got, **_explain_extra(words, expected, here, got)}
-            extras.append(extra | _show_extra(words, expected, here, got, extra["what"]))
+            extras.append({"phone": got, **_explain_extra(words, expected, here, got)})
+            steps.append((extras[-1], here))
             continue
         _, word, i = expected[len(marks)]
         status = _status(want, got) if got else "missing"
@@ -712,6 +721,7 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
             status = "good"
         if is_foreign(words[word]):
             marks.append({"phone": want, "heard": got, "status": "", "unsure": False})
+            steps.append((marks[-1], len(marks) - 1))
             continue
         if got and _BUZZ.get(want) == got and position < len(heard) and heard[position] in _BUZZ.values():
             status = "good"  # Nantes vendredi: the "t" takes the voice of the "v"
@@ -789,9 +799,11 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         }
         if status != "good":
             mark |= _explain(words, word, i, got)
-            mark |= _show(words, word, i, got, mark["what"])
+        steps.append((mark, len(marks)))
         marks.append(mark)
 
+    first = _first(marks, extras)  # before the texts are made to fit the letters, so that they cannot change it
+    _show(words, expected, steps)
     foreign = [_plain(word) for word in words if is_foreign(word)]
     judged = sum(m["status"] != "" for m in marks)
     points = sum({"good": 1, "close": 0.5}.get(m["status"], 0) for m in marks)
@@ -802,7 +814,12 @@ def compare(words: list[dict], heard_ipa: str) -> dict:
         "heard": "".join(heard),
         "extras": extras,
         "words": [{"text": w["text"], "phones": [next(remaining) for _ in w["phones"]]} for w in words],
-        "tips": _tips(marks, extras),
+        "tips": [
+            {key: first[key] for key in ("phone", "what", "advice", "wrong", "right")}
+            | {"unsure": _is_often_imagined(first)}
+        ]
+        if first
+        else [],
     }
 
 
@@ -815,12 +832,9 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
         (quiet, loud): "Do not use your voice for this one letter. Your throat should not buzz here."
         for quiet, loud in _BUZZ.items()
     },
-    **{
-        (loud, quiet): "Keep humming through this sound. Your throat should buzz all the time."
-        for quiet, loud in _BUZZ.items()
-    },
+    **{(loud, quiet): "Use your voice. Your throat should buzz." for quiet, loud in _BUZZ.items()},
     ("v", "w"): "Put your top teeth on your bottom lip. Do not round your lips.",
-    ("v", "b"): "Put your top teeth on your bottom lip and let the air pass. Your lips must not close.",
+    ("v", "b"): "Put your top teeth on your bottom lip, and let it buzz. Your lips must not close.",
     ("b", "v"): "Close both lips fully, then open them. Your teeth do not touch your lip.",
     ("b", "m"): "Close your lips and keep the air out of your nose, with no “m” first.",
     ("d", "n"): "Keep the air out of your nose, with no “n” first.",
@@ -829,8 +843,12 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
     ("ʃ", "s"): "Pull your tongue back and push your lips forward.",
     ("s", "ʃ"): "Bring your tongue forward, behind your teeth, and do not push your lips out.",
     ("u", "y"): "Your lips are right. Pull your tongue back.",
+    ("y", "i"): "Your tongue is right. Now make a small circle with your lips.",
+    ("ɑ̃", "ɔ̃"): "Open your mouth and relax your lips. Then say “ah” through your nose, with no “n” at the end.",
     ("p", "f"): "Close both lips, then open them. Your teeth do not touch your lip.",
     ("ɡ", "ʁ"): "Stop the air fully with the back of your tongue, then open.",
+    ("e", "ɛ"): "Close your mouth a little more than for “è”, and do not move it.",
+    ("e", "ə"): "Spread your lips, as in a smile, and do not move them.",
     ("e", "i"): "Open your mouth a little more than for “i”, and do not move it.",
     ("o", "u"): "Keep your lips round, but open your mouth a little more than for “ou”, and do not move it.",
     ("ɔ", "u"): "Keep your lips round, but open your mouth clearly more than for “ou”.",
@@ -839,7 +857,7 @@ _BETTER = {  # advice for one particular mistake: (expected, heard)
     ("d", "ʒ"): "Say a clean “d”, with no “j” after it. Go straight to the next sound.",
     ("t", "ʃ"): "Say a clean “t”, with no “ch” after it. Go straight to the next sound.",
 }
-_LETTERS = {"k": "k", "w": "w"}  # where the example of TIPS is spelled differently
+_LETTERS = {"k": "k", "w": "w", "θ": "th", "ð": "th"}  # where the example of TIPS is spelled differently
 _SILENT = {"t": "td", "d": "d", "s": "sxz", "z": "sxz", "p": "p", "ʁ": "r", "k": "cgk", "ɡ": "g", "l": "l", "f": "f"}
 _STARTS_WITH_VOWEL = re.compile("[aeiouyhàâäéèêëîïôöûüœæ]", re.IGNORECASE)
 # After these words the link is a must. After others, such as "est" or "pas", French speakers may leave it out.
@@ -875,11 +893,14 @@ def _plain(word: dict) -> str:
 
 
 def _letter(phone: str) -> str:
+    phone = phone if phone in TIPS else SAME.get(phone, phone)
     return _LETTERS.get(phone) or TIPS.get(phone, (phone,))[0].split(" in ")[0]
 
 
 def _sound(phone: str, text: str) -> str:
     """'“ou” as in “vous”', but only '“ou”' when the word itself is "vous"."""
+    if phone not in TIPS:
+        return f"“{_letter(phone)}”"
     letters, example = TIPS[phone][0].split(" in ")
     if example == f"“{text.lower()}”":
         return f"“{letters}”"
@@ -1010,22 +1031,21 @@ def _fills_a_gap(words: list[dict], expected: list[tuple], here: int, heard: str
 def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     """What went wrong with an expected sound."""
     phones, text = words[word]["phones"], _plain(words[word])
-    phone, special, first = phones[i], None, False
+    phone, special, first, pair = phones[i], None, False, None
     added_t = phone == "e" and text.lower() == "et" and heard in ("t", "d")
     added_t = added_t and _STARTS_WITH_VOWEL.match(_next_word(words, word))
     heard = heard if heard in TIPS else SAME.get(heard, heard)  # the recogniser sometimes writes ɑ or ʊ
-    if (
-        heard
-        and (heard not in TIPS or _is_vowel(heard) != _is_vowel(phone) and heard not in "nmw")
-        or (phone == "j" and heard and _makes_a_syllable(heard) and heard not in "iyue")
-    ):
-        heard = None  # a vowel for a consonant only means that the sound was not recognised
+    heard = heard if _stands_for(phone, heard) else None
+    if heard in ("l", "ʁ") and _link(words, word, i):
+        heard = None  # les | hôtels: the recogniser fills the gap, as in _fills_a_gap()
     place = f"In “{text}”"
     what = f"{place} I did not hear {_sound(phone, text)}."
     if heard:
         what = f"{place} I heard {_sound(heard, text)}. It should be {_sound(phone, text)}."
     if added_t:  # "thé et-t-un": the "é" is not lost, it runs into the one before
-        what, special = f"I heard “t” between “{text}” and “{_plain(words[word + 1])}”.", "Say them without it here."
+        following = _plain(words[word + 1])
+        what, special = f"I heard “t” between “{text}” and “{following}”.", _NO_LINK
+        pair = f"{text}‿t‿{following}", f"{text} | {following}"
     elif text.lower() == "un" and heard == "y":
         what, special, first = "This sounded like “une”. Here it is “un”.", TIPS[phone][1], True
         if phones[i + 1 : i + 2] == ["n"] and _link(words, word, i + 1) == "must":  # but not "un | aussi"
@@ -1080,6 +1100,7 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         following = _plain(words[word + 1])
         what = f"I did not hear the link between “{text}” and “{following}”."
         special = f"The “h” is never said. Start “{following}” with the “n”."
+        pair = f"{text} | {following}", f"{text}‿n‿{following}"
     elif (phone, heard) == ("z", "s") and _link(words, word, i) == "optional":
         silent = "Here it is “z”" if text.lower().endswith(("six", "dix")) else "This letter is usually silent"
         what = f"I heard “s” at the end of “{text}”. {silent}."
@@ -1093,6 +1114,7 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         following = _plain(words[word + 1])
         what = f"I did not hear the link between “{text}” and “{following}”."
         special = f"Say them together, with no pause: “{_letter(phone)}” starts the second word."
+        pair = f"{text} | {following}", f"{text}‿{_letter(phone)}‿{following}"
     elif not heard and i == len(phones) - 1 and i > 1 and not _is_vowel(phone) and not _letters(text).endswith("ent"):
         what = f"I did not hear {_sound(phone, text)} at the end of “{text}”."
         if re.search("[^aeiouyéèêœ]es?$", _letters(text)):
@@ -1100,20 +1122,23 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
     elif not heard and phone in "il" and _letters(text) in ("il", "ils") and _next_word(words, word) in ("y", "n'y"):
         what = "I did not hear “il”."
         special = "In everyday speech many people say “y a”, but this phrase has the full form."
+        pair = "nothing", "il"
     elif not heard and phone in "il" and _letters(text) == "il" and _next_word(words, word) == "faut":
         what = "I did not hear “il”."
         special = "In everyday speech many people say only “faut”, but this phrase has the full form."
+        pair = "nothing", "il"
     elif not heard and phone == "y" and text.lower() == "tu" and _STARTS_WITH_VOWEL.match(_next_word(words, word)):
-        what = "I did not hear the “u” of “tu”."
-        special = (
-            f"In everyday speech many people say “t'{_next_word(words, word)}”, but this phrase has the full form."
-        )
+        what, short = "I did not hear the “u” of “tu”.", f"t'{_next_word(words, word)}"
+        special = f"In everyday speech many people say “{short}”, but this phrase has the full form."
+        pair = short, f"tu {_next_word(words, word)}"
     elif not heard and phone == "n" and i == 0 and re.match(r"(ne$|n'(?!importe|est-ce))", _letters(text)):
         what = "I did not hear “ne”."
-        special = "In everyday speech many people leave it out, but it is part of this phrase."
+        special = "In everyday speech many people leave “ne” out, but it is part of this phrase."
+        pair = "nothing", "ne"
     elif not heard and phone == "k" and i > 1 and text.lower().endswith("st-ce que"):
         what = f"I did not hear the “que” of “{text}”."
         special = "In everyday speech some people leave it out, but it is part of this phrase."
+        pair = "nothing", "que"
     elif (phone, heard) == ("ɛ", "e") and re.search("ai(?:s|t|ent)$", _letters(text)):
         special = (
             "Open your mouth a little more. In the south of France many people say “é” here, and that is correct there."
@@ -1127,122 +1152,436 @@ def _explain(words: list[dict], word: int, i: int, heard: str | None) -> dict:
         "advice": special or _BETTER.get((phone, heard)) or TIPS[phone][1],
         "special": bool(special) or (phone, heard) in _BETTER,
         "first": first,
+        "pair": pair,
     }
 
 
-# How a sound is spelled, to colour its letters. When this fits nowhere or twice in a word, the whole word is coloured.
+# What the page shows of a mistake: the letters in red ("at"), what was said ("wrong") and what is right.
+# Sounds that are written together, such as "oi", are shown as one, and an added sound together with its neighbour.
+
+# How a sound, or two sounds together, can be spelled.
 _WRITTEN = {
-    "a": "[aàâ](?![iunm])",
-    "e": "é|e[rz]$|(?<=^[ldmtscj])es$|ai$|et$",
-    "ɛ": "è|ê|ai|ei|e(?=lle|tte|rr|st$)|et$",
-    "i": "(?<![aeou])[iîy](?![nm](?![aeiouyénm]))",
-    "o": "eau|au|ô|(?<![e])o(?![uinm])",
-    "ɔ": "o(?![uinm](?![aeiouyénm]))",
-    "u": "o[uùû]",
-    "y": "(?<![aeoqgœ])[uû](?!n$|i)",
-    "ø": "œu|eu",
-    "œ": "œu|eu",
-    "ə": "(?<![aeiouy])e$",
-    "ɑ̃": "[ae][nm](?![aeiouyénm])",
-    "ɛ̃": "(?:[iy]|ai|ei)[nm](?![aeiouyénm])",
-    "œ̃": "u[nm]$",
-    "ɔ̃": "o[nm](?![aeiouyénm])",
+    "a": "e(?=mm|nn)|[aàâ]",
+    "e": "é|e[rz](?!\\w)|ai|a(?=y)|et|es$|e",
+    "ɛ": "è|ê|aî|ai|a(?=y)|e(?=il)|ei|ë|et$|e",
+    "i": "[iîïy]",
+    "o": "eau|au|ô|o",
+    "ɔ": "o|au|u(?=m)",
+    "u": "ao[uû]|o[uùû]",
+    "y": "[uû]|eu",
+    "ø": "œu|eu|ue|œ",
+    "œ": "œu|eu|ue|œ",
+    "ə": "e|(?<=m)on(?=s)",
+    "ɑ̃": "[ae][nm]",
+    "ɛ̃": "(?:ai|ei|[iye])[nm]",
+    "œ̃": "u[nm]",
+    "ɔ̃": "o[nm]",
     "ʁ": "rr?",
-    "ʒ": "j|g(?=[eiyé])",
+    "ʒ": "j|g",
     "ʃ": "ch",
-    "ɲ": "gn",
-    "ɥ": "u(?=i)",
-    "w": "ou(?=[ie])|oi",
+    "ɲ": "gn|ni",
+    "ŋ": "ng",
+    "ɥ": "u",
+    "j": "ill|ll|il|[iïy]",
+    "w": "ou|w",
     "l": "ll?",
     "p": "pp?",
-    "t": "tt?",
-    "k": "qu|c(?![eiyéèh])|k",
+    "t": "tt?|d$",
+    "k": "qu|c(?=c[eiyéè])|cc?|k|q",
     "b": "bb?",
     "d": "dd?",
-    "ɡ": "g(?![eiyén])",
+    "ɡ": "gu(?=[eiéè])|g(?=g[eéè])|gg?",
     "f": "ff?|ph",
-    "v": "v",
-    "s": "ss|ç|c(?=[eiyéè])|^s|(?<![aeiouyé])s(?=[aeiouyé])",
-    "z": "z|(?<=[aeiouyé])s(?=[aeiouyé])",
+    "v": "v|f$|w",
+    "s": "ss|sc(?=[ei])|ç|c|x|t(?=i)|s",
+    "z": "z|s|x",
     "m": "mm?",
     "n": "nn?",
+    "wa": "o[iîy]",
+    "wɛ̃": "oin",
+    "yi": "u[iî]",
+    "ɥi": "u[iî]",
+    "ks": "x",
+    "ɡz": "x",
+}
+_OFTEN_SILENT = set("ehstxdpz")
+# The letters that a sound reads aloud when they should be silent.
+_LETTER_OF = _SILENT | {
+    "n": "n",
+    "m": "m",
+    "b": "b",
+    "h": "h",
+    "i": "i",
+    "e": "e",
+    "ɛ": "e",
+}
+_ENDING = ("ɑ̃", "e", "ɛ", "n", "t")  # how people say the "-ent" of a verb
+
+
+@lru_cache(maxsize=2_000)
+def _places(text: str, phones: tuple[str, ...]) -> list[tuple[int, int] | None]:
+    """Where each sound of a word is written: the way from left to right that leaves out the fewest letters."""
+
+    def left_out(start: int, end: int) -> float:
+        return sum(0.2 if char in _OFTEN_SILENT or not char.isalpha() else 1 for char in text[start:end])
+
+    best = [{0: (0, [])}, *({} for _ in phones)]  # for each number of sounds: end of the last letters -> (cost, places)
+    for i in range(len(phones)):
+        for end, (cost, places) in best[i].items():
+            ways = [(i + 1, end, cost + 3, [None])]  # this sound is not found
+            for count in (1, 2):
+                spelling = _WRITTEN.get("".join(phones[i : i + count]), "(?!)")
+                for match in re.finditer(f"(?=({spelling}))", text) if i + count <= len(phones) else ():
+                    if match.start() >= end:
+                        ways.append(
+                            (i + count, match.end(1), cost + left_out(end, match.start()), [match.span(1)] * count)
+                        )
+            for sounds, new_end, total, more in ways:
+                if new_end not in best[sounds] or total < best[sounds][new_end][0]:
+                    best[sounds][new_end] = (total, places + more)
+    return min((cost + left_out(end, len(text)), places) for end, (cost, places) in best[-1].items())[1]
+
+
+def _span(word: dict) -> tuple[int, int]:
+    """The word without the punctuation around it."""
+    letters = [i for i, char in enumerate(word["text"]) if char.isalnum()]
+    return (letters[0], letters[-1] + 1) if letters else (0, len(word["text"]))
+
+
+def _place(words: list[dict], word: int, i: int) -> tuple[int, int] | None:
+    start, end = _span(words[word])
+    found = _places(words[word]["text"][start:end].lower(), tuple(words[word]["phones"]))[i]
+    if not found and i and i == len(words[word]["phones"]) - 1:
+        return end - 1, end  # the "n" of "mon ami", which is also in "on"
+    return found and (start + found[0], start + found[1])
+
+
+def _show(words: list[dict], expected: list[tuple], steps: list[tuple[dict, int]]) -> None:
+    """Complete every mistake with what the page shows of it. A step is a mark or an extra, and an expected sound."""
+    for unit in _units(words, expected, steps):
+        mistakes = [item for item, _ in unit if "what" in item]
+        shown = _show_unit(words, expected, unit) if mistakes else {}
+        for item in mistakes:
+            item |= shown
+            item |= _say_better(words, expected, unit, item)
+        for item in mistakes:
+            del item["pair"]
+            item.pop("joins", None)
+
+
+def _is_extra(item: dict) -> bool:
+    return "status" not in item
+
+
+def _units(words: list[dict], expected: list[tuple], steps: list[tuple[dict, int]]) -> list[list[tuple[dict, int]]]:
+    """The steps in groups that are shown as one."""
+    units, waiting = [], []
+    alone = [step for step in steps if step[0].get("pair")]  # a link, or a small word that is missing
+    others = [step for step in steps if not step[0].get("pair")]
+    marks = {here: item for item, here in others if not _is_extra(item)}
+    # Added sounds one after the other stay together: the "ks" of "prix".
+    for added, group in itertools.groupby(others, key=lambda step: _is_extra(step[0]) and step[1] + 1):
+        group = list(group)
+        while added and group:
+            count = 1 if group[0][0]["joins"] == "before" else len(group)  # the "n" of "an + n", but not a "t" after it
+            now, group = group[:count], group[count:]
+            side = _side(words, expected, marks, [item for item, _ in now], now[0][1])
+            if side == "before":
+                units[-1] += now
+            elif side == "after":
+                waiting += now
+            else:
+                units.append(now)
+        for item, here in group:
+            if units and here - 1 in marks and _is_one(words, expected, marks, here - 1):
+                units[-1] += [*waiting, (item, here)]
+            else:
+                units.append([*waiting, (item, here)])
+            waiting = []
+    return units + [[step] for step in alone]
+
+
+def _is_one(words: list[dict], expected: list[tuple], marks: dict[int, dict], here: int) -> bool:
+    """Whether this sound and the next are shown as one: "oi", "une", and the "onn" of "bonne" when it was like "bon"."""
+    phone, word, i = expected[here]
+    if expected[here + 1][1] != word:
+        return False
+    place, heard = _place(words, word, i), marks[here]["heard"] or ""
+    if place and place == _place(words, word, i + 1) and not _is_nasal(phone):
+        return True
+    if phone == "œ̃" and _same(heard) == "y" or phone == "y" and _is_nasal(heard):
+        return expected[here + 1][0] == "n"
+    through_the_nose = not _is_nasal(phone) and _is_nasal(heard)
+    return through_the_nose and expected[here + 1][0] in ("n", "m") and not marks[here + 1]["heard"]
+
+
+# "mb" for "b" and "tch" for "ch"; "éy" for "é" and "tch" for "t".
+_BEFORE_IT = {
+    "m": "pb",
+    "n": "tdkɡ",
+    "ŋ": "kɡ",
+    "ɲ": "ɡɲ",
+    "ɡ": "ɲ",
+    "t": "ʃʒ",
+    "d": "ʒʃ",
+}
+_AFTER_IT = {"j": "eɛi", "w": "oɔu", "ʃ": "td", "ʒ": "td"}
+
+
+def _side(words: list[dict], expected: list[tuple], marks: dict[int, dict], added: list[dict], here: int) -> str:
+    """Whether added sounds are shown with the sound "before" or "after" them, or are a letter that is "silent"."""
+    before = expected[here - 1][0] if here - 1 in marks else ""
+    after = expected[here][0] if here in marks else ""
+    first, last = added[0]["phone"], added[-1]["phone"]
+    said = before and (marks[here - 1]["heard"] or before)
+    if said and said in _AFTER_IT.get(first, "") and first in "jw":
+        return "before"
+    joins = next((item["joins"] for item in added if item["joins"]), None)
+    if joins == "before" and before or joins == "after" and after:
+        return joins
+    if _silent_letters(words, expected, [item["phone"] for item in added], here):
+        return "silent"
+    if after and after in _BEFORE_IT.get(last, ""):
+        return "after"
+    if before and before in _AFTER_IT.get(first, ""):
+        return "before"
+    same_word = before and after and expected[here - 1][1] == expected[here][1]
+    in_front = "y" if same_word and _place(words, *expected[here][1:]) == _place(words, *expected[here - 1][1:]) else ""
+    if after and (last == "h" or _is_vowel(last) and _is_vowel(after) or same_word and after in "jwɥ" + in_front):
+        return "after"
+    return "before" if before else "after" if after else ""
+
+
+def _silent_letters(words: list[dict], expected: list[tuple], sounds: list[str], here: int) -> tuple | None:
+    """The word and the letters that these added sounds read aloud, when no other sound is written with them."""
+    gaps = []
+    before, after = (expected[i] if 0 <= i < len(expected) else None for i in (here - 1, here))
+    ends = _place(words, *after[1:]) if after else None
+    if before and (place := _place(words, *before[1:])):
+        together = after and after[1] == before[1]
+        if ends or not together:
+            start = place[1] - (before[0] in ("e", "ɛ") and place[1] - place[0] > 1)  # the "r" of "manger"
+            gaps.append((before[1], start, ends[0] if together else _span(words[before[1]])[1]))
+    if ends and not (before and after[1] == before[1]):
+        gaps.append((after[1], _span(words[after[1]])[0], ends[0]))
+    for word, start, end in gaps:
+        letters = "".join(f"[{_LETTER_OF[sound]}]" if sound in _LETTER_OF else "(?!)" for sound in sounds)
+        if set(sounds) <= set(_ENDING):
+            letters = f"ent$|{letters}"
+        elif sounds in (["k", "s"], ["ɡ", "z"]):
+            letters = "x"
+        if match := re.search(letters, words[word]["text"][start:end].lower()):
+            return word, [start + match.start(), start + match.end()]
+    return None
+
+
+def _show_unit(words: list[dict], expected: list[tuple], unit: list[tuple[dict, int]]) -> dict:
+    item, here = unit[0]
+    if item.get("pair"):
+        return _show_pair(words, expected, item, here)
+    marks = [(mark, *expected[i]) for mark, i in unit if not _is_extra(mark)]
+    said = [sound for item, _ in unit if (sound := _said(item))]
+    if not marks:
+        found = _silent_letters(words, expected, said, here)
+        word, at = found or (expected[max(0, here - 1)][1], None)
+        wrong = "ent" if at and at[1] - at[0] == 3 and len(said) > 1 else _spell(said)
+        right = "silent" if found else "nothing"
+        return {"wrong": wrong, "right": right, "at": at or [*_span(words[word])], "word": word, "same": wrong + right}
+    word = marks[0][2]
+    places = [place for *_, i in marks if (place := _place(words, word, i))]
+    at = [min(a for a, _ in places), max(b for _, b in places)] if places else [*_span(words[word])]
+    wanted = [phone for _, phone, _, _ in marks]
+    wrong, right = _names(said, wanted)
+    same, letters = f"{wrong} → {right}", words[word]["text"][at[0] : at[1]].lower()
+    if len(wanted) == 1 and _is_nasal(wanted[0]) and places and letters != right:
+        right = f"{letters} ({right})"  # content: "en (an)"
+    return {"wrong": wrong, "right": right, "at": at, "word": word, "same": same}
+
+
+def _show_pair(words: list[dict], expected: list[tuple], item: dict, here: int) -> dict:
+    """A link, or a small word that is missing, for which the explanation has said what to show."""
+    wrong, right = item["pair"]
+    is_link = "‿" in wrong + right
+    word = expected[here - 1 if is_link and _is_extra(item) else here][1]
+    start, end = _span(words[word])
+    at = [end - 1, end] if is_link else [start, end]
+    if not is_link and not _is_extra(item):
+        letters = re.search(rf"\b{right}\b", words[word]["text"].lower())
+        at = [*(letters.span() if letters else _place(words, *expected[here][1:]) or at)]
+    return {"wrong": wrong, "right": right, "at": at, "word": word, "same": f"{wrong} → {right}"}
+
+
+def _said(item: dict) -> str | None:
+    """The sound that was heard, or the right one where the recogniser only writes it in another way."""
+    if _is_extra(item):
+        return item["phone"]
+    heard = item["heard"] if item["heard"] in TIPS else SAME.get(item["heard"], item["heard"])
+    if item["status"] in ("good", "") and (not heard or _is_vowel(item["phone"]) and heard not in "jw"):
+        return item["phone"] if heard or item["phone"] != "ə" else None
+    return heard if _stands_for(item["phone"], heard) else None
+
+
+_NAMES = {  # where the letters of a sound do not say how it sounds, or the sound does not say how it is written
+    "wa": "oi (wa)",
+    "wɛ̃": "oin",
+    "œ̃n": "un",
+    "ks": "x (ks)",
+    "ɡz": "x (gz)",
+    "ɲ": "gn (ny)",
+    "ə": "e (le)",
+    "w": "ou",
 }
 
 
-def _letters_of(text: str, phone: str) -> list[int]:
-    """Where a sound is written in a word, or the whole word when that is not clear."""
-    start = next((i for i, char in enumerate(text) if char.isalnum()), 0)
-    end = max((i + 1 for i, char in enumerate(text) if char.isalnum()), default=len(text))
-    places = list(re.finditer(_WRITTEN.get(phone, "(?!)"), text[start:end].lower()))
-    return [start + places[0].start(), start + places[0].end()] if len(places) == 1 else [start, end]
+def _names(said: list[str], wanted: list[str]) -> tuple[str, str]:
+    """What was said and what is right, in letters."""
+    if len(said) == len(wanted) == 1 and (
+        {*said, *wanted} <= {"e", "ɛ", "ə"} or _letter(said[0]) == _letter(wanted[0])
+    ):
+        wrong, right = (re.sub(" in “(.*)”", r" (\1)", TIPS[sound][0]) for sound in said + wanted)
+        return wrong, right  # with an example: "é (été) → è (mère)"
+    right = _NAMES.get("".join(wanted)) or _spell(wanted)
+    if said and wanted[0] == "y" and _is_nasal(said[0]):
+        return "un", right
+    return "e (le)" if said == ["ə"] else _spell(said) if said else "nothing", right
 
 
-def _show(words: list[dict], word: int, i: int, heard: str | None, what: str) -> dict:
-    """A mistake in short: what was said ("wrong"), what is right, and which letters of the word to colour ("at")."""
-    phone, text = words[word]["phones"][i], _plain(words[word])
-    heard = heard if heard in TIPS else SAME.get(heard, heard)
-    at = _letters_of(words[word]["text"], phone)
-    if word + 1 < len(words) and _link(words, word, i):
-        at = _letters_of(words[word]["text"], "")[1:]
-        at = [at[0] - 1, at[0]]
-        following = _plain(words[word + 1])
-        if "the link between" in what:
-            return {"wrong": f"{text} | {following}", "right": f"{text}‿{_letter(phone)}‿{following}", "at": at}
-    if "between “" in what:  # et-t-un
-        following = _plain(words[word + 1])
-        return {"wrong": f"{text}‿t‿{following}", "right": f"{text} | {following}", "at": at}
-    if not heard or heard not in TIPS or "I did not hear" in what and not _is_nasal(phone):
-        return {"wrong": "", "right": _letter(phone), "at": at}
-    return _named_apart(heard, phone) | {"at": at}
+def _spell(sounds: list[str]) -> str:
+    """Sounds in letters, as French writes them: "onne" and not "on", and "è-i" where "èi" would be hard to read."""
+    text = _letter(sounds[0])
+    for number, (before, sound) in enumerate(itertools.pairwise(sounds), 2):
+        letter = _letter(sound)
+        is_open = _is_vowel(before) and before not in "jw" and not _is_nasal(before)
+        if sound in ("n", "m") and is_open and number == len(sounds):
+            text += f"{letter if text[-1] in 'ao' else ''}{letter}e"
+        elif {before, sound} & {"j", "w", "ɥ"} or sound == "i" and before in ("u", "y"):
+            text += letter
+        else:
+            text += ("-" if _is_vowel(before) or sound == "h" or before == "ɡ" and sound in "neɛiy" else "") + letter
+    return text.replace("wi", "oui")
 
 
-def _named_apart(heard: str, phone: str) -> dict:
-    """The letters of two sounds, with an example when both are written in the same way, as in "deux" and "fleur"."""
-    if _letter(heard) != _letter(phone):
-        return {"wrong": _letter(heard), "right": _letter(phone)}
-    wrong, right = (re.sub(" in “(.*)”", r" (\1)", TIPS[sound][0]) for sound in (heard, phone))
-    return {"wrong": wrong, "right": right}
+def _say_better(words: list[dict], expected: list[tuple], unit: list[tuple[dict, int]], item: dict) -> dict:
+    """Texts that fit what is shown, where those of the single sounds do not."""
+    if item["pair"]:
+        said = item["pair"][0]
+        return {} if item["advice"] else dict(zip(("what", "advice"), _with_a_vowel(said, item["pair"][1])))
+    text, wrong, right = _plain(words[item["word"]]), item["wrong"], item["right"].split(" (")[0]
+    wanted = "".join(expected[i][0] for mark, i in unit if not _is_extra(mark))
+    heard = "I heard nothing" if wrong == "nothing" else f"I heard “{wrong}”"
+    added = [extra["phone"] for extra, _ in unit if _is_extra(extra)]
+    if not _is_extra(item):
+        if wanted == "wa":
+            advice = "Say “wa”, in one beat: round your lips as for “ou”, then open your mouth."
+            return {"what": f"In “{text}” {heard}. It should be “oi”, said “wa”.", "advice": advice}
+        if wanted in ("yi", "ɥi"):
+            advice = "Say the “u” of “tu”, then slide into “i”, in one beat."
+            return {"what": f"In “{text}” {heard}. It should be “ui”.", "advice": advice}
+        if wanted == "yn" and wrong == "un":
+            advice = "“une” starts with the “u” of “tu”: say “ee” and round your lips. Then say the “n”."
+            return {"what": f"This sounded like “un”. Here it is “{text}”.", "advice": advice}
+        if wanted in ("ks", "ɡz") and len(wrong) == 1:
+            return {"advice": f"The “x” has two sounds here. Say “{_spell(list(wanted))}”."}
+        if _is_nasal(wanted) and set(added) & {"n", "m"} and item["heard"] not in ("i", "y"):
+            closes = "lips close" if "m" in added else "tongue touches"
+            return {
+                "advice": f"Say it through your nose, and stop before your {closes}. There is no “{added[-1]}” at the end."
+            }
+        return {}
+    sound, is_first = _spell(added), _is_extra(unit[0][0])
+    side = "silent" if right == "silent" else "after" if is_first else "before"
+    if item["advice"] and (item["joins"] == side or not item["joins"] and side != "silent"):
+        return {}  # the explanation is about the letters that are shown
+    if right == "silent":
+        advice = "The “h” is never said." if sound == "h" else _SAY_NOTHING
+        return {"what": f"I heard “{sound}” in “{text}”.", "advice": advice}
+    what = f"I heard an extra “{sound}” in “{text}”."
+    if not is_first and sound in ("y", "w"):
+        still = "mouth" if sound == "y" else "lips"
+        return {"what": what, "advice": f"Keep your {still} still to the end. There is no “{sound}” there."}
+    if is_first and added[-1] in "mnŋ" and wanted[:1] in tuple(_BEFORE_IT[added[-1]]):
+        return {"what": what, "advice": "Keep the air out of your nose before this sound."}
+    if not is_first and sound in ("ch", "j"):
+        return {"what": what, "advice": f"Say a clean “{right}”, with no “{sound}” after it."}
+    if not wanted:
+        return {"what": what, "advice": f"Leave out this “{sound}”."}
+    where = "before" if is_first else "after" if _is_extra(unit[-1][0]) else "in"
+    return {"what": what, "advice": f"Say only “{right}”, with no “{sound}” {where} it."}
 
 
-def _show_extra(words: list[dict], expected: list[tuple], here: int, heard: str, what: str) -> dict:
-    """The same for a sound that does not belong there. Without a "right", it should be silent."""
-    before = expected[here - 1] if here else None
-    after = expected[here] if here < len(expected) else None
-    letter = _letter(heard)
-    if " before “" in what or " before the “" in what:  # tchat, estation
-        word = after[1]
-        at = _letters_of(words[word]["text"], after[0])
-        return {"wrong": letter + _letter(after[0]), "right": _letter(after[0]), "at": at, "word": word}
-    word = (before or after)[1]
-    text = words[word]["text"]
-    whole = _letters_of(text, "")
-    if "between “" in what:
-        text, following = _plain(words[word]), _plain(words[after[1]])
-        shown = {"wrong": f"{text}‿{letter}‿{following}", "right": f"{text} | {following}"}
-        return shown | {"at": [whole[1] - 1, whole[1]], "word": word}
-    if before and _is_nasal(before[0]) and " after the “" in what:
-        nasal = _letter(before[0])
-        return {"wrong": f"{nasal} + {letter}", "right": nasal, "at": _letters_of(text, before[0]), "word": word}
-    if heard == "ə" and what.startswith("I heard “"):  # le heure
-        said, right = re.search("“(.*)”", what).group(1), _plain(words[after[1]])
-        return {"wrong": said, "right": right, "at": _letters_of(words[after[1]]["text"], ""), "word": after[1]}
-    silent = (
-        re.search(rf"[{_SILENT.get(heard, '-')}](?:es|s)?$", text[: whole[1]].lower()) if "at the end" in what else None
-    )
-    return {"wrong": letter, "right": "", "at": [silent.start(), whole[1]] if silent else whole, "word": word}
+# Why two words of a lesson are not the same, where more than one sound is different and no rule below fits.
+_REASONS = {
+    ("cuisine", "cousine"): "“cuisine” has “ui” as in “nuit”. “cousine” has “ou” as in “vous”.",
+    ("puits", "poids"): "“puits” has “ui” as in “nuit”. “poids” has “oi” as in “trois”.",
+    ("achète", "acheté"): "“acheté” ends with “é”. “achète” ends with “t”.",
+    ("A", "R"): "“R” is said “air”. “A” is only “a”.",
+    ("six", "seize"): "“six” has “i” and ends with “s”. “seize” has “è” and ends with “z”.",
+    ("deux", "douze"): "“douze” has “ou” and ends with “z”. “deux” has “eu”.",
+    ("treize", "trente"): "“treize” has “è” and a “z”. “trente” has “an” and a “t”.",
+    ("trois", "treize"): "“treize” ends with “z”. “trois” ends with “wa”.",
+    ("quatorze", "quarante"): "“quatorze” ends with “z”. “quarante” ends with “t”.",
+    ("juin", "juillet"): "“juin” ends like “vin”. “juillet” ends with “yè”.",
+    ("mardi", "mercredi"): "“mercredi” has “cr” in the middle. “mardi” does not.",
+    ("lundi", "jeudi"): "“lundi” starts with “lun”. “jeudi” starts with “jeu”.",
+    ("décembre", "septembre"): "“décembre” starts with “dé”. “septembre” starts with “sept”.",
+    ("mars", "mai"): "In “mars” you hear “r” and “s”. In “mai” you do not.",
+    ("je sais", "chais"): "In “chais”, the “j” and the “s” of “je sais” are one sound, “ch”.",
+    ("je suis", "chuis"): "In “chuis”, the “j” and the “s” of “je suis” are one sound, “ch”.",
+}
 
 
 def difference(right: str, other: str) -> str:
     """Why two words that a learner mixed up are not the same. Empty when more than one thing is different."""
     ours, others = ([p for word in text_to_words(text) for p in word["phones"]] for text in (right, other))
+    if ours == others:
+        return _melody_apart(right, other)
     apart = [(a, b) for a, b in align(ours, others) if a != b]
+    if len(apart) > 1:
+        if reason := _reason(right, other) or _nasal_apart(right, other, ours, others):
+            return reason
+        # "désert" and "dessert": the vowels are nearly the same, so it is about the "s".
+        apart = [(a, b) for a, b in apart if not (a and b and _status(a, b) != "wrong") and {a, b} != {"ə", None}]
     if len(apart) != 1 or any(phone and phone not in TIPS for phone in apart[0]):
         return ""
     a, b = apart[0]
     if a and b:
         return f"“{right}” has {_sound(a, right)}. “{other}” has {_sound(b, other)}."
     more, less = (right, other) if a else (other, right)
+    if (a or b) in (others if a else ours):  # heard in both, but not in the same places
+        if (ours if a else others)[-1] == (a or b) != (others if a else ours)[-1]:  # préféré, préfère
+            return f"“{more}” ends with {_sound(a or b, more)}. “{less}” does not."
+        return f"“{more}” has one more “{_letter(a or b)}” than “{less}”."  # il rentre, il entre
     return f"In “{more}” you hear {_sound(a or b, more)}. In “{less}” you do not."
+
+
+def _melody_apart(right: str, other: str) -> str:
+    asks = [text for text in (right, other) if text.endswith("?")]
+    return f"“{asks[0]}” goes up at the end." if len(asks) == 1 else ""
+
+
+def _reason(right: str, other: str) -> str:
+    """The reason for the words that are not in both, also when one of them has a word more."""
+    ours, others = (re.findall(r"[\w']+", text.lower()) for text in (right, other))
+    while ours and others and ours[-1] == others[-1]:
+        ours, others = ours[:-1], others[:-1]
+    while ours and others and ours[0] == others[0]:
+        ours, others = ours[1:], others[1:]
+    if len(ours) + len(others) == 1:
+        more, less = (right, other) if ours else (other, right)
+        return f"“{more}” has “{(ours + others)[0]}”. “{less}” does not."
+    pair = tuple(" ".join(words) for words in (ours, others))
+    return next((why for words, why in _REASONS.items() if {*map(str.lower, words)} == {*pair}), "")
+
+
+def _nasal_apart(right: str, other: str, ours: list[str], others: list[str]) -> str:
+    """bon and bonne, un livre and une livre"""
+    if _is_nasal(others[-1]) or others[0] == "œ̃":
+        right, other, ours, others = other, right, others, ours
+    if ours[1:] == others[2:] and (ours[0], *others[:2]) == ("œ̃", "y", "n"):
+        return "“une” starts like “tu” and has an “n”. “un” goes through the nose."
+    if _is_nasal(ours[-1]) and others[-1] == "n" and len(others) == len(ours) + 1 and ours[:-1] == others[:-2]:
+        return f"“{other}” ends with a clear “n”. “{right}” does not."
+    return ""
 
 
 def _both_are_french(text: str, phones: list[str], i: int, heard: str) -> bool:
@@ -1365,45 +1704,50 @@ def _breaks_elision(words: list[dict], expected: list[tuple], here: int) -> bool
     return bool(re.match(r"(?:[ldjnmtsc]|qu)'[aeiouyhàâéèêîïôûœ]", _letters(words[expected[here][1]]["text"])))
 
 
-_LEAVE_IT_OUT = "Listen again and leave it out."
 _PULL_TOGETHER = "Say the consonants close together, with no extra vowel."
-_VAGUE = (_LEAVE_IT_OUT, _PULL_TOGETHER)
+_NO_LINK = "Say them without it: these two words are not linked."
+_SAY_NOTHING = "Do not say this letter. It is silent here."
+_NASAL_FIRST = {("m", "b"), ("n", "d"), ("ŋ", "ɡ"), ("n", "ɡ"), ("ɲ", "ɡ")}
 
 
 def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: str) -> dict:
-    """What to say about a sound that was heard before expected sound number `here`, but does not belong there."""
+    """What to say about a sound that was heard before expected sound number `here`, but does not belong there.
+
+    Without an "advice", only the sound itself can be named, which _show() does. "joins" says to which side it belongs."""
     before = expected[here - 1] if here else None
     after = expected[here] if here < len(expected) else None
     phone, word, _ = before or after
     text = _plain(words[word])
     letter, ends = _letter(heard), after is None or after[1] != word
-    what, advice = f"I heard an extra “{letter}” in “{text}”.", _LEAVE_IT_OUT
+    what, advice, joins, pair = f"I heard an extra “{letter}” in “{text}”.", "", None, None
     tail = re.search(r"[^aeiouyàâäéèêëîïôöûüœæ]*(?:es)?$", _letters(text)).group()
     if heard == "ə":
         start, rest = re.split("['’]", _plain(words[after[1]]), maxsplit=1)
-        what, advice = (
-            f"I heard “{start.lower()}e {rest}”.",
-            f"There is no vowel here: say “{start}'{rest}” as one word.",
-        )
+        pair = f"{start.lower()}e {rest}", f"{start}'{rest}"
+        what, advice = _with_a_vowel(*pair)
+    elif heard == "y" and re.match("t['’]", text.lower()) and _breaks_elision(words, expected, here):
+        pair = f"tu {text[2:]}", text.lower()  # t'as
     elif phone == "e" and before and ends and heard in ("i", "j"):
-        advice = "Keep your mouth still to the end. There is no “y” there."
+        advice, joins = "Keep your mouth still to the end. There is no “y” there.", "before"
     elif before and ends and heard == "n" and after and _blocks_the_link(words[after[1]]["text"]):
         following = _plain(words[after[1]])
         what = f"I heard a link between “{text}” and “{following}”."
-        advice = f"The “h” of “{following}” blocks it. Start “{following}” with its vowel."
+        advice = f"There is no link here: start “{following}” with “{_letter(after[0])}”. The “h” blocks it."
+        pair = f"{text}‿{letter}‿{following}", f"{text} | {following}"
     elif before and _is_nasal(phone) and heard in ("n", "m", "ɲ", "ŋ"):
         what = f"I heard “{letter}” after the “{_letter(phone)}” of “{text}”."
-        advice = "Stop before your tongue or lips close."
-    elif after and (heard, after[0]) in {("m", "b"), ("n", "d"), ("ŋ", "ɡ"), ("n", "ɡ"), ("ɲ", "ɡ")}:
+        advice, joins = f"Stop before your tongue or lips close. There is no “{letter}” at the end.", "before"
+    elif after and (heard, after[0]) in _NASAL_FIRST:
         what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{_plain(words[after[1]])}”."
-        advice = "Keep the air out of your nose before this sound."
+        advice, joins = "Keep the air out of your nose before this sound.", "after"
     elif before and ends and after and (heard, after[0]) in {("d", "ʒ"), ("t", "ʃ")}:
         following = _plain(words[after[1]])
         what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{following}”."
-        advice = f"Let the air flow from the start, without a “{letter}”."
+        advice, joins = f"Let the air flow from the start, without a “{letter}”.", "after"
         if set(tail) & set(_SILENT[heard]) and "'" not in text.replace("’", "'"):
             what = f"I heard “{letter}” between “{text}” and “{following}”."
             advice = f"The end of “{text}” is silent, and “{following}” starts without a “{letter}”."
+            joins = "silent"
     elif (
         before
         and ends
@@ -1411,26 +1755,41 @@ def _explain_extra(words: list[dict], expected: list[tuple], here: int, heard: s
         and heard in ("ɑ̃", "t", "n", "e", "ɛ")
         and not _is_nasal(phone)
     ):
-        what, advice = f"I heard the ending of “{text}”.", "“-ent” is silent here."
+        what, advice = f"I heard the ending of “{text}”.", "Do not say “-ent”. It is silent here."
+        joins = "silent"
     elif before and ends and heard in ("z", "n", "t") and after and _is_vowel(after[0]):
         following = _plain(words[after[1]])
-        what, advice = f"I heard “{letter}” between “{text}” and “{following}”.", "Say them without it here."
+        what, advice = f"I heard “{letter}” between “{text}” and “{following}”.", _NO_LINK
+        pair = f"{text}‿{letter}‿{following}", f"{text} | {following}"
     elif before and ends and set(tail) & set(_SILENT.get(heard, "")):
-        what, advice = f"I heard “{letter}” at the end of “{text}”.", "That consonant is silent here."
+        what, advice = f"I heard “{letter}” at the end of “{text}”.", _SAY_NOTHING
+        joins = "silent"
     elif heard == "d" and "d-ch" in _letters(text):
-        what, advice = f"I heard “d” in “{text}”.", "The “d” is silent here."  # grand-chose
+        what, advice, joins = f"I heard “d” in “{text}”.", _SAY_NOTHING, "silent"  # grand-chose
     elif after and (heard, after[0]) in {("d", "ʒ"), ("t", "ʃ"), ("d", "ʃ"), ("t", "ʒ")}:
         what = f"I heard “{letter}” before the “{_letter(after[0])}” of “{_plain(words[after[1]])}”."
-        advice = f"Let the air flow from the start, without a “{letter}”."
+        advice, joins = f"Let the air flow from the start, without a “{letter}”.", "after"
     elif _is_vowel(heard) and after and ends and _starts_with_two_consonants(words[after[1]]):
         what = f"I heard “{letter}” before “{_plain(words[after[1]])}”."
-        advice = "Start with its first letter, with nothing before it."
+        advice, joins = "Start with its first letter, with nothing before it.", "after"
     elif _is_vowel(heard) and before and after and not _is_vowel(after[0]) and not _is_vowel(phone):
         advice = _PULL_TOGETHER
-    if heard in ("e", "ɛ") and before and ends and re.search("[^aeiouyé]e$", _letters(text)) and advice in _VAGUE:
+    if (
+        heard in ("e", "ɛ")
+        and before
+        and ends
+        and re.search("[^aeiouyé]e$", _letters(text))
+        and advice in ("", _PULL_TOGETHER)
+    ):
         what = f"I heard “é” at the end of “{text}”."
         advice = "If the word is written with “é”, as in “café”, type the accent. If not, the “e” is silent."
-    return {"what": what, "advice": advice}
+        joins = "silent"
+    return {"what": what, "advice": advice, "joins": joins, "pair": pair}
+
+
+def _with_a_vowel(said: str, right: str) -> tuple[str, str]:
+    """What to say about "le heure" and "tu as", where the phrase has "l'heure" and "t'as"."""
+    return f"I heard “{said}”.", f"There is no vowel here: say “{right}” as one word."
 
 
 def _is_a_small_e(problem: dict) -> bool:
@@ -1446,7 +1805,7 @@ def _is_often_imagined(problem: dict) -> bool:
     Other mistakes are marked 22 times in 100 sentences for the volunteers, and 60 times for foreigners.
     """
     phone, heard = problem["phone"], problem.get("heard")
-    if problem["status"] == "extra":
+    if _is_extra(problem):
         return True
     if phone == "a" and not problem["special"]:
         return True
@@ -1455,11 +1814,11 @@ def _is_often_imagined(problem: dict) -> bool:
     return not _is_vowel(phone) and phone not in "jwɥʁ" and (phone, heard) not in _BETTER
 
 
-def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
+def _first(marks: list[dict], extras: list[dict]) -> dict | None:
     """The one thing to work on first: a clear mistake before a near miss, then the one made most often."""
-    problems = [m for m in marks if m["status"] not in ("good", "")] + [e | {"status": "extra"} for e in extras]
+    problems = [m for m in marks if m["status"] not in ("good", "")] + extras
     if not problems:
-        return []
+        return None
     often = Counter(p["advice"] for p in problems)
     # "un grand | hôtel": the vowel after a missing link is often lost too, and "tch" said twice is no accident.
     links = [
@@ -1468,23 +1827,19 @@ def _tips(marks: list[dict], extras: list[dict]) -> list[dict]:
         if "the link between" in m.get("what", "") and after["status"] == "missing"
     ]
     twice = [p for p in problems if p["advice"].startswith("Let the air flow") and often[p["advice"]] > 1]
-    first = min(
+    return min(
         problems,
         key=lambda p: (
             not (p.get("first") or p in links or p in twice),
             (p["phone"], p.get("heard")) != ("ʃ", "s"),  # "sa" for "chat" is another word
             p.get("name", False),  # espeak often guesses how a name is said
             {p["phone"], p.get("heard")} != {"y", "u"},  # native speakers hardly ever get this one
-            p["status"] == "close",
+            p.get("status") == "close",
             _is_a_small_e(p),
             _is_often_imagined(p),
-            p["advice"] == _LEAVE_IT_OUT,
-            p["status"] == "extra" and not _is_vowel(p["phone"]),  # "habité ici" gets an extra "t" and "é"
+            not p["advice"],
+            _is_extra(p) and not _is_vowel(p["phone"]),  # "habité ici" gets an extra "t" and "é"
             -often[p["advice"]],
             p.get("unsure", False),
         ),
     )
-    return [
-        {key: first[key] for key in ("phone", "what", "advice", "wrong", "right")}
-        | {"unsure": _is_often_imagined(first)}
-    ]
