@@ -917,3 +917,26 @@ def test_the_t_of_un_fait(phrase, right):
     ]
     assert (assess(phrase, heard)["score"] == 100) == right
     assert assess("C'est un fait", "sɛtœ̃fɛ")["score"] == 100
+
+
+@pytest.mark.parametrize(
+    ("text", "heard", "shown"),
+    [
+        ("la rue", "laʁu", [("u", "ou", "u")]),
+        ("J'ai deux chats", "ʒedʃa", [("eu", "", "eu")]),
+        ("C'est trop petit", "sɛtʁopətit", [("t", "t", "")]),  # silent
+        ("un grand hôtel", "œ̃ɡʁɑ̃otɛl", [("d", "grand | hôtel", "grand‿t‿hôtel")]),
+        ("un client important", "œ̃klijɑ̃tɛ̃pɔʁtɑ̃", [("t", "client‿t‿important", "client | important")]),
+        ("C'est l'heure", "sɛləœʁ", [("l'heure", "le heure", "l'heure")]),
+        ("Bonjour madame", "bɔ̃ʒuʁmadam", []),
+    ],
+)
+def test_the_letters_of_a_mistake(text, heard, shown):
+    """What the page colours in the phrase, what was said and what is right."""
+    result = assess(text, heard)
+    marks = [mark | {"word": w} for w, word in enumerate(result["words"]) for mark in word["phones"] if "at" in mark]
+    found = [
+        (result["words"][mark["word"]]["text"][slice(*mark["at"])], mark["wrong"], mark["right"])
+        for mark in marks + result["extras"]
+    ]
+    assert found == shown
